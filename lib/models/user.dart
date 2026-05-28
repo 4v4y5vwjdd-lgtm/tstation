@@ -44,6 +44,8 @@ class User {
   String? get token => _token;
   bool get isLoggedIn => _loggedIn;
 
+  bool get isMembership => membershipEndAt != null && membershipEndAt!.isAfter(DateTime.now());
+  bool get hasMembership => membershipEndAt != null && isLoggedIn;
   int? id;
   String username = '';
   String? lastname;
@@ -65,6 +67,9 @@ class User {
   double balance = 0;
   bool banned = false;
   bool active = true;
+
+  /// 封禁（ban=1）或未激活（status=0）
+  bool get isAccountRestricted => banned || !active;
   bool canPost = false;
   bool canApply= false;
   UserVerifyStatus kyc = UserVerifyStatus.pending;
@@ -72,6 +77,7 @@ class User {
   num cvBalance = 0;
   /// 對應本庫 users.jieb_activated（接 B 獎勵任務完成時間）。
   DateTime? jiebActivatedAt;
+  DateTime? membershipEndAt;
 
   /// 當前資格統計週期結束時間（未獲得認證前由後端下發，用於「我的」倒計時）。
   DateTime? qualifiedWindowEndsAt;
@@ -213,6 +219,7 @@ class User {
       canApply = res.data!['can_apply'] == 1;
       kyc = VerifyStatusX.fromString(res.data!['kyc']);
       withdrawStatus = VerifyStatusX.fromString(res.data!['withdraw_status']);
+      membershipEndAt = res.data!['membership_end'] == null ? null : toUtc(res.data!['membership_end']);
     }
   }
 
@@ -275,8 +282,10 @@ class User {
       canApply = userData['can_apply'] == 1;
       canPost = userData['can_post'] == 1;
       fcm_token = userData['fcm_token'];
+      registerDate = toLocale(userData['created_at']).toString();
       kyc = VerifyStatusX.fromString(userData['kyc']);
       withdrawStatus = VerifyStatusX.fromString(userData['withdraw_status']);
+      membershipEndAt = userData['membership_end'] == null ? null : toUtc(userData['membership_end']);
       cvBalance = userData['cv_balance'];
       jiebActivatedAt = _parseQualifiedTimestamp(
         userData['jieb_activated'] ?? userData['qualified'],
@@ -336,6 +345,7 @@ class User {
       if(userData['locale'] == null ||  locale != userData['locale']){
         updateLocale(locale);
       }
+
       getAcatarImage(userData).then((file)=>avatarImage = file);
       if (userData['interest'] == null) {
         interest = null;
@@ -343,7 +353,7 @@ class User {
         interest = userData['interest'].map<Tag>((e) => Tag.fromJson(e)).toList();
       }
       statusCount = results[1] as  Map<String, dynamic>;
-      registerDate = toLocale(userData['created_at']).toString();
+
     } catch (e, s) {
       _logger.e('Unexpected error occurs during user data fetching', error: e, stackTrace: s);
     }
@@ -605,7 +615,8 @@ class User {
       final queries = {
         'page': page.toString(),
         'user_id': userId.toString(),
-        'type':type
+        'type': type,
+        'country_code': AppLocalization.currentCountryCode,
       };
       var res = await Api().get(path: 'api/user/deals', queries: queries);
       if(res?.success ?? false){
@@ -757,11 +768,12 @@ class User {
         // _logger.i(res?.data);
         AppToast.alert(res!.message);
       }else{
-        // _logger.i(res?.data);
+
       }
     } catch (e) {
       if (!context.mounted) return;
-      AppToast.alert(L10n.of(context)!.unknownError);
+      _logger.e(e);
+      // AppToast.alert(L10n.of(context)!.unknownError);
     }
   }
 
@@ -812,9 +824,64 @@ class User {
     }
   }
 
+  static Future<int> getLeastTab()async{
+    Map<String, String?> queries = {
+      'country_code': AppLocalization.currentCountryCode,
+    };
+    final res = await Api().get(path: '/api/user/least/tab', queries: queries);
+    if(res?.success ?? false){
+      _logger.d(res!.data!['least_tab']);
+      return res!.data!['least_tab'];
+    }
+    return 1;
+  }
+
 
   @override
   String toString() {
     return '$runtimeType (token: $token, isLoggedIn: $isLoggedIn, username: $username)';
+  }
+
+  /// 用户 Tab 搜索：用户名、个人介绍（des）模糊匹配
+  static Future<PaginatedData<List<SearchUserResult>>?> searchUsers({
+    Map<String, String?>? query,
+  }) async {
+    final res = await Api().get(
+      path: '/api/search/users',
+      queries: query,
+    );
+    if (res == null) return null;
+    final usersPayload = res.data!['users'] as Map<String, dynamic>;
+    return PaginatedData.fromDealResponse(
+      usersPayload,
+      [
+        for (final item in usersPayload['data'] as List)
+          SearchUserResult.fromJson(item as Map<String, dynamic>),
+      ],
+    );
+  }
+}
+
+/// 用户搜索结果列表项（仅展示字段，不含性别 title）
+class SearchUserResult {
+  const SearchUserResult({
+    required this.id,
+    required this.username,
+    this.description,
+    required this.avatarUrl,
+  });
+
+  final int id;
+  final String username;
+  final String? description;
+  final String avatarUrl;
+
+  factory SearchUserResult.fromJson(Map<String, dynamic> json) {
+    return SearchUserResult(
+      id: json['id'] as int,
+      username: json['username'] as String? ?? '',
+      description: json['des'] as String?,
+      avatarUrl: json['photo_url'] as String? ?? '',
+    );
   }
 }

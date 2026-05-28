@@ -5,6 +5,7 @@ import 'package:loader_overlay/loader_overlay.dart';
 import 'package:logger/logger.dart';
 import 'package:pull_to_refresh_flutter3/pull_to_refresh_flutter3.dart';
 
+import '../../../config/definition.dart';
 import '../../../models/mystery_deal.dart';
 import '../../../models/paginated_data.dart';
 import '../../../models/user.dart';
@@ -17,7 +18,19 @@ import 'component/deal_grid.dart' show kHomeMasonryHorizontalPadding;
 final _logger = GetIt.instance.get<Logger>();
 /// 玩盲盒页面
 class MysteryDealPageView extends StatefulWidget {
-  const MysteryDealPageView({super.key});
+  /// 首頁 [NestedScrollView] 內使用：頂部 [SliverOverlapInjector] + 主滾動交給協調器。
+  final bool useHomeNestedScroll;
+
+  /// 與 [useHomeNestedScroll] 同時使用：當前 Tab 選中時列表 [primary] 接入 Nested，專區才會隨列表收起。
+  final TabController? homeMarketTabController;
+  final int? homeMarketTabIndex;
+
+  const MysteryDealPageView({
+    super.key,
+    this.useHomeNestedScroll = false,
+    this.homeMarketTabController,
+    this.homeMarketTabIndex,
+  });
 
   @override
   State<MysteryDealPageView> createState() => _MysteryDealPageViewState();
@@ -32,6 +45,9 @@ class _MysteryDealPageViewState extends State<MysteryDealPageView> with Automati
   int _pageSize = 1;
   final List<MysteryDeal> _orders = [];
   PaginatedData<List<MysteryDeal>>? _response;
+
+  /// 未選中時與 Nested 協調器斷開；選中時 [primary]=true 專區隨手勢收起。
+  ScrollController? _inactiveHomeTabScrollController;
 
   @override
   bool get wantKeepAlive => true;
@@ -50,8 +66,10 @@ class _MysteryDealPageViewState extends State<MysteryDealPageView> with Automati
       // _orders.clear();
       _isFetching = false;
       _pageSize = 1;
+      Global.globalSeed = DateTime.now().millisecondsSinceEpoch;
     });
     await _fetchNewData();
+    if (!mounted) return;
     _refreshController.refreshCompleted(resetFooterState: true);
   }
   Future<void> _fetchNewData() async {
@@ -75,8 +93,10 @@ class _MysteryDealPageViewState extends State<MysteryDealPageView> with Automati
       });
     } catch (e, s) {
       _logger.e(e.toString());
-      _refreshController.refreshFailed();
-      setState(() => _isFetching = false);
+      if (mounted) {
+        _refreshController.refreshFailed();
+        setState(() => _isFetching = false);
+      }
     }
   }
   // 上拉加载逻辑
@@ -113,24 +133,69 @@ class _MysteryDealPageViewState extends State<MysteryDealPageView> with Automati
 
   @override
   void initState() {
-    WidgetsBinding.instance.addPostFrameCallback((_) async {
-      context.loaderOverlay.show();
-      await _onLoading();
-    });
     super.initState();
+    assert(
+    !widget.useHomeNestedScroll ||
+        (widget.homeMarketTabController != null && widget.homeMarketTabIndex != null),
+    );
+    if (widget.useHomeNestedScroll) {
+      _inactiveHomeTabScrollController = ScrollController();
+    }
+    WidgetsBinding.instance.addPostFrameCallback((_) async {
+      if (!mounted) return;
+      context.loaderOverlay.show();
+      try {
+        await _onRefresh();
+      } finally {
+        if (mounted) {
+          context.loaderOverlay.hide();
+        }
+      }
+    });
   }
 
   @override
   void dispose() {
     _refreshController.dispose();
+    _inactiveHomeTabScrollController?.dispose();
     super.dispose();
   }
 
   @override
   Widget build(BuildContext context) {
     super.build(context);
-    // 使用 GridView 展示商品卡片
-    return SmartRefresher(
+    final slivers = _buildSlivers(context);
+    // 同 DealGridView：SmartRefresher 的直接 child 须为 CustomScrollView，否则会嵌套双滚动、Nested 专区不联动。
+    final Widget scrollChild = widget.useHomeNestedScroll
+        ? ListenableBuilder(
+      listenable: widget.homeMarketTabController!,
+      builder: (context, _) {
+        final linked =
+            widget.homeMarketTabController!.index == widget.homeMarketTabIndex;
+        return homeNestedRefreshConfig(
+          child: SmartRefresher(
+            controller: _refreshController,
+            enablePullDown: true,
+            enablePullUp: true,
+            onRefresh: _onRefresh,
+            onLoading: _onLoading,
+            header: customHeaderHomeNested(),
+            footer: customFooter(
+            ),
+            child: CustomScrollView(
+              key: const PageStorageKey<String>('home_market_mystery'),
+              primary: linked,
+              controller: linked ? null : _inactiveHomeTabScrollController,
+              physics: linked
+                  ? const BouncingScrollPhysics(parent: AlwaysScrollableScrollPhysics())
+                  : const NeverScrollableScrollPhysics(),
+              slivers: slivers,
+            ),
+          ),
+        );
+      },
+    )
+        : SmartRefresher(
       controller: _refreshController,
       enablePullDown: true,
       enablePullUp: true,
@@ -138,29 +203,37 @@ class _MysteryDealPageViewState extends State<MysteryDealPageView> with Automati
       onLoading: _onLoading,
       footer: customFooter(
       ),
-      // 与 DealGridView 相同：须用 CustomScrollView，SmartRefresher 才能识别 ScrollView 并联动下拉/上拉
       child: CustomScrollView(
         primary: false,
         physics: const BouncingScrollPhysics(parent: AlwaysScrollableScrollPhysics()),
-        slivers: [
-          SliverPadding(
-            padding: const EdgeInsets.symmetric(
-              horizontal: kHomeMasonryHorizontalPadding,
-              vertical: 10,
-            ),
-            sliver: SliverMasonryGrid.count(
-              crossAxisCount: 2,
-              mainAxisSpacing: 0,
-              crossAxisSpacing: 0,
-              childCount: _orders.length,
-              itemBuilder: (context, index) {
-                return MysteryGridCard(deal: _orders[index]);
-              },
-            ),
-          ),
-        ],
+        slivers: slivers,
       ),
     );
+
+    return scrollChild;
   }
 
+  List<Widget> _buildSlivers(BuildContext context) {
+    return <Widget>[
+      if (widget.useHomeNestedScroll)
+        SliverOverlapInjector(
+          handle: NestedScrollView.sliverOverlapAbsorberHandleFor(context),
+        ),
+      SliverPadding(
+        padding: const EdgeInsets.symmetric(
+          horizontal: kHomeMasonryHorizontalPadding,
+          vertical: 10,
+        ),
+        sliver: SliverMasonryGrid.count(
+          crossAxisCount: 2,
+          mainAxisSpacing: 0,
+          crossAxisSpacing: 0,
+          childCount: _orders.length,
+          itemBuilder: (context, index) {
+            return MysteryGridCard(deal: _orders[index]);
+          },
+        ),
+      ),
+    ];
+  }
 }

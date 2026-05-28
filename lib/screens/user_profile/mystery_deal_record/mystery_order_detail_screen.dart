@@ -1,12 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_dotenv/flutter_dotenv.dart';
 import 'package:get_it/get_it.dart';
-import 'package:photo_view/photo_view_gallery.dart';
-import 'package:share_plus/share_plus.dart';
 
-import '../../../config/definition.dart';
-import '../../../enums/applicant_type.dart';
-import '../../../enums/mystery_order_status.dart';
 import '../../../enums/service_type.dart';
 import '../../../l10n/l10n.dart';
 import '../../../models/mystery_deal.dart';
@@ -16,20 +11,10 @@ import '../../../models/tag.dart';
 import '../../../models/user.dart';
 import '../../../styles/color.dart';
 import '../../../styles/scroll_behavior.dart';
-import '../../../utils/common.dart';
 import '../../../utils/misc.dart';
 import '../../../utils/package.dart';
-import '../../../utils/share_util.dart';
-import '../../../widgets/custom_deal_button.dart';
-import '../../../widgets/small_icon_text_button.dart';
 import '../../authentication/authentication_screen.dart';
-import '../../order/apis/mystery_favorites_api.dart';
-import '../deal_record/do_mystery_screen.dart';
 import '../deal_record/partner_details_screen.dart';
-import '../deal_record/post_mystery_screen.dart';
-import 'mystery_finish_screen.dart';
-import 'mystery_not_complete_screen.dart';
-import 'mystery_pending_cancel_flow.dart';
 GetIt _getIt = GetIt.instance;
 class MysteryOrderDetailScreen extends StatefulWidget {
   final MysteryOrder order;
@@ -58,16 +43,7 @@ class _MysteryOrderDetailScreenState extends State<MysteryOrderDetailScreen>{
     super.initState();
   }
 
-  Future<void> _onProposeCancelPendingPayment() async {
-    await runProposeCancelPendingMysteryPaymentFlow(
-      context: context,
-      orderId: widget.order.id,
-      onCancelSuccess: () async {
-        if (!mounted) return;
-        Navigator.of(context).pop(true);
-      },
-    );
-  }
+
 
   @override
   Widget build(BuildContext context) {
@@ -100,9 +76,38 @@ class _MysteryOrderDetailScreenState extends State<MysteryOrderDetailScreen>{
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
+                    if (widget.order.isMystery) ...[
+                      Padding(
+                        padding: const EdgeInsets.fromLTRB(10, 16, 10, 0),
+                        child: Container(
+                          padding: const EdgeInsets.symmetric(
+                            horizontal: 10,
+                            vertical: 8,
+                          ),
+                          decoration: BoxDecoration(
+                            color: Colors.blue.withOpacity(0.05),
+                            borderRadius: BorderRadius.circular(8),
+                          ),
+                          child: Text(
+                            L10n.of(context)!.mysteryDetailPrivacyBanner,
+                            style: TextStyle(
+                              fontSize: 12,
+                              height: 1.4,
+                              color: Colors.blue.shade900,
+                            ),
+                          ),
+                        ),
+                      ),
+                      const SizedBox(height: 10),
+                    ],
                     // 2. 价格与时间
                     Padding(
-                      padding: const EdgeInsets.fromLTRB(10, 16, 10, 0),
+                      padding: EdgeInsets.fromLTRB(
+                        10,
+                        widget.order.isMystery ? 0 : 16,
+                        10,
+                        0,
+                      ),
                       child: Row(
                         mainAxisAlignment: MainAxisAlignment.spaceBetween,
                         crossAxisAlignment: CrossAxisAlignment.center,
@@ -259,159 +264,96 @@ class _MysteryOrderDetailScreenState extends State<MysteryOrderDetailScreen>{
           // 底部固定操作栏
           Positioned(
             bottom: 0,
-            child: SafeArea(child: Container(
-              width: MediaQuery.of(context).size.width,
-              padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 12),
-              decoration: BoxDecoration(
-                border: Border.all(
-                  width: 0.5,
-                  color: AppColor.paragraph.withOpacity(0.6),
+            child: SafeArea(
+              child: Container(
+                width: MediaQuery.of(context).size.width,
+                padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 12),
+                decoration: BoxDecoration(
+                  border: Border.all(
+                    width: 0.5,
+                    color: AppColor.paragraph.withOpacity(0.6),
+                  ),
+                  color: Colors.white,
                 ),
-                color: Colors.white,
-              ),
-              child: Row(
-                children: [
-                  Expanded(
-                    child: Builder(
-                      builder: (context) {
-                        final l10n = L10n.of(context)!;
-                        final order = widget.order;
-                        Partner? target;
-                        String label;
-                        if (_user.id == order.applicantId) {
-                          target = order.owner ?? widget.deal.owner;
-                          label = l10n.sellerInformationShort;
-                        } else if ((order.owner ?? widget.deal.owner) != null &&
-                            _user.id ==
-                                (order.owner ?? widget.deal.owner)!.id) {
-                          target = order.applicant;
-                          label = l10n.buyerInformationShort;
-                        } else {
-                          target = widget.isPublisher
-                              ? order.applicant
-                              : (order.owner ?? widget.deal.owner);
-                          label = target != null &&
-                              target.id == order.applicantId
-                              ? l10n.buyerInformationShort
-                              : l10n.sellerInformationShort;
-                        }
-                        return OutlinedButton(
-                          style: OutlinedButton.styleFrom(
-                            minimumSize: const Size.fromHeight(48),
-                            padding: const EdgeInsets.symmetric(
-                                horizontal: 8, vertical: 10),
-                            foregroundColor: AppColor.primary,
-                            side: BorderSide(
-                              color:
-                              AppColor.primary.withValues(alpha: 0.45),
+                child: Row(
+                  children: [
+                    Expanded(
+                      child: Builder(
+                        builder: (context) {
+                          final l10n = L10n.of(context)!;
+                          final order = widget.order;
+                          Partner? target;
+                          String label;
+                          if (_user.id == order.applicantId) {
+                            target = order.owner ?? widget.deal.owner;
+                            label = l10n.sellerInformationShort;
+                          } else if ((order.owner ?? widget.deal.owner) != null &&
+                              _user.id ==
+                                  (order.owner ?? widget.deal.owner)!.id) {
+                            target = order.applicant;
+                            label = l10n.buyerInformationShort;
+                          } else {
+                            target = widget.isPublisher
+                                ? order.applicant
+                                : (order.owner ?? widget.deal.owner);
+                            label = target != null &&
+                                target.id == order.applicantId
+                                ? l10n.buyerInformationShort
+                                : l10n.sellerInformationShort;
+                          }
+                          final List<Widget> buttons = [
+                          OutlinedButton(
+                            style: OutlinedButton.styleFrom(
+                              minimumSize: const Size.fromHeight(48),
+                              padding: const EdgeInsets.symmetric(
+                                  horizontal: 8, vertical: 10),
+                              foregroundColor: AppColor.primary,
+                              side: BorderSide(
+                                color:
+                                AppColor.primary.withValues(alpha: 0.45),
+                              ),
+                            ),
+                            onPressed: target == null
+                                ? null
+                                : () => _openPartnerProfile(
+                              target!,
+                              target.id == _user.id,
+                            ),
+                            child: Text(
+                              label,
+                              style: const TextStyle(
+                                  fontSize: 14,
+                                  fontWeight: FontWeight.w600),
+                              maxLines: 1,
+                              overflow: TextOverflow.ellipsis,
+                              textAlign: TextAlign.center,
                             ),
                           ),
-                          onPressed: target == null
-                              ? null
-                              : () => _openPartnerProfile(
-                            target!,
-                            target.id == _user.id,
-                          ),
-                          child: Text(
-                            label,
-                            style: const TextStyle(
-                                fontSize: 14,
-                                fontWeight: FontWeight.w600),
-                            maxLines: 1,
-                            overflow: TextOverflow.ellipsis,
-                            textAlign: TextAlign.center,
-                          ),
-                        );
-                      },
-                    ),
-                  ),
-                  const SizedBox(width: 8),
-                  if (widget.order.orderStatus ==
-                      MysteryOrderStatus.pending.id) ...[
-                    Expanded(
-                      child: CustomDealButton(
-                        text: L10n.of(context)!.proposeCancelDeal,
-                        onPressed: _onProposeCancelPendingPayment,
-                        color: const Color(0xff555555),
-                        isOutlined: false,
-                        fontSize: 14,
-                        height: 48,
-                      ),
-                    ),
-                    const SizedBox(width: 8),
-                  ],
-                  /*SmallIconTextButton(
-                    onTap: () => ShareUtil.shareService(context, deal: widget.deal),
-                    text: L10n.of(context)!.share,
-                    child: Icon(
-                      Icons.share,
-                      color: AppColor.primary,
-                      size: 20,
-                    ),
-                  ),
-                  const SizedBox(width: 10),
-                  if (widget.isFavorite != null) ...[
-                    SmallIconTextButton(
-                      onTap: () async {
-                        if (_user.isLoggedIn) {
-                          if (_isFavorite) {
-                            await MysteryFavoritesApi.removeFavorites(mysteryId: widget.deal.id);
-                          } else {
-                            await MysteryFavoritesApi.favorites(mysteryId: widget.deal.id);
-                          }
-                          setState(() {
-                            _isFavorite = !_isFavorite;
-                          });
-                        } else {
-                          Navigator.of(context).push(
-                            MaterialPageRoute(builder: (context) => const AuthenticationScreen()),
+                            ...?widget.actions
+                          ];
+
+                          return Row(
+                            children: buttons
+                                .map(
+                                  (button) => Expanded(
+                                child: SizedBox(
+                                  height: 48,
+                                  child: button,
+                                ),
+                              ),
+                            )
+                                .toList()
+                                .separatedBy(
+                                  () => const SizedBox(width: 8),
+                            ),
                           );
-                        }
-                      },
-                      text: _isFavorite
-                          ? L10n.of(context)!.favorited
-                          : L10n.of(context)!.favorite,
-                      child: Icon(
-                        _isFavorite ? Icons.bookmark : Icons.bookmark_add_outlined,
-                        color: AppColor.primary,
-                        size: 20,
+                        },
                       ),
                     ),
-                    const SizedBox(width: 10),
-                  ],*/
-
-                  // --- 右侧：可扩展的操作按钮组（平均分配剩余空间）---
-                  Expanded(
-                    child: LayoutBuilder(
-                      builder: (context, constraints) {
-
-                        final actionWidgets = widget.actions ?? [];
-                        final buttonCount = actionWidgets.length;
-
-                        if (buttonCount == 0) return const SizedBox();
-
-
-
-                        const spacing = 8.0;
-                        final totalSpacing = spacing * (buttonCount - 1);
-                        final availableWidth = constraints.maxWidth - totalSpacing;
-                        final buttonWidth = availableWidth / buttonCount;
-
-                        return Row(
-                          children: List.generate(buttonCount, (index) {
-                            final button = actionWidgets[index];
-                            return SizedBox(
-                              width: buttonWidth,
-                              child: button,
-                            );
-                          }).separatedBy(() => const SizedBox(width: spacing)),
-                        );
-                      },
-                    ),
-                  ),
-                ],
+                  ],
+                ),
               ),
-            )),
+            ),
           ),
         ],
       ),

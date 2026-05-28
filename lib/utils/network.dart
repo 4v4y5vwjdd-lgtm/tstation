@@ -1,21 +1,20 @@
 import 'dart:async';
 
-import 'package:flutter/material.dart';
-
 import 'package:connectivity_plus/connectivity_plus.dart';
+import 'package:flutter/material.dart';
 import 'package:get_it/get_it.dart';
 import 'package:loader_overlay/loader_overlay.dart';
-import 'package:logger/logger.dart';
 
 import '../../config/definition.dart';
 import '../enums/network_status.dart';
 import '../l10n/l10n.dart';
 import '../main.dart';
+import '../models/idle/product_model.dart';
 import '../models/mystery_deal.dart';
 import '../models/order.dart';
 import '../models/partner.dart';
 import '../models/user.dart';
-import '../screens/authentication/authentication_screen.dart';
+import '../screens/idle_market/idle_market_product_detail_screen.dart';
 import '../screens/order/apis/mystery_api.dart';
 import '../screens/order/apis/mystery_favorites_api.dart';
 import '../screens/user_profile/deal_record/partner_details_screen.dart';
@@ -23,13 +22,13 @@ import '../services/api.dart';
 import '../styles/color.dart';
 import '../widgets/screen/view_mystery_screen.dart';
 import '../widgets/screen/view_order_screen.dart';
-
 import 'action_guard_mixin.dart';
 import 'deal.dart';
 import 'deep_link/mp_link_handler.dart';
 import 'dialog.dart';
 import 'misc.dart';
 import 'payment_manager.dart';
+import 'product_repository.dart';
 import 'toast.dart';
 
 GetIt _getIt = GetIt.instance;
@@ -197,7 +196,22 @@ void handleDeepLink(Uri deepLink) async {
         });
       }
     }
-
+    if(path.startsWith('/app/product/')){
+      try{
+        final productId = path.split('/').last;
+        ProductModel? product = await ProductRepository.fetchDetailByProductId(productId);
+        if (product == null) return;
+        if (!navigatorKey.currentContext!.mounted) return;
+        Navigator.of(navigatorKey.currentContext!).push(
+          MaterialPageRoute(
+            builder: (context) => IdleMarketProductDetailScreen(productId: product.id,
+            ),
+          ),
+        );
+      }catch(e){
+        AppToast.warn(e.toString());
+      }
+    }
     if (path.startsWith('/app/mystery/')){
       final mysteryId = path.split('/').last;
 
@@ -226,9 +240,12 @@ void handleDeepLink(Uri deepLink) async {
 
     }
 
-    if (path.startsWith('/app/user/')) {
+
+
+    if (path.startsWith('/app')) {
       final userId = path.split('/').last;
-      Partner? partner = await Partner.fetchPartnerById(int.parse(userId));
+      if(!userId.startsWith('JBJ'))return;
+      Partner? partner = await Partner.fetchPartnerByJbjNo(userId);
       if (partner == null) return;
       if (!navigatorKey.currentContext!.mounted) return;
       navigatorKey.currentState!.push(

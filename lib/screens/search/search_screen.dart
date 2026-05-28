@@ -2,33 +2,38 @@ import 'dart:io';
 
 import 'package:flutter/material.dart';
 import 'package:geolocator/geolocator.dart';
+import 'package:get_it/get_it.dart';
 
 import '../../config/definition.dart';
 import '../../enums/order_status.dart';
 import '../../enums/sorting_order.dart';
 import '../../l10n/l10n.dart';
 import '../../models/address.dart';
+import '../../models/zone_category.dart';
 import '../../models/optional.dart';
 import '../../models/search_query.dart';
 import '../../models/tag.dart';
+import '../../services/local_storage.dart';
 import '../../screens/search/widgets/titled_range_slider.dart';
 import '../../styles/color.dart';
 import '../../styles/scroll_behavior.dart';
 import '../../utils/dialog.dart';
+import '../../utils/market_search_history.dart';
 import '../../utils/misc.dart';
 import '../../utils/toast.dart';
 import '../../widgets/keyword_box.dart';
+import '../../widgets/zone_category_picker_sheet.dart';
 import '../../widgets/place_search_box.dart';
 import '../../widgets/tag/component/tag_form_field.dart';
 import '../../widgets/toggle_formfield.dart';
+import '../order/apis/mystery_api.dart';
 import '../order/widgets/titled_form_field.dart';
 
+import 'enums/distance_filter_option.dart';
+import 'enums/search_type.dart';
 import 'enums/sorting_option.dart';
 import 'search_result_screen.dart';
 import 'widgets/sorting_button_group.dart';
-
-/// 接任務、買服務、玩盲盒
-enum SearchType { deal, service, mystery }
 
 class SearchScreen extends StatefulWidget {
   // Initial values
@@ -38,6 +43,19 @@ class SearchScreen extends StatefulWidget {
   final dynamic keyword;
   final Map<SortingOption, SortingOrder>? sortingOptions;
   final SearchType? type;
+
+  /// 打开搜索页时预选的专区（`categories.id`），与 [SearchQuery.dealCategoryId] 一致。
+  final int? initialDealCategoryId;
+
+  /// 再次进入筛选时恢复：价格区间（与 [SearchQuery.priceRange] 一致）。
+  final RangeValues? initialPriceRange;
+
+  /// 再次进入筛选时恢复：发单人性别 `title_id`（1 男 2 女）。
+  final int? initialPublisherTitleId;
+
+  /// 再次进入筛选时恢复：发单人年龄区间（与 [SearchQuery.publisherAgeRange] 一致）。
+  final RangeValues? initialPublisherAgeRange;
+
   const SearchScreen(
       {super.key,
         this.tags,
@@ -45,7 +63,11 @@ class SearchScreen extends StatefulWidget {
         this.radius,
         this.keyword,
         this.sortingOptions,
-        this.type});
+        this.type,
+        this.initialDealCategoryId,
+        this.initialPriceRange,
+        this.initialPublisherTitleId,
+        this.initialPublisherAgeRange});
 
   @override
   State<SearchScreen> createState() => _SearchScreenState();
@@ -65,20 +87,23 @@ class _SearchScreenState extends State<SearchScreen> {
   static const double _afterSliderGap = 16;
 
   final TextEditingController _keywordContoller = TextEditingController();
+  final FocusNode _keywordFocusNode = FocusNode();
 
-  SearchType _selectedType = SearchType.deal; // 默认 接任务
-  Map<SortingOption, SortingOrder> get _filteredSortingOptions {
-    final baseOptions = widget.sortingOptions ?? _query.sortingOptions!;
-
-    // 只有“接任务”才显示距离排序
-    if (_selectedType == SearchType.deal) {
-      return baseOptions;
-    }
-
-    // 服务和盲盒模式：排除距离，只保留“价格”和“最新”
+  SearchType _selectedType = SearchType.deal; // 默认接任务；首页进入为 SearchType.all
+  Map<SortingOption, SortingOrder> get _priceTimeSortingOptions {
     return Map.fromEntries(
-        baseOptions.entries.where((e) => e.key != SortingOption.distance));
+      _query.sortingOptions!.entries
+          .where((e) => e.key != SortingOption.distance),
+    );
   }
+
+  bool get _showsDealCategoryFilter =>
+      _selectedType == SearchType.deal ||
+          _selectedType == SearchType.service ||
+          _selectedType == SearchType.all;
+
+  bool get _showsSpeedFilter =>
+      _selectedType == SearchType.deal || _selectedType == SearchType.all;
 
   final List<Tag> _tags = [];
   bool covered = false;
@@ -87,6 +112,15 @@ class _SearchScreenState extends State<SearchScreen> {
   late SearchQuery _query;
   int? _publisherTitleId;
   RangeValues _publisherAgeRange = const RangeValues(0, 100);
+  List<ZoneCategory> _zoneCategories = [];
+  int? _dealCategoryFilter;
+  bool _speedOnly = false;
+  DistanceFilterOption _distanceFilter = DistanceFilterOption.none;
+
+  bool get _showsDistanceFilter =>
+      _selectedType == SearchType.deal ||
+          _selectedType == SearchType.all ||
+          _selectedType == SearchType.speed;
 
   bool get _isDefaultPublisherAgeRange =>
       _publisherAgeRange.start.round() == 0 &&
@@ -99,6 +133,52 @@ class _SearchScreenState extends State<SearchScreen> {
     }
   }
 
+  void _onSortChanged(SortingOption option, SortingOrder ordering) {
+    setState(() {
+      _updateSortingOption(option, ordering);
+      if (ordering != SortingOrder.none) {
+        _distanceFilter = DistanceFilterOption.none;
+      }
+    });
+  }
+
+  Future<void> _onDistanceFilterTap(DistanceFilterOption option) async {
+    if (!(await _ensureLocationPermission())) return;
+    setState(() {
+      if (_distanceFilter == option) {
+        _distanceFilter = DistanceFilterOption.none;
+      } else {
+        _distanceFilter = option;
+        for (final key in _query.sortingOptions!.keys) {
+          _query.sortingOptions![key] = SortingOrder.none;
+        }
+      }
+    });
+  }
+
+  Future<bool> _ensureLocationPermission() async {
+    if (Platform.isIOS) {
+      if (!(await Geolocator.isLocationServiceEnabled())) {
+        if (!mounted) return false;
+        locationServiceDisabledDialog(context);
+        return false;
+      }
+    }
+    switch (await Geolocator.requestPermission()) {
+      case LocationPermission.denied:
+      case LocationPermission.deniedForever:
+        if (mounted) AppToast.alert(L10n.of(context)!.locationDenied);
+        return false;
+      default:
+        if (!(await Geolocator.isLocationServiceEnabled())) {
+          if (!mounted) return false;
+          locationServiceDisabledDialog(context);
+          return false;
+        }
+    }
+    return true;
+  }
+
   @override
   void initState() {
     if (widget.type != null) _selectedType = widget.type!;
@@ -109,17 +189,47 @@ class _SearchScreenState extends State<SearchScreen> {
         });
       });
     });
-    _query = SearchQuery(
-      radius: 0,
-      sortingOptions: Map.fromIterable(SortingOption.values,
-          value: (e) => SortingOrder.none),
+    Map<String, dynamic>? addressJson;
+    final addr = widget.address;
+    if (addr is PresetAddress) {
+      addressJson = addr.toJson()..removeWhere((k, v) => v == null);
+    }
+    _publisherTitleId = widget.initialPublisherTitleId;
+    _publisherAgeRange = widget.initialPublisherAgeRange ??
+        const RangeValues(0, 100);
+    final sorting = widget.sortingOptions != null
+        ? Map<SortingOption, SortingOrder>.from(widget.sortingOptions!)
+        : Map<SortingOption, SortingOrder>.fromIterable(
+      SortingOption.values,
+      value: (_) => SortingOrder.none,
     );
+    _distanceFilter = DistanceFilterOption.none;
+    if ((sorting[SortingOption.distance] ?? SortingOrder.none) !=
+        SortingOrder.none) {
+      _distanceFilter = DistanceFilterOption.nearest;
+      sorting[SortingOption.distance] = SortingOrder.none;
+    }
+    _query = SearchQuery(
+      radius: widget.radius ?? 0,
+      sortingOptions: sorting,
+      distanceFilter: _distanceFilter,
+      priceRange: widget.initialPriceRange,
+      publisherTitleId: widget.initialPublisherTitleId,
+      publisherAgeRange: widget.initialPublisherAgeRange,
+      address: addressJson,
+    );
+    _dealCategoryFilter = widget.initialDealCategoryId;
+    MysteryApi.listCategories().then((list) {
+      if (!mounted) return;
+      setState(() => _zoneCategories = list);
+    });
     super.initState();
   }
 
   @override
   void dispose() {
     _keywordContoller.dispose();
+    _keywordFocusNode.dispose();
     super.dispose();
   }
 
@@ -164,60 +274,36 @@ class _SearchScreenState extends State<SearchScreen> {
                       SizedBox(height: _blockGap),
                       _buildSectionTitle(L10n.of(context)!.sorting),
                       SizedBox(height: _labelGap),
-                      SortingToggleButton(
-                        values: _filteredSortingOptions,
-                        onChanged: (option, ordering) async {
-                          if (option == SortingOption.distance) {
-                            if (Platform.isIOS) {
-                              if (!(await Geolocator
-                                  .isLocationServiceEnabled())) {
-                                if (!context.mounted) return;
-                                locationServiceDisabledDialog(context);
-                              }
-                              if (!context.mounted) return;
-                              switch (await Geolocator.requestPermission()) {
-                                case LocationPermission.denied:
-                                  AppToast.alert(
-                                      L10n.of(context)!.locationDenied);
-                                  return;
-                                case LocationPermission.deniedForever:
-                                  AppToast.alert(
-                                      L10n.of(context)!.locationDenied);
-                                  return;
-                                default:
-                                  setState(() {
-                                    _updateSortingOption(option, ordering);
-                                  });
-                              }
-                            } else {
-                              switch (await Geolocator.requestPermission()) {
-                                case LocationPermission.denied:
-                                  AppToast.alert(
-                                      L10n.of(context)!.locationDenied);
-                                  return;
-                                case LocationPermission.deniedForever:
-                                  AppToast.alert(
-                                      L10n.of(context)!.locationDenied);
-                                  return;
-                                default:
-                                  if (!(await Geolocator
-                                      .isLocationServiceEnabled())) {
-                                    if (!context.mounted) return;
-                                    locationServiceDisabledDialog(context);
-                                  } else {
-                                    setState(() {
-                                      _updateSortingOption(option, ordering);
-                                    });
-                                  }
-                              }
-                            }
-                          } else {
-                            setState(() {
-                              _updateSortingOption(option, ordering);
-                            });
-                          }
-                        },
+                      Align(
+                        alignment: Alignment.centerLeft,
+                        child: SortingToggleButton(
+                          values: _priceTimeSortingOptions,
+                          onChanged: _onSortChanged,
+                        ),
                       ),
+                      if (_showsDistanceFilter) ...[
+                        SizedBox(height: _blockGap),
+                        _buildSectionTitle(L10n.of(context)!.distance),
+                        SizedBox(height: _labelGap),
+                        Wrap(
+                          spacing: 8,
+                          runSpacing: 8,
+                          alignment: WrapAlignment.start,
+                          children: [
+                            for (final option in const [
+                              DistanceFilterOption.nearest,
+                              DistanceFilterOption.m500,
+                              DistanceFilterOption.m800,
+                              DistanceFilterOption.km1,
+                            ])
+                              _publisherGenderButton(
+                                label: option.label(context),
+                                selected: _distanceFilter == option,
+                                onTap: () => _onDistanceFilterTap(option),
+                              ),
+                          ],
+                        ),
+                      ],
                       SizedBox(height: _blockGap),
                       TitledTextFormField.nopad(
                         spacing: _labelGap,
@@ -233,14 +319,26 @@ class _SearchScreenState extends State<SearchScreen> {
                             initialValue: widget.keyword,
                             minListHeight: 40.0,
                             maxListHeight: 160,
-                            focusNode: FocusNode(),
+                            focusNode: _keywordFocusNode,
                             textEditingController: _keywordContoller,
+                            enableRecentSearch: true,
                             onSelected: (tag) =>
                             _keywordContoller.text = tag.text,
                           ),
                         ),
                       ),
                       SizedBox(height: _blockGap),
+                      if (_showsSpeedFilter) ...[
+                        _buildSpeedFilterSection(context),
+                        SizedBox(height: _blockGap),
+                      ],
+                      if (_showsDealCategoryFilter) ...[
+                        _buildSectionTitle(
+                            L10n.of(context)!.searchDealCategoryFilter),
+                        SizedBox(height: _labelGap),
+                        _buildDealCategoryFilterField(),
+                        SizedBox(height: _blockGap),
+                      ],
                       if (!(_selectedType == SearchType.mystery)) ...[
                         TitledTextFormField.nopad(
                           spacing: _labelGap,
@@ -256,7 +354,11 @@ class _SearchScreenState extends State<SearchScreen> {
                                 10,
                             boxHeight: 30,
                             onChanged: (value) {
-                              _tags.addAll(value);
+                              setState(() {
+                                _tags
+                                  ..clear()
+                                  ..addAll(value);
+                              });
                             },
                             onDeleted: (value) {
                               setState(() {
@@ -269,6 +371,7 @@ class _SearchScreenState extends State<SearchScreen> {
                       ],
                       TitledRangeSlider(
                         const RangeValues(0.0, 1000.0),
+                        selectedValues: widget.initialPriceRange,
                         title: _selectedType == SearchType.deal
                             ? L10n.of(context)!.orderAmount
                             : L10n.of(context)!.price,
@@ -305,6 +408,7 @@ class _SearchScreenState extends State<SearchScreen> {
                       SizedBox(height: _blockGap),
                       TitledRangeSlider(
                         const RangeValues(0, 100),
+                        selectedValues: widget.initialPublisherAgeRange,
                         title: L10n.of(context)!.ageTitle,
                         upperCap: 100,
                         division: 100,
@@ -313,7 +417,8 @@ class _SearchScreenState extends State<SearchScreen> {
                           setState(() => _publisherAgeRange = range);
                         },
                       ),
-                      if (_selectedType == SearchType.deal) ...[
+                      if (_selectedType == SearchType.deal ||
+                          _selectedType == SearchType.all) ...[
                         SizedBox(height: _afterSliderGap),
                         TitledTextFormField.nopad(
                           spacing: _labelGap,
@@ -395,12 +500,19 @@ class _SearchScreenState extends State<SearchScreen> {
                   shape: RoundedRectangleBorder(
                       borderRadius: BorderRadius.circular(5)),
                   onPressed: () async {
-                    if (_query.sortingOptions![SortingOption.distance] !=
-                        SortingOrder.none &&
+                    if (_distanceFilter.requiresLocation &&
                         !(await Geolocator.isLocationServiceEnabled())) {
                       if (!context.mounted) return;
                       locationServiceDisabledDialog(context);
                       return;
+                    }
+                    if (!context.mounted) return;
+                    final keyword = _keywordContoller.text.trim();
+                    if (keyword.isNotEmpty) {
+                      await MarketSearchHistory.addRecent(
+                        GetIt.instance.get<LocalStorage>(),
+                        keyword,
+                      );
                     }
                     if (!context.mounted) return;
                     Navigator.of(context).push(
@@ -416,6 +528,15 @@ class _SearchScreenState extends State<SearchScreen> {
                                   ? null
                                   : _publisherAgeRange,
                             ),
+                            dealCategoryId: Optional(
+                              _showsDealCategoryFilter
+                                  ? _dealCategoryFilter
+                                  : null,
+                            ),
+                            speedOnly: Optional(
+                              _showsSpeedFilter && _speedOnly,
+                            ),
+                            distanceFilter: Optional(_distanceFilter),
                           );
 
                           return SearchResultScreen(
@@ -453,13 +574,16 @@ class _SearchScreenState extends State<SearchScreen> {
   }
 
   Widget _buildTypeSelector() {
+    final l10n = L10n.of(context)!;
     return Row(
       children: [
-        _typeButton(SearchType.deal, L10n.of(context)!.marketTabAcceptTime),
+        _typeButton(SearchType.all, l10n.all),
         const SizedBox(width: 8),
-        _typeButton(SearchType.service, L10n.of(context)!.marketTabBuyTime),
+        _typeButton(SearchType.deal, l10n.searchTypeAcceptTime),
         const SizedBox(width: 8),
-        _typeButton(SearchType.mystery, L10n.of(context)!.playMystery),
+        _typeButton(SearchType.service, l10n.searchTypeBuyTime),
+        const SizedBox(width: 8),
+        _typeButton(SearchType.mystery, l10n.playMystery),
       ],
     );
   }
@@ -473,14 +597,23 @@ class _SearchScreenState extends State<SearchScreen> {
           setState(() {
             _selectedType = type;
 
-            // 如果切换到了不支持“距离”的类型（服务或盲盒）
-            if (_selectedType != SearchType.deal) {
-              // 检查当前是否选中了距离排序
-              if (_query.sortingOptions?[SortingOption.distance] !=
-                  SortingOrder.none) {
-                _query.sortingOptions
-                    ?.updateAll((key, value) => SortingOrder.none);
-              }
+            if (type == SearchType.mystery) {
+              _dealCategoryFilter = null;
+            }
+
+            if (!_showsDistanceFilter) {
+              _distanceFilter = DistanceFilterOption.none;
+            }
+            if (_selectedType != SearchType.deal &&
+                _selectedType != SearchType.all &&
+                _selectedType != SearchType.speed) {
+              _query.sortingOptions
+                  ?.updateAll((key, value) => SortingOrder.none);
+            }
+            if (_selectedType == SearchType.service ||
+                _selectedType == SearchType.mystery ||
+                !_showsSpeedFilter) {
+              _speedOnly = false;
             }
           });
         },
@@ -532,6 +665,83 @@ class _SearchScreenState extends State<SearchScreen> {
         padding: WidgetStateProperty.all(EdgeInsets.zero),
       ),
       child: Text(label, style: const TextStyle(fontSize: 14)),
+    );
+  }
+
+  String _dealCategoryFilterButtonLabel(L10n l10n) {
+    if (_dealCategoryFilter == null) return l10n.haveNo;
+    for (final c in _zoneCategories) {
+      if (c.id == _dealCategoryFilter) return c.name;
+    }
+    return l10n.haveNo;
+  }
+
+  Future<void> _openDealCategoryPicker() async {
+    if (_zoneCategories.isEmpty) return;
+    final result = await showZoneCategoryPickerSheet(
+      context: context,
+      categories: _zoneCategories,
+      selectedCategoryId: _dealCategoryFilter,
+    );
+    if (!mounted || result == null) return;
+    if (result.categoryId == _dealCategoryFilter) return;
+    setState(() => _dealCategoryFilter = result.categoryId);
+  }
+
+  Widget _buildSpeedFilterSection(BuildContext context) {
+    final l10n = L10n.of(context)!;
+    return Row(
+      crossAxisAlignment: CrossAxisAlignment.center,
+      children: [
+        Expanded(
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              Text(
+                l10n.instantCash,
+                style: _sectionTitleStyle,
+              ),
+              Text(
+                l10n.homeFeatureInstantCashSubtitle,
+                style: TextStyle(
+                  fontSize: 12,
+                  height: 1.3,
+                  color: AppColor.paragraph,
+                ),
+              ),
+            ],
+          ),
+        ),
+        Switch(
+          value: _speedOnly,
+          activeColor: AppColor.primary,
+          onChanged: (value) {
+            setState(() => _speedOnly = value);
+          },
+        ),
+      ],
+    );
+  }
+
+  Widget _buildDealCategoryFilterField() {
+    final l10n = L10n.of(context)!;
+    if (_zoneCategories.isEmpty) {
+      return const Padding(
+        padding: EdgeInsets.symmetric(vertical: 8),
+        child: Center(
+          child: SizedBox(
+            width: 22,
+            height: 22,
+            child: CircularProgressIndicator(strokeWidth: 2),
+          ),
+        ),
+      );
+    }
+    return ZoneCategoryPickerButton(
+      label: _dealCategoryFilterButtonLabel(l10n),
+      hasZoneSelected: _dealCategoryFilter != null,
+      onTap: _openDealCategoryPicker,
     );
   }
 

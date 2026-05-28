@@ -9,9 +9,6 @@ class L10nEn extends L10n {
   L10nEn([String locale = 'en']) : super(locale);
 
   @override
-  String get homePage => 'Home';
-
-  @override
   String get price => 'Price';
 
   @override
@@ -63,7 +60,25 @@ class L10nEn extends L10n {
   String get category => 'Category';
 
   @override
+  String get categoryAndTags => 'Category/Tags';
+
+  @override
   String get specifyRange => 'Specify range';
+
+  @override
+  String get filterRange => 'Task range';
+
+  @override
+  String get sortNearestToMe => 'Nearest to me';
+
+  @override
+  String get distance500m => '500 m';
+
+  @override
+  String get distance800m => '800 m';
+
+  @override
+  String get distance1km => '1 km';
 
   @override
   String get region => 'Region';
@@ -120,16 +135,7 @@ class L10nEn extends L10n {
   String get applying => 'Applying';
 
   @override
-  String get processing => 'Processing';
-
-  @override
-  String get waitingPayment => 'Payment';
-
-  @override
   String get orderTitleAlert => 'At least 5 characters';
-
-  @override
-  String get createDeal => 'Buy Others\' Time';
 
   @override
   String get required => 'Required';
@@ -148,12 +154,6 @@ class L10nEn extends L10n {
 
   @override
   String get accSettings => 'Account settings';
-
-  @override
-  String get failObtain => 'Failed to obtain';
-
-  @override
-  String get permission => 'Permissions';
 
   @override
   String get username15Char => 'Username cannot exceed 15 characters';
@@ -177,9 +177,6 @@ class L10nEn extends L10n {
   String get mr => 'Mr';
 
   @override
-  String get miss => 'Miss';
-
-  @override
   String get lastname => 'Last Name';
 
   @override
@@ -195,9 +192,6 @@ class L10nEn extends L10n {
   String get des => 'Description';
 
   @override
-  String get des800Char => 'Description should not exceed 800 characters';
-
-  @override
   String get userProfUpdated => 'User profile has been updated';
 
   @override
@@ -211,9 +205,6 @@ class L10nEn extends L10n {
 
   @override
   String get apply800Alert => 'This task must be within the scope before you can apply';
-
-  @override
-  String get enter800Area => 'Enter the area';
 
   @override
   String kmToEnterRange(String km) {
@@ -245,12 +236,6 @@ class L10nEn extends L10n {
   String get en => 'English';
 
   @override
-  String get zhCH => 'Simpified chinese';
-
-  @override
-  String get zhHk => 'Traditional Chinese';
-
-  @override
   String get applied => 'Applied';
 
   @override
@@ -278,9 +263,6 @@ class L10nEn extends L10n {
   String get done => 'Done';
 
   @override
-  String get callNow => 'Call Now';
-
-  @override
   String get dealDetail => 'Order details';
 
   @override
@@ -305,24 +287,15 @@ class L10nEn extends L10n {
   String get paymentTime => 'Payment Time';
 
   @override
-  String get doerFinishTip => 'If the seller completed the deal press <Done>';
-
-  @override
-  String get doerFinishOrderTip2 => 'If you\'ve completed the order press <Complete Order>';
-
-  @override
-  String get doerFinishTip2 => 'When the order is done, tap <Complete order>';
-
-  @override
-  String get doerFinishOrderTip => 'If the seller completed the Order press <Done>';
-
-  @override
   String finishTimeLimit(Object mins) {
     return 'The <Complete deal> button will only be available after $mins minutes. If you\'ve completed the deal within $mins minutes please contact the buyer to confirm.';
   }
 
   @override
   String get proposeCancelDeal => 'Propose Cancel deal';
+
+  @override
+  String get mysterySellerUnableToComplete => 'Unable to complete';
 
   @override
   String get cancelDealConfirm => 'Are you sure to cancel the deal?';
@@ -358,25 +331,10 @@ class L10nEn extends L10n {
   String get ratingsRecord => 'Ratings Record';
 
   @override
-  String times(num count) {
-    String _temp0 = intl.Intl.pluralLogic(
-      count,
-      locale: localeName,
-      other: '$count times',
-      two: 'twice',
-      one: 'once',
-    );
-    return '$_temp0';
-  }
-
-  @override
   String get proposedReasons => 'Proposed Reasons';
 
   @override
   String get detailComment => 'Detail Comment';
-
-  @override
-  String get detailResponse => 'Detail Response';
 
   @override
   String get reject => 'Reject';
@@ -386,9 +344,6 @@ class L10nEn extends L10n {
 
   @override
   String get notComplete => 'Not Complete';
-
-  @override
-  String get complainTwiceTip => 'You have already filed 2 complaints about the seller not completing, please contact customer support to handle this time.';
 
   @override
   String get rate => 'Rate ';
@@ -454,22 +409,7 @@ class L10nEn extends L10n {
   String get notCompleteReason => 'Not Complete Reason';
 
   @override
-  String get acceptTime => 'Accept Time';
-
-  @override
   String get notCompleteSubmitTip => 'Please communicate with the seller before submitting';
-
-  @override
-  String get receiveNumber => 'Payment Receive Number';
-
-  @override
-  String get receiveMethod => 'Payment Receive Method';
-
-  @override
-  String get receiveTime => 'Payment Received Time';
-
-  @override
-  String get proposedBy => 'Proposed By';
 
   @override
   String get closedDeal => 'Closed deal';
@@ -487,16 +427,10 @@ class L10nEn extends L10n {
   String get completedDeal => 'Order completed';
 
   @override
-  String get receivedRatings => 'Received Ratings';
-
-  @override
   String get failedDeal => 'Failed deal';
 
   @override
   String get refundTime => 'Refund Time';
-
-  @override
-  String get notCompleteLimitTip => 'Not complete complaints can only be propose twice';
 
   @override
   String get sureNotComplete => 'Are you sure to propose not complete?';
@@ -542,9 +476,6 @@ class L10nEn extends L10n {
 
   @override
   String get agreeTerms1 => 'I agree to the ';
-
-  @override
-  String get agreeTerms2 => 'Terms and Conditions';
 
   @override
   String get encounteredProblem => 'Encontered Problem?';
@@ -613,12 +544,6 @@ class L10nEn extends L10n {
   String get memberUpgradePageTitle => 'Upgrade membership';
 
   @override
-  String get showAge => 'Display Age';
-
-  @override
-  String get showTitle => 'Display Title';
-
-  @override
   String get report => 'Report';
 
   @override
@@ -641,6 +566,31 @@ class L10nEn extends L10n {
 
   @override
   String get searchResult => 'Search Result';
+
+  @override
+  String get searchUser => 'Users';
+
+  @override
+  String get searchFilterReset => 'Reset';
+
+  @override
+  String get searchFilterCollapse => 'Collapse';
+
+  @override
+  String get searchFilterAny => 'Any';
+
+  @override
+  String searchResultEmptyForKeyword(String keyword) {
+    return 'No results for \"$keyword\". Try a different keyword.';
+  }
+
+  @override
+  String searchUserEmptyForKeyword(String keyword) {
+    return 'No users found for \"$keyword\". Try a different keyword.';
+  }
+
+  @override
+  String get searchUserComingSoon => 'User search is coming soon';
 
   @override
   String get filter => 'Filter';
@@ -669,19 +619,10 @@ class L10nEn extends L10n {
   String get total => 'Total';
 
   @override
-  String get acceptApplication => 'Accept Application';
-
-  @override
   String get chosenDoer => 'Chosen seller';
 
   @override
-  String get finishForYou => 'Will finish the task for you!';
-
-  @override
   String get selectPaymentMethod => 'Select the payment method';
-
-  @override
-  String get userTitle2 => 'User\'s title';
 
   @override
   String get selectPaymentMethodException => 'Please select the payment method';
@@ -690,24 +631,7 @@ class L10nEn extends L10n {
   String get ms => 'Ms.';
 
   @override
-  String get recent => 'Recent';
-
-  @override
-  String maxPhoto(num count) {
-    String _temp0 = intl.Intl.pluralLogic(
-      count,
-      locale: localeName,
-      other: 'You can only select $count photos',
-      one: 'You can only select 1 photo',
-    );
-    return '$_temp0';
-  }
-
-  @override
   String get cancel => 'Cancel';
-
-  @override
-  String get changeAlbum => 'Change Album';
 
   @override
   String get noConnection => 'No Internet Connection';
@@ -774,6 +698,9 @@ class L10nEn extends L10n {
   String get noResult => 'No Matching Result';
 
   @override
+  String get searchResultEmptyTryOtherTypes => 'Nothing in this category. Try another type below.';
+
+  @override
   String get pressAgainToQuit => 'Press again to quit';
 
   @override
@@ -790,20 +717,6 @@ class L10nEn extends L10n {
 
   @override
   String get selectLocation => 'Select Location';
-
-  @override
-  String get selectCategory => 'Select Category';
-
-  @override
-  String maxCategory(num count) {
-    String _temp0 = intl.Intl.pluralLogic(
-      count,
-      locale: localeName,
-      other: 'You can select $count categories at maximum',
-      one: 'You can select 1 category at maximum',
-    );
-    return '$_temp0';
-  }
 
   @override
   String get extraFeeAmount => 'Extra Fee Amount';
@@ -830,19 +743,10 @@ class L10nEn extends L10n {
   String get canAddPhoto => 'You can add photo';
 
   @override
-  String get selectReceiveMethod => 'Please select the payment receive method';
-
-  @override
-  String get cannotComplainNotComplete => 'You have already complaint about the seller not completing twice.\nPlease contact our customer support to handle it this time.';
-
-  @override
   String get contactCs => 'Contact';
 
   @override
   String get reminded => 'Reminded';
-
-  @override
-  String get remindedDealer => 'We\'ve reminded the buyer that you\'ve completed the deal.';
 
   @override
   String get connectToInternet => 'Connect to the Internet before proceeding...';
@@ -857,9 +761,6 @@ class L10nEn extends L10n {
   String get slowNetwork => 'Slow Network';
 
   @override
-  String get failedToRetrieve => 'Failed to retrieve record';
-
-  @override
   String get dealer => 'Buyer';
 
   @override
@@ -870,9 +771,6 @@ class L10nEn extends L10n {
 
   @override
   String get waitFor => 'Wait for ';
-
-  @override
-  String get noDetailResponse => 'No Detail Response';
 
   @override
   String get orderRatings => 'Order Ratings';
@@ -891,9 +789,6 @@ class L10nEn extends L10n {
 
   @override
   String get noRComment => 'No Comment';
-
-  @override
-  String get changeToApply => 'The deal status will be automatically changed to <To Be Applied>';
 
   @override
   String get proposeTime => 'Propose Time';
@@ -946,21 +841,7 @@ class L10nEn extends L10n {
   String get remindConfirm => 'Remind buyer';
 
   @override
-  String waitForRespond(Object by) {
-    return 'Waiting for $by\'s reply...';
-  }
-
-  @override
   String get cantComplete => 'To be completed';
-
-  @override
-  String get waitForDealerConfirm => 'Waiting for buyer to confirm...';
-
-  @override
-  String get dealerNotConfirmTip => 'If the buyer does not confirm within 3 days, the system will automatically confirm that the order has been completed.';
-
-  @override
-  String get waitingReply => 'Waiting for reply...';
 
   @override
   String get findSomeGoodStuff => 'What to pick up today...';
@@ -994,9 +875,6 @@ class L10nEn extends L10n {
 
   @override
   String get searchDeal => 'Search deal';
-
-  @override
-  String get cancelledDeal => 'Cancelled deal';
 
   @override
   String get locationDisabled => 'Location services are disabled.';
@@ -1053,11 +931,6 @@ class L10nEn extends L10n {
   String get published => 'Published';
 
   @override
-  String createTip(Object count) {
-    return 'You can draft or publish at most $count deals.';
-  }
-
-  @override
   String get chooseInterest => 'Choose Interest';
 
   @override
@@ -1070,9 +943,6 @@ class L10nEn extends L10n {
 
   @override
   String get interest => 'Interest';
-
-  @override
-  String get searchCategory => 'Search Category';
 
   @override
   String get keywordEmpty => 'Please enter a keyword';
@@ -1107,35 +977,10 @@ class L10nEn extends L10n {
   String get deal => 'Deal';
 
   @override
-  String get totalPay => 'Total Payment Amount';
-
-  @override
-  String get totalReceive => 'Total Receive Amount';
-
-  @override
-  String get totalRefund => 'Total Refund Amount';
-
-  @override
   String get reviewPublish => 'The user needs to leave you a review first, or wait 3 to 14 days before publishing it on their personal profile.';
 
   @override
-  String receiveReview(Object user) {
-    return 'You have received a review from $user';
-  }
-
-  @override
-  String readReviewTip(Object count, Object user) {
-    return 'To read the review, you have to leave your review for the $user, or wait for $count days until it is published.';
-  }
-
-  @override
   String get goToReview => 'Review Now';
-
-  @override
-  String get youReceive => 'You have received a review from ';
-
-  @override
-  String get reviewFrom => '';
 
   @override
   String get reportSubmitted => 'Report Submitted';
@@ -1147,9 +992,6 @@ class L10nEn extends L10n {
   String get cancelTime => 'Cancel Time';
 
   @override
-  String get yourLocation => 'Your Location';
-
-  @override
   String get failedTime => 'Failed Time';
 
   @override
@@ -1157,9 +999,6 @@ class L10nEn extends L10n {
 
   @override
   String get publishedDeal => 'Published';
-
-  @override
-  String get waitForRespond2 => 'Waiting for response...';
 
   @override
   String totalApplication(num count) {
@@ -1186,9 +1025,6 @@ class L10nEn extends L10n {
 
   @override
   String get createNewTag => 'Create New Tag';
-
-  @override
-  String get selectTags => 'Select Tags';
 
   @override
   String maxTags(num count) {
@@ -1295,11 +1131,6 @@ class L10nEn extends L10n {
   String get entire => 'Entire ';
 
   @override
-  String notCompleteTimeLimit(Object mins) {
-    return 'The <Not Completed> button will only be available after $mins minutes.';
-  }
-
-  @override
   String get overallRating => 'Overall Rating';
 
   @override
@@ -1361,9 +1192,6 @@ class L10nEn extends L10n {
 
   @override
   String get goToReply => 'Reply now';
-
-  @override
-  String get auth => 'Authentication';
 
   @override
   String get phoneAuth => 'Phone Number Authentication';
@@ -1434,7 +1262,7 @@ class L10nEn extends L10n {
   String get failedDeal2 => 'Failed';
 
   @override
-  String get confirmSubmit => 'Submit';
+  String get confirmSubmit => 'Confirm submission';
 
   @override
   String get requestCsTip => 'Request customer service to review the dispute on this deal. Please note that customer service will contact you during the process.';
@@ -1465,6 +1293,9 @@ class L10nEn extends L10n {
 
   @override
   String get currentSelection => 'Current Selection';
+
+  @override
+  String get useCurrentLocation => 'Use current location';
 
   @override
   String outOfCountry(Object country) {
@@ -1511,13 +1342,40 @@ class L10nEn extends L10n {
   String get popularTags => 'Popular Tags';
 
   @override
+  String get searchTabSpeed => 'Ace zone';
+
+  @override
+  String get instantCash => 'Instant cash-out';
+
+  @override
+  String get homeFeatureInstantCashSubtitle => 'Quick tasks, fast response';
+
+  @override
+  String get homeFeatureAceZoneTitle => 'Ace zone';
+
+  @override
+  String get homeFeatureAceZoneSubtitle => 'Premium service, priority exposure';
+
+  @override
+  String get instantCashDialogTitle => 'Instant cash-out orders';
+
+  @override
+  String get instantCashDialogDescription => 'No meetups or bookings required—work anytime, anywhere, get paid right away, and cash out with ease.';
+
+  @override
+  String get instantCashDialogInstruction => 'If you are posting this type of order, please turn on Instant cash-out.';
+
+  @override
+  String get instantCashDialogExamplesLabel => 'Order examples';
+
+  @override
+  String get instantCashDialogExamples => 'Casual phone chats\nUmbrella pickup in the rain\nNearby urgent small deliveries\nShort-term nearby item watch\nStreet-side quick helping hand\nNearby queue holding\nOn-the-way snack or drink runs\nOn-site quick errands help\nShort nearby rides\nRemote info lookup\nListening and emotional support\nOnline encouragement and company';
+
+  @override
   String get buyTime => 'I want to buy others\' time';
 
   @override
   String get sellMystery => 'I want to sell my own time';
-
-  @override
-  String get sellMystery2 => 'Publish Mystery Boxes';
 
   @override
   String get online => 'Online';
@@ -1559,9 +1417,6 @@ class L10nEn extends L10n {
   String get partnerTaPostedTasks => 'TA\'s active orders';
 
   @override
-  String get takeMystery => 'Take Mystery';
-
-  @override
   String get hourlyWage => 'Hourly Wage';
 
   @override
@@ -1578,12 +1433,6 @@ class L10nEn extends L10n {
 
   @override
   String get buyMystery => 'Buy Mystery';
-
-  @override
-  String get mysteryDraft => 'Mystery Draft';
-
-  @override
-  String get mysteryPublished => 'Mystery Published';
 
   @override
   String get mysteryArchived => 'Mystery Archived';
@@ -1756,16 +1605,10 @@ class L10nEn extends L10n {
   String get giveMystery => 'Sell-time mystery box (limit: one)';
 
   @override
-  String get establishService => 'Sell My Time';
-
-  @override
   String get establishMystery => 'Sell time blind box';
 
   @override
   String get mystery => 'Mystery';
-
-  @override
-  String get artistVerify => 'Celebrity/Artist Verify';
 
   @override
   String get findNewVersion => 'Find New Version';
@@ -1782,7 +1625,7 @@ class L10nEn extends L10n {
   String get updating => 'updating';
 
   @override
-  String get mysteryTitleTip => 'Self-introduction (10-50)';
+  String get mysteryTitleTip => 'Self-introduction (10-100)';
 
   @override
   String get serviceTitleTip => 'Please enter a title (5-30)';
@@ -1798,16 +1641,6 @@ class L10nEn extends L10n {
 
   @override
   String get defaultUnlimited => 'Unlimited by default';
-
-  @override
-  String maxPeopleUnit(String people) {
-    return 'Maximum number of people: $people';
-  }
-
-  @override
-  String minTimeUnit(String time) {
-    return 'Minimum time: $time';
-  }
 
   @override
   String get hour => 'hour';
@@ -1920,11 +1753,6 @@ class L10nEn extends L10n {
   String get amountTip => 'Please enter the amount';
 
   @override
-  String maxPeopleTip(Object people) {
-    return 'Exceeding the maximum number limit ($people people';
-  }
-
-  @override
   String minDurationTip(Object duration) {
     return 'At least $duration hours';
   }
@@ -2018,15 +1846,6 @@ class L10nEn extends L10n {
   String get saveSuccess => 'save Success';
 
   @override
-  String get notCompleteTip => 'If the order taker does not complete the task, the application is not completed.';
-
-  @override
-  String get cancelDealTip => 'If the task is wrong or there is a problem with cooperation, the task can be canceled.';
-
-  @override
-  String get cancelOrderTip => 'If the order is wrong or there is a cooperation problem, the order can be canceled';
-
-  @override
   String get canceledApply => 'You have canceled your application';
 
   @override
@@ -2048,9 +1867,6 @@ class L10nEn extends L10n {
   String get applyFailedTip => 'Application failed! Unknown error';
 
   @override
-  String get itemRemoved => 'This order has been closed';
-
-  @override
   String get loadFailed => 'Load Failed';
 
   @override
@@ -2060,10 +1876,16 @@ class L10nEn extends L10n {
   String get completedOrder => 'Order Finished';
 
   @override
-  String get notCompleteOrderTip => 'If the order taker does not complete the order, the application is not completed.';
+  String get reviewAccount => 'Review Account';
 
   @override
-  String get reviewAccount => 'Review Account';
+  String get accountBlockedTitle => 'Account blocked';
+
+  @override
+  String get accountBlockedMainLine => 'Your account has been blocked.';
+
+  @override
+  String get accountBlockedDetailPrefix => 'Details: ';
 
   @override
   String get accountBannedTip => 'Your account has been blocked, details below. If you have any questions, please contact customer service. ';
@@ -2111,13 +1933,22 @@ class L10nEn extends L10n {
   String get timeTran => 'Time Transaction';
 
   @override
-  String get newMessage => 'new Message';
-
-  @override
   String get playMystery => 'Play Mystery';
 
   @override
+  String get publishDealZoneLabel => 'Zone';
+
+  @override
+  String get searchDealCategoryFilter => 'Zone filter';
+
+  @override
   String get searchType => 'Search Type';
+
+  @override
+  String get searchTypeAcceptTime => 'Accept tasks';
+
+  @override
+  String get searchTypeBuyTime => 'Buy time';
 
   @override
   String get failedOrder => 'Failed Order';
@@ -2166,6 +1997,21 @@ class L10nEn extends L10n {
   String get mysteryPostTip => 'Each user may publish only one blind box—write a clear self-introduction. For multiple orders or selling your time, go to [I want to sell my time] to create a passive order.';
 
   @override
+  String get mysteryApplyPrivacyBanner => 'After you submit, your details stay private until the seller accepts the order and you confirm the start—only then can the seller see the blind box task.';
+
+  @override
+  String get submitMysteryTask => 'Submit blind box task';
+
+  @override
+  String get mysteryDetailPrivacyBanner => 'Mystery task details stay private until the seller accepts the order and you confirm the start—only then can the seller view the content.';
+
+  @override
+  String get mysterySelectPartnerPrivacyBanner => 'Blind box task details stay private until you accept the order and the buyer confirms the start—only then can you view the content.';
+
+  @override
+  String get mysteryPublisherPassiveCardPrivacyBanner => 'Blind box task details stay confidential until the buyer confirms the start—then you can view them.';
+
+  @override
   String get favoriteSuccess => 'Favorite Success';
 
   @override
@@ -2208,9 +2054,6 @@ class L10nEn extends L10n {
 
   @override
   String get withdrawFee => 'withdrawal fee';
-
-  @override
-  String get platformFee => 'platform technology fee 6%';
 
   @override
   String get finalAmount => 'final payment amount';
@@ -2343,9 +2186,6 @@ class L10nEn extends L10n {
   String get returnEdit => 'return Edit';
 
   @override
-  String get aboutJBJ => 'About JBJ';
-
-  @override
   String get asked => 'Asked';
 
   @override
@@ -2386,9 +2226,6 @@ class L10nEn extends L10n {
 
   @override
   String get settingBank => 'Receiving account';
-
-  @override
-  String get verifyUser => 'authenticate identity';
 
   @override
   String get cannotVerifyBank => 'Unable to verify bank information';
@@ -2450,12 +2287,6 @@ class L10nEn extends L10n {
   String get gender => 'gender';
 
   @override
-  String get userVerifyConfirmed => 'Authentication passed';
-
-  @override
-  String get writeYourID => 'Please fill in your identity information';
-
-  @override
   String get selfiePostTip => 'Please upload a recent personal photo';
 
   @override
@@ -2469,9 +2300,6 @@ class L10nEn extends L10n {
 
   @override
   String get bankVerifyConfirmed => 'Bank account verified';
-
-  @override
-  String get bankInfoTip => 'Please fill in your bank account information';
 
   @override
   String get verifyNCollection => 'Authentication & Collection';
@@ -2502,9 +2330,6 @@ class L10nEn extends L10n {
 
   @override
   String get verifyTip => 'To ensure the security of the transaction, please complete identity verification first.';
-
-  @override
-  String get disputeThisOrder => 'Dispute this order (jury)';
 
   @override
   String get juryDisputeConfirmTitle => 'Start jury ruling';
@@ -2684,9 +2509,6 @@ class L10nEn extends L10n {
   String get juryPartyCaseEmptyProgressBody => 'No jury progress to show yet.';
 
   @override
-  String get juryPartyOpenProgressButton => 'View jury result';
-
-  @override
   String get juryPartyCaseMetricJurorsCaption => 'Juror recruitment';
 
   @override
@@ -2797,9 +2619,6 @@ class L10nEn extends L10n {
   String get meetingTip => 'If you ask the buyer to set a meeting time for face-to-face delivery, the platform ensures the safety of both parties. At the agreed meeting time, the system will automatically display the other party\'s recent photos and verification code for both parties to verify their identities. ';
 
   @override
-  String get meetingCancelTip => 'There are only two cancellations for the appointment, which is the same number of times the appointment time can be changed.';
-
-  @override
   String get setMeetingTime => 'Set meeting time';
 
   @override
@@ -2881,12 +2700,6 @@ class L10nEn extends L10n {
   }
 
   @override
-  String get confirmOrderStatus => 'Order status confirmation';
-
-  @override
-  String get confirmOrderStatusTip => 'You have canceled your appointment to meet. Have you completed this order? ';
-
-  @override
   String get cantCompletedOrder => 'cant Completed Order';
 
   @override
@@ -2902,13 +2715,7 @@ class L10nEn extends L10n {
   String get errorRetry => 'Error, please try again';
 
   @override
-  String get partnerSelfieTip => 'Recent photos are displayed only once, and will no longer appear after leaving or confirming.';
-
-  @override
   String get modifyCancelMeeting => 'Modify/cancel the appointment';
-
-  @override
-  String get orderInfo2 => 'Order Info';
 
   @override
   String meetupAutoRestoreTip(Object timeStr) {
@@ -2944,16 +2751,6 @@ class L10nEn extends L10n {
 
   @override
   String get distributing => 'Distributing';
-
-  @override
-  String qualifiedMissionProgress(int completed, int requiredCount, String remaining) {
-    return '$completed/$requiredCount buy/sell time orders · $remaining left this cycle';
-  }
-
-  @override
-  String qualifiedMissionCountdown(String remaining) {
-    return 'Remaining time: $remaining';
-  }
 
   @override
   String qualifiedMissionPeriodBuySellLine(int buyCompleted, int buyRequired, int sellCompleted, int sellRequired) {
@@ -3041,9 +2838,6 @@ class L10nEn extends L10n {
   String get taxFee => 'tax';
 
   @override
-  String get withdrawAmount => 'Withdrawal Amount';
-
-  @override
   String get finalReceivedAmount => 'Estimated Amount';
 
   @override
@@ -3051,6 +2845,15 @@ class L10nEn extends L10n {
 
   @override
   String get transStatus => 'Transaction Status';
+
+  @override
+  String get withdrawNo => 'Withdraw No';
+
+  @override
+  String get paid => 'Paid';
+
+  @override
+  String get withdrawAmount => 'Withdrawal Amount';
 
   @override
   String get selfiePrivacyTipPart1 => 'Based on privacy protection, viewing the partner\'s selfie ';
@@ -3065,8 +2868,186 @@ class L10nEn extends L10n {
   String get toViewSelfie => 'To View Selfie';
 
   @override
-  String get withdrawNo => 'Withdraw No';
+  String get orderContent => 'Order content';
 
   @override
-  String get orderContent => 'Order content';
+  String get mysterySellerVoluntaryFailConfirm => 'The order will be marked as failed and the buyer will be refunded through the usual process. Continue?';
+
+  @override
+  String get acceptFailed => 'This transaction cannot be accepted for any application because it has not been reviewed';
+
+  @override
+  String get cannotWechat => 'Cant open Wechat';
+
+  @override
+  String get contact2 => 'Contact';
+
+  @override
+  String afterCompleted(Object time) {
+    return 'Orders will be automatically completed after $time';
+  }
+
+  @override
+  String get registeredOnWebOnly => 'This account is registered on the web only.';
+
+  @override
+  String get maxInputLimit => 'Maximum 1000 characters allowed.';
+
+  @override
+  String get accountNo => 'Account No';
+
+  @override
+  String get settlement => 'settlement';
+
+  @override
+  String get membershipFee => 'membership Fee';
+
+  @override
+  String get membershipExpiredMessage => 'Your membership has expired. Please renew to continue using the service.';
+
+  @override
+  String get toRenewal => 'Renewal';
+
+  @override
+  String get friendlyReminder => 'Friendly Reminder';
+
+  @override
+  String get idleMarketTabSearch => 'Search items';
+
+  @override
+  String get idleMarketRecentSearch => 'Recent searches';
+
+  @override
+  String get idleMarketClearRecent => 'Clear';
+
+  @override
+  String get idleMarketDetailComingSoon => 'Item details coming soon';
+
+  @override
+  String get idleMarketSearchEmpty => 'No matching idle items found';
+
+  @override
+  String get idleMarketSortItemPrice => 'Item price';
+
+  @override
+  String get idleMarketSortPublishTime => 'Publish time';
+
+  @override
+  String get idleMarketItemDetail => 'Item details';
+
+  @override
+  String get idleMarketDescription => 'Description';
+
+  @override
+  String get idleMarketContact => 'Contact';
+
+  @override
+  String get idleMarketNoDescription => 'No description';
+
+  @override
+  String get idleMarketNoContact => 'No contact information';
+
+  @override
+  String get noRelatedItems => 'No related items';
+
+  @override
+  String get noMoreData => 'No more data';
+
+  @override
+  String get delist => 'Delist';
+
+  @override
+  String get relist => 'Relist';
+
+  @override
+  String get postItem => 'Post Item';
+
+  @override
+  String get publishing => 'Publishing';
+
+  @override
+  String get soldOut => 'Sold Out';
+
+  @override
+  String get delisted => 'Delisted';
+
+  @override
+  String get idleGoodsHome => 'Goods Home';
+
+  @override
+  String get searchItems => 'Search Items';
+
+  @override
+  String get timeTrade => 'Time Trade';
+
+  @override
+  String get editItem => 'Edit Item';
+
+  @override
+  String get postItem2 => 'Post Item';
+
+  @override
+  String get contactInfo => 'Contact Info';
+
+  @override
+  String get uploadImageRequired => 'Please upload at least one product image';
+
+  @override
+  String get idleGoodsNavLine1 => 'Idle';
+
+  @override
+  String get idleGoodsNavLine2 => 'items';
+
+  @override
+  String get withdrawMessage => 'Withdrawal message';
+
+  @override
+  String balanceDeductMessage(String amount) {
+    return 'The annual renewal fee of $amount will be automatically deducted from your balance. Please confirm.';
+  }
+
+  @override
+  String get processing => 'Processing';
+
+  @override
+  String get wantToGo => 'Where to go?';
+
+  @override
+  String get idleGoods => 'Idle Goods';
+
+  @override
+  String get timeTrading => 'Time Trading';
+
+  @override
+  String get activateTimeTradingAccount => 'Activate Time Trading Account';
+
+  @override
+  String get myTimeTrading => 'My Time Trading';
+
+  @override
+  String get changeBoundPhone => 'Change Bound Phone Number';
+
+  @override
+  String get phoneUpdateTip => 'If your phone number has changed, please update it in time';
+
+  @override
+  String get timeTradingSubtitle => 'Monetize Time, Create Value Together';
+
+  @override
+  String get idleGoodsSubtitle => 'Second-hand Circulation, Make the Best Use of Everything';
+
+  @override
+  String get idleGoodsMarketplace => 'Idle Goods Marketplace';
+
+  @override
+  String get confirmMarkAsSold => 'Confirm Mark as Sold';
+
+  @override
+  String get markAsSoldWarning => 'Once marked as sold, you cannot modify the details. This will be recorded in your profile.';
+
+  @override
+  String get forSale => 'For Sale';
+
+  @override
+  String get taskCenter => 'Task Center';
 }

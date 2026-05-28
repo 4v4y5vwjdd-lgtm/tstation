@@ -12,7 +12,6 @@ import '../../styles/color.dart';
 import '../../utils/misc.dart';
 import '../../utils/toast.dart';
 import '../../widgets/navigation.dart';
-import '../../widgets/screen/plan_select_page.dart';
 import '../../widgets/tag/tag_selection_screen.dart';
 
 GetIt _getIt = GetIt.instance;

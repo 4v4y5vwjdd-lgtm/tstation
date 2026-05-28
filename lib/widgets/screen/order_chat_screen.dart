@@ -2,20 +2,15 @@
 import 'dart:async';
 import 'dart:convert';
 
-import 'package:firebase_database/firebase_database.dart';
 import 'package:flutter/material.dart';
-import 'package:flutter/widgets.dart';
 import 'package:flutter_chat_types/flutter_chat_types.dart' as types;
 import 'package:flutter_chat_ui/flutter_chat_ui.dart';
 import 'package:get_it/get_it.dart';
-import 'package:intl/intl.dart';
 import 'package:loader_overlay/loader_overlay.dart';
 import 'package:logger/logger.dart';
 
 import '../../enums/order_type.dart';
 import '../../l10n/l10n.dart';
-import '../../main.dart';
-import '../../models/chat_conversation.dart';
 import '../../models/order.dart';
 import '../../models/partner.dart';
 import '../../models/user.dart';
@@ -23,6 +18,8 @@ import '../../screens/authentication/authentication_screen.dart';
 import '../../screens/order/apis/mystery_api.dart';
 import '../../screens/order/apis/mystery_favorites_api.dart';
 import '../../screens/order/order_screen.dart';
+import '../../screens/user_profile/deal_record/application_selection/application_selection_screen.dart';
+import '../../screens/user_profile/deal_record/partner_details_screen.dart';
 import '../../screens/user_profile/mystery_deal_record/mystery_application_selection_screen.dart';
 import '../../services/api.dart';
 import '../../services/chat_status_service.dart';
@@ -73,10 +70,15 @@ class _OrderChatScreenState extends State<OrderChatScreen> with ActionGuardMixin
    bool _isLoading = false;
    bool _canSend = false;
   final _textController = TextEditingController();
+  final _closeDialogController = TextEditingController();
   String? _conversationUuid;
+  final GlobalKey formKey = GlobalKey<FormState>();
   @override
   void initState() {
     super.initState();
+
+    _textController.addListener(_textControllerListener);
+
     _canSend = widget.canSend;
     _conversationUuid = widget.conversationUuid;
     _messageSubscription = _chatStatus.messageStream.listen((data) {
@@ -101,21 +103,49 @@ class _OrderChatScreenState extends State<OrderChatScreen> with ActionGuardMixin
 
       _messages.sort((a, b) => b.createdAt!.compareTo(a.createdAt!));
     });
+    if (data['is_truncated'] == '1' || data['is_truncated'] == 1) {
+      _fetchSingleMessageFromServer(data['msg_id']);
+    }
   }
   @override
   void dispose() {
     _chatStatus.clear();
     _fbSubscription?.cancel();
     _messageSubscription?.cancel();
+    _textController.removeListener(_textControllerListener);
     _textController.dispose();
+    _closeDialogController.dispose();
     super.dispose();
   }
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      appBar: AppBar(title: Text(
-        widget.partner.username,
-        style: const TextStyle(fontSize: 18.0, color: Colors.white),
+      appBar: AppBar(title: InkWell(
+        onTap: () {
+          pushScreen(context, PartnerDetailsScreen(partner: widget.partner, isUser: false,));
+        },
+        borderRadius: BorderRadius.circular(8), // 加上点击水波纹的圆角
+        child: Padding(
+          padding: const EdgeInsets.symmetric(horizontal: 8.0, vertical: 4.0),
+          child: Row(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              // 用户头像
+              CircleAvatar(
+                radius: 16.0,
+                backgroundImage: appNetworkImage(widget.partner.avatar),
+              ),
+              const SizedBox(width: 10.0),
+              Flexible(
+                child: Text(
+                  widget.partner.username,
+                  style: const TextStyle(fontSize: 18.0, color: Colors.white),
+                  overflow: TextOverflow.ellipsis,
+                ),
+              ),
+            ],
+          ),
+        ),
       ),
       centerTitle: true,
         actions: [
@@ -128,28 +158,37 @@ class _OrderChatScreenState extends State<OrderChatScreen> with ActionGuardMixin
 
       body: _isLoading
           ? const Center(child: CircularProgressIndicator())
-          : Chat(
-              emptyState: Center(
-                child: Text(L10n.of(context)!.emptyChatTip),
-              ),
-              messages: _messages,
-              onSendPressed: _handleSend,
-              user: _typeUser,
-              showUserNames: true,
-              inputOptions: InputOptions(enabled: _canSend), // 是否允许输入,
-              onEndReached: ()=>_loadHistory(loadMore: true),
-              isLastPage: _hasMore,
-              theme: DefaultChatTheme(
-                primaryColor: AppColor.primary,
-                inputPadding: EdgeInsets.symmetric(vertical: 14),
-                inputMargin: EdgeInsets.fromLTRB(
-                    10, 0, 10, 20),
-                inputBorderRadius: BorderRadius.all(Radius.circular(30)),
-              ),
-              l10n:
-              ChatL10nZhCN(inputPlaceholder: _canSend ? L10n.of(context)!.sendMessage : L10n.of(context)!.itemFinishedChatTip),
-            ),
+          : SafeArea(child: Chat(
+        emptyState: Center(
+          child: Text(L10n.of(context)!.emptyChatTip),
+        ),
+        messages: _messages,
+        onSendPressed: _handleSend,
+        user: _typeUser,
+        showUserNames: true,
+        inputOptions: InputOptions(enabled: _canSend, textEditingController: _textController), // 是否允许输入,
+        onEndReached: ()=>_loadHistory(loadMore: true),
+        isLastPage: _hasMore,
+        theme: DefaultChatTheme(
+          primaryColor: AppColor.primary,
+          inputPadding: EdgeInsets.symmetric(vertical: 14),
+          inputMargin: EdgeInsets.fromLTRB(
+              10, 0, 10, 20),
+          inputBorderRadius: BorderRadius.all(Radius.circular(30)),
+        ),
+        l10n:
+        ChatL10nZhCN(inputPlaceholder: _canSend ? L10n.of(context)!.sendMessage : L10n.of(context)!.itemFinishedChatTip),
+      )),
     );
+  }
+  void _textControllerListener() {
+    if (_textController.text.length > 1000) {
+      AppToast.alert(L10n.of(context)!.maxInputLimit);
+      _textController.text = _textController.text.substring(0, 1000);
+      _textController.selection = TextSelection.fromPosition(
+        TextPosition(offset: _textController.text.length),
+      );
+    }
   }
   Future<void> _loadHistory({bool loadMore = false}) async {
     if(_isLoadingMore)return;
@@ -221,6 +260,7 @@ class _OrderChatScreenState extends State<OrderChatScreen> with ActionGuardMixin
         data = json['data'];
       }
     }
+    bool isTruncated = json['is_truncated'] == '1' || json['is_truncated'] == 1;
     switch(msgType){
       case 'text':
         return  types.TextMessage(
@@ -228,6 +268,7 @@ class _OrderChatScreenState extends State<OrderChatScreen> with ActionGuardMixin
           createdAt: int.tryParse(json['timestamp'].toString()),
           id: json['msg_id'],
           text: data['text'],
+          status: isTruncated ? types.Status.sending : types.Status.delivered,
         );
       case 'image':
         return types.ImageMessage(
@@ -256,6 +297,7 @@ class _OrderChatScreenState extends State<OrderChatScreen> with ActionGuardMixin
       createdAt: DateTime.now().millisecondsSinceEpoch,
       id: msgId,
       text: message.text,
+      status: types.Status.sending
     );
     setState(() => _messages.insert(0, myMsg));
 
@@ -284,18 +326,42 @@ class _OrderChatScreenState extends State<OrderChatScreen> with ActionGuardMixin
         }
       };
     }
-    getIt.get<Logger>().d(payload);
-    final applicantId = (!widget.isOwner) ? _user.id : widget.partner.id;
-    final ownerId = widget.isOwner ? _user.id : widget.partner.id;
-    getIt.get<Logger>().d('appliantId: $applicantId, ownerId: $ownerId');
     // 2. 调用 PHP 接口
-    final res = await Api().post(path: 'api/chat/message', payload: payload);
-    if(res?.success ?? false){
-      _conversationUuid = res!.data!['conversation_uuid'];
-      _chatStatus.setActiveChat(_conversationUuid);
-
+    try{
+      final res = await Api().post(path: 'api/chat/message', payload: payload);
+      if(res?.success ?? false){
+        _conversationUuid = res!.data!['conversation_uuid'];
+        _chatStatus.setActiveChat(_conversationUuid);
+        setState(() {
+          int index = _messages.indexWhere((m) => m.id == msgId);
+          if (index != -1) {
+            final oldMsg = _messages[index] as types.TextMessage;
+            String serverMsgId = res.data!['msg_id'] ?? msgId;
+            _messages[index] = oldMsg.copyWith(
+              id: serverMsgId,
+              status: types.Status.delivered,
+            );
+          }
+        });
+      }else{
+        _handleSendError(msgId);
+      }
+    }catch(e){
+      getIt.get<Logger>().e(e);
+      _handleSendError(msgId);
     }
-    logger.d(res?.data);
+
+  }
+  void _handleSendError(String localMsgId) {
+    setState(() {
+      int index = _messages.indexWhere((m) => m.id == localMsgId);
+      if (index != -1) {
+        final oldMsg = _messages[index] as types.TextMessage;
+        _messages[index] = oldMsg.copyWith(
+          status: types.Status.error,
+        );
+      }
+    });
   }
   Future<void> _navigatorToDetails()async{
 
@@ -316,57 +382,86 @@ class _OrderChatScreenState extends State<OrderChatScreen> with ActionGuardMixin
             _user.id,
           );
           if(_user.id == deal.owner!.id){
+            bool applied = (deal.applicantsId != null && deal.applicantsId!.isNotEmpty) ||
+                (deal.cancelRecord?.isNotEmpty ?? false);
             pushScreen(context, ViewOrderScreen(
               order: deal,
-              deletable: true,
-              floatingButtonText: Text(
+              floatingButtonText: applied
+                  ? null
+                  : Text(
                 L10n.of(context)!.edit2,
                 style: const TextStyle(
                   color: Colors.white,
                   fontSize: 14,
                 ),
               ),
-              floatingButtonColor: AppColor.secondary,
-              floatingButtonAction: () async {
-                final r = await Navigator.of(context).push<int>(
-                  MaterialPageRoute(
-                    builder: (context) => OrderScreen(
-                      order: deal,
-                    ),
-                  ),
-                );
-                if (mounted && r != null) {
-                  Navigator.of(context).pop(r);
-                }
+              floatingButtonColor: applied ? null : AppColor.paragraph,
+              floatingButtonAction: applied
+                  ? null
+                  : () async {
+                await Order.getDealById(context: context, ids: deal.id).then((deal) async {
+                  if ((deal as Order).applicantsId != null && deal.applicantsId!.isNotEmpty) {
+                    genericDialog(
+                      context: context,
+                      title: L10n.of(context)!.cantEdit,
+                      msg: L10n.of(context)!.userApplying,
+                      buttonText: L10n.of(context)!.checkNow,
+                      onDismissed: () async {
+                        Navigator.of(context).pushReplacement(
+                          MaterialPageRoute(
+                            builder: (context) => ApplicationSelectionScreen(
+                              order: deal,
+                            ),
+                          ),
+                        );
+                      },
+                    );
+                  } else {
+                    final r = await Navigator.of(context).push<int>(
+                      MaterialPageRoute(
+                        builder: (context) => OrderScreen(
+                          order: deal,
+                        ),
+                      ),
+                    );
+                    if (context.mounted && r != null) {
+                      Navigator.of(context).pop(r);
+                    }
+                  }
+                });
               },
-              secondaryButtonText: Text(
-                L10n.of(context)!.publish,
+              secondaryButtonText: applied
+                  ? Text(
+                L10n.of(context)!.application(deal.applicantsId?.length ?? 0),
+                style: const TextStyle(color: Colors.white, fontSize: 14),
+              )
+                  : Text(
+                L10n.of(context)!.extraFee,
                 style: const TextStyle(
                   color: Colors.white,
                   fontSize: 14,
                 ),
               ),
-              secondaryButtonColor: AppColor.primary,
-              secondaryButtonAction: () async {
-                await _user.updateUserStatus();
-                if (!mounted) return;
-                if (!_user.active) {
-                  genericDialog(
-                    context: context,
-                    title: L10n.of(context)!.cannotPublish,
-                    msg: L10n.of(context)!.inactiveUser,
-                  );
-                  return;
-                }
-                await Order.publishDeal(
-                  context,
-                  id: deal.id,
-                  fromCreate: false,
+              secondaryButtonAction: applied
+                  ? () {
+                Navigator.of(context).push(
+                  MaterialPageRoute(
+                    builder: (context) => ApplicationSelectionScreen(
+                      order: deal,
+                    ),
+                  ),
                 );
-                if (mounted) {
-                  Navigator.of(context).pop(1);
-                }
+              }
+                  : () {
+                // Apply page bottom modal
+                showPriceUpdateModal(
+                  context: context,
+                  order: deal,
+                  originalPrice: deal.price,
+                  formKey: formKey as GlobalKey<FormState>,
+                );
               },
+              secondaryButtonColor: applied ? AppColor.secondary : AppColor.primary,
             ));
           }
           else {
@@ -420,20 +515,31 @@ class _OrderChatScreenState extends State<OrderChatScreen> with ActionGuardMixin
           final favorite = await favoriteFuture;
           final deal = await newDealFuture;
           if(deal == null) return;
-          final bool hasDoing = (deal.doingCount ?? 0) > 0;
+          final bool locked = deal.mysteryOwnerMustCloseNotUnpublish;
           final bool hasApplied = deal.applicationsCount > 0;
+          final closeFormKey = GlobalKey<FormState>();
           if(mounted){
             if(_user.id == deal.owner!.id){
               Navigator.of(context).push(MaterialPageRoute(
                   builder: (context) => ViewMysteryScreen(
                     deal: deal,
                     initFavorite: favorite,
-                    customButtonText: hasApplied
+                    customButtonText: locked
+                        ? L10n.of(context)!.closeItem
+                        : (hasApplied
                         ? L10n.of(context)!
                         .application(deal.applicationsCount)
-                        : L10n.of(context)!.unpublish,
+                        : L10n.of(context)!.unpublish),
                     customButtonColor: Colors.red,
-                    customOnPressed: hasApplied
+                    customOnPressed: locked
+                        ? () {
+                      showCloseDialog(
+                          context: context,
+                          order: deal,
+                          formKey: closeFormKey,
+                          controller: _closeDialogController);
+                    }
+                        : (hasApplied
                         ? () {
                       Navigator.of(context).push(MaterialPageRoute(
                           builder: (context) =>
@@ -444,7 +550,7 @@ class _OrderChatScreenState extends State<OrderChatScreen> with ActionGuardMixin
                         : () {
                       showUnpublishDealDialog(
                           deal: deal, context: context);
-                    },
+                    }),
                   )));
             }else{
               pushScreen(context, ViewMysteryScreen(deal: deal, initFavorite: favorite, reportable: true,));
@@ -457,6 +563,7 @@ class _OrderChatScreenState extends State<OrderChatScreen> with ActionGuardMixin
 
       }
     }catch(e){
+      getIt.get<Logger>().e(e);
       if(mounted)AppToast.alert(L10n.of(context)!.unknownError);
     }
   }
@@ -472,6 +579,31 @@ class _OrderChatScreenState extends State<OrderChatScreen> with ActionGuardMixin
       return res!.data!['deal_id'];
     }else{
       return null;
+    }
+  }
+
+  Future<void> _fetchSingleMessageFromServer(String msgId) async {
+    try {
+      final response = await Api().get(
+          path: '/api/chat/message/detail',
+          queries: {'msg_id': msgId, 'uuid': _conversationUuid}
+      );
+
+      if (response != null && response.success) {
+        final Map<String, dynamic> fullMsgJson = Map<String, dynamic>.from(response.data!);
+        final fullMessage = _convertToMessage(fullMsgJson);
+
+        setState(() {
+
+          int index = _messages.indexWhere((m) => m.id == msgId);
+          if (index != -1) {
+            _messages[index] = fullMessage;
+          }
+        });
+      }
+    } catch (e) {
+      GetIt.instance.get<Logger>().e("后台下载完整消息失败: $e");
+      // 可选：如果下载失败，把状态改成 partialText 或者是 failed，让用户知道没加载出来
     }
   }
 }

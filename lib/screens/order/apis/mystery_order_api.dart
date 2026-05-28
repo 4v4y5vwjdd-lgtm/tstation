@@ -15,6 +15,7 @@ import '../../../models/paginated_data.dart';
 import '../../../models/user.dart';
 import '../../../services/api.dart';
 import '../../../utils/toast.dart';
+import '../../authentication/authentication_screen.dart';
 import 'mystery_api.dart';
 
 
@@ -260,10 +261,13 @@ class MysteryOrderApi{
     }
   }
 
-  // 取消订单
-  static Future<MysteryOrder> cancelOrder(
-      {required int orderId, String? comment, required String reasonId}) async {
-    final payload = {
+  // 取消订单（接單方：取消退款；發單方：後端任務失敗 + failure 退款）
+  static Future<MysteryOrder> cancelOrder({
+    required int orderId,
+    String? comment,
+    required String reasonId,
+  }) async {
+    final payload = <String, dynamic>{
       'order_id': orderId,
       'comment': comment,
       'reason': reasonId
@@ -290,9 +294,10 @@ class MysteryOrderApi{
       queries:request,
     );
     if (res?.success ?? false) {
-      GetIt.instance.get<Logger>().i(res!.data!);
-      return PaginatedData.fromDealResponse(res!.data!, [
-        for (var mysteryApplicant in res.data!['data'])
+      final payload = res!.data!;
+      GetIt.instance.get<Logger>().i(payload);
+      return PaginatedData.fromDealResponse(payload, [
+        for (var mysteryApplicant in payload['data'])
           MysteryApplicant.fromJson(mysteryApplicant)
       ]);
     } else {
@@ -312,6 +317,14 @@ class MysteryOrderApi{
   static Future<String> doReminder({required int orderId})async{
     final res = await Api().get(path: '$_doReminderPath/$orderId');
     return res?.message ?? '';
+  }
+
+  static Future<MysteryOrder?> autoCheckFinished(int orderId)async{
+    final res = await Api().post(path: 'api/mystery_order/check/finished', payload:{'order_id': orderId});
+    if(res?.success ?? false){
+      return MysteryOrder.fromJson(res!.data!['order']);
+    }
+    return null;
   }
 
 

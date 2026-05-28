@@ -25,7 +25,7 @@ import '../../screens/order/apis/mystery_api.dart';
 import '../../screens/order/apis/mystery_favorites_api.dart';
 import '../../screens/search/enums/sorting_option.dart';
 import '../../screens/search/search_result_screen.dart';
-import '../../screens/search/search_screen.dart';
+import '../../screens/search/enums/search_type.dart';
 import '../../screens/user_profile/deal_record/partner_details_screen.dart';
 import '../../screens/user_profile/deal_record/report_screen.dart';
 import '../../styles/color.dart';
@@ -36,6 +36,7 @@ import '../../utils/common.dart';
 import '../../utils/dialog.dart';
 import '../../utils/misc.dart';
 import '../../utils/package.dart';
+import '../../utils/security_guard.dart';
 import '../../utils/share_util.dart';
 import '../../utils/toast.dart';
 import '../navigation.dart';
@@ -1143,7 +1144,7 @@ class _ViewMysteryScreenState extends State<ViewMysteryScreen>
         type: OrderType.mystery.name);
     if (context.mounted) {
       context.loaderOverlay.hide();
-      Navigator.of(context).push(MaterialPageRoute(
+      SecurityGuard.push(context, MaterialPageRoute(
           builder: (_) => OrderChatScreen(
             conversationUuid: conversation?.uuid,
             type: OrderType.mystery,

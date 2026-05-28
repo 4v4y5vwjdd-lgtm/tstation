@@ -20,7 +20,8 @@ const NOTIFIABLE_TYPE_JURY_INVITE = 'jury_invite';
 /// 對方確認是否同意陪審介入（後端 `JuryPartyConsentNotifier::NOTIFIABLE_TYPE`）
 const NOTIFIABLE_TYPE_JURY_PARTY_CONSENT = 'jury_party_consent';
 const NOTIFIABLE_TYPE_MEETING_SCHEDULE = 'meeting_schedule';
-
+const NOTIFIABLE_TYPE_MANUAL_PUSH = 'ManualPush';
+const NOTIFIABLE_TYPE_TASK_REMINDER = 'task_reminder';
 class SystemNotification {
   final int id;
   final String title;
@@ -69,10 +70,18 @@ class SystemNotification {
   }
 
   static Future<int?> read({
-    required int id
+    required int id,
+    bool notice = false
   }) async {
+    Map<String, String?>? queries;
+    if(notice){
+      queries = {
+        'notice': '1'
+      };
+    }
     var res = await Api().get(
       path: 'api/notification/system/read/$id',
+      queries: queries
     );
     if (!(res?.success ?? true)) {
       AppToast.alert(res!.message);

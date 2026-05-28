@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:get_it/get_it.dart';
 import 'package:loader_overlay/loader_overlay.dart';
+import 'package:logger/logger.dart';
 
 import '../../../../config/definition.dart';
 import '../../../../enums/transaction_type.dart';
@@ -15,6 +16,7 @@ import '../../../../utils/deal.dart';
 import '../../../../utils/misc.dart';
 import '../../../../utils/order_route_helper.dart';
 import '../../../../widgets/composes/app_tag.dart';
+import '../../../authentication/authentication_screen.dart';
 import 'withdraw_detail_screen.dart';
 
 class TransactionRecord extends StatelessWidget {
@@ -54,7 +56,7 @@ class TransactionRecord extends StatelessWidget {
         else if(tran.category == BizTypeID.transMystery || BizTypeID.transService == tran.category){
           await OrderRouteHelper.navigatorByStatus( orderId: tran.dealId!);
         }
-        else if(tran.category == BizTypeID.transWithdraw){
+        else if(tran.category == BizTypeID.transWithdraw || tran.category == BizTypeID.transReturn){
           pushScreen(context, WithdrawDetailScreen(transactionId: tran.dealId!,));
         }
       },
@@ -151,7 +153,7 @@ class TransactionRecord extends StatelessWidget {
 
 
   bool isIncome(){
-    return !(tran.type == TransactionType.accept || tran.type == TransactionType.withdrawn);
+    return (!(tran.type == TransactionType.accept || tran.type == TransactionType.withdrawn) && tran.amount > 0);
   }
 
   bool _isOrderPaymentListing(Transaction tran) {
@@ -188,7 +190,11 @@ class TransactionRecord extends StatelessWidget {
         tran.type == TransactionType.withdrawn) {
       symbol = '-';
     } else {
-      symbol = '+';
+      if(tran.amount > 0){
+        symbol = '+';
+      }else{
+        symbol = '-';
+      }
     }
     return symbol + formatPrice2(price: amount.abs());
   }

@@ -13,6 +13,7 @@ import '../../styles/input_decorations.dart';
 import '../../styles/text.dart';
 import '../../utils/dialog.dart';
 import '../../utils/launch_utils.dart';
+import '../../utils/misc.dart';
 import '../../utils/toast.dart';
 import '../../widgets/navigation.dart';
 import '../../widgets/screen/plan_select_page.dart';
@@ -73,13 +74,19 @@ class _AuthenticationScreenState extends State<AuthenticationScreen> {
           ),
         );
       } else {
-        captchaDialog(
-          context: context,
-          onConfirm: () {
-            Navigator.of(context).push(
-              MaterialPageRoute(builder: (context)=>PlanSelectionPage(phone: phoneNumber, referralCode: widget.referralCode, referralNumber: widget.referralNumber,))
-            );
-            /*Navigator.push(
+        // 禁止web已有账号的进行注册
+        if(res.data!['is_web_registered']){
+          closeKeyboard();
+          AppToast.warn(L10n.of(context)!.registeredOnWebOnly);
+          return ;
+        }else{
+          captchaDialog(
+            context: context,
+            onConfirm: () {
+              Navigator.of(context).push(
+                  MaterialPageRoute(builder: (context)=>PlanSelectionPage(phone: phoneNumber, referralCode: widget.referralCode, referralNumber: widget.referralNumber,))
+              );
+              /*Navigator.push(
               context,
               MaterialPageRoute(
                 builder: (context) => OtpInputScreen(
@@ -115,8 +122,9 @@ class _AuthenticationScreenState extends State<AuthenticationScreen> {
                 ),
               ),
             );*/
-          },
-        );
+            },
+          );
+        }
       }
     }).onError((error, stackTrace) {
       // AppToast.alert(L10n.of(context)!.networkError);
@@ -130,9 +138,6 @@ class _AuthenticationScreenState extends State<AuthenticationScreen> {
     final l10n = L10n.of(context);
     // 如果 l10n 还没准备好，显示一个加载中或者空白，防止崩溃
     if (l10n == null) return const Scaffold(body: Center(child: CircularProgressIndicator()));
-    if (l10n == null || AppLocalization.defaultCountry == null) {
-      return const Scaffold(body: Center(child: CircularProgressIndicator()));
-    }
     return Scaffold(
       backgroundColor: Colors.white,
       appBar: AppBar(

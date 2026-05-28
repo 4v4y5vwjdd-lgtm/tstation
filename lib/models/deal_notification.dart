@@ -36,17 +36,23 @@ class DealNotification {
 
   static DealNotification fromJson(Map<String, dynamic> json) {
     // GetIt.instance.get<Logger>().i(json);
-    return DealNotification(
-      id: json['id'],
-      cancelId: json['cancel_id'],
-      text: Translation.fromFieldName('name', json['notice']),
-      noticeId: json['notice']['id'],
-      readAt: json['read'] == null ? null : toUtc(json['read']),
-      order: json['deal'] == null ? null :
-      json['mystery'] == 0? Order.fromJson(json['deal']) : MysteryOrder.fromJson(json['deal']),
-      createdAt: toUtc(json['created_at']),
-      mystery: json['mystery'] == 1,
-    );
+    try{
+      return DealNotification(
+        id: json['id'],
+        cancelId: json['cancel_id'],
+        text: Translation.fromFieldName('name', json['notice']),
+        noticeId: json['notice']['id'],
+        readAt: json['read'] == null ? null : toUtc(json['read']),
+        order: json['deal'] == null ? null :
+        json['mystery'] == 0? Order.fromJson(json['deal']) : MysteryOrder.fromJson(json['deal']),
+        createdAt: toUtc(json['created_at']),
+        mystery: json['mystery'] == 1,
+      );
+    }catch(e,s){
+      GetIt.instance.get<Logger>().i(json);
+      GetIt.instance.get<Logger>().e(e, stackTrace: s);
+      throw Error();
+    }
   }
 
   static Future<PaginatedData<List<DealNotification>>?> fetch({
@@ -60,6 +66,7 @@ class DealNotification {
     );
 
     if (res?.success ?? false) {
+      // getIt.get<Logger>().d(res!.data!['data']);
       return PaginatedData.fromDealResponse(
         res!.data!,
         [for (var notif in res.data!['data']) DealNotification.fromJson(notif)],
@@ -88,14 +95,17 @@ class DealNotification {
     int? dealId,
     int? noticeId,
     bool mystery = false,
+    bool notice = false,
   }) async {
     Map<String, String> query = {
       'mystery': mystery ? '1' : '0',
+      'notice': notice ? '1' : '0'
     };
     if (id != null) {
       query = {
         'id': id.toString(),
         'mystery': mystery ? '1' : '0',
+        'notice': notice ? '1' : '0'
       };
     }
     var res = await Api().get(
@@ -119,7 +129,6 @@ class DealNotification {
     if (res?.success ?? false) {
       var unreadCounts = UnreadCounts.fromJson(res!.data!);
       Global.updateCounts(unreadCounts);
-      getIt.get<Logger>().d(res!.data!);
       return res!.data!['counts'];
     }
     return 0;

@@ -7,6 +7,8 @@ class TitledRangeSlider extends StatefulWidget {
   const TitledRangeSlider(
       this.range, {
         super.key,
+        /// 滑块初始选中区间；为 null 时与 [range] 相同（兼容旧用法）。
+        this.selectedValues,
         this.division,
         this.title,
         this.textDisplay = true,
@@ -18,6 +20,7 @@ class TitledRangeSlider extends StatefulWidget {
       });
 
   final RangeValues range;
+  final RangeValues? selectedValues;
   final int? division;
   final String? title;
   final bool textDisplay;
@@ -37,15 +40,44 @@ class _TitledRangeSliderState extends State<TitledRangeSlider> {
   late RangeValues _priceRange;
 
   String _rangeText() {
-    var start = widget.lowerCap != null && _priceRange.start <= widget.lowerCap! ? '<${widget.lowerCap}' : _priceRange.start.round().toString();
-    var end = widget.upperCap != null && _priceRange.end >= widget.upperCap! ? '${widget.upperCap?.round()}+' : _priceRange.end.round().toString();
+    var start = widget.lowerCap != null && _priceRange.start <= widget.lowerCap!
+        ? '<${widget.lowerCap}'
+        : _priceRange.start.round().toString();
+    var end = widget.upperCap != null && _priceRange.end >= widget.upperCap!
+        ? '${widget.upperCap?.round()}+'
+        : _priceRange.end.round().toString();
     return '$start - $end';
   }
 
   @override
   void initState() {
-    _priceRange = widget.range;
     super.initState();
+    _priceRange = _resolvedRange();
+  }
+
+  @override
+  void didUpdateWidget(TitledRangeSlider oldWidget) {
+    super.didUpdateWidget(oldWidget);
+    if (oldWidget.selectedValues != widget.selectedValues ||
+        oldWidget.range != widget.range ||
+        oldWidget.sliderMin != widget.sliderMin) {
+      setState(() => _priceRange = _resolvedRange());
+    }
+  }
+
+  RangeValues _resolvedRange() {
+    final maxBound = widget.range.end;
+    final minBound = widget.sliderMin;
+    var start = widget.selectedValues?.start ?? widget.range.start;
+    var end = widget.selectedValues?.end ?? widget.range.end;
+    start = start.clamp(minBound, maxBound);
+    end = end.clamp(minBound, maxBound);
+    if (start > end) {
+      final t = start;
+      start = end;
+      end = t;
+    }
+    return RangeValues(start, end);
   }
 
   @override
@@ -82,24 +114,30 @@ class _TitledRangeSliderState extends State<TitledRangeSlider> {
           ),
           SizedBox(height: widget.gapAfterTitle),
         ],
-        SliderTheme(
-          data: SliderTheme.of(context).copyWith(
-            trackHeight: 4,
-            rangeThumbShape: const RoundRangeSliderThumbShape(enabledThumbRadius: 10),
+        Padding(
+          padding: const EdgeInsets.symmetric(vertical: 10),
+          child: SliderTheme(
+            data: SliderTheme.of(context).copyWith(
+              trackHeight: 5,
+              rangeThumbShape: const RoundRangeSliderThumbShape(
+                enabledThumbRadius: 12,
+                disabledThumbRadius: 12,
+                elevation: 2,
+              ),
+              overlayShape: const RoundSliderOverlayShape(overlayRadius: 22),
+            ),
+            child: RangeSlider(
+              min: widget.sliderMin,
+              values: _priceRange,
+              max: widget.range.end,
+              divisions: widget.division,
+              onChanged: (RangeValues values) {
+                setState(() => _priceRange = values);
+                widget.onChanged?.call(values);
+              },
+            ),
           ),
-          child: RangeSlider(
-            min: widget.sliderMin,
-            values: _priceRange,
-            max: widget.range.end,
-            divisions: widget.division,
-            onChanged: (RangeValues values) {
-              setState(() {
-                _priceRange = values;
-              });
-              widget.onChanged?.call(values);
-            },
-          ),
-        )
+        ),
       ],
     );
   }

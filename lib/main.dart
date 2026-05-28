@@ -1,20 +1,18 @@
 
-import 'package:firebase_core/firebase_core.dart';
-import 'package:firebase_app_check/firebase_app_check.dart';
-import 'package:firebase_messaging/firebase_messaging.dart';
-import 'package:flutter/foundation.dart';
-import 'package:flutter_local_notifications/flutter_local_notifications.dart';
-import 'firebase_options.dart';
 import 'dart:async';
 import 'dart:convert';
-import 'package:flutter/material.dart';
+
 import 'package:app_links/app_links.dart';
+import 'package:firebase_app_check/firebase_app_check.dart';
+import 'package:firebase_core/firebase_core.dart';
+import 'package:firebase_messaging/firebase_messaging.dart';
+import 'package:flutter/foundation.dart';
+import 'package:flutter/material.dart';
 import 'package:flutter_dotenv/flutter_dotenv.dart';
+import 'package:flutter_local_notifications/flutter_local_notifications.dart';
 import 'package:flutter_timezone/flutter_timezone.dart';
 import 'package:get_it/get_it.dart';
 import 'package:google_fonts/google_fonts.dart';
-import 'package:google_maps_flutter_android/google_maps_flutter_android.dart';
-import 'package:google_maps_flutter_platform_interface/google_maps_flutter_platform_interface.dart';
 import 'package:intl_phone_field/countries.dart' as intl_phone;
 import 'package:loader_overlay/loader_overlay.dart';
 import 'package:logger/logger.dart';
@@ -25,6 +23,7 @@ import 'package:timezone/data/latest.dart' as tz;
 import 'config/definition.dart';
 import 'config/package.dart';
 import 'enums/page_component.dart';
+import 'firebase_options.dart';
 import 'l10n/l10n.dart';
 import 'models/app_language.dart';
 import 'models/review.dart';
@@ -37,6 +36,7 @@ import 'services/notification_handler.dart';
 import 'services/push_notification_service.dart';
 import 'styles/color.dart';
 import 'styles/scroll_behavior.dart';
+import 'utils/common.dart';
 import 'utils/misc.dart';
 import 'utils/network.dart';
 import 'utils/package.dart';
@@ -52,12 +52,15 @@ StreamSubscription<Uri>? _linkSubscription;
 final FlutterLocalNotificationsPlugin flutterLocalNotificationsPlugin = FlutterLocalNotificationsPlugin();
 @pragma('vm:entry-point')
 Future<void> _firebaseMessagingBackgroundHandler(RemoteMessage message) async {
-  final type = message.data['type'];
   // NotificationHandler.handle(message.data);
+  // PushNotificationService.showLocalNotification(message);
+  /*final type = message.data['type'];
+
   if (type == NotificationHandler.TYPE_CHAT_MESSAGE) {
     // PushNotificationService.showLocalNotification(message);
     print('后台信息: ${message.data}');
   }
+  PushNotificationService.showLocalNotification(message);*/
 }
 // 定义高优先级通道
 const AndroidNotificationChannel channel = AndroidNotificationChannel(
@@ -101,11 +104,8 @@ Future<void> main() async {
   if(!kIsWeb){
 
 
-    // 3. 在 Android 上创建通道（高版本必须手动创建）
-    final androidImplementation = flutterLocalNotificationsPlugin
-        .resolvePlatformSpecificImplementation<AndroidFlutterLocalNotificationsPlugin>();
 
-    await androidImplementation?.createNotificationChannel(channel);
+
 
 
     // Initialize Firebase with auto-generated config
@@ -117,8 +117,14 @@ Future<void> main() async {
       androidProvider: AndroidProvider.playIntegrity, // Android security
       appleProvider: AppleProvider.appAttest, // iOS security
     );
-    FirebaseMessaging.onBackgroundMessage(_firebaseMessagingBackgroundHandler);
     await PushNotificationService.initialize();
+    // 3. 在 Android 上创建通道（高版本必须手动创建）
+    final androidImplementation = flutterLocalNotificationsPlugin
+        .resolvePlatformSpecificImplementation<AndroidFlutterLocalNotificationsPlugin>();
+
+    await androidImplementation?.createNotificationChannel(channel);
+    FirebaseMessaging.onBackgroundMessage(_firebaseMessagingBackgroundHandler);
+
   }
 
   // /// Init Google Map
@@ -143,9 +149,11 @@ Future<void> main() async {
     GetIt.instance.get<LocalStorage>().read(key: 'lang'),
   ]);
   /// Get app locale from local
-  final savedLang = results[1];
+  final savedLang = normalizeLocaleCode(results[1]);
+
   Locale locale = localeFromLocal(savedLang) ??
       AppLocalization.defaultLocale.locale;
+  _getIt.get<Logger>().e(locale.toString());
   runApp(
     DealApp(
       locale: locale,
@@ -158,20 +166,6 @@ Future<void> main() async {
 
 }
 
-Future<void> initDeepLinks() async {
-  final _appLinks = AppLinks();
-  /*// 冷启动
-  try {
-     _initUri = await _appLinks.getInitialLink();
-  } catch (e) {
-    print('Failed to get initial uri: $e');
-  }*/
-
-  // Handle link when app is in warm state (front or background)
-  _linkSubscription = _appLinks.uriLinkStream.listen((uri) async {
-    handleDeepLink(uri);
-  });
-}
 class DealApp extends StatefulWidget {
   final Locale locale;
   const DealApp({
@@ -206,8 +200,12 @@ class _DealAppState extends State<DealApp> with WidgetsBindingObserver {
       initialized = true;
       LocalStorage lstorage = GetIt.instance.get<LocalStorage>();
 
-      // 加载locationMap
+
       await Future.wait([
+        // 版本检查
+        SimpleVersionChecker.checkUpdate(),
+
+        // 加载locationMap
         lstorage.read(key: 'location').then((res) {
           if (res != null) {
             AppLocalization.locationMap = jsonDecode(res);
@@ -224,11 +222,9 @@ class _DealAppState extends State<DealApp> with WidgetsBindingObserver {
 
 
         updateLanguageLocale(),
-
-
         fetchShortPages(),
-
         fetchPages(),
+
         // 初始化用户
             () async {
           if (!mounted) return;
@@ -265,7 +261,7 @@ class _DealAppState extends State<DealApp> with WidgetsBindingObserver {
 
   Future<void> updateLanguageLocale()async{
     final savedLang = await GetIt.instance.get<LocalStorage>().read(key: 'lang');
-    if(localeFromLocal(savedLang) == null){
+    if(localeFromLocal(normalizeLocaleCode(savedLang)) == null){
       AppLanguage.fetchLanguages().catchError((e){
         GetIt.instance.get<Logger>().e(e.toString());
         return <AppLanguage>[];
@@ -275,7 +271,7 @@ class _DealAppState extends State<DealApp> with WidgetsBindingObserver {
           Locale? defaultLocal;
           final visible = languages.where((l)=>l.isVisible).toList();
           final defaultLanguage = visible.firstWhere((l)=>l.isDefaultLang);
-          defaultLocal = localeFromLocal(defaultLanguage.locale);
+          defaultLocal = localeFromLocal(normalizeLocaleCode(defaultLanguage.locale));
           setLocale(defaultLocal!);
         }catch (e){
           GetIt.instance.get<Logger>().e(e);
@@ -488,7 +484,7 @@ class _DealAppState extends State<DealApp> with WidgetsBindingObserver {
               ),
             ),
             future: initialize(),
-            done: const DealAppLayout(index: 0),
+            done:  const DealAppLayout(index: 0),
           ),
           scrollBehavior: const CustomScrollBehavior(),
           routes: {

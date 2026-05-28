@@ -10,6 +10,7 @@ import '../../../enums/mystery_deal_status.dart';
 import '../../../l10n/l10n.dart';
 import '../../../models/mystery_count_model.dart';
 import '../../../models/mystery_deal.dart';
+import '../../../models/zone_category.dart';
 import '../../../models/paginated_data.dart';
 import '../../../models/user.dart';
 import '../../../services/api.dart';
@@ -38,6 +39,25 @@ class MysteryApi {
   static const _reportMysteryPath = '/api/report/mystery';
   static const _searchPath = '$_basePath/mysteryDeals';
   static const _allCountsPath = '$_basePath/all-status-count';
+  static const _categoriesPath = '$_basePath/categories';
+
+  static Future<List<ZoneCategory>> listCategories() async {
+    try {
+      final res = await Api().get(path: _categoriesPath);
+      if (res?.success ?? false) {
+        final raw = res!.data!['categories'];
+        if (raw is! List) return [];
+        return [
+          for (final e in raw)
+            if (e is Map &&
+                ((Map<String, dynamic>.from(e)['active'] as num?)?.toInt() ?? 1) != 0)
+              ZoneCategory.fromJson(Map<String, dynamic>.from(e)),
+        ];
+      }
+    } catch (_) {}
+    return [];
+  }
+
   /// *
   /// 发布盲盒任务
   /// post mystery boxes Deal
@@ -77,7 +97,7 @@ class MysteryApi {
       queries: queries,
     );
     if(res?.success ?? false){
-      GetIt.instance.get<Logger>().d(res!.data!['mysteryDeals']);
+      // GetIt.instance.get<Logger>().d(res!.data!['mysteryDeals']);
       return PaginatedData.fromDealResponse(res!.data!['mysteryDeals'],
           [for (var mysteryOrder in res.data!['mysteryDeals']['data']) MysteryDeal.fromJson(mysteryOrder)]
       );
@@ -156,7 +176,8 @@ class MysteryApi {
 
   static Future<PaginatedData<List<MysteryDeal>>?> getAllPublished({required int page}) async{
     final body = {
-      'page':page.toString()
+      'page':page.toString(),
+      'random_seed': Global.globalSeed.toString()
     };
     var res = await Api().get(path: _allPublishedPath, queries: body);
     if(res?.success ?? false){
@@ -249,10 +270,17 @@ class MysteryApi {
     }
   }
 
-  static Future<PaginatedData<List<MysteryDeal>>?> search({Map<String, String?>? query}) async{
+  static Future<PaginatedData<List<MysteryDeal>>?> search({
+    Map<String, String?>? query,
+  }) async {
     var res = await Api().get(path: _searchPath, queries: query);
-    if(res == null) return null;
-    return PaginatedData.fromDealResponse(res.data!['mysteryDeals'], [for (var deal in res.data!['mysteryDeals']['data']) MysteryDeal.fromJson(deal)]);
+    if (res == null) return null;
+    final payload = res.data!['mysteryDeals'];
+    final items = <MysteryDeal>[
+      for (final deal in payload['data'] as List)
+        MysteryDeal.fromJson(Map<String, dynamic>.from(deal as Map)),
+    ];
+    return PaginatedData.fromDealResponse(payload, items);
   }
 
 

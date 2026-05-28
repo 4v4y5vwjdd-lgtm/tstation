@@ -35,6 +35,7 @@ import '../models/search_query.dart';
 import '../models/translation.dart';
 import '../models/user.dart';
 import '../screens/authentication/authentication_screen.dart';
+import '../screens/idle_goods_screen/idle_goods_main_screen.dart';
 import '../screens/order/apis/mystery_api.dart';
 import '../screens/order/apis/mystery_debate_api.dart';
 import '../screens/order/apis/mystery_order_api.dart';
@@ -55,6 +56,7 @@ import '../screens/user_profile/deal_record/static_records/closed_deal_screen.da
 import '../screens/user_profile/deal_record/static_records/failed_deal_screen.dart';
 import '../screens/user_profile/deal_record/waiting_deal_screen.dart';
 import '../screens/user_profile/mystery_deal_record/cancel_mystery_screen.dart';
+import '../screens/user_profile/mystery_deal_record/failed_mystery_screen.dart';
 import '../screens/user_profile/mystery_deal_record/mystery_all_record.dart';
 import '../screens/user_profile/mystery_deal_record/mystery_failed_order_screen.dart';
 import '../screens/user_profile/mystery_deal_record/mystery_not_complete_screen.dart';
@@ -126,7 +128,103 @@ void genericDialog({
   );
 }
 
-void twoBtnDialog({
+/// 極速變現說明彈窗
+void showInstantCashInfoDialog(BuildContext context) {
+  final l10n = L10n.of(context)!;
+  final descriptionStyle = TextStyle(
+    fontSize: 16,
+    height: 1.5,
+    color: AppColor.title,
+  );
+  final instructionStyle = TextStyle(
+    fontSize: 16,
+    height: 1.45,
+    color: AppColor.secondary,
+  );
+  final examplesStyle = TextStyle(
+    fontSize: 12,
+    height: 1.45,
+    color: AppColor.paragraph,
+  );
+
+  showDialog<void>(
+    context: context,
+    builder: (context) {
+      final maxBodyHeight = MediaQuery.sizeOf(context).height * 0.28;
+      return AlertDialog(
+        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
+        title: Text(
+          l10n.instantCashDialogTitle,
+          textAlign: TextAlign.center,
+          style: TextStyle(
+            fontSize: 17,
+            fontWeight: FontWeight.w600,
+            color: AppColor.title,
+          ),
+        ),
+        content: ConstrainedBox(
+          constraints: BoxConstraints(maxHeight: maxBodyHeight),
+          child: SingleChildScrollView(
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Text(l10n.instantCashDialogDescription, style: descriptionStyle),
+                const SizedBox(height: 12),
+                Text(l10n.instantCashDialogInstruction, style: instructionStyle),
+                const SizedBox(height: 14),
+                Text(
+                  l10n.instantCashDialogExamplesLabel,
+                  style: instructionStyle.copyWith(
+                    fontWeight: FontWeight.w500,
+                    color: AppColor.title,
+                    fontSize: 13,
+                  ),
+                ),
+                for (final line in l10n.instantCashDialogExamples.split('\n'))
+                  if (line.trim().isNotEmpty)
+                    Padding(
+                      padding: const EdgeInsets.only(bottom: 4),
+                      child: Text(
+                        '-${line.trim()}',
+                        style: examplesStyle,
+                      ),
+                    ),
+              ],
+            ),
+          ),
+        ),
+        actionsPadding: const EdgeInsets.fromLTRB(20, 0, 20, 16),
+        actionsAlignment: MainAxisAlignment.center,
+        actions: [
+          SizedBox(
+            width: MediaQuery.sizeOf(context).width * 0.62,
+            child: ElevatedButton(
+              onPressed: () => Navigator.of(context).pop(),
+              style: ElevatedButton.styleFrom(
+                backgroundColor: AppColor.primary,
+                foregroundColor: Colors.white,
+                elevation: 0,
+                shape: RoundedRectangleBorder(
+                  borderRadius: BorderRadius.circular(6),
+                ),
+                padding: const EdgeInsets.symmetric(vertical: 12),
+              ),
+              child: Text(
+                l10n.confirm,
+                style: const TextStyle(
+                  fontSize: 15,
+                  fontWeight: FontWeight.w600,
+                ),
+              ),
+            ),
+          ),
+        ],
+      );
+    },
+  );
+}
+
+Future<void> twoBtnDialog({
   required BuildContext context,
   required String title,
   required String msg,
@@ -134,8 +232,8 @@ void twoBtnDialog({
   String? buttonText,
   Function()? onDismissed,
   Function()? onSubmit,
-}) {
-  Dialogs.materialDialog(
+}) async{
+  await Dialogs.materialDialog(
     context: context,
     title: title,
     msg: msg,
@@ -990,16 +1088,24 @@ void Function()? finishDealDialog({
                       await Order.finishDeal(
                         id: deal.id,
                         password: controller.text,
-                      ).then((newDeal) {
+                      ).then((newDeal) async {
                         if (!context.mounted) return;
                         Navigator.of(context).pop();
-                        // 用 replace 当前页
+                        Order orderForReview = (newDeal ?? deal) as Order;
+                        final dynamic fetched = await Order.getDealById(
+                          context: context,
+                          ids: deal.id,
+                        );
+                        if (!context.mounted) return;
+                        if (fetched is Order) {
+                          orderForReview = fetched;
+                        }
                         Navigator.of(context).pushReplacement(
                           MaterialPageRoute(
                             builder: (context) => ReviewScreen(
-                              order: newDeal ?? deal,
+                              order: orderForReview,
                               partner: partner,
-                              payment: deal.payment,
+                              payment: orderForReview.payment ?? deal.payment,
                               isOwner: true,
                             ),
                           ),
@@ -1032,8 +1138,7 @@ void Function()? finishDealDialog({
 }
 
 /// 弹窗：标题「此任务要在范围内才可申请」，内容「您還有 xxx Km進入範圍」+ 提示（格式与 genericDialog 一致，按钮为「关闭」；提示句用小号字）
-/// [onDismissed] 用户点击关闭时回调（可用于恢复订单页接任务按钮等）
-/// 点击遮罩关闭时也会触发恢复按钮，通过 materialDialog 返回的 Future.then 统一处理
+/// [onDismissed] 可选；勿在此弹窗关闭时恢复接任务按钮（仍超出范围时应保持置灰，由订单页定时检测进范围后再亮起）。
 void showKmToEnterRangeStaticDialog(BuildContext context, String km,
     {VoidCallback? onDismissed}) {
   Dialogs.materialDialog(
@@ -1085,10 +1190,7 @@ void showKmToEnterRangeStaticDialog(BuildContext context, String km,
         ),
       ),
     ],
-  ).then((_) {
-    _onApplyFlowDialogDismissed?.call();
-    onDismissed?.call();
-  });
+  ).then((_) => onDismissed?.call());
 }
 
 void applyConfirmationDialog({
@@ -1098,13 +1200,6 @@ void applyConfirmationDialog({
 }) async {
   double? myLat;
   double? myLng;
-
-  Future<double> calculateDistance(
-      double lat1, double lon1, double lat2, double lon2) async {
-    double distanceInMeters =
-    Geolocator.distanceBetween(lat1, lon1, lat2, lon2);
-    return double.parse((distanceInMeters / 1000).toStringAsFixed(3));
-  }
 
   if (order.address != null && order.address?.radius != 0) {
     context.loaderOverlay.show();
@@ -1158,18 +1253,27 @@ void applyConfirmationDialog({
         ],
       ).then((_) => _onApplyFlowDialogDismissed?.call());
     }
-    double distance = await calculateDistance(
-      myLat!,
-      myLng!,
-      order.address!.latitude!,
-      order.address!.longitude!,
+    final radiusMeters = order.address!.radius ?? 0;
+    final inRange = isWithinOrderApplyRange(
+      userLat: myLat!,
+      userLng: myLng!,
+      orderLat: order.address!.latitude!,
+      orderLng: order.address!.longitude!,
+      radiusMeters: radiusMeters,
     );
-    double remainingDis = double.parse((distance - 0.8).toStringAsFixed(3));
-    if (distance > 0.08) {
+    if (!inRange) {
       if (context.mounted) {
         context.loaderOverlay.hide();
         showKmToEnterRangeStaticDialog(
-            context, remainingDis.abs().toStringAsFixed(3));
+          context,
+          kmRemainingToEnterOrderRange(
+            userLat: myLat!,
+            userLng: myLng!,
+            orderLat: order.address!.latitude!,
+            orderLng: order.address!.longitude!,
+            radiusMeters: radiusMeters,
+          ),
+        );
       }
     } else {
       if (context.mounted) {
@@ -2155,15 +2259,153 @@ Future<bool> showJuryPartyConsentDeclineConfirmDialog(
   );
 }
 
+Future<void> mysteryDisputeProceedAfterConfirm(
+    BuildContext context, {
+      required MysteryOrder order,
+      required Partner partner,
+      required bool isOwner,
+      required bool notComplete,
+      /// 若调用方刚拉过最新订单，可传入以避免重复请求（须与 [order] 为同一笔）。
+      MysteryOrder? alreadyRefreshedOrder,
+    }) async {
+  final newOrder = alreadyRefreshedOrder ??
+      await MysteryOrderApi.getOrderById(orderId: order.id);
+  if (!context.mounted) return;
+  if (newOrder.orderStatus == MysteryOrderStatus.rate.id) {
+    genericDialog(
+      context: context,
+      title: L10n.of(context)!.cannotCancel,
+      msg: L10n.of(context)!.dealerConfirmed,
+      buttonText: isOwner ? L10n.of(context)!.checkNow : L10n.of(context)!.goToReview,
+      onDismissed: () {
+        Navigator.of(context).pushReplacement(
+          MaterialPageRoute(
+            builder: (context) =>
+            isOwner ? PostMysteryScreen(tabIndex: 3) : DoMysteryScreen(tabIndex: 3),
+          ),
+        );
+      },
+    );
+  } else if (newOrder.orderStatus == MysteryOrderStatus.confirm.id) {
+    genericDialog(
+      context: context,
+      title: L10n.of(context)!.cannotCancel,
+      msg: L10n.of(context)!.doerFinished,
+      buttonText: isOwner ? L10n.of(context)!.checkNow : L10n.of(context)!.goToReview,
+      onDismissed: () async {
+        final payment = await MysteryPayment.fetchPaymentDetails(orderId: newOrder.id);
+        if (!context.mounted) return;
+        Navigator.of(context).pushReplacement(
+          MaterialPageRoute(
+            builder: (context) => WaitingMysteryScreen(
+              order: newOrder,
+              partner: partner,
+              isApplicant: !isOwner,
+              payment: payment,
+            ),
+          ),
+        );
+      },
+    );
+  } else if (newOrder.orderStatus == MysteryOrderStatus.cancel.id) {
+    // TODO 已取消界面
+  } else {
+    if ((notComplete && isOwner)) {
+      final res = await Future.wait([
+        MysteryApi.getDealById(id: newOrder.mysteryId),
+        MysteryPayment.fetchPaymentDetails(orderId: newOrder.id)
+      ]);
+      final deal = res[0] as MysteryDeal;
+      final payment = res[1] as MysteryPayment;
+      if (context.mounted) {
+        Navigator.of(context).push(MaterialPageRoute(
+            builder: (context) => MysteryNotCompleteScreen(
+                deal: deal, order: newOrder, payment: payment)));
+      }
+    } else {
+      if (isOwner && newOrder.isMystery) {
+        if (!context.mounted) return;
+        showPaymentVerifyDialog(
+          context: context,
+          title: L10n.of(context)!.mysterySellerUnableToComplete,
+          message: L10n.of(context)!.mysterySellerVoluntaryFailConfirm,
+          onVerified: (_) async {
+            if (!context.mounted) return;
+            context.loaderOverlay.show();
+            try {
+              final updated = await MysteryOrderApi.cancelOrder(
+                orderId: newOrder.id,
+                comment: null,
+                reasonId: '[]',
+              );
+              if (!context.mounted) return;
+              final pay = await MysteryPayment.fetchPaymentDetails(orderId: updated.id);
+              final notCompleteDebate = await MysteryDebateApi.getDebate(orderId: updated.id);
+              if (!context.mounted) return;
+              final orderForFailed = updated.fillMissingFrom(newOrder).fillMissingFrom(order);
+              Navigator.of(context).pushReplacement(
+                MaterialPageRoute(
+                  builder: (context) => FailedMysteryScreen(
+                    order: orderForFailed,
+                    isOwner: true,
+                    payment: pay,
+                    notCompleted: notCompleteDebate,
+                  ),
+                ),
+              );
+            } catch (e) {
+              if (context.mounted) {
+                AppToast.alert(e.toString());
+              }
+            } finally {
+              if (context.mounted) {
+                context.loaderOverlay.hide();
+              }
+            }
+          },
+        );
+      } else {
+        final payment = await MysteryPayment.fetchPaymentDetails(orderId: newOrder.id);
+        if (!context.mounted) return;
+        Navigator.of(context).push(
+          MaterialPageRoute(
+            builder: (context) => CancelMysteryScreen(
+              order: newOrder,
+              isOwner: isOwner,
+              partner: partner,
+              payment: payment,
+            ),
+          ),
+        );
+      }
+    }
+  }
+}
+
 // 处理盲盒提出取消
-void mysteryDisputeDialog({
+Future<void> mysteryDisputeDialog({
   required MysteryOrder order,
   required Partner partner,
   required bool isOwner,
   required bool notComplete,
   required BuildContext context,
-}) {
-  final User user = GetIt.instance.get<User>();
+  /// 仅盲盒发单方直进密码流程时使用：与 [order] 相同、且已由上层刚 [getOrderById]。
+  MysteryOrder? alreadyRefreshedOrder,
+}) async {
+  // 盲盒發單方：跳過「取消 / 確定」雙按鈕，直接進輸密碼（說明併入密碼彈窗）
+  if (isOwner && order.isMystery && !notComplete) {
+    if (!context.mounted) return;
+    await mysteryDisputeProceedAfterConfirm(
+      context,
+      order: order,
+      partner: partner,
+      isOwner: isOwner,
+      notComplete: notComplete,
+      alreadyRefreshedOrder: alreadyRefreshedOrder,
+    );
+    return;
+  }
+
   Dialogs.materialDialog(
     context: context,
     title: (notComplete && isOwner)
@@ -2175,6 +2417,8 @@ void mysteryDisputeDialog({
     ),
     msg: (notComplete && isOwner)
         ? L10n.of(context)!.sureNotComplete
+        : (order.isMystery && isOwner)
+        ? L10n.of(context)!.mysterySellerVoluntaryFailConfirm
         : '${L10n.of(context)!.cancelDealConfirm}\n${L10n.of(context)!.cancelDealRecordTip}',
     msgStyle: TextStyle(
       color: AppColor.paragraph,
@@ -2215,86 +2459,13 @@ void mysteryDisputeDialog({
               onPressed: () async {
                 if (context.mounted) {
                   Navigator.of(context).pop();
-                  final newOrder =
-                  await MysteryOrderApi.getOrderById(orderId: order.id);
-                  if (!context.mounted) return;
-                  if (newOrder.orderStatus == MysteryOrderStatus.rate.id) {
-                    genericDialog(
-                      context: context,
-                      title: L10n.of(context)!.cannotCancel,
-                      msg: L10n.of(context)!.dealerConfirmed,
-                      buttonText: isOwner
-                          ? L10n.of(context)!.checkNow
-                          : L10n.of(context)!.goToReview,
-                      onDismissed: () {
-                        Navigator.of(context).pushReplacement(
-                          MaterialPageRoute(
-                            builder: (context) => isOwner
-                                ? PostMysteryScreen(tabIndex: 3)
-                                : DoMysteryScreen(tabIndex: 3),
-                          ),
-                        );
-                      },
-                    );
-                  } else if (newOrder.orderStatus ==
-                      MysteryOrderStatus.confirm.id) {
-                    genericDialog(
-                      context: context,
-                      title: L10n.of(context)!.cannotCancel,
-                      msg: L10n.of(context)!.doerFinished,
-                      buttonText: isOwner
-                          ? L10n.of(context)!.checkNow
-                          : L10n.of(context)!.goToReview,
-                      onDismissed: () async {
-                        final payment =
-                        await MysteryPayment.fetchPaymentDetails(
-                            orderId: newOrder.id);
-                        if (!context.mounted) return;
-                        Navigator.of(context).pushReplacement(
-                          MaterialPageRoute(
-                            builder: (context) => WaitingMysteryScreen(
-                              order: newOrder,
-                              partner: partner,
-                              isApplicant: !isOwner,
-                              payment: payment,
-                            ),
-                          ),
-                        );
-                      },
-                    );
-                  } else if (newOrder.orderStatus ==
-                      MysteryOrderStatus.cancel.id) {
-                    // TODO 已取消界面
-                  } else {
-                    if ((notComplete && isOwner)) {
-                      final res = await Future.wait([
-                        MysteryApi.getDealById(id: newOrder.mysteryId),
-                        MysteryPayment.fetchPaymentDetails(orderId: newOrder.id)
-                      ]);
-                      final deal = res[0] as MysteryDeal;
-                      final payment = res[1] as MysteryPayment;
-                      if (context.mounted) {
-                        Navigator.of(context).push(MaterialPageRoute(
-                            builder: (context) => MysteryNotCompleteScreen(
-                                deal: deal,
-                                order: newOrder,
-                                payment: payment)));
-                      }
-                    } else {
-                      final payment = await MysteryPayment.fetchPaymentDetails(
-                          orderId: newOrder.id);
-                      if (context.mounted) {
-                        Navigator.of(context).push(MaterialPageRoute(
-                          builder: (context) => CancelMysteryScreen(
-                            order: newOrder,
-                            isOwner: isOwner,
-                            partner: partner,
-                            payment: payment,
-                          ),
-                        ));
-                      }
-                    }
-                  }
+                  await mysteryDisputeProceedAfterConfirm(
+                    context,
+                    order: order,
+                    partner: partner,
+                    isOwner: isOwner,
+                    notComplete: notComplete,
+                  );
                 }
               },
               child: Text(
@@ -2375,7 +2546,10 @@ void showNoInternetDialog({
   );
 }
 
-void languageSwitch(BuildContext context) {
+void languageSwitch(
+  BuildContext context, {
+  void Function(BuildContext context)? afterLocaleChanged,
+}) {
   LocalStorage lstorage = GetIt.instance.get<LocalStorage>();
   Dialogs.materialDialog(
       context: context,
@@ -2418,9 +2592,9 @@ void languageSwitch(BuildContext context) {
             List<Widget> items = [];
             for (int i = 0; i < visibleLanguages.length; i++) {
               final lang = visibleLanguages[i];
-              Locale locale = localeFromLocal(lang.locale)!;
+              Locale locale = localeFromLocal(normalizeLocaleCode(lang.locale))!;
               final support =
-              SupportedLocale.values.firstWhere((l) => l.locale == locale);
+              SupportedLocale.values.firstWhere((l) => l.locale == locale, orElse: () => AppLocalization.currentLocale!,);
               bool isSelected = support == AppLocalization.currentLocale;
               items.add(Divider(color: AppColor.paragraph, height: 0));
               items.add(
@@ -2453,12 +2627,16 @@ void languageSwitch(BuildContext context) {
                     });
                     lstorage.write(key: 'lang', value: lang.locale);
                     User.updateLocale(parseLocale(lang.locale));
-                    Navigator.of(context).pushAndRemoveUntil(
-                      MaterialPageRoute(
-                        builder: (context) => const DealAppLayout(index: 0),
-                      ),
-                          (route) => false,
-                    );
+                    if (afterLocaleChanged != null) {
+                      afterLocaleChanged(context);
+                    } else {
+                      Navigator.of(context).pushAndRemoveUntil(
+                        MaterialPageRoute(
+                          builder: (context) => const DealAppLayout(index: 0),
+                        ),
+                            (route) => false,
+                      );
+                    }
                   },
                 ),
               );
@@ -2649,13 +2827,13 @@ void cancelApplyDialog({
   );
 }
 
-void captchaDialog({
+Future<void> captchaDialog({
   required BuildContext context,
   required Function() onConfirm,
 }) async {
   SliderController controller = SliderController();
 
-  showAdaptiveDialog(
+  await showAdaptiveDialog(
     context: context,
     barrierDismissible: true,
     builder: (context) => Align(
@@ -3336,6 +3514,8 @@ void mysteryAcceptReplyDialog({
 void showPaymentVerifyDialog({
   required BuildContext context,
   required String title,
+  /// 顯示在標題與密碼框之間。
+  String? message,
   // 验证通过后的动作，传入密码供后续业务使用
   required Function(String password) onVerified,
 }) {
@@ -3347,12 +3527,22 @@ void showPaymentVerifyDialog({
   Dialogs.materialDialog(
     context: context,
     title: title,
+    msg: message,
+    msgStyle: message != null
+        ? TextStyle(color: AppColor.paragraph, fontSize: 14)
+        : null,
+    msgAlign: TextAlign.center,
     titleStyle: const TextStyle(fontSize: 16, fontWeight: FontWeight.w600),
     customViewPosition: CustomViewPosition.BEFORE_ACTION,
     customView: StatefulBuilder(
       builder: (context, setDialogState) {
         return Padding(
-          padding: const EdgeInsets.symmetric(horizontal: 20.0),
+          padding: EdgeInsets.fromLTRB(
+            20,
+            message != null ? 18 : 0,
+            20,
+            0,
+          ),
           child: Form(
             key: _formKey,
             child: TextFormField(
@@ -3560,4 +3750,182 @@ Future<void> showConfirmDialog({
       ),
     ],
   );
+}
+Future<void> showEntrySelectDialog(BuildContext context) async {
+  final t = L10n.of(context)!;
+
+  await showDialog<void>(
+    context: context,
+    barrierDismissible: false,
+    barrierColor: Colors.black.withValues(alpha: 0.4), // 略微调淡遮罩，让主色调更突出
+    builder: (context) {
+      return PopScope(
+        canPop: false,
+        child: BackdropFilter(
+          filter: ImageFilter.blur(sigmaX: 5.0, sigmaY: 5.0),
+          child: Dialog(
+            backgroundColor: Colors.transparent,
+            elevation: 0,
+            child: Container(
+              padding: const EdgeInsets.symmetric(horizontal: 24, vertical: 32),
+              decoration: BoxDecoration(
+                // 弹窗主体也加入极为细腻的极淡渐变，打破死白
+                gradient: const LinearGradient(
+                  begin: Alignment.topCenter,
+                  end: Alignment.bottomCenter,
+                  colors: [Colors.white, Color(0xFFFBFDFF)],
+                ),
+                borderRadius: BorderRadius.circular(24), // 增大圆角，视觉更圆润现代
+                boxShadow: [
+                  BoxShadow(
+                    color: AppColor.primary.withOpacity(0.15),
+                    blurRadius: 20,
+                    offset: const Offset(0, 10),
+                  )
+                ],
+              ),
+              child: Column(
+                mainAxisSize: MainAxisSize.min,
+                children: [
+                  Text(
+                    t.wantToGo,
+                    style: TextStyle(
+                      fontSize: 22, // 略微放大
+                      fontWeight: FontWeight.w800, // 更加浑厚
+                      color: AppColor.title,
+                      letterSpacing: 0.5,
+                    ),
+                  ),
+                  const SizedBox(height: 32),
+                  FeatureZoneCard(data: FeatureCardData(
+                      title: L10n.of(context)!.timeTrading,
+                      subtitle:  L10n.of(context)!.timeTradingSubtitle,
+                      iconAsset: 'assets/images/more_time_96dp_000000.png',
+                      gradient: const LinearGradient(
+                        colors: [Color(0xFFFDAB5F), Color(0xFFFADC9E)],
+                        begin: Alignment.topLeft,
+                        end: Alignment.bottomRight,
+                      ),
+                      onTap: () =>Navigator.of(context).pop(),
+                      imageSize: 45
+                  ),),
+                  const SizedBox(height: 32),
+                  FeatureZoneCard(data: FeatureCardData(
+                    title: L10n.of(context)!.idleGoodsMarketplace,
+                    subtitle: L10n.of(context)!.idleGoodsSubtitle,
+                    iconAsset: 'assets/images/shelves_96dp_FFFFFF.png',
+                    gradient:  LinearGradient(
+                      colors: [AppColor.primary, Colors.grey],
+                      begin: Alignment.topLeft,
+                      end: Alignment.bottomRight,
+                    ),
+                    onTap: () => pushReplaceScreen(context, IdleGoodsMainScreen()),
+                    fontColor: Colors.white,
+                  ),)
+                ],
+              ),
+            ),
+          ),
+        ),
+      );
+    },
+  );
+}
+
+class FeatureCardData {
+  const FeatureCardData({
+    required this.title,
+    required this.subtitle,
+    required this.iconAsset,
+    required this.gradient,
+    required this.onTap,
+    this.fontColor,
+    this.imageSize,
+  });
+
+  final String title;
+  final String subtitle;
+  final String iconAsset;
+  final Gradient gradient;
+  final VoidCallback onTap;
+  final Color? fontColor;
+  final double? imageSize;
+}
+
+class FeatureZoneCard extends StatelessWidget {
+  const FeatureZoneCard({super.key, required this.data});
+
+  final FeatureCardData data;
+
+  @override
+  Widget build(BuildContext context) {
+    return Material(
+      color: Colors.transparent,
+      child: InkWell(
+        onTap: data.onTap,
+        borderRadius: BorderRadius.circular(12),
+        child: Ink(
+          decoration: BoxDecoration(
+            gradient: data.gradient,
+            borderRadius: BorderRadius.circular(12),
+            boxShadow: [
+              BoxShadow(
+                color: Colors.black.withValues(alpha: 0.08),
+                blurRadius: 8,
+                offset: const Offset(0, 3),
+              ),
+            ],
+          ),
+          child: Padding(
+            padding: const EdgeInsets.fromLTRB(16, 14, 16, 14), // 略微加宽内边距，视觉更舒展
+            child: Row(
+              children: [
+                Image.asset(
+                  data.iconAsset,
+                  width: data.imageSize ?? 32, // 稍微放大一点图标
+                  height: data.imageSize ?? 32,
+                  fit: BoxFit.contain,
+                ),
+                const SizedBox(width: 12), // 增大图标和文字的间距
+
+                // 💡 重点：把 Expanded 移到 Row 这一层来包裹 Column
+                // 这样能确保当文字极长时，整个文本区域在水平方向安全受控，不会溢出
+                Expanded(
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    mainAxisSize: MainAxisSize.min, // 确保高度包裹内容
+                    children: [
+                      Text(
+                        data.title,
+                        maxLines: 1,
+                        overflow: TextOverflow.ellipsis,
+                        style: TextStyle(
+                          color: data.fontColor ?? AppColor.title,
+                          fontSize: 18,
+                          fontWeight: FontWeight.w700,
+                          height: 1.2,
+                        ),
+                      ),
+                      const SizedBox(height: 4),
+                      Text(
+                        data.subtitle,
+                        maxLines: 2,
+                        overflow: TextOverflow.ellipsis,
+                        style: TextStyle(
+                          color: data.fontColor?.withValues(alpha: 0.8) ?? AppColor.title.withValues(alpha: 0.8), // 让副标题颜色稍微柔和一点，更有层次
+                          fontSize: 15,
+                          fontWeight: FontWeight.w600,
+                          height: 1.3,
+                        ),
+                      ),
+                    ],
+                  ),
+                ),
+              ],
+            ),
+          ),
+        ),
+      ),
+    );
+  }
 }

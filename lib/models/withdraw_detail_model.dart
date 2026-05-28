@@ -14,18 +14,26 @@ class WithdrawDetailModel {
   final String status;
   final String fps;
   final String withdrawNo;
+  final String? accountBank;
+  final String? accountNo;
+  final DateTime? paidAt;
+  final String? payRemark;
 
-  WithdrawDetailModel(
-      {required this.tranNo,
-      required this.amount,
-      required this.finalAmount,
-      required this.createTime,
-      required this.tax,
-      required this.withdrawFee,
-      required this.status,
-      required this.fps,
-      required this.withdrawNo,
-     });
+  WithdrawDetailModel({
+    required this.tranNo,
+    required this.amount,
+    required this.finalAmount,
+    required this.createTime,
+    required this.tax,
+    required this.withdrawFee,
+    required this.status,
+    required this.fps,
+    required this.withdrawNo,
+    this.accountBank,
+    this.accountNo,
+    this.paidAt,
+    this.payRemark,
+  });
 
   factory WithdrawDetailModel.fromJson(Map<String, dynamic> json) {
     return WithdrawDetailModel(
@@ -37,7 +45,11 @@ class WithdrawDetailModel {
         withdrawFee: json['withdraw_fee'],
         status: json['status'],
         fps: json['fps'],
-        withdrawNo: json['withdraw_no']);
+        withdrawNo: json['withdraw_no'],
+        accountBank: json['bank_name'],
+        accountNo: json['bank_account'],
+        paidAt: json['paid_at'] == null ? null : toUtc(json['paid_at']),
+    payRemark: json['pay_remark']);
   }
 
   static Future<WithdrawDetailModel?> fetch(int id) async {

@@ -47,9 +47,10 @@ class PlanSelectionPage extends StatefulWidget {
   final PhoneNumber phone;
   final String? referralCode;
   final String? referralNumber;
+  final bool isRegister;
 
   const PlanSelectionPage(
-      {super.key, required this.phone, this.referralCode, this.referralNumber});
+      {super.key, required this.phone, this.referralCode, this.referralNumber, this.isRegister = true});
 
   @override
   State<PlanSelectionPage> createState() => _PlanSelectionPageState();
@@ -459,48 +460,35 @@ class _PlanSelectionPageState extends State<PlanSelectionPage> {
   void handleRegister(PaymentMethod payment) {
     String countryCode = widget.phone.countryCode.replaceAll(RegExp(r'\D'), '');
     String number = widget.phone.number;
-    Navigator.of(context).push(
-      MaterialPageRoute(
-        builder: (otpContext) => OtpInputScreen(
-          countryCode: widget.phone.countryCode,
-          number: widget.phone.number,
-          title: L10n.of(otpContext)!.newAccReg,
-          onCompleted: (pin) async {
-            var res_ = await Api().post(
-              path: '/api/auth/check-otp',
-              payload: {
-                'phone': {
-                  'country': countryCode,
-                  'number': number,
+    if(widget.isRegister){
+      Navigator.of(context).push(
+        MaterialPageRoute(
+          builder: (otpContext) => OtpInputScreen(
+            countryCode: widget.phone.countryCode,
+            number: widget.phone.number,
+            title: L10n.of(otpContext)!.newAccReg,
+            onCompleted: (pin) async {
+              var res_ = await Api().post(
+                path: '/api/auth/check-otp',
+                payload: {
+                  'phone': {
+                    'country': countryCode,
+                    'number': number,
+                  },
+                  'otp': pin,
                 },
-                'otp': pin,
-              },
-            );
-            return res_;
-          },
-          onSuccess: (completedRes) async {
-            if (payment.id == 3) {
-              if (context.mounted) {
-                _handlePayment(otpContext, payment);
-              }
-            } else if (payment.id == 1) {
-              // 执行 AliPay 逻辑
-              _handleAliPay(context, payment);
-            } else if (payment.id == 6) {
-              _handlePayMe(otpContext, payment);
-            } else if (payment.id == 7) {
-              _handleFPayAlipay(otpContext, payment);
-            } else if (payment.id == 8) {
-              _handleFPayCNP(otpContext, payment);
-            } else if (payment.id == 10) {
-              _handleUnionPay(context, payment);
-            }else if(payment.id == 9){
-              _handleFpayWeChat(otpContext, payment);
-            }
-          },
+              );
+              return res_;
+            },
+            onSuccess: (completedRes) async {
+              _proceedToPayment(otpContext, payment);
+            },
+          ),
         ),
-      ),
-    );
+      );
+    }else{
+      _proceedToPayment(context, payment);
+    }
   }
 
   Future<void> onSubmit() async {
@@ -560,7 +548,7 @@ class _PlanSelectionPageState extends State<PlanSelectionPage> {
 
     final payCtx = PaymentContext(
       strategy: UnionStrategy(PaymentBusinessType.register),
-      handler: UserRegisterHandler(),
+      handler: UserRegisterHandler(isRegister: widget.isRegister),
     );
     await payCtx.pay(context, payment, registerData);
   }
@@ -571,7 +559,7 @@ class _PlanSelectionPageState extends State<PlanSelectionPage> {
 
     final payCtx = PaymentContext(
       strategy: CreditCardStrategy(PaymentBusinessType.register),
-      handler: UserRegisterHandler(),
+      handler: UserRegisterHandler(isRegister: widget.isRegister),
     );
 
     await payCtx.pay(context, payment, registerData);
@@ -583,7 +571,7 @@ class _PlanSelectionPageState extends State<PlanSelectionPage> {
 
     final payCtx = PaymentContext(
       strategy: AliPayHKStrategy(PaymentBusinessType.register),
-      handler: UserRegisterHandler(),
+      handler: UserRegisterHandler(isRegister: widget.isRegister),
     );
 
     await payCtx.pay(context, payment, registerData);
@@ -594,7 +582,7 @@ class _PlanSelectionPageState extends State<PlanSelectionPage> {
 
     final payCtx = PaymentContext(
       strategy: WechatFPayStrategy(PaymentBusinessType.register),
-      handler: UserRegisterHandler(),
+      handler: UserRegisterHandler(isRegister: widget.isRegister),
     );
 
     await payCtx.pay(context, payment, registerData);
@@ -606,7 +594,7 @@ class _PlanSelectionPageState extends State<PlanSelectionPage> {
 
     final payCtx = PaymentContext(
       strategy: PayPalStrategy(PaymentBusinessType.register),
-      handler: UserRegisterHandler(),
+      handler: UserRegisterHandler(isRegister: widget.isRegister),
     );
 
     await payCtx.pay(context, payment, registerData);
@@ -839,11 +827,17 @@ class _PlanSelectionPageState extends State<PlanSelectionPage> {
 
           // 跳转到设置密码
           if (mounted) {
-            Navigator.of(context).pushAndRemoveUntil(
-              MaterialPageRoute(
-                  builder: (context) => const RegisterPwdScreen()),
-                  (route) => false,
-            );
+            if(widget.isRegister){
+              Navigator.of(context).pushAndRemoveUntil(
+                MaterialPageRoute(builder: (context) => const RegisterPwdScreen()),
+                    (route) => false,
+              );
+            }else{
+              Navigator.of(context).pushAndRemoveUntil(
+                MaterialPageRoute(builder: (context) =>  const DealAppLayout(index: 4)),
+                    (route) => false,
+              );
+            }
           }
         } else {
           // if (mounted) AppToast.alert(L10n.of(context)!.paymentFailed);
@@ -863,5 +857,26 @@ class _PlanSelectionPageState extends State<PlanSelectionPage> {
   void _showSnackBar(String message) {
     ScaffoldMessenger.of(context)
         .showSnackBar(SnackBar(content: Text(message)));
+  }
+
+  Future<void> _proceedToPayment(BuildContext otpContext, PaymentMethod payment)async{
+    if (payment.id == 3) {
+      if (context.mounted) {
+        _handlePayment(otpContext, payment);
+      }
+    } else if (payment.id == 12) {
+      // 执行 AliPay 逻辑
+      _handleAliPay(context, payment);
+    } else if (payment.id == 6) {
+      _handlePayMe(otpContext, payment);
+    } else if (payment.id == 7) {
+      _handleFPayAlipay(otpContext, payment);
+    } else if (payment.id == 8) {
+      _handleFPayCNP(otpContext, payment);
+    } else if (payment.id == 10) {
+      _handleUnionPay(context, payment);
+    }else if(payment.id == 9){
+      _handleFpayWeChat(otpContext, payment);
+    }
   }
 }

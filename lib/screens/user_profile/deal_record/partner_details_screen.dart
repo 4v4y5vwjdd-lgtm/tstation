@@ -35,7 +35,9 @@ import '../../../utils/deal.dart';
 import '../../../utils/dialog.dart';
 import '../../../utils/misc.dart';
 import '../../../utils/package.dart';
+import '../../../utils/share_util.dart';
 import '../../../utils/toast.dart';
+import '../../../widgets/composes/zoomable_preview_image.dart';
 import '../../../widgets/popup_menu.dart';
 import '../../../widgets/screen/view_mystery_screen.dart';
 import '../../../widgets/screen/view_order_screen.dart';
@@ -203,6 +205,11 @@ class _PartnerDetailsScreenState extends State<PartnerDetailsScreen> with Single
         actions: widget.isUser
             ? null
             : <Widget>[
+              IconButton(onPressed: ()=> ShareUtil.shareUser(partner: widget.partner), icon: Icon(
+                Icons.share,
+                color: Colors.white,
+                size: 20,
+              )),
           PopupMenu(
             items: [
               /*PopupMenuItem(
@@ -289,7 +296,7 @@ class _PartnerDetailsScreenState extends State<PartnerDetailsScreen> with Single
                   child: Row(
                     crossAxisAlignment: CrossAxisAlignment.center,
                     children: [
-                      SizedBox(
+                      /*SizedBox(
                         width: 100,
                         child: GestureDetector(
                           onTap: () {
@@ -337,6 +344,15 @@ class _PartnerDetailsScreenState extends State<PartnerDetailsScreen> with Single
                             backgroundColor: Colors.transparent,
                           ),
                         ),
+                      ),*/
+                      ZoomablePreviewImage(
+                        imageUrl: widget.partner.avatar,
+                        height: 100,
+                        width: 100,
+                        protectScreenOnPreview: false,
+                        needZoom: false,
+                        isCircle: true,
+                        previewBarrierAlpha: 0.7,
                       ),
                       Expanded(
                         child: Padding(
@@ -1411,7 +1427,6 @@ class _PartnerDetailsScreenState extends State<PartnerDetailsScreen> with Single
   Future<void> _mysteryOnTap(BuildContext context, MysteryDeal deal) async{
     final isOwner = deal.owner?.id == user.id;
     if(isOwner){
-      final bool hasApplied = deal.applicationsCount > 0;
       context.loaderOverlay.show();
       /*Navigator.of(context).push(MaterialPageRoute(
                 builder: (context) => MysteryApplicantsScreen(
@@ -1423,27 +1438,41 @@ class _PartnerDetailsScreenState extends State<PartnerDetailsScreen> with Single
       final newDeal = await newDealFuture;
       if(context.mounted && newDeal != null){
         context.loaderOverlay.hide();
+        final locked = newDeal.mysteryOwnerMustCloseNotUnpublish;
+        final apps = newDeal.applicationsCount > 0;
+        final closeFormKey = GlobalKey<FormState>();
         Navigator.of(context).push(MaterialPageRoute(
             builder: (context) => ViewMysteryScreen(
               deal: newDeal,
               initFavorite: favorite,
-              customButtonText: hasApplied
+              customButtonText: locked
+                  ? L10n.of(context)!.closeItem
+                  : (apps
                   ? L10n.of(context)!
-                  .application(deal.applicationsCount)
-                  : L10n.of(context)!.unpublish,
+                  .application(newDeal.applicationsCount)
+                  : L10n.of(context)!.unpublish),
               customButtonColor: Colors.red,
-              customOnPressed: hasApplied
+              customOnPressed: locked
+                  ? () {
+                final controller = TextEditingController();
+                showCloseDialog(
+                    context: context,
+                    order: newDeal,
+                    formKey: closeFormKey,
+                    controller: controller);
+              }
+                  : (apps
                   ? () {
                 Navigator.of(context).push(MaterialPageRoute(
                     builder: (context) =>
                         MysteryApplicationSelectionScreen(
-                          deal: deal,
+                          deal: newDeal,
                         )));
               }
                   : () {
                 showUnpublishDealDialog(
-                    deal: deal, context: context);
-              },
+                    deal: newDeal, context: context);
+              }),
             )));
       }
     }else{

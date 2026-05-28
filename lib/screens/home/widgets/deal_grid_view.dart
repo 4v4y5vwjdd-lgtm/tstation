@@ -1,5 +1,3 @@
-import 'dart:convert';
-
 import 'package:flutter/material.dart';
 import 'package:flutter_staggered_grid_view/flutter_staggered_grid_view.dart';
 import 'package:geolocator/geolocator.dart';
@@ -27,9 +25,20 @@ import 'component/deal_grid.dart';
 
 class DealGridView extends StatefulWidget {
   final SortingOption option;
+
+  /// 首頁 [NestedScrollView] 內使用：頂部 [SliverOverlapInjector] + 主滾動交給協調器。
+  final bool useHomeNestedScroll;
+
+  /// 與 [useHomeNestedScroll] 同時使用：當前 Tab 選中時列表 [primary] 接入 Nested，專區才會隨列表收起。
+  final TabController? homeMarketTabController;
+  final int? homeMarketTabIndex;
+
   const DealGridView({
     super.key,
     this.option = SortingOption.time,
+    this.useHomeNestedScroll = false,
+    this.homeMarketTabController,
+    this.homeMarketTabIndex,
   });
 
   @override
@@ -49,11 +58,15 @@ class _DealGridViewState extends State<DealGridView> with AutomaticKeepAliveClie
   PaginatedData<List<Order>>? _response;
   final ScrollController _scrollController = ScrollController();
 
+  /// 未選中時與 Nested 協調器斷開，避免兩 Tab 共用一條滾動；選中時 [primary]=true 專區才隨手勢收起。
+  ScrollController? _inactiveHomeTabScrollController;
+
   Future<void> _onRefresh() async {
     setState(() {
       _isFetching = false;
       _page = 1;
     });
+    Global.globalDealSeed = DateTime.now().millisecondsSinceEpoch;
     final ok = await _fetchNewData();
     if (!mounted) return;
     if (ok) {
@@ -73,7 +86,7 @@ class _DealGridViewState extends State<DealGridView> with AutomaticKeepAliveClie
         setState(() => _isFetching = false);
         return false;
       }
-      final response = await Order.search(query: query);
+      final response = await Order.allPublished(1);
       if (!mounted) {
         _isFetching = false;
         return false;
@@ -120,7 +133,7 @@ class _DealGridViewState extends State<DealGridView> with AutomaticKeepAliveClie
         _refreshController.loadFailed();
         return;
       }
-      final response = await Order.search(query: query);
+      final response = await Order.allPublished(_page);
       _response = response;
       if (!mounted) {
         _isFetching = false;
@@ -167,21 +180,6 @@ class _DealGridViewState extends State<DealGridView> with AutomaticKeepAliveClie
       'filter_post': '0',
       'show_any': '1',
     };
-    if (AppLocalization.locationMap != null) {
-      final Map<String, String> query_ = {
-        'province_code': AppLocalization.locationMap!['province_code'].toString(),
-      };
-      if (AppLocalization.locationMap?['city_code'] != null) {
-        query_['city_code'] = AppLocalization.locationMap!['city_code'].toString();
-      }
-      if (AppLocalization.locationMap?['area_code'] != null) {
-        query_['area_code'] = AppLocalization.locationMap!['area_code'].toString();
-      }
-      if (AppLocalization.locationMap?['street_code'] != null) {
-        query_['street_code'] = AppLocalization.locationMap!['street_code'].toString();
-      }
-      query['address'] = jsonEncode(query_);
-    }
     if (_user.isLoggedIn) {
       query['user_id'] = _user.id.toString();
     }
@@ -213,9 +211,17 @@ class _DealGridViewState extends State<DealGridView> with AutomaticKeepAliveClie
   @override
   void initState() {
     super.initState();
+    assert(
+    !widget.useHomeNestedScroll ||
+        (widget.homeMarketTabController != null && widget.homeMarketTabIndex != null),
+    );
+    if (widget.useHomeNestedScroll) {
+      _inactiveHomeTabScrollController = ScrollController();
+    }
     WidgetsBinding.instance.addPostFrameCallback((_) async {
+      if (!mounted) return;
       context.loaderOverlay.show();
-      await _onLoading();
+      await _onRefresh();
     });
   }
 
@@ -223,127 +229,167 @@ class _DealGridViewState extends State<DealGridView> with AutomaticKeepAliveClie
   void dispose() {
     _refreshController.dispose();
     _scrollController.dispose();
+    _inactiveHomeTabScrollController?.dispose();
     super.dispose();
   }
 
   @override
   Widget build(BuildContext context) {
     super.build(context);
-    return SmartRefresher(
+    final slivers = _buildSlivers(context);
+    // SmartRefresher 仅当 child 是 ScrollView 时才会合并 slivers 成单一 CustomScrollView；
+    // 若用 ListenableBuilder 包在外面，会变成「外层一套滚动 + 内层再一套」，Nested 的 primary 联不上，专区也不随列表收。
+    final Widget scrollChild = widget.useHomeNestedScroll
+        ? ListenableBuilder(
+      listenable: widget.homeMarketTabController!,
+      builder: (context, _) {
+        final linked =
+            widget.homeMarketTabController!.index == widget.homeMarketTabIndex;
+        return homeNestedRefreshConfig(
+          child: SmartRefresher(
+            controller: _refreshController,
+            enablePullDown: true,
+            enablePullUp: true,
+            onRefresh: _onRefresh,
+            onLoading: _onLoading,
+            header: customHeaderHomeNested(),
+            footer: customFooter(),
+            child: CustomScrollView(
+              key: const PageStorageKey<String>('home_market_deal_grid'),
+              primary: linked,
+              controller: linked ? null : _inactiveHomeTabScrollController,
+              physics: linked
+                  ? const BouncingScrollPhysics(parent: AlwaysScrollableScrollPhysics())
+                  : const NeverScrollableScrollPhysics(),
+              slivers: slivers,
+            ),
+          ),
+        );
+      },
+    )
+        : SmartRefresher(
       controller: _refreshController,
       enablePullDown: true,
       enablePullUp: true,
       onRefresh: _onRefresh,
       onLoading: _onLoading,
       footer: customFooter(),
-      // MasonryGridView 不是 pull_to_refresh 识别的 ScrollView 子类，会导致 Header/Footer 不联动；
-      // 使用 CustomScrollView + SliverMasonryGrid 才能正常显示下拉/上拉指示器。
       child: CustomScrollView(
         controller: _scrollController,
         primary: false,
         physics: const BouncingScrollPhysics(parent: AlwaysScrollableScrollPhysics()),
-        slivers: [
-          SliverPadding(
-            padding: const EdgeInsets.symmetric(
-              horizontal: kHomeMasonryHorizontalPadding,
-              vertical: 10,
-            ),
-            sliver: SliverMasonryGrid.count(
-              crossAxisCount: 2,
-              mainAxisSpacing: 0,
-              crossAxisSpacing: 0,
-              childCount: _orders.length,
-              itemBuilder: (context, index) {
-                Order order = _orders[index];
-                bool isOwner = order.owner?.id == _user.id;
-                bool apply = applied(
-                  order.applicantsId,
-                  _user.id,
-                );
-                bool cancelledDeal = cannotApply(
-                  order.cancelRecord,
-                  order.cancelApplicantsId,
-                  _user.id,
-                );
-
-                return DealGrid(
-                  order: order,
-                  onTap: isOwner
-                      ? () async {
-                    await pagePresetByStatus(
-                      context: context,
-                      order: order,
-                      user: _user,
-                    ).then((page) {
-                      Navigator.of(context).push(
-                        MaterialPageRoute(
-                          builder: (context) => page,
-                        ),
-                      );
-                    });
-                  }
-                      : () async {
-                    context.loaderOverlay.show();
-                    await Order.viewDeal(
-                      order: order,
-                      context: context,
-                    ).then((deal) {
-                      if (deal != null) {
-                        Navigator.of(context).push(
-                          MaterialPageRoute(
-                            builder: (context) => ViewOrderScreen(
-                              enableShare: true,
-                              order: deal,
-                              floatingButtonColor:
-                              apply || cancelledDeal ? AppColor.paragraph.withOpacity(0.2) : AppColor.primary,
-                              reportable: true,
-                              floatingButtonText: apply
-                                  ? Text(
-                                L10n.of(context)!.applied,
-                                style: TextStyle(
-                                  color: AppColor.paragraph.withOpacity(0.5),
-                                  fontSize: 14,
-                                ),
-                              )
-                                  : cancelledDeal
-                                  ? Text(
-                                L10n.of(context)!.cannotApply,
-                                style: TextStyle(
-                                  color: AppColor.paragraph.withOpacity(0.5),
-                                  fontSize: 14,
-                                ),
-                              )
-                                  : Text(
-                                L10n.of(context)!.apply,
-                                style: const TextStyle(
-                                  color: Colors.white,
-                                  fontSize: 14,
-                                ),
-                              ),
-                              floatingButtonAction: apply || cancelledDeal
-                                  ? () {}
-                                  : () async {
-                                guardApply(context, () async {
-                                  applyConfirmationDialog(
-                                    context: context,
-                                    order: order,
-                                  );
-                                });
-                              },
-                              btnDescription: cancelledDeal ? '*${L10n.of(context)!.cannotApplyTip}' : null,
-                            ),
-                          ),
-                        );
-                      }
-                      context.loaderOverlay.hide();
-                    });
-                  },
-                );
-              },
-            ),
-          ),
-        ],
+        slivers: slivers,
       ),
     );
+
+    return scrollChild;
+  }
+
+  List<Widget> _buildSlivers(BuildContext context) {
+    return <Widget>[
+      if (widget.useHomeNestedScroll)
+        SliverOverlapInjector(
+          handle: NestedScrollView.sliverOverlapAbsorberHandleFor(context),
+        ),
+      SliverPadding(
+        padding: const EdgeInsets.symmetric(
+          horizontal: kHomeMasonryHorizontalPadding,
+          vertical: 10,
+        ),
+        sliver: SliverMasonryGrid.count(
+          crossAxisCount: 2,
+          mainAxisSpacing: 0,
+          crossAxisSpacing: 0,
+          childCount: _orders.length,
+          itemBuilder: (context, index) {
+            Order order = _orders[index];
+            bool isOwner = order.owner?.id == _user.id;
+            bool apply = applied(
+              order.applicantsId,
+              _user.id,
+            );
+            bool cancelledDeal = cannotApply(
+              order.cancelRecord,
+              order.cancelApplicantsId,
+              _user.id,
+            );
+
+            return DealGrid(
+              order: order,
+              onTap: isOwner
+                  ? () async {
+                await pagePresetByStatus(
+                  context: context,
+                  order: order,
+                  user: _user,
+                ).then((page) {
+                  Navigator.of(context).push(
+                    MaterialPageRoute(
+                      builder: (context) => page,
+                    ),
+                  );
+                });
+              }
+                  : () async {
+                context.loaderOverlay.show();
+                await Order.viewDeal(
+                  order: order,
+                  context: context,
+                ).then((deal) {
+                  if (deal != null) {
+                    Navigator.of(context).push(
+                      MaterialPageRoute(
+                        builder: (context) => ViewOrderScreen(
+                          enableShare: true,
+                          order: deal,
+                          floatingButtonColor:
+                          apply || cancelledDeal ? AppColor.paragraph.withOpacity(0.2) : AppColor.primary,
+                          reportable: true,
+                          floatingButtonText: apply
+                              ? Text(
+                            L10n.of(context)!.applied,
+                            style: TextStyle(
+                              color: AppColor.paragraph.withOpacity(0.5),
+                              fontSize: 14,
+                            ),
+                          )
+                              : cancelledDeal
+                              ? Text(
+                            L10n.of(context)!.cannotApply,
+                            style: TextStyle(
+                              color: AppColor.paragraph.withOpacity(0.5),
+                              fontSize: 14,
+                            ),
+                          )
+                              : Text(
+                            L10n.of(context)!.apply,
+                            style: const TextStyle(
+                              color: Colors.white,
+                              fontSize: 14,
+                            ),
+                          ),
+                          floatingButtonAction: apply || cancelledDeal
+                              ? () {}
+                              : () async {
+                            guardApply(context, () async {
+                              applyConfirmationDialog(
+                                context: context,
+                                order: order,
+                              );
+                            });
+                          },
+                          btnDescription: cancelledDeal ? '*${L10n.of(context)!.cannotApplyTip}' : null,
+                        ),
+                      ),
+                    );
+                  }
+                  context.loaderOverlay.hide();
+                });
+              },
+            );
+          },
+        ),
+      ),
+    ];
   }
 }

@@ -23,6 +23,7 @@ import '../../../styles/scroll_behavior.dart';
 import '../../../utils/common.dart';
 import '../../../utils/misc.dart';
 import '../../../utils/network.dart';
+import '../../../utils/order_route_helper.dart';
 import '../../../utils/package.dart';
 import '../../../utils/toast.dart';
 import '../../../widgets/network_aware.dart';
@@ -264,55 +265,7 @@ class _TransactionsHistoryScreenState extends State<TransactionsHistoryScreen> {
                                         tapTargetSize: MaterialTapTargetSize.shrinkWrap,
                                         minimumSize: Size.zero,
                                       ),
-                                      onPressed: () async {
-                                        if(_user.kyc == UserVerifyStatus.confirmed &&
-                                            _user.withdrawStatus == UserVerifyStatus.confirmed){
-                                          Navigator.of(context).push(
-                                            MaterialPageRoute(
-                                                builder: (context) => WithdrawScreen()
-                                            ),
-                                          );
-                                          return;
-                                        }else if(_user.kyc != UserVerifyStatus.confirmed){
-                                          if(_user.kyc == UserVerifyStatus.pending){
-                                            pushScreen(context, IdentityVerifyScreen());
-                                            return;
-                                          }else{
-                                            context.loaderOverlay.show();
-                                            try{
-                                              final model = await IdentityVerifyModel.getLasterModel();
-                                              if(!context.mounted)return;
-                                              if(model != null){
-                                                pushScreen(context, IdentityVerifyScreen(initialStatus: _user.kyc,model: model,));
-                                              }
-                                            }finally{
-                                              context.loaderOverlay.hide();
-                                            }
-                                            return;
-                                          }
-                                        }else if(_user.withdrawStatus != UserVerifyStatus.confirmed){
-                                          if(_user.withdrawStatus == UserVerifyStatus.pending){
-                                            pushScreen(context, BankVerifyScreen());
-                                          }else{
-                                            context.loaderOverlay.show();
-                                            try{
-                                              final res = await Future.wait([
-                                                BankVerifyModel.getModel(),
-                                                IdentityVerifyModel.getLasterModel()
-                                              ]);
-                                              final bank = res[0] as BankVerifyModel?;
-                                              final identity = res[1] as IdentityVerifyModel;
-                                              if(!context.mounted)return;
-                                              if(bank != null){
-                                                pushScreen(context, BankVerifyScreen(initialModel: bank, accountHolderName: identity.idName,));
-                                              }
-                                            }finally{
-                                              context.loaderOverlay.hide();
-                                            }
-                                          }
-                                        }
-
-                                      },
+                                      onPressed: () async{await OrderRouteHelper.navigatorToWithdraw();},
                                       child: Container(
                                         padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 4),
                                         decoration: BoxDecoration(

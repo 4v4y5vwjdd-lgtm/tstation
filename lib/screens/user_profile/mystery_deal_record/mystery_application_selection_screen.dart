@@ -17,12 +17,20 @@ import '../../../../utils/package.dart';
 import '../../../../utils/toast.dart';
 import '../../../../widgets/layout_box.dart';
 import '../../../../widgets/network_aware.dart';
+import '../../../enums/order_type.dart';
 import '../../../enums/sort_options.dart';
+import '../../../models/chat_conversation.dart';
 import '../../../models/mystery_applicant.dart';
 import '../../../models/mystery_deal.dart';
+import '../../../models/partner.dart';
+import '../../../models/user.dart';
 import '../../../utils/dialog.dart';
+import '../../../utils/security_guard.dart';
+import '../../../widgets/composes/dialog/membership_fee_dialog.dart';
 import '../../../widgets/custom_deal_button.dart';
 import '../../../widgets/mystery_applicant_card.dart';
+import '../../../widgets/screen/order_chat_screen.dart';
+import '../../authentication/authentication_screen.dart';
 import '../../order/apis/mystery_api.dart';
 import '../../order/apis/mystery_order_api.dart';
 import '../deal_record/partner_details_screen.dart';
@@ -45,7 +53,7 @@ class _MysteryApplicationSelectionScreenState extends State<MysteryApplicationSe
   bool _isFetching = false;
   late int applicantListLength = 0;
   SortOption? _currentSort;
-
+  ExecutionType? _currentExecutionType;
   PaginatedData<List<MysteryApplicant>>? _response;
 
   final ptr.RefreshController _refreshController = ptr.RefreshController(initialRefresh: false);
@@ -61,7 +69,8 @@ class _MysteryApplicationSelectionScreenState extends State<MysteryApplicationSe
         response = await MysteryOrderApi.getApplicantsData(
             dealId: widget.deal.id,
             page: _page,
-            option: _currentSort
+            option: _currentSort,
+            type: _currentExecutionType
         );
       }
       _response = response;
@@ -156,6 +165,28 @@ class _MysteryApplicationSelectionScreenState extends State<MysteryApplicationSe
           const SizedBox(
             height: 10,
           ),
+          if (widget.deal.isMystery)
+            Padding(
+              padding: const EdgeInsets.fromLTRB(16, 0, 16, 2),
+              child: Container(
+                padding: const EdgeInsets.symmetric(
+                  horizontal: 10,
+                  vertical: 8,
+                ),
+                decoration: BoxDecoration(
+                  color: Colors.blue.withOpacity(0.05),
+                  borderRadius: BorderRadius.circular(8),
+                ),
+                child: Text(
+                  L10n.of(context)!.mysterySelectPartnerPrivacyBanner,
+                  style: TextStyle(
+                    fontSize: 12,
+                    height: 1.4,
+                    color: Colors.blue.shade900,
+                  ),
+                ),
+              ),
+            ),
           _buildSummaryBar(),
           Expanded(child: StreamProvider<NetworkStatus>(
             create: (context) => NetworkStatusService.instance.networkStream,
@@ -209,13 +240,22 @@ class _MysteryApplicationSelectionScreenState extends State<MysteryApplicationSe
                               ),
                             );
                           },
+
                           actions: [
                             CustomDealButton(
+                              text: L10n.of(context)!.contact2,
+                              onPressed: () => onContact(applicant),
+                              color: AppColor.primary,
+                              isOutlined: false,
+                            ),
+
+                            CustomDealButton(
                               text: L10n.of(context)!.confirmAccept,
-                              onPressed: () => _showAssignConfirm(applicant),
+                              onPressed: ()async => _showAssignConfirm(applicant),
                               color: AppColor.secondary,
                               isOutlined: false,
                             ),
+
                           ],
                         );
                       }
@@ -232,9 +272,17 @@ class _MysteryApplicationSelectionScreenState extends State<MysteryApplicationSe
                               deal: deal,
                               actions: [
                                 CustomDealButton(
-                                  text: L10n.of(context)!.confirmAccept,
-                                  onPressed: () => _showAssignConfirm(applicant),
+                                  text: L10n.of(context)!.contact,
+                                  onPressed: () => onContact(applicant),
                                   color: AppColor.primary,
+                                  isOutlined: true,
+                                  fontSize: 15,
+                                  height: 50,
+                                ),
+                                CustomDealButton(
+                                  text: L10n.of(context)!.confirmAccept,
+                                  onPressed: () async=> _showAssignConfirm(applicant),
+                                  color: AppColor.secondary,
                                   isOutlined: false,
                                   fontSize: 15,
                                   height: 50,
@@ -249,7 +297,7 @@ class _MysteryApplicationSelectionScreenState extends State<MysteryApplicationSe
                             Navigator.of(context).pop();
                           }
                         }
-                      },);
+                      },onContact: ()async=>onContact(applicant),);
                     },
                   ),
                 ),
@@ -264,38 +312,76 @@ class _MysteryApplicationSelectionScreenState extends State<MysteryApplicationSe
   // 3. 统计汇总行
   Widget _buildSummaryBar() {
     return Padding(
-      padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 10),
+      padding: EdgeInsets.fromLTRB(
+        16,
+        widget.deal.isMystery ? 4 : 10,
+        16,
+        10,
+      ),
       child: Row(
         mainAxisAlignment: MainAxisAlignment.spaceBetween,
         children: [
           Text(L10n.of(context)!.totalApplication(applicantListLength), style: const TextStyle(fontWeight: FontWeight.w600)),
-          PopupMenuButton<SortOption>(
-            onSelected: _handleSortChange, // 触发后端重新抓取
-            initialValue: _currentSort,
-            itemBuilder: (context) => [
-              PopupMenuItem(
-                  value: SortOption.priceDesc, child: Text(L10n.of(context)!.priceDesc)),
-              PopupMenuItem(
-                  value: SortOption.priceASC, child: Text(L10n.of(context)!.priceAsc)),
-              if (!widget.deal.isMystery)
+          Row(children: [
+            PopupMenuButton<SortOption>(
+              onSelected: _handleSortChange, // 触发后端重新抓取
+              initialValue: _currentSort,
+              itemBuilder: (context) => [
                 PopupMenuItem(
-                    value: SortOption.durationDesc, child: Text(L10n.of(context)!.durationDesc)),
-              if (!widget.deal.isMystery)
+                    value: SortOption.priceDesc, child: Text(L10n.of(context)!.priceDesc)),
                 PopupMenuItem(
-                    value: SortOption.durationASC, child: Text(L10n.of(context)!.durationAsc)),
-            ],
-            child: Row(
-              children: [
-                Text(_currentSort?.localizedName() ?? L10n.of(context)!.sorting, style: TextStyle(color: AppColor.paragraph, fontSize: 13)),
-                Icon(Icons.swap_vert, size: 18, color: AppColor.paragraph),
+                    value: SortOption.priceASC, child: Text(L10n.of(context)!.priceAsc)),
+                if (!widget.deal.isMystery)
+                  PopupMenuItem(
+                      value: SortOption.durationDesc, child: Text(L10n.of(context)!.durationDesc)),
+                if (!widget.deal.isMystery)
+                  PopupMenuItem(
+                      value: SortOption.durationASC, child: Text(L10n.of(context)!.durationAsc)),
               ],
+              child: Row(
+                children: [
+                  Text(_currentSort?.localizedName() ?? L10n.of(context)!.sorting, style: TextStyle(color: AppColor.paragraph, fontSize: 13)),
+                  Icon(Icons.swap_vert, size: 18, color: AppColor.paragraph),
+                ],
+              ),
             ),
-          ),
+            SizedBox(width: 10,),
+            PopupMenuButton<ExecutionType>(
+              onSelected: _handleExecutionTypeChange, // 你需要定义这个回调
+              initialValue: _currentExecutionType,     // 你需要定义这个变量
+              itemBuilder: (context) => [
+                PopupMenuItem(value: ExecutionType.all, child: Text(L10n.of(context)!.all)),
+                PopupMenuItem(value: ExecutionType.noLimit, child: Text(L10n.of(context)!.noLimit2)),
+                PopupMenuItem(value: ExecutionType.online, child: Text(L10n.of(context)!.online)),
+                PopupMenuItem(value: ExecutionType.offline, child: Text(L10n.of(context)!.offline)),
+              ],
+              child: Row(
+                children: [
+                  Text(_currentExecutionType?.localizedName() ?? L10n.of(context)!.form, style: TextStyle(color: AppColor.paragraph, fontSize: 13)),
+                  Icon(Icons.filter_list, size: 18, color: AppColor.paragraph),
+                ],
+              ),
+            ),
+          ],)
         ],
       ),
     );
   }
+  Future<void> _handleExecutionTypeChange(ExecutionType newType) async {
+    if (_currentExecutionType == newType) return;
 
+    setState(() {
+      _currentExecutionType = newType;
+      _page = 1;
+      _applicants.clear();
+    });
+
+    context.loaderOverlay.show();
+    await _fetch();
+    if (mounted) context.loaderOverlay.hide();
+
+    _refreshController.refreshCompleted(resetFooterState: true);
+  }
   Future<void> _handleSortChange(SortOption newSort) async {
     if (_currentSort == newSort) return;
 
@@ -312,9 +398,14 @@ class _MysteryApplicationSelectionScreenState extends State<MysteryApplicationSe
     _refreshController.refreshCompleted(resetFooterState: true);
   }
 
-  void _showAssignConfirm(MysteryApplicant applicant) {
+  void _showAssignConfirm(MysteryApplicant applicant) async{
     if (applicant.partner.applyStatus == ApplyStatus.applying) {
       // GetIt.instance.get<Logger>().d('click');
+      final user = getIt.get<User>();
+      if(!user.isMembership){
+        await MembershipFeeDialog.show(context);
+        return;
+      }
       showConfirmDialog(context: context, title:  L10n.of(context)!.acceptCooperation, msg:  L10n.of(context)!.confirmCooperation, onConfirm: ()async{
         await MysteryOrderApi.acceptById(applicant.order.id);
         if (mounted) {
@@ -326,6 +417,27 @@ class _MysteryApplicationSelectionScreenState extends State<MysteryApplicationSe
           );
         }
       });
+    }
+  }
+
+  Future<void> onContact(MysteryApplicant applicant) async{
+    final partner = applicant.partner;
+    context.loaderOverlay.show();
+    final conversation = await ChatConversation.getChatConversation(
+        ownerId: widget.deal.owner!.id,
+        applicantId: partner.id,
+        dealId:widget.deal.id,
+        type: OrderType.mystery.name);
+    if (mounted) {
+      context.loaderOverlay.hide();
+      SecurityGuard.push(context, MaterialPageRoute(
+          builder: (_) => OrderChatScreen(
+            conversationUuid: conversation?.uuid,
+            type: OrderType.mystery,
+            dealId: widget.deal.id,
+            partner: partner,
+            isOwner: true,
+          )));
     }
   }
 }

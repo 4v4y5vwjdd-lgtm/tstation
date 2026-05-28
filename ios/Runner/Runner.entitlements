@@ -7,7 +7,6 @@
 	<key>com.apple.developer.associated-domains</key>
 	<array>
 		<string>applinks:tstation.hk/app</string>
-		<string>applinks:jbjhk.tstation.hk/app</string>
 	</array>
 </dict>
 </plist>

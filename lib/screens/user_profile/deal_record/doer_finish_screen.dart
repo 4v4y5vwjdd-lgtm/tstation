@@ -169,7 +169,7 @@ class _DoerFinishScreenState extends State<DoerFinishScreen> {
                       backgroundColor: AppColor.primary.withOpacity(0.9),
                       shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(5)),
                       label: Text(
-                        L10n.of(context)!.proceed,
+                        L10n.of(context)!.confirmSubmit,
                         style: const TextStyle(color: Colors.white),
                       ),
                       onPressed: () async {
@@ -235,12 +235,19 @@ class _DoerFinishScreenState extends State<DoerFinishScreen> {
                               msg: L10n.of(context)!.dealerConfirmed,
                               buttonText: L10n.of(context)!.goToReview,
                               onDismissed: () async {
+                                final dynamic fresh = await Order.getDealById(
+                                  context: context,
+                                  ids: deal.id,
+                                );
+                                if (!context.mounted) return;
+                                final order =
+                                fresh is Order ? fresh : deal as Order;
                                 Navigator.of(context).pushReplacement(
                                   MaterialPageRoute(
                                     builder: (context) => ReviewScreen(
-                                      order: deal,
-                                      partner: deal.owner!,
-                                      payment: deal.payment,
+                                      order: order,
+                                      partner: order.owner!,
+                                      payment: order.payment ?? deal.payment,
                                       isOwner: false,
                                     ),
                                   ),

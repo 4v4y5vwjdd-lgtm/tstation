@@ -1,3 +1,6 @@
+import 'package:logger/logger.dart';
+
+import '../screens/authentication/authentication_screen.dart';
 import '../services/api.dart';
 import '../utils/misc.dart';
 import '../utils/toast.dart';
@@ -48,7 +51,7 @@ class Cancellation {
     if (res?.success ?? false) {
       return Cancellation.fromJson(res!.data!['cancellation']);
     } else {
-      AppToast.alert(res?.message ?? '');
+      getIt.get<Logger>().d(res?.message);
       return null;
     }
   }
@@ -67,7 +70,7 @@ class Cancellation {
     if (res?.success ?? false) {
       return Cancellation.fromJson(res!.data!['cancellation']);
     } else {
-      AppToast.alert(res?.message ?? '');
+      getIt.get<Logger>().d(res?.message);
       return null;
     }
   }

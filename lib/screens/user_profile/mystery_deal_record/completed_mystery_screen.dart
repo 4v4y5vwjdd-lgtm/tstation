@@ -1,6 +1,5 @@
 import 'package:flutter/material.dart';
 
-import 'package:flutter_staggered_grid_view/flutter_staggered_grid_view.dart';
 import 'package:get_it/get_it.dart';
 import 'package:loader_overlay/loader_overlay.dart';
 
@@ -18,6 +17,7 @@ import '../../../enums/order_type.dart';
 import '../../../models/chat_conversation.dart';
 import '../../../models/mystery_order.dart';
 import '../../../models/mystery_payment.dart';
+import '../../../utils/security_guard.dart';
 import '../../../widgets/screen/order_chat_screen.dart';
 import '../deal_record/partner_details_screen.dart';
 import '../widgets/mystery_order_detail_card.dart';
@@ -113,15 +113,16 @@ class _CompletedMysteryScreenState extends State<CompletedMysteryScreen> {
           style: const TextStyle(fontSize: 18.0, color: Colors.white),
         ),
         centerTitle: true,
-        actions: [
-          if (_conversation != null)
-            IconButton(
-              icon: const Icon(Icons.chat_bubble_outline),
-              onPressed: () async{
-                await openChat(context);
-              },
-            )
-        ],
+        // 隱藏：訂單詳情內進入聊天
+        // actions: [
+        //   if (_conversation != null)
+        //     IconButton(
+        //       icon: const Icon(Icons.chat_bubble_outline),
+        //       onPressed: () async{
+        //         await openChat(context);
+        //       },
+        //     )
+        // ],
       ),
       body: ScrollConfiguration(
         behavior: DisableScrollGlow(),
@@ -211,6 +212,7 @@ class _CompletedMysteryScreenState extends State<CompletedMysteryScreen> {
                     padding: const EdgeInsets.fromLTRB(8, 5, 8, 8),
                     child: Column(
                       crossAxisAlignment: CrossAxisAlignment.start,
+                      mainAxisSize: MainAxisSize.min,
                       children: [
                         Padding(
                           padding: const EdgeInsets.only(bottom: 5.0),
@@ -291,44 +293,18 @@ class _CompletedMysteryScreenState extends State<CompletedMysteryScreen> {
                             ],
                           ),
                         ),
-                        ratingTexts.isNotEmpty
-                            ? Row(
-                          mainAxisAlignment: MainAxisAlignment.start,
-                          children: [
-                            Container(
-                              width: 175,
-                              margin: const EdgeInsets.only(bottom: 8),
-                              child: AlignedGridView.count(
-                                mainAxisSpacing: 8,
-                                shrinkWrap: true,
-                                crossAxisCount: 2,
-                                itemCount: widget.review?.criteriaScores?.length,
-                                itemBuilder: (context, index) => Row(
-                                  mainAxisSize: MainAxisSize.min,
-                                  children: [
-                                    Text(
-                                      ratingTexts[index],
-                                      style: TextStyle(
-                                        color: AppColor.primary,
-                                        fontSize: 14,
-                                      ),
-                                    ),
-                                    const SizedBox(
-                                      width: 5,
-                                    ),
-                                    Text(
-                                      (widget.review?.criteriaScores?[index] ?? 0).toString(),
-                                      style: TextStyle(
-                                        color: AppColor.secondary,
-                                        fontWeight: FontWeight.w600,
-                                        fontSize: 14,
-                                      ),
-                                    ),
-                                  ],
-                                ),
-                              ),
+                        (ratingTexts.isNotEmpty &&
+                            (widget.review?.criteriaScores?.isNotEmpty ??
+                                false))
+                            ? Padding(
+                          padding: const EdgeInsets.only(bottom: 8),
+                          child: SizedBox(
+                            width: 175,
+                            child: _ReviewCriteriaScoreTable(
+                              labels: ratingTexts,
+                              scores: widget.review!.criteriaScores!,
                             ),
-                          ],
+                          ),
                         )
                             : const SizedBox(height: 8),
                         Row(
@@ -543,29 +519,34 @@ class _CompletedMysteryScreenState extends State<CompletedMysteryScreen> {
                             ],
                           ),
                         ),
-                      MysteryOrderDetailCard(order: widget.order, isPublisher: widget.order.owner?.id == user.id),
-                      if (_conversation != null)...[
-                        const SizedBox(height: 10),
-
-                        Padding(padding: EdgeInsets.symmetric(horizontal: 20),
-                          child: SizedBox(
-                            height: 50,
-                            width: double.infinity,
-                            child: OutlinedButton.icon(
-                              icon: const Icon(Icons.chat_bubble_outline),
-                              label: Text(L10n.of(context)!.chatHistory),
-                              onPressed: ()async=> await openChat(context),
-                              style: OutlinedButton.styleFrom(
-                                backgroundColor: AppColor.primary,   // 背景色
-                                foregroundColor: Colors.white,       // 文字和图标颜色
-                                side: BorderSide.none,               // 去掉边框
-                                shape: RoundedRectangleBorder(
-                                  borderRadius: BorderRadius.circular(8),
-                                ),
-                              ),
-                            ),
-                          ),),
-                      ]
+                      MysteryOrderDetailCard(
+                        order: widget.order,
+                        isPublisher: widget.order.owner?.id == user.id,
+                        showBackground: false,
+                      ),
+                      // 隱藏：底部「聊天記錄」
+                      // if (_conversation != null)...[
+                      //   const SizedBox(height: 10),
+                      //
+                      //   Padding(padding: EdgeInsets.symmetric(horizontal: 20),
+                      //     child: SizedBox(
+                      //       height: 50,
+                      //       width: double.infinity,
+                      //       child: OutlinedButton.icon(
+                      //         icon: const Icon(Icons.chat_bubble_outline),
+                      //         label: Text(L10n.of(context)!.chatHistory),
+                      //         onPressed: ()async=> await openChat(context),
+                      //         style: OutlinedButton.styleFrom(
+                      //           backgroundColor: AppColor.primary,   // 背景色
+                      //           foregroundColor: Colors.white,       // 文字和图标颜色
+                      //           side: BorderSide.none,               // 去掉边框
+                      //           shape: RoundedRectangleBorder(
+                      //             borderRadius: BorderRadius.circular(8),
+                      //           ),
+                      //         ),
+                      //       ),
+                      //     ),),
+                      // ]
                     ],
                   ),
                 ),
@@ -579,7 +560,7 @@ class _CompletedMysteryScreenState extends State<CompletedMysteryScreen> {
   Future<void> openChat(BuildContext context)async{
     bool  isOwner = widget.order.owner?.id == user.id;
     if (context.mounted) {
-      Navigator.of(context).push(MaterialPageRoute(
+      SecurityGuard.push(context, MaterialPageRoute(
           builder: (_) => OrderChatScreen(
             conversationUuid: _conversation?.uuid,
             type: OrderType.mystery,
@@ -589,5 +570,80 @@ class _CompletedMysteryScreenState extends State<CompletedMysteryScreen> {
             canSend: false,
           )));
     }
+  }
+}
+
+class _ReviewCriteriaScoreTable extends StatelessWidget {
+  final List<String> labels;
+  final List<int> scores;
+
+  const _ReviewCriteriaScoreTable({
+    required this.labels,
+    required this.scores,
+  });
+
+  @override
+  Widget build(BuildContext context) {
+    if (scores.isEmpty) return const SizedBox.shrink();
+
+    return Column(
+      mainAxisSize: MainAxisSize.min,
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        for (var i = 0; i < scores.length; i += 2)
+          Padding(
+            padding: EdgeInsets.only(bottom: i + 2 < scores.length ? 8 : 0),
+            child: Row(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Expanded(
+                  child: Align(
+                    alignment: Alignment.centerLeft,
+                    child: _pairCell(i),
+                  ),
+                ),
+                if (i + 1 < scores.length)
+                  Expanded(
+                    child: Align(
+                      alignment: Alignment.centerLeft,
+                      child: _pairCell(i + 1),
+                    ),
+                  ),
+              ],
+            ),
+          ),
+      ],
+    );
+  }
+
+  Widget _pairCell(int index) {
+    final label = index < labels.length ? labels[index] : '';
+    return Row(
+      mainAxisSize: MainAxisSize.min,
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        Flexible(
+          fit: FlexFit.loose,
+          child: Text(
+            label,
+            style: TextStyle(
+              color: AppColor.primary,
+              fontSize: 14,
+            ),
+            maxLines: 2,
+            overflow: TextOverflow.ellipsis,
+          ),
+        ),
+        const SizedBox(width: 5),
+        Text(
+          scores[index].toString(),
+          style: TextStyle(
+            color: AppColor.secondary,
+            fontWeight: FontWeight.w600,
+            fontSize: 14,
+          ),
+        ),
+      ],
+    );
   }
 }

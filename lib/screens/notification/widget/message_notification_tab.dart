@@ -3,6 +3,7 @@ import 'package:get_it/get_it.dart';
 import 'package:loader_overlay/loader_overlay.dart';
 import 'package:pull_to_refresh_flutter3/pull_to_refresh_flutter3.dart';
 
+import '../../../config/definition.dart';
 import '../../../enums/order_type.dart';
 import '../../../exceptions/no_internet_exception.dart';
 import '../../../models/chat_conversation.dart';
@@ -14,7 +15,9 @@ import '../../../models/partner.dart';
 import '../../../models/user.dart';
 import '../../../styles/scroll_behavior.dart';
 import '../../../utils/package.dart';
+import '../../../utils/security_guard.dart';
 import '../../../widgets/screen/order_chat_screen.dart';
+import '../../authentication/authentication_screen.dart';
 import 'notification_layout.dart';
 
 class MessageNotificationTab extends StatefulWidget{
@@ -96,10 +99,14 @@ class MessageNotificationTabState extends State<MessageNotificationTab>
   }
 
   bool _initialized = false;
+  int _lastCount = 0;
   void initIfNeeded() {
-    if (_initialized) return;
-    _initialized = true;
-    _messageRefreshController.requestRefresh();
+    int currentCount = Global.unreadCountsNotifier.value.chat;
+    if (currentCount > _lastCount || !_initialized) {
+      if(!_initialized) _initialized = true;
+      _messageRefreshController.requestRefresh();
+    }
+    _lastCount = currentCount;
   }
 
   @override
@@ -161,6 +168,7 @@ class MessageNotificationTabState extends State<MessageNotificationTab>
                   title: deal.title,
                   time: timeAgoDisplay(conversation.last_time!),
                   unread: unread > 0,
+                  subtitle: conversation.last_message,
                   imageUrl: hasImage ? (deal.thumbUrls.isEmpty
                       ? deal.imageUrls[0].toString()
                       : deal.thumbUrls[0].toString()) : null,
@@ -203,7 +211,7 @@ class MessageNotificationTabState extends State<MessageNotificationTab>
           partnerId);
       if (context.mounted) {
         context.loaderOverlay.hide();
-        Navigator.of(context).push(MaterialPageRoute(
+        SecurityGuard.push(context, MaterialPageRoute(
             builder: (_) =>
                 OrderChatScreen(
                   conversationUuid: conver?.uuid,
@@ -238,7 +246,7 @@ class MessageNotificationTabState extends State<MessageNotificationTab>
         partnerId);
     if (context.mounted) {
       context.loaderOverlay.hide();
-      Navigator.of(context).push(MaterialPageRoute(
+      SecurityGuard.push(context, MaterialPageRoute(
           builder: (_) =>
               OrderChatScreen(
                 conversationUuid: conver?.uuid,

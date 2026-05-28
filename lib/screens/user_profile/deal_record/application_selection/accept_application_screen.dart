@@ -4,16 +4,19 @@ import 'package:flutter_dotenv/flutter_dotenv.dart';
 import 'package:info_popup/info_popup.dart';
 import 'package:intl/intl.dart';
 import 'package:loader_overlay/loader_overlay.dart';
+import 'package:logger/logger.dart';
 import 'package:material_symbols_icons/symbols.dart';
 import 'package:photo_view/photo_view.dart';
 
 import '../../../../config/definition.dart';
 import '../../../../enums/page_component.dart';
 import '../../../../enums/supported_locale.dart';
+import '../../../../enums/verify_status.dart';
 import '../../../../l10n/l10n.dart';
 import '../../../../models/order.dart';
 import '../../../../models/partner.dart';
 import '../../../../models/payment_method.dart';
+import '../../../../models/user.dart';
 import '../../../../styles/color.dart';
 import '../../../../styles/material_icon_assets.dart';
 import '../../../../styles/scroll_behavior.dart';
@@ -22,6 +25,7 @@ import '../../../../utils/dialog.dart';
 import '../../../../utils/misc.dart';
 import '../../../../utils/payment/PaymentStrategy.dart';
 import '../../../../utils/payment/alipay_hk_strategy.dart';
+import '../../../../utils/payment/balance_strategy.dart';
 import '../../../../utils/payment/credit_card_strategy.dart';
 import '../../../../utils/payment/deal_handler.dart';
 import '../../../../utils/payment/payment_context.dart';
@@ -29,7 +33,9 @@ import '../../../../utils/payment/paypal_strategy.dart';
 import '../../../../utils/payment/union_strategy.dart';
 import '../../../../utils/payment/wechat_fpay_strategy.dart';
 import '../../../../utils/payment_handler.dart';
+import '../../../../utils/toast.dart';
 import '../../../../widgets/layout_box.dart';
+import '../../../authentication/authentication_screen.dart';
 import '../../widgets/deal_record.dart';
 import '../payment_process_detail_screen.dart';
 import '../post_deal_records_screen.dart';
@@ -57,12 +63,16 @@ class _AcceptApplicationScreenState extends State<AcceptApplicationScreen> {
   final ScrollController _scrollController = ScrollController();
   late final InfoPopupController _controller;
   List<PaymentMethod> methods = [];
-
+  final _user = getIt.get<User>();
+  bool _isPaying = false;
   @override
   void initState() {
     WidgetsBinding.instance.addPostFrameCallback((_) async {
       context.loaderOverlay.show();
       methods.addAll(await PaymentMethod.fetch());
+      methods.removeWhere(
+            (e) => e.id == 1 && _user.balance < widget.order.price,
+      );
       if (mounted) context.loaderOverlay.hide();
       setState(() {});
     });
@@ -726,98 +736,103 @@ class _AcceptApplicationScreenState extends State<AcceptApplicationScreen> {
                       highlightElevation: 0,
                       shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(5)),
                       backgroundColor: AppColor.primary,
-                      onPressed: () async {
+                      onPressed:_isPaying ? null :  () async {
                         if (!((_formKey.currentState as FormState).validate())) {
                           return;
                         }
-                        Order? newOrder = await Order.getDealById(context: context, ids: widget.order.id);
-                        if(newOrder?.statusId == 14 && newOrder?.acceptStatusId == 21){
-                          if(!context.mounted)return;
-                          genericDialog(context: context, title: L10n.of(context)!.failedDeal2, msg: L10n.of(context)!.hadAccept);
-                          return;
-                        }
-                        final Map<String, dynamic> registerData = {
-                          'price': widget.order.price,
-                          'doer_id': widget.partner.id,
-                          'deal_id': widget.order.id,
-                          'user_id': widget.order.owner!.id
-                        };
-                        if(!context.mounted)return;
-                        // TODO 接受订单,要先付款
-                        if(_selectedPaymentMethod!.id == 3){
-                          // paypal
-                          final payCxt = PaymentContext(strategy: PayPalStrategy(PaymentBusinessType.mission), handler: DealHandler(order: widget.order, partner: widget.partner, method: _selectedPaymentMethod!));
-                          payCxt.pay(context, _selectedPaymentMethod!, registerData);
-                        }else if(_selectedPaymentMethod!.id == 6){
-                          PaymentHandler.handleDealOrder6(context, order: widget.order,
-                              parent: widget.partner,
-                              payment: _selectedPaymentMethod!,
-                              onSuccess: ()async{
-                                await Order.acceptDeal(
-                                  dealId: widget.order.id,
-                                  applicantId: widget.partner.id,
-                                  paymentMethod: _selectedPaymentMethod!.id,
-                                ).then((success) async {
-                                  Order? newOrder = await Order.getDealById(context: context, ids: widget.order.id);
-                                  if (success) {
-                                    if (context.mounted) {
-                                      _goToPostDealRecordsAfterPaymentSuccess();
-                                    }
-                                  } else {
-                                    if (!context.mounted) return;
-                                    Navigator.of(context).pop();
-                                    Navigator.of(context).pushReplacement(
-                                      MaterialPageRoute(
-                                        builder: (context) => ApplicationSelectionScreen(order: newOrder ?? widget.order),
-                                      ),
-                                    );
-                                  }
-                                });
-                              });
-                        }else if(_selectedPaymentMethod!.id == 1){
-                          PaymentHandler.handleDealOrder1(context, order: widget.order,
-                              parent: widget.partner,
-                              payment: _selectedPaymentMethod!,
-                              onSuccess: ()async{
-                                await Order.acceptDeal(
-                                  dealId: widget.order.id,
-                                  applicantId: widget.partner.id,
-                                  paymentMethod: _selectedPaymentMethod!.id,
-                                ).then((success) async {
-                                  Order? newOrder = await Order.getDealById(context: context, ids: widget.order.id);
-                                  if (success) {
-                                    if (context.mounted) {
-                                      _goToPostDealRecordsAfterPaymentSuccess();
-                                    }
-                                  } else {
-                                    if (!context.mounted) return;
-                                    Navigator.of(context).pop();
-                                    Navigator.of(context).pushReplacement(
-                                      MaterialPageRoute(
-                                        builder: (context) => ApplicationSelectionScreen(order: newOrder ?? widget.order),
-                                      ),
-                                    );
-                                  }
-                                });
-                              });
-                        }else if(_selectedPaymentMethod!.id == 10 || _selectedPaymentMethod!.id == 11){
-                          // union
-                          final payCxt = PaymentContext(strategy: UnionStrategy(PaymentBusinessType.mission), handler: DealHandler(order: widget.order, partner: widget.partner, method: _selectedPaymentMethod!));
-                          payCxt.pay(context, _selectedPaymentMethod!, registerData);
-                        }else if(_selectedPaymentMethod!.id == 7){
-                          // hk ALIPAY
-                          final payCxt = PaymentContext(strategy: AliPayHKStrategy(PaymentBusinessType.mission), handler: DealHandler(order: widget.order, partner: widget.partner, method: _selectedPaymentMethod!));
-                          payCxt.pay(context, _selectedPaymentMethod!, registerData);
-                        }else if(_selectedPaymentMethod!.id == 8){
-                          final payCxt = PaymentContext(strategy: CreditCardStrategy(PaymentBusinessType.mission), handler: DealHandler(order: widget.order, partner: widget.partner, method: _selectedPaymentMethod!));
-                          payCxt.pay(context, _selectedPaymentMethod!, registerData);
-                        }else if(_selectedPaymentMethod!.id == 9){
-                          final payCxt = PaymentContext(strategy: WechatFPayStrategy(PaymentBusinessType.mission), handler: DealHandler(order: widget.order, partner: widget.partner, method: _selectedPaymentMethod!));
-                          payCxt.pay(context, _selectedPaymentMethod!, registerData);
-                        }
+                        setState(() {
+                          _isPaying = true;
+                        });
+                       try{
+                         Order? newOrder = await Order.getDealById(context: context, ids: widget.order.id);
+                         if(newOrder == null) {
+                           if(!context.mounted)return;
+                           genericDialog(context: context, title: L10n.of(context)!.failedDeal2, msg: L10n.of(context)!.retry);
+                           return;
+                         }
+
+                         if(!context.mounted)return;
+                         if(newOrder.statusId == 14 && newOrder.acceptStatusId == 21){
+                           genericDialog(context: context, title: L10n.of(context)!.failedDeal2, msg: L10n.of(context)!.hadAccept);
+                           return;
+                         }
+                         if(newOrder.verify == VerifyStatus.warning || newOrder.verify == VerifyStatus.declined){
+                           genericDialog(context: context, title: L10n.of(context)!.failedDeal2, msg: L10n.of(context)!.acceptFailed);
+                           return;
+                         }
+                         if(newOrder.acceptStatusId != 20) {
+                           genericDialog(context: context, title: L10n.of(context)!.failedDeal2, msg: L10n.of(context)!.orderUpdatedTip);
+                         }
+                         final Map<String, dynamic> registerData = {
+                           'price': widget.order.price,
+                           'doer_id': widget.partner.id,
+                           'deal_id': widget.order.id,
+                           'user_id': widget.order.owner!.id
+                         };
+                         if(!context.mounted)return;
+                         // TODO 接受订单,要先付款
+                         if(_selectedPaymentMethod!.id == 3){
+                           // paypal
+                           final payCxt = PaymentContext(strategy: PayPalStrategy(PaymentBusinessType.mission), handler: DealHandler(order: widget.order, partner: widget.partner, method: _selectedPaymentMethod!));
+                           payCxt.pay(context, _selectedPaymentMethod!, registerData);
+                         }else if(_selectedPaymentMethod!.id == 6){
+                           PaymentHandler.handleDealOrder6(context, order: widget.order,
+                               parent: widget.partner,
+                               payment: _selectedPaymentMethod!,
+                               onSuccess: ()async{
+                                 if (context.mounted) {
+                                   AppToast.success(L10n.of(context)!.paymentSuccess);
+                                   _goToPostDealRecordsAfterPaymentSuccess();
+                                 }
+                               });
+                         }else if(_selectedPaymentMethod!.id == 12){
+                           PaymentHandler.handleDealOrder1(context, order: widget.order,
+                               parent: widget.partner,
+                               payment: _selectedPaymentMethod!,
+                               onSuccess: ()async{
+                                 if (context.mounted) {
+                                   AppToast.success(L10n.of(context)!.paymentSuccess);
+                                   _goToPostDealRecordsAfterPaymentSuccess();
+                                 }
+                               });
+                         }else if(_selectedPaymentMethod!.id == 10 || _selectedPaymentMethod!.id == 11){
+                           // union
+                           final payCxt = PaymentContext(strategy: UnionStrategy(PaymentBusinessType.mission), handler: DealHandler(order: widget.order, partner: widget.partner, method: _selectedPaymentMethod!));
+                           payCxt.pay(context, _selectedPaymentMethod!, registerData);
+                         }else if(_selectedPaymentMethod!.id == 7){
+                           // hk ALIPAY
+                           final payCxt = PaymentContext(strategy: AliPayHKStrategy(PaymentBusinessType.mission), handler: DealHandler(order: widget.order, partner: widget.partner, method: _selectedPaymentMethod!));
+                           payCxt.pay(context, _selectedPaymentMethod!, registerData);
+                         }else if(_selectedPaymentMethod!.id == 8){
+                           final payCxt = PaymentContext(strategy: CreditCardStrategy(PaymentBusinessType.mission), handler: DealHandler(order: widget.order, partner: widget.partner, method: _selectedPaymentMethod!));
+                           payCxt.pay(context, _selectedPaymentMethod!, registerData);
+                         }else if(_selectedPaymentMethod!.id == 9){
+                           final payCxt = PaymentContext(strategy: WechatFPayStrategy(PaymentBusinessType.mission), handler: DealHandler(order: widget.order, partner: widget.partner, method: _selectedPaymentMethod!));
+                           payCxt.pay(context, _selectedPaymentMethod!, registerData);
+                         }else if(_selectedPaymentMethod!.id ==1){
+                           final payCxt = PaymentContext(strategy: BalanceStrategy(PaymentBusinessType.mission), handler: DealHandler(order: widget.order, partner: widget.partner, method: _selectedPaymentMethod!));
+                           payCxt.pay(context, _selectedPaymentMethod!, registerData);
+                         }
+                       }catch(e){
+                         getIt.get<Logger>().e(e);
+                         AppToast.alert(e.toString());
+                       }finally{
+                         if(mounted){
+                           setState(() {
+                             _isPaying = false;
+                           });
+                         }
+                       }
 
                       },
-                      label: Text(
+                      label: _isPaying ? const SizedBox(
+                        width: 20,
+                        height: 20,
+                        child: CircularProgressIndicator(
+                          color: Colors.white,
+                          strokeWidth: 2,
+                        ),
+                      ):Text(
                         L10n.of(context)!.confirmPayment,
                         style: const TextStyle(
                           color: Colors.white,

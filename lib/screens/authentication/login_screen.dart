@@ -4,18 +4,21 @@ import 'package:intl_phone_field/intl_phone_field.dart';
 import 'package:intl_phone_field/phone_number.dart';
 import 'package:loader_overlay/loader_overlay.dart';
 
+import '../../enums/user_member_status.dart';
 import '../../l10n/l10n.dart';
 import '../../models/user.dart';
 import '../../services/api.dart';
 import '../../styles/color.dart';
 import '../../styles/input_decorations.dart';
 import '../../styles/text.dart';
+import '../../utils/common.dart';
 import '../../utils/dialog.dart';
 import '../../utils/launch_utils.dart';
 import '../../utils/misc.dart';
 import '../../widgets/navigation.dart';
 import '../../widgets/screen/otp_input_screen.dart';
 import '../../widgets/screen/plan_select_page.dart';
+import '../idle_goods_screen/idle_goods_main_screen.dart';
 import '../user_profile/user_inactive_screen.dart';
 
 GetIt _getIt = GetIt.instance;
@@ -213,7 +216,8 @@ class _LoginScreenState extends State<LoginScreen> {
                                 errorMsg = formatErrorMap(res?.validationErrors());
                               });
                               final data = res?.data;
-                              if (data != null && data['ban'] == 1) {
+                              if (data != null &&
+                                  (data['ban'] == 1 || data['status'] == 0)) {
                                 if (!context.mounted) return;
                                 Navigator.of(context).push(
                                   MaterialPageRoute(
@@ -226,25 +230,27 @@ class _LoginScreenState extends State<LoginScreen> {
                                 );
                                 return;
                               }
-                              if (data != null && data['status'] == 0) {
-                                if (!context.mounted) return;
-                                Navigator.of(context).push(
-                                  MaterialPageRoute(
-                                    builder: (context) => PlanSelectionPage(phone: _phoneNumber),
-                                  ),
-                                );
-                              }
                             } else {
                               User user = _getIt.get<User>();
                               user.login(token: res!.data!['token']);
                               if (context.mounted) {
                                 await user.fetchUserData(context).then((_) {
-                                  Navigator.of(context).pushAndRemoveUntil(
-                                    MaterialPageRoute(
-                                      builder: (context) => const DealAppLayout(index: 4),
-                                    ),
-                                        (route) => false,
-                                  );
+                                  if(!context.mounted)return;
+                                  if(user.hasMembership){
+                                    Navigator.of(context).pushAndRemoveUntil(
+                                      MaterialPageRoute(
+                                        builder: (context) => const DealAppLayout(index: 4),
+                                      ),
+                                          (route) => false,
+                                    );
+                                  }else{
+                                    Navigator.of(context).pushAndRemoveUntil(
+                                      MaterialPageRoute(
+                                        builder: (context) => IdleGoodsMainScreen(initTab: MainTab.profile,),
+                                      ),
+                                          (route) => false,
+                                    );
+                                  }
                                 });
                                 if (context.mounted) context.loaderOverlay.hide();
                               }

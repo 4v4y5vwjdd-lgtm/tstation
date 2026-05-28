@@ -30,6 +30,7 @@ import '../../../utils/dialog.dart';
 import '../../../utils/misc.dart';
 import '../../../utils/network.dart';
 import '../../../utils/package.dart';
+import '../../../utils/security_guard.dart';
 import '../../../utils/toast.dart';
 import '../../../widgets/navigation.dart';
 import '../../../widgets/network_aware.dart';
@@ -116,14 +117,16 @@ class _DoDealRecordsScreenState extends State<DoDealRecordsScreen> with SingleTi
       }
       _response = response;
       if (_response != null) _orders[status]!.addAll(_response!.data);
-      setState(() {
-        _page.update(
-          status,
-              (value) => ++value,
-          ifAbsent: () => 1,
-        );
-        _isFetching[status] = false;
-      });
+     if(mounted){
+       setState(() {
+         _page.update(
+           status,
+               (value) => ++value,
+           ifAbsent: () => 1,
+         );
+         _isFetching[status] = false;
+       });
+     }
       if (!_response!.hasNextPage()) {
         _refreshController[status]!.loadNoData();
       } else {
@@ -169,7 +172,7 @@ class _DoDealRecordsScreenState extends State<DoDealRecordsScreen> with SingleTi
 
   @override
   void initState() {
-    WidgetsBinding.instance.addPostFrameCallback((_) async {
+    /*WidgetsBinding.instance.addPostFrameCallback((_) async {
       context.loaderOverlay.show();
       // await User.checkFailedOrCompleted(context);
       for (int i = 0; i < 5; i++) {
@@ -182,7 +185,8 @@ class _DoDealRecordsScreenState extends State<DoDealRecordsScreen> with SingleTi
         }
       }
       if (mounted) context.loaderOverlay.hide();
-    });
+    });*/
+
     // Expandable Page View controls
     _tabController.addListener(() {
       if (_tabController.index != _currentPage) {
@@ -203,6 +207,15 @@ class _DoDealRecordsScreenState extends State<DoDealRecordsScreen> with SingleTi
       }
     });
     super.initState();
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      _loadIfNeeded();
+    });
+  }
+  void _loadIfNeeded() {
+    final currentStatus = _getStatusFromIndex(_currentPage);
+    if (!_isFetching[currentStatus]! && (_orders[currentStatus]?.isEmpty ?? true)) {
+      _refreshController[currentStatus]?.requestRefresh();
+    }
   }
 
   @override
@@ -386,6 +399,7 @@ class _DoDealRecordsScreenState extends State<DoDealRecordsScreen> with SingleTi
                           ),
                         );
                       });
+                      _loadIfNeeded();
                     },
                     scrollBehavior: DisableScrollGlow(),
                     // estimatedPageSize: MediaQuery.of(context).size.height * 0.7,
@@ -507,7 +521,7 @@ class _DoDealRecordsScreenState extends State<DoDealRecordsScreen> with SingleTi
                                         type: OrderType.deal.name);
                                     if (context.mounted) {
                                       context.loaderOverlay.hide();
-                                      Navigator.of(context).push(MaterialPageRoute(
+                                      SecurityGuard.push(context, MaterialPageRoute(
                                           builder: (_) => OrderChatScreen(
                                             conversationUuid: conversation?.uuid,
                                             type: OrderType.deal,

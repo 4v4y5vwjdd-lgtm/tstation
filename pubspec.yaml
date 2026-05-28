@@ -16,7 +16,7 @@ publish_to: none # Remove this line if you wish to publish to pub.dev
 # Read more about iOS versioning at
 # https://developer.apple.com/library/archive/documentation/General/Reference/InfoPlistKeyReference/Articles/CoreFoundationKeys.html
 
-version: 1.0.10+10
+version: 1.0.12+14
 
 environment:
   sdk: ">=3.0.0 <3.10.0"
@@ -101,6 +101,8 @@ dependencies:
   qr_flutter: ^4.1.0
   webview_flutter_android: ^4.10.0
   file_picker: ^11.0.2
+  flutter_inappwebview: ^6.1.5
+  webview_flutter_wkwebview: ^3.0.0
 dev_dependencies:
   dependency_validator: ^5.0.3
   flutter_lints: ^5.0.0

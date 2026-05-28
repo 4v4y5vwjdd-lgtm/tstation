@@ -133,7 +133,9 @@ class _WithdrawDetailScreenState extends State<WithdrawDetailScreen> {
           _detailRow(t.transType, t.withdraw),
 
           _detailRow(t.proposeTime, _formatDate(data.createTime)),
-          _detailRow(L10n.of(context)!.fpsAccount, data.fps, valueColor: AppColor.title),
+          // _detailRow(L10n.of(context)!.fpsAccount, data.fps, valueColor: AppColor.title),
+          _detailRow(L10n.of(context)!.receivingAccount, data.accountBank),
+          _detailRow(L10n.of(context)!.accountNo, data.accountNo)
         ],
       ),
     );
@@ -157,11 +159,13 @@ class _WithdrawDetailScreenState extends State<WithdrawDetailScreen> {
               ],
             ),
           ),
+          if(data.payRemark != null)_detailRow(t.withdrawMessage, data.payRemark),
           _detailRow(t.withdrawAmount, formatPrice2(price: data.amount)),
           _detailRow(t.withdrawFee, '-${formatPrice2(price: data.withdrawFee)}'),
           if (data.tax != null && data.tax! > 0)
             _detailRow(t.taxFee, '-${formatPrice2(price: data.tax!)}'),
           _detailRow(t.finalReceivedAmount, formatPrice2(price: data.finalAmount), valueColor: AppColor.secondary, fontSize: 20),
+          if(data.paidAt != null)_detailRow(t.settlement, _formatDate(data.paidAt))
         ],
       ),
     );
@@ -176,9 +180,16 @@ class _WithdrawDetailScreenState extends State<WithdrawDetailScreen> {
         mainAxisAlignment: MainAxisAlignment.spaceBetween,
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          Text(label, style: TextStyle(color: AppColor.paragraph, fontSize: isSmall ? 14 : 15)),
+          Flexible(
+            flex: 2,
+            child: Text(
+              label,
+              style: TextStyle(color: AppColor.paragraph, fontSize: isSmall ? 14 : 15),
+            ),
+          ),
           const SizedBox(width: 16),
-          Expanded(
+          Flexible(
+            flex: 3,
             child: Text(
               value ?? '-',
               textAlign: TextAlign.right,
@@ -201,9 +212,15 @@ class _WithdrawDetailScreenState extends State<WithdrawDetailScreen> {
     final t = L10n.of(context)!;
 
     switch (status) {
+      case 'settlement':
+        bgColor = AppColor.warning;
+        label = t.paying;
+      case 'processing':
+        bgColor = AppColor.warning;
+        label = t.processing;
       case 'completed':
         bgColor = AppColor.success;
-        label = t.completeDeal; // 需对应多语言
+        label = t.paid;
         break;
       case 'failed':
         bgColor = AppColor.error;

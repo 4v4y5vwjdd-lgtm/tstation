@@ -340,6 +340,12 @@ class _PartnerPostDealScreenState extends State<PartnerPostDealScreen> with Sing
                         : ListView.builder(
                       controller: _scrollController[0],
                       physics: const AlwaysScrollableScrollPhysics(),
+                      padding: EdgeInsets.fromLTRB(
+                        0,
+                        MysteryOrderDetailCard.listScreenTopPadding,
+                        0,
+                        8,
+                      ),
                       itemCount: _records[OrderStatus.dealerDone]!.length,
                       itemBuilder: (context, index) {
                         dynamic order = _records[OrderStatus.dealerDone]![index];
@@ -364,6 +370,8 @@ class _PartnerPostDealScreenState extends State<PartnerPostDealScreen> with Sing
                             onTap: () => _openPartnerPostCompletedMystery(order),
                             isPublisher: order.owner?.id == user.id,
                             visitorSummaryMode: !_canViewOrderDetails,
+                            horizontalListInset:
+                            MysteryOrderDetailCard.listScreenHorizontalInset,
                           );
                         }
                         return const SizedBox.shrink();

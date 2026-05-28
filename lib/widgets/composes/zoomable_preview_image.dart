@@ -11,6 +11,9 @@ class ZoomablePreviewImage extends StatelessWidget {
   final BoxFit fit;
   final bool protectScreenOnPreview;
   final VoidCallback? onDisplayed;
+  final bool isCircle;
+  final bool needZoom;
+  final double previewBarrierAlpha; // 放大后背景的透明度 (0.0 到 1.0,)
 
   const ZoomablePreviewImage(
       {super.key,
@@ -20,36 +23,43 @@ class ZoomablePreviewImage extends StatelessWidget {
       this.borderRadius = 8,
       this.fit = BoxFit.cover,
       this.protectScreenOnPreview = true,
-      this.onDisplayed});
+      this.onDisplayed,
+      this.isCircle = false,
+      this.needZoom = true,
+      this.previewBarrierAlpha=0.9});
 
 
   @override
   Widget build(BuildContext context) {
     return GestureDetector(
       onTap: () => _openPreview(context),
-      child: ClipRRect(
-        borderRadius: BorderRadius.circular(borderRadius),
-        child: SizedBox(
-          height: height,
-          width: width,
-          child: Stack(
-            alignment: Alignment.center,
-            children: [
-              Positioned.fill(
-                child: appImage(
-                  imageUrl,
-                  fit: fit,
-                  frameBuilder:
-                      (context, child, frame, wasSynchronouslyLoaded) {
-                    if (frame != null) {
-                      onDisplayed?.call();
-                    }
-                    return child;
-                  },
-                ),
+      child: Container(
+        height: height,
+        width: width,
+        decoration: BoxDecoration(
+          borderRadius: isCircle ? null : BorderRadius.circular(borderRadius),
+          shape: isCircle ? BoxShape.circle : BoxShape.rectangle,
+        ),
+        clipBehavior: Clip.antiAlias,
+        child: Stack(
+          alignment: Alignment.center,
+          children: [
+            Positioned.fill(
+              child: appImage(
+                imageUrl,
+                fit: fit,
+                frameBuilder:
+                    (context, child, frame, wasSynchronouslyLoaded) {
+                  if (frame != null) {
+                    onDisplayed?.call();
+                  }
+                  return child;
+                },
               ),
+            ),
 
-              // 2. 顶层放大的图标
+            // 2. 顶层放大的图标
+            if(needZoom)
               IgnorePointer(
                 child: Container(
                   padding: const EdgeInsets.all(12),
@@ -65,11 +75,10 @@ class ZoomablePreviewImage extends StatelessWidget {
                     fit: BoxFit.contain,
                   ),
                 ),
-              ),
-            ],
-          ),
+              )
+          ],
         ),
-      ),
+      )
     );
   }
 
@@ -77,10 +86,9 @@ class ZoomablePreviewImage extends StatelessWidget {
     if (protectScreenOnPreview) {
       await ScreenProtector.preventScreenshotOn();
     }
-
     await showDialog(
         context: context,
-        barrierColor: Colors.black.withValues(alpha: 0.9),
+        barrierColor: Colors.black.withValues(alpha: previewBarrierAlpha),
         builder: (_) => Material(
               type: MaterialType.transparency,
               child: SafeArea(

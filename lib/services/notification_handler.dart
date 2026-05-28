@@ -39,6 +39,7 @@ import '../utils/deal.dart';
 import '../utils/dialog.dart';
 import '../utils/notification_click_handler.dart';
 import '../utils/order_route_helper.dart';
+import '../utils/security_guard.dart';
 import '../utils/toast.dart';
 import '../widgets/navigation.dart';
 import '../widgets/screen/order_chat_screen.dart';
@@ -114,28 +115,6 @@ class NotificationHandler {
       final noticeId2 = notice.noticeId;
 
       switch (noticeId2) {
-        case 1:
-          // 有新的接单者
-          _pushPage(PostMysteryScreen(tabIndex: 1));
-          break;
-        /*case 2:
-        // 选中待支付
-          _pushPage(DoMysteryScreen(tabIndex: 1));
-          break;
-        case 3:
-        // 任务完成待确认
-          _pushPage(DoMysteryScreen(tabIndex: 2));
-          break;
-        case 4:
-        // 任务完成待评价
-          _pushPage(PostMysteryScreen(tabIndex: 3));
-          break;*/
-        case 5:
-          final isOwner = order.applicantId == _user.id;
-          final page = isOwner
-              ? PostMysteryScreen(tabIndex: 3)
-              : DoMysteryScreen(tabIndex: 3);
-          _pushPage(page);
         case 7:
         case 8:
           // 接单者取消任务
@@ -153,10 +132,6 @@ class NotificationHandler {
               userId: _user.id!));
           // CancelledMysteryScreen()
           // 发单者取消任务
-          break;
-        case 11:
-          // 任务提醒
-          _pushPage(DoMysteryScreen(tabIndex: 2));
           break;
         //未完成待回应
         case 10:
@@ -201,13 +176,15 @@ class NotificationHandler {
       ]);
       final partner = res[0] as Partner?;
       final conversation = res[1] as ChatConversation?;
-      _pushPage(OrderChatScreen(
+      final context = navigatorKey.currentContext;
+      if(context == null && !context!.mounted)return;
+      SecurityGuard.push(context, MaterialPageRoute(builder: (_)=>OrderChatScreen(
         conversationUuid: conversation?.uuid,
         type: type,
         dealId: conversation!.dealId,
         partner: partner!,
         isOwner: _user.id == conversation.ownerId,
-      ));
+      )));
     }
 
     if (type == TYPE_SYSTEM) {
@@ -351,16 +328,17 @@ class NotificationHandler {
       await DealNotification.read(
           dealId: notification.order!.id,
           noticeId: notification.noticeId,
-          mystery: mystery);
+          mystery: mystery,
+      notice: true);
     } else {
-      await DealNotification.read(id: notification.id, mystery: mystery);
+      await DealNotification.read(id: notification.id, mystery: mystery, notice: true);
     }
-    notification.readAt = DateTime.now();
+    // notification.readAt = DateTime.now();
   }
 
   static Future<void> _markSystemAsRead(SystemNotification notification) async {
-    SystemNotification.read(id: notification.id);
-    notification.readAt = DateTime.now();
+    SystemNotification.read(id: notification.id, notice: true);
+    // notification.readAt = DateTime.now();
   }
 
   static Future<void> clearBadge() async {

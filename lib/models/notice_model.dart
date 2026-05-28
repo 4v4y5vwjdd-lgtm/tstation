@@ -36,7 +36,6 @@ class NoticeModel{
       final response = await Api().get(path: 'api/notice/check');
       if(response?.success ?? false){
         final json = response!.data!['notices'];
-        getIt.get<Logger>().d(json);
         return [for (var notice in json) NoticeModel.fromJson(json: notice)];
       }else{
         return null;

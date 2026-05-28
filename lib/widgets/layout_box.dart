@@ -11,6 +11,9 @@ class LayoutBox extends StatelessWidget {
   final Widget child;
   final Widget? titleTrailing;
 
+  /// 为 true 时子组件在 [Column] 内 [Expanded]，需置于 [Expanded] 等有限高度父级下。
+  final bool fillRemaining;
+
   /// Generic layout container: rounded rect with shadow
   const LayoutBox({
     super.key,
@@ -19,15 +22,18 @@ class LayoutBox extends StatelessWidget {
     required this.child,
     this.subtitle,
     this.subtitleWidget,
-    this.titleTrailing
+    this.titleTrailing,
+    this.fillRemaining = false,
   });
 
   @override
   Widget build(BuildContext context) {
     return Container(
+      width: double.infinity,
       decoration: roundedBoxWithShadow,
       child: Column(
-        mainAxisAlignment: MainAxisAlignment.center,
+        mainAxisSize: fillRemaining ? MainAxisSize.max : MainAxisSize.min,
+        mainAxisAlignment: MainAxisAlignment.start,
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
           if (title != null)
@@ -57,7 +63,7 @@ class LayoutBox extends StatelessWidget {
                 ],
               ),
             ),
-          child,
+          if (fillRemaining) Expanded(child: child) else child,
         ],
       ),
     );

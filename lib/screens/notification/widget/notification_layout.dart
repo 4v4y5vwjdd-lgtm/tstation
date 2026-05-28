@@ -1,16 +1,18 @@
 import 'package:flutter/cupertino.dart';
+import 'package:flutter/material.dart';
 
 import '../../../styles/color.dart';
 import '../../../utils/common.dart';
 import '../../../widgets/layout_box.dart';
 
-class NotificationLayout extends StatelessWidget {
+class NotificationLayout extends StatefulWidget {
   final String title;
   final String time;
   final String? subtitle;
   final String? imageUrl;
   final bool unread;
   final VoidCallback onTap;
+  final bool expandable;
 
   const NotificationLayout({
     super.key,
@@ -20,14 +22,61 @@ class NotificationLayout extends StatelessWidget {
     this.imageUrl,
     required this.unread,
     required this.onTap,
+    this.expandable = false,
   });
+
+  @override
+  State<NotificationLayout> createState() => _NotificationLayoutState();
+}
+
+class _NotificationLayoutState extends State<NotificationLayout> {
+  bool _isExpanded = false;
+  bool _needsExpand = false;
+  final GlobalKey _textKey = GlobalKey();
+
+  @override
+  void initState() {
+    super.initState();
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      _checkTextOverflow();
+    });
+  }
+
+  void _checkTextOverflow() {
+    if (!widget.expandable || widget.subtitle == null) return;
+    
+    final RenderBox? renderBox = _textKey.currentContext?.findRenderObject() as RenderBox?;
+    if (renderBox != null) {
+      final textPainter = TextPainter(
+        text: TextSpan(
+          text: widget.subtitle,
+          style:  TextStyle(
+            color: AppColor.paragraph,
+            fontSize: 12,
+          ),
+        ),
+        maxLines: 1,
+        textDirection: TextDirection.ltr,
+      );
+      textPainter.layout(maxWidth: renderBox.size.width);
+      
+      setState(() {
+        _needsExpand = textPainter.didExceedMaxLines;
+      });
+    }
+  }
 
   @override
   Widget build(BuildContext context) {
     return Container(
       margin: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
       child: GestureDetector(
-        onTap: onTap,
+        onTap: widget.onTap,
+        onSecondaryTap: widget.expandable && _needsExpand ? () {
+          setState(() {
+            _isExpanded = !_isExpanded;
+          });
+        } : null,
         child: Stack(
           children: [
             LayoutBox(
@@ -44,13 +93,13 @@ class NotificationLayout extends StatelessWidget {
                           child: Padding(
                             padding: const EdgeInsets.only(right: 8.0),
                             child: Text(
-                              title,
+                              widget.title,
                               style: const TextStyle(fontSize: 17),
                             ),
                           ),
                         ),
                         Text(
-                          time,
+                          widget.time,
                           style: const TextStyle(fontSize: 10),
                         ),
                       ],
@@ -62,27 +111,38 @@ class NotificationLayout extends StatelessWidget {
                     Row(
                       crossAxisAlignment: CrossAxisAlignment.start,
                       children: [
-                        if (imageUrl != null)
+                        if (widget.imageUrl != null)
                           Container(
                             height: 50,
                             width: 50,
                             margin: const EdgeInsets.only(right: 8),
                             decoration: BoxDecoration(
                               image: DecorationImage(
-                                image: appNetworkImage(imageUrl!),
+                                image: appNetworkImage(widget.imageUrl!),
                                 fit: BoxFit.cover,
                               ),
                               borderRadius: BorderRadius.circular(5),
                             ),
                           ),
 
-                        if (subtitle != null)
+                        if (widget.subtitle != null)
                           Expanded(
-                            child: Text(
-                              subtitle!,
-                              style: TextStyle(
-                                color: AppColor.paragraph,
-                                fontSize: 12,
+                            child: GestureDetector(
+                              onTap: widget.expandable && _needsExpand ? () {
+                                setState(() {
+                                  _isExpanded = !_isExpanded;
+                                });
+                              } : null,
+                              child: Text(
+                                widget.subtitle!,
+                                key: _textKey,
+                                overflow: _isExpanded ? TextOverflow.visible : TextOverflow.ellipsis,
+                                maxLines: _isExpanded ? null : 1,
+                                style: TextStyle(
+                                  color: AppColor.paragraph,
+                                  fontSize: 12,
+                                  height: 1.5,
+                                ),
                               ),
                             ),
                           )
@@ -94,7 +154,7 @@ class NotificationLayout extends StatelessWidget {
             ),
 
             /// 未读点
-            if (unread)
+            if (widget.unread)
               Positioned(
                 left: 3,
                 top: 3,

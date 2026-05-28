@@ -1,6 +1,7 @@
 import 'dart:async';
 import 'dart:io';
 
+import 'package:flutter/cupertino.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 
@@ -17,6 +18,7 @@ import '../../enums/verify_status.dart';
 import '../../exceptions/no_internet_exception.dart';
 import '../../l10n/l10n.dart';
 import '../../models/address.dart';
+import '../../models/zone_category.dart';
 import '../../models/order.dart';
 import '../../models/tag.dart';
 import '../../models/user.dart';
@@ -28,10 +30,12 @@ import '../../utils/dialog.dart';
 import '../../utils/misc.dart';
 import '../../utils/validation.dart';
 import '../../widgets/tag/component/tag_form_field.dart';
+import '../../widgets/zone_category_picker_sheet.dart';
 import '../user_profile/deal_record/application_selection/application_selection_screen.dart';
 import '../user_profile/deal_record/payment_process_detail_screen.dart';
 import '../user_profile/deal_record/post_deal_records_screen.dart';
 
+import 'apis/mystery_api.dart';
 import 'models/new_order.dart';
 import 'widgets/address_selection_button.dart';
 import 'widgets/form_fields/photo_form_field.dart';
@@ -59,6 +63,10 @@ class _OrderScreenState extends State<OrderScreen> {
   bool _isLoading = true;
   bool _notUpdated = false;
   bool _isSubmiting = false;
+  List<ZoneCategory> _zoneCategories = [];
+  int? _selectedCategoryId;
+  bool _speedEnabled = false;
+
   final _keyboardController = KeyboardDetectionController();
   NewOrder _getOrder() {
     return NewOrder(
@@ -68,6 +76,8 @@ class _OrderScreenState extends State<OrderScreen> {
       images: _selectedImages,
       address: _selectedAddress,
       tags: _selectedTags,
+      categoryId: _selectedCategoryId,
+      speed: _speedEnabled ? 1 : null,
     );
   }
 
@@ -78,6 +88,12 @@ class _OrderScreenState extends State<OrderScreen> {
     _contentController.text = widget.order?.details ?? '';
     _selectedAddress = widget.order?.address;
     _selectedTags = widget.order?.tags;
+    _selectedCategoryId = widget.order?.categoryId;
+    _speedEnabled = widget.order?.isInstantCash ?? false;
+    MysteryApi.listCategories().then((list) {
+      if (!mounted) return;
+      setState(() => _zoneCategories = list);
+    });
     super.initState();
   }
 
@@ -109,7 +125,7 @@ class _OrderScreenState extends State<OrderScreen> {
               },
             ),
             title: Text(
-              widget.order != null ? L10n.of(context)!.editDeal : L10n.of(context)!.createDeal,
+              widget.order != null ? L10n.of(context)!.editDeal : L10n.of(context)!.buyTime,
               style: const TextStyle(fontSize: 18.0, color: Colors.white),
             ),
             centerTitle: true,
@@ -159,6 +175,7 @@ class _OrderScreenState extends State<OrderScreen> {
                       ),
                       padding: const EdgeInsets.symmetric(vertical: 6.0),
                     ),
+                    const SizedBox(height: 12),
                     TitledTextFormField(
                       title: Text(
                         L10n.of(context)!.price,
@@ -229,6 +246,11 @@ class _OrderScreenState extends State<OrderScreen> {
                         ],
                       ),
                     ),
+                    const SizedBox(height: 12),
+                    _buildInstantCashRow(),
+                    const SizedBox(height: 36),
+                    _buildZoneCategoryRow(),
+                    const SizedBox(height: 32),
                     TitledTextFormField(
                       title: Text(
                         '${L10n.of(context)!.category}/${L10n.of(context)!.tags}',
@@ -239,6 +261,7 @@ class _OrderScreenState extends State<OrderScreen> {
                       ),
                       field: TagFormField(
                         initialValues: widget.order?.tags,
+                        canCreate: isOrderTagCreateEnabled(),
                         capacity: int.tryParse(Global.settings['tag_capacity']) ?? 10,
                         boxHeight: 30,
                         onChanged: (values) {
@@ -252,6 +275,7 @@ class _OrderScreenState extends State<OrderScreen> {
                       ),
                       padding: const EdgeInsets.symmetric(vertical: 6.0),
                     ),
+                    const SizedBox(height: 32),
                     TitledTextFormField(
                       title: Text(
                         L10n.of(context)!.content,
@@ -281,8 +305,9 @@ class _OrderScreenState extends State<OrderScreen> {
                         minLines: 5,
                         validator: (String? value) => null,
                       ),
-                      padding: const EdgeInsets.symmetric(vertical: 6.0),
+                      padding: const EdgeInsets.symmetric(vertical: 0),
                     ),
+                    const SizedBox(height: 12),
                     TitledTextFormField(
                       title: Text(
                         L10n.of(context)!.photoWithNumber(3),
@@ -312,7 +337,7 @@ class _OrderScreenState extends State<OrderScreen> {
                       padding: EdgeInsets.zero,
                     ),
                     const SizedBox(
-                      height: 5,
+                      height: 18,
                     ),
                     AddressSelectionButton(
                       context: context,
@@ -451,6 +476,119 @@ class _OrderScreenState extends State<OrderScreen> {
           ),
         ),
       ),
+    );
+  }
+
+  String _zoneCategoryButtonLabel(L10n l10n) {
+    if (_selectedCategoryId == null) return l10n.haveNo;
+    final match = _zoneCategories.firstWhereOrNull(
+          (c) => c.id == _selectedCategoryId,
+    );
+    return match?.name ?? l10n.haveNo;
+  }
+
+  Future<void> _openZoneCategoryPicker() async {
+    if (_zoneCategories.isEmpty) return;
+    final result = await showZoneCategoryPickerSheet(
+      context: context,
+      categories: _zoneCategories,
+      selectedCategoryId: _selectedCategoryId,
+    );
+    if (!mounted || result == null) return;
+    if (result.categoryId == _selectedCategoryId) return;
+    setState(() => _selectedCategoryId = result.categoryId);
+  }
+
+  Widget _buildZoneCategoryRow() {
+    final l10n = L10n.of(context)!;
+    final loading = _zoneCategories.isEmpty;
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        Text(
+          l10n.publishDealZoneLabel,
+          style: TextStyle(
+            fontSize: 15,
+            color: AppColor.title,
+          ),
+        ),
+        const SizedBox(height: 8),
+        if (loading)
+          const Padding(
+            padding: EdgeInsets.symmetric(vertical: 0),
+            child: SizedBox(
+              width: 22,
+              height: 22,
+              child: CircularProgressIndicator(strokeWidth: 2),
+            ),
+          )
+        else
+          ZoneCategoryPickerButton(
+            label: _zoneCategoryButtonLabel(l10n),
+            hasZoneSelected: _selectedCategoryId != null,
+            onTap: _openZoneCategoryPicker,
+          ),
+      ],
+    );
+  }
+
+  Widget _buildInstantCashRow() {
+    final l10n = L10n.of(context)!;
+    return Row(
+      crossAxisAlignment: CrossAxisAlignment.center,
+      children: [
+        Expanded(
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              Row(
+                children: [
+                  Text(
+                    l10n.instantCash,
+                    style: TextStyle(
+                      fontSize: 15,
+                      color: AppColor.title,
+                    ),
+                  ),
+                  const SizedBox(width: 4),
+                  GestureDetector(
+                    onTap: () => showInstantCashInfoDialog(context),
+                    behavior: HitTestBehavior.opaque,
+                    child: Padding(
+                      padding: const EdgeInsets.all(4),
+                      child: Icon(
+                        Icons.info_outline,
+                        size: 18,
+                        color: AppColor.paragraph,
+                      ),
+                    ),
+                  ),
+                ],
+              ),
+              GestureDetector(
+                onTap: () => showInstantCashInfoDialog(context),
+                behavior: HitTestBehavior.opaque,
+                child: Text(
+                  l10n.instantCashDialogDescription,
+                  maxLines: 1,
+                  overflow: TextOverflow.ellipsis,
+                  style: TextStyle(
+                    fontSize: 12,
+                    height: 1.35,
+                    color: AppColor.paragraph,
+                  ),
+                ),
+              ),
+            ],
+          ),
+        ),
+        const SizedBox(width: 8),
+        CupertinoSwitch(
+          value: _speedEnabled,
+          activeTrackColor: AppColor.secondary,
+          onChanged: (value) => setState(() => _speedEnabled = value),
+        ),
+      ],
     );
   }
 

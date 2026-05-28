@@ -352,6 +352,12 @@ class _PartnerDoDealScreenState extends State<PartnerDoDealScreen> with SingleTi
                         : ListView.builder(
                       controller: _scrollController[0],
                       physics: const AlwaysScrollableScrollPhysics(),
+                      padding: EdgeInsets.fromLTRB(
+                        0,
+                        MysteryOrderDetailCard.listScreenTopPadding,
+                        0,
+                        8,
+                      ),
                       itemCount: _records[OrderStatus.doerDone]!.length,
                       itemBuilder: (context, index) {
                         dynamic order = _records[OrderStatus.doerDone]![index];
@@ -371,6 +377,8 @@ class _PartnerDoDealScreenState extends State<PartnerDoDealScreen> with SingleTi
                             onTap: () => _openPartnerDoCompletedMystery(order),
                             isPublisher: order.owner?.id == user.id,
                             visitorSummaryMode: !_canViewOrderDetails,
+                            horizontalListInset:
+                            MysteryOrderDetailCard.listScreenHorizontalInset,
                           );
                         }
                         return const SizedBox.shrink();
@@ -395,6 +403,12 @@ class _PartnerDoDealScreenState extends State<PartnerDoDealScreen> with SingleTi
                         : ListView.builder(
                       controller: _scrollController[1],
                       physics: const AlwaysScrollableScrollPhysics(),
+                      padding: EdgeInsets.fromLTRB(
+                        0,
+                        MysteryOrderDetailCard.listScreenTopPadding,
+                        0,
+                        8,
+                      ),
                       itemCount: _records[OrderStatus.doerFail]!.length,
                       itemBuilder: (context, index) {
                         dynamic order = _records[OrderStatus.doerFail]![index];
@@ -469,6 +483,8 @@ class _PartnerDoDealScreenState extends State<PartnerDoDealScreen> with SingleTi
                                 handleFailedMysteryOnTap(context, order),
                             isPublisher: order.owner?.id == user.id,
                             visitorSummaryMode: !_canViewOrderDetails,
+                            horizontalListInset:
+                            MysteryOrderDetailCard.listScreenHorizontalInset,
                           );
                         }
                         return const SizedBox.shrink();

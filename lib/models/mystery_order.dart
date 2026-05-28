@@ -6,8 +6,10 @@ import 'package:logger/logger.dart';
 import '../enums/mystery_order_status.dart';
 import '../l10n/l10n.dart';
 import '../utils/misc.dart';
+import 'mystery_payment.dart';
 import 'partner.dart';
 import 'review.dart';
+import 'user.dart';
 
 /// 用于接收申请信息
 @immutable
@@ -36,6 +38,7 @@ class MysteryOrder {
         required this.completedRemark,
         required this.isMystery,
         this.evident,
+        this.payment,
         required this.imageUrls,
         required this.thumbUrls,
         this.reviewedByMe = false});
@@ -67,6 +70,7 @@ class MysteryOrder {
   final List<Uri?> thumbUrls;
 
   final bool reviewedByMe;
+  final MysteryPayment? payment;
 
   static MysteryOrder fromJson(Map<String, dynamic> json) {
     // GetIt.I.get<Logger>().i(json);
@@ -82,9 +86,7 @@ class MysteryOrder {
         completedAt: json['completed_at'] == null
             ? null
             : toLocale(json['completed_at']),
-        startAt:json['start_at'] == null
-            ? null
-            :  toLocale(json['start_at']),
+        startAt: json['start_at'] == null ? null : toLocale(json['start_at']),
         price: json['price'],
         serviceType: json['service_type'],
         applicantType: json['applicant_type'],
@@ -100,9 +102,8 @@ class MysteryOrder {
             ? null
             : Partner.fromJson(getOwnerJson(json)!),
         completedRemark: json['completed_remark'],
-        isMystery: json['mystery'] == null
-            ? true
-            : json['mystery']['mystery'] == 1,
+        isMystery:
+        json['mystery'] == null ? true : json['mystery']['mystery'] == 1,
         reviews: json['reviews'] != null && (json['reviews'] as List).isNotEmpty
             ? [
           for (var review in json['reviews'] as List)
@@ -115,7 +116,40 @@ class MysteryOrder {
         imageUrls: getImagesUrl(json, 'images'),
         thumbUrls: getImagesUrl(json, 'thumb'),
         disputeContent: json['dispute_content'],
-        reviewedByMe: json['reviewed_by_me'] == true);
+        reviewedByMe: json['reviewed_by_me'] == true,
+        payment:json['completed_payment'] == null ? null :  MysteryPayment.fromJson(json['completed_payment']));
+  }
+
+  MysteryOrder fillMissingFrom(MysteryOrder other) {
+    return MysteryOrder(
+      id: id,
+      mysteryId: mysteryId,
+      applicantId: applicantId,
+      orderStatus: orderStatus,
+      createdAt: createdAt,
+      updatedAt: updatedAt,
+      startAt: startAt,
+      price: price,
+      serviceType: serviceType,
+      applicantType: applicantType,
+      applicantContent: applicantContent,
+      applicantRequire: applicantRequire,
+      applicantCount: applicantCount,
+      applicantTime: applicantTime,
+      mysteryTitle: mysteryTitle ?? other.mysteryTitle,
+      applicant: applicant ?? other.applicant,
+      owner: owner ?? other.owner,
+      disputeContent: disputeContent,
+      completedAt: completedAt,
+      reviews: reviews,
+      completedRemark: completedRemark,
+      isMystery: isMystery,
+      evident: evident,
+      payment: payment,
+      imageUrls: imageUrls,
+      thumbUrls: thumbUrls,
+      reviewedByMe: reviewedByMe,
+    );
   }
 
   static Map<String, dynamic>? getOwnerJson(Map<String, dynamic> json) {
@@ -124,7 +158,7 @@ class MysteryOrder {
     return json['mystery'];
   }
 
-  static List<Uri?> getImagesUrl(Map<String, dynamic> json, String key){
+  static List<Uri?> getImagesUrl(Map<String, dynamic> json, String key) {
     if (json['mystery'] == null) {
       return [];
     }
@@ -158,6 +192,14 @@ extension MysteryOrderApplicantAllRecordStatus on MysteryOrder {
     final status = MysteryOrderStatus.fromId(s);
     if (status == MysteryOrderStatus.rate && reviewedByMe) {
       return L10n.of(context)!.mysteryAwaitPartnerReviewStatus;
+    }
+    if (status == MysteryOrderStatus.pending) {
+      final uid = GetIt.instance.get<User>().id;
+      if (uid == null) return status.getLocalizedLabel(context);
+      final isPublisher = owner?.id == uid || applicantId != uid;
+      if (isPublisher) {
+        return L10n.of(context)!.pComplete;
+      }
     }
     return status.getLocalizedLabel(context);
   }

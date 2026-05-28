@@ -8,9 +8,11 @@ import '../models/identity_verify_model.dart';
 import '../models/user.dart';
 import '../screens/authentication/authentication_screen.dart';
 import '../screens/settings/verify/identity_verify_screen.dart';
+import '../widgets/composes/dialog/membership_fee_dialog.dart';
 import 'common.dart';
 import 'compliance_dialog.dart';
 import 'dialog.dart';
+import 'order_route_helper.dart';
 
 // --- 内部辅助：KYC 未完成时弹窗引导 ---
 
@@ -66,7 +68,9 @@ Future<void> actionGuardPerform(
       bool requireActive = false,
       bool checkCanPost = false,
       bool checkCanApply = false,
+      bool checkMembership = false,
       bool showCompliance = false,
+      bool checkIsMember = false,
       String? errorTitle,
       String? errorMsg,
     }) async {
@@ -95,7 +99,11 @@ Future<void> actionGuardPerform(
       );
       return;
     }
-
+    if(checkIsMember && !user.hasMembership && user.isLoggedIn){
+      context.loaderOverlay.hide();
+      OrderRouteHelper.navigateToTimeTradingRegistration(context);
+      return;
+    }
     // KYC 检查
     if (requireKyc && user.kyc != UserVerifyStatus.confirmed) {
       context.loaderOverlay.hide();
@@ -122,6 +130,15 @@ Future<void> actionGuardPerform(
         title: L10n.of(context)!.cantApplyTitle,
         msg: L10n.of(context)!.postTip2,
       );
+      return;
+    }
+
+
+
+    if(checkMembership && !user.isMembership){
+      //  提示窗语句
+      context.loaderOverlay.hide();
+      MembershipFeeDialog.show(context);
       return;
     }
 
@@ -153,6 +170,9 @@ Future<void> runGuardedPost(BuildContext context, Future<void> Function() onPass
     checkCanPost: true,
     checkCanApply: false,
     showCompliance: true,
+    checkMembership: true,
+    checkIsMember: true,
+    errorTitle: L10n.of(context)!.cantPostTitle,
   );
 }
 
@@ -167,6 +187,8 @@ Future<void> runGuardedApply(BuildContext context, Future<void> Function() onPas
     checkCanPost: false,
     checkCanApply: true,
     showCompliance: false,
+    checkMembership: true,
+    checkIsMember: true,
     errorTitle: L10n.of(context)!.cannotApply2,
   );
 }

@@ -5,7 +5,9 @@ import 'package:package_info_plus/package_info_plus.dart';
 import 'package:flutter/material.dart';
 import 'package:url_launcher/url_launcher.dart';
 
+import '../config/definition.dart';
 import '../l10n/l10n.dart';
+import '../services/api.dart';
 
 class SimpleVersionChecker {
   /// （发布新版本时改这里）
@@ -88,5 +90,25 @@ class SimpleVersionChecker {
     } else {
       debugPrint('无法打开商店链接: $url');
     }
+  }
+
+  static Future<void> checkUpdate() async {
+    try {
+      final res = await Future.wait([
+        _getForceUpdate(),
+        SimpleVersionChecker.isUpdateAvailable()
+      ]);
+      Global.isForceUpdate = res[0] ?? true;
+      Global.needsUpdate = res[1] as bool;
+    } catch (e) {
+      debugPrint('版本检查失败: $e');
+    }
+  }
+  static Future<bool?> _getForceUpdate() async{
+    final res = await Api().get(path: 'api/settings/key', queries: {'key': 'app_force_update'});
+    if(res?.success ?? false){
+      return  res?.data!['data'] == '1';
+    }
+    return null;
   }
 }

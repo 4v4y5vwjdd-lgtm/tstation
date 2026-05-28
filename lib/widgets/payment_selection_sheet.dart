@@ -9,8 +9,8 @@ class PaymentSelectionSheet extends StatefulWidget {
   final String title;
   final String price;
   final int? initialSelectedId;
-  final Function(PaymentMethod paymentMethod) onConfirm;
-
+  final bool Function(PaymentMethod paymentMethod)? filter;
+  final Future<void> Function(PaymentMethod paymentMethod) onConfirm;
 
   // 私有构造函数，防止外部直接实例化（强制通过 .show 调用）
   const PaymentSelectionSheet._({
@@ -18,15 +18,16 @@ class PaymentSelectionSheet extends StatefulWidget {
     required this.price,
     this.initialSelectedId,
     required this.onConfirm,
+    this.filter
   });
-
 
   static Future<void> show({
     required BuildContext context,
     required String title,
     required String price,
     int? initialSelectedId,
-    required Function(PaymentMethod paymentMethod) onConfirm,
+    required Future<void> Function(PaymentMethod paymentMethod) onConfirm,
+    bool Function(PaymentMethod paymentMethod)? filter,
   }) {
     return showModalBottomSheet(
       context: context,
@@ -37,6 +38,7 @@ class PaymentSelectionSheet extends StatefulWidget {
         price: price,
         initialSelectedId: initialSelectedId,
         onConfirm: onConfirm,
+        filter: filter,
       ),
     );
   }
@@ -47,8 +49,10 @@ class PaymentSelectionSheet extends StatefulWidget {
 
 class _PaymentSelectionSheetState extends State<PaymentSelectionSheet> {
   late Future<List<PaymentMethod>> _methodsFuture;
-   int? _selectedId;
+  int? _selectedId;
   PaymentMethod? _selectedMethod;
+  // 💡 2. 引入加载状态变量
+  bool _isLoading = false;
 
   @override
   void initState() {
@@ -76,7 +80,10 @@ class _PaymentSelectionSheetState extends State<PaymentSelectionSheet> {
               return SizedBox(height: 150, child: Center(child: Text(L10n.of(context)!.loadPaymentError)));
             }
 
-            final methods = snapshot.data!;
+            final allMethods = snapshot.data!;
+            final methods = widget.filter != null
+                ? allMethods.where((m) => m.path != null && m.path!.isNotEmpty && widget.filter!(m)).toList()
+                : allMethods.where((m) => m.path != null && m.path!.isNotEmpty).toList();
 
             _selectedMethod ??= methods.first;
             _selectedId = _selectedMethod?.id;
@@ -126,7 +133,9 @@ class _PaymentSelectionSheetState extends State<PaymentSelectionSheet> {
         title: method.name.get(AppLocalization.currentLocale!),
         iconPath: method.photoUrl ?? '',
         isSelected: _selectedId == method.id,
-        onTap: () {
+        onTap: _isLoading
+            ? null // 💡 3. 当处于加载状态时，金刚区置灰/禁止切换支付方式
+            : () {
           setState(() {
             _selectedId = method.id;
             _selectedMethod = method;
@@ -135,7 +144,8 @@ class _PaymentSelectionSheetState extends State<PaymentSelectionSheet> {
       ),
     );
   }
-// 支付项组件
+
+  // 支付项组件
   Widget _buildPaymentMethodItem({
     required String title,
     required String iconPath,
@@ -196,21 +206,54 @@ class _PaymentSelectionSheetState extends State<PaymentSelectionSheet> {
     );
   }
 
+  // 💡 4. 改造成点击后变更为转圈状态的确认按钮
   Widget _buildConfirmButton() {
     return SizedBox(
       width: double.infinity,
       height: 55,
       child: ElevatedButton(
         style: ElevatedButton.styleFrom(
-          backgroundColor: const Color(0xFFFF2D55),
+          // 如果在加载中，可以稍微降低一点颜色饱和度提示不可点击
+          backgroundColor: _isLoading ? const Color(0xFFFF2D55).withOpacity(0.7) : const Color(0xFFFF2D55),
           shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
+          elevation: _isLoading ? 0 : 2,
         ),
-        onPressed: (){
-          if(_selectedMethod != null){
-            widget.onConfirm(_selectedMethod!);
+        // 加载中时 onPressed 传入 null 自动变为不可点击状态
+        onPressed: _isLoading
+            ? null
+            : () async {
+          if (_selectedMethod != null) {
+            setState(() {
+              _isLoading = true; // 开启转圈
+            });
+
+            try {
+              // 执行外部传入的通用支付通道策略逻辑
+              await widget.onConfirm(_selectedMethod!);
+            } catch (e) {
+              // 捕获异常，防止外部报错导致状态无法复原
+            } finally {
+              if (mounted) {
+                setState(() {
+                  _isLoading = false; // 关闭转圈
+                });
+              }
+            }
           }
         },
-        child: Text(L10n.of(context)!.goToPay, style: const TextStyle(fontSize: 18, color: Colors.white)),
+        child: _isLoading
+            ? const SizedBox(
+          width: 24,
+          height: 24,
+          child: CircularProgressIndicator(
+            color: Colors.white,
+            strokeWidth: 2.5,
+          ),
+        )
+            : Text(
+          L10n.of(context)!.goToPay,
+          style: const TextStyle(fontSize: 18, color: Colors.white),
+        ),
       ),
     );
   }

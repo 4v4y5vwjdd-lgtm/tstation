@@ -1,8 +1,10 @@
 import 'package:flutter/material.dart';
+import 'package:get_it/get_it.dart';
 
 import '../../config/definition.dart';
 import '../../l10n/l10n.dart';
 import '../../main.dart';
+import '../../models/user.dart';
 import '../../styles/color.dart';
 import 'widget/message_notification_tab.dart';
 import 'widget/order_notification_tab.dart';
@@ -59,7 +61,8 @@ class _NotificationScreenState extends State<NotificationScreen> with SingleTick
 
   @override
   Widget build(BuildContext context) {
-    return SafeArea(child: Column(
+    final user = GetIt.instance.get<User>();
+    return user.isLoggedIn ? SafeArea(child: Column(
       children: [
         ValueListenableBuilder(valueListenable: Global.unreadCountsNotifier, builder: (context, counts, child){
           return TabBar(
@@ -72,7 +75,7 @@ class _NotificationScreenState extends State<NotificationScreen> with SingleTick
               unselectedLabelColor: AppColor.paragraph,
               tabs:  [
                 Tab(
-                  child: _buildTabText(L10n.of(context)!.orderNotification, counts.order)
+                    child: _buildTabText(L10n.of(context)!.orderNotification, counts.order)
                 ),
                 Tab(child: _buildTabText(L10n.of(context)!.chatMessage, counts.chat)),
                 Tab(child: _buildTabText(L10n.of(context)!.systemNotification, counts.system)),
@@ -88,7 +91,7 @@ class _NotificationScreenState extends State<NotificationScreen> with SingleTick
                   SystemNotificationTab(key: systemKey,onRead: widget.onRead,)
                 ]))
       ],
-    ));
+    )) : const SizedBox();
   }
   Widget _buildTabText(String label, int count) {
     return Text.rich(

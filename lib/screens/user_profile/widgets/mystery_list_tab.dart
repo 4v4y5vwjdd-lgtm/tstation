@@ -10,11 +10,14 @@ import '../../../l10n/l10n.dart';
 import '../../../models/chat_conversation.dart';
 import '../../../models/mystery_order.dart';
 import '../../../models/mystery_payment.dart';
+import '../../../models/partner.dart';
 import '../../../models/user.dart';
 import '../../../styles/color.dart';
 import '../../../utils/dialog.dart';
 import '../../../utils/package.dart';
+import '../../../utils/security_guard.dart';
 import '../../../utils/toast.dart';
+import '../../../widgets/composes/dialog/membership_fee_dialog.dart';
 import '../../../widgets/custom_deal_button.dart';
 import '../../../widgets/screen/order_chat_screen.dart';
 import '../../authentication/authentication_screen.dart';
@@ -26,6 +29,7 @@ import '../deal_record/do_mystery_screen.dart';
 import '../mystery_deal_record/mystery_order_detail_screen.dart';
 import '../mystery_deal_record/mystery_payment_screen.dart';
 import '../../jury/jury_dispute_entry.dart';
+import '../mystery_deal_record/mystery_pending_cancel_flow.dart';
 import '../mystery_deal_record/mystery_review_screen.dart';
 import '../mystery_deal_record/waiting_mystery_screen.dart';
 import 'universal_order_detail_page.dart';
@@ -199,11 +203,7 @@ class _MysteryListTabState extends State<MysteryListTab> with AutomaticKeepAlive
       return [
         CustomDealButton(
           text: L10n.of(context)!.mysteryBuyerGoToStart,
-          onPressed: () {
-            Navigator.of(context).push(MaterialPageRoute(
-                builder: (_) =>
-                    MysteryPaymentScreen(order: item, partner: item.owner!)));
-          },
+          onPressed:()async{await _onToPay(context, item);},
           color: AppColor.primary,
           isOutlined: false,)
       ];
@@ -290,6 +290,12 @@ class _MysteryListTabState extends State<MysteryListTab> with AutomaticKeepAlive
       List<Widget>? actions;
       if(widget.status == MysteryOrderStatus.applying){
         actions = [
+          CustomDealButton(
+            text: L10n.of(context)!.contact,
+            onPressed: ()=>onContact(order),
+            color: AppColor.primary,
+            isOutlined: true,
+          ),
           CustomDealButton(text: L10n.of(context)!.cancelApply, onPressed: ()async{
             showConfirmDialog(context: context, title: L10n.of(context)!.cancelApply, msg: L10n.of(context)!.sureCancelApply2,
                 onConfirm: ()async{_handleCancelApply(order.id, index);});
@@ -300,13 +306,25 @@ class _MysteryListTabState extends State<MysteryListTab> with AutomaticKeepAlive
       }else if(widget.status == MysteryOrderStatus.pending){
         actions = [
           CustomDealButton(
-            text: L10n.of(context)!.mysteryBuyerGoToStart,
-            onPressed: () {
-              Navigator.of(context).push(MaterialPageRoute(
-                  builder: (_) =>
-                      MysteryPaymentScreen(order: order, partner: order.owner!)));
-            },
+            text: L10n.of(context)!.contact,
+            onPressed: ()=>onContact(order),
             color: AppColor.primary,
+            isOutlined: true,
+          ),
+          CustomDealButton(
+            text: L10n.of(context)!.proposeCancelDeal,
+            onPressed: ()async=>_onProposeCancelPendingPayment(order),
+            color: AppColor.primary,
+            isOutlined: false,
+            fontSize: 14,
+            height: 48,
+          ),
+          CustomDealButton(
+            text: L10n.of(context)!.mysteryBuyerGoToStart,
+            onPressed: () async{
+              await _onToPay(context, order);
+            },
+            color: AppColor.secondary,
             isOutlined: false,
             fontSize: 15,
             height: 50,)
@@ -397,15 +415,51 @@ class _MysteryListTabState extends State<MysteryListTab> with AutomaticKeepAlive
         type: OrderType.mystery.name);
     if (context.mounted) {
       context.loaderOverlay.hide();
-      Navigator.of(context).push(MaterialPageRoute(
+      SecurityGuard.push(context, MaterialPageRoute(
           builder: (_) => OrderChatScreen(
             conversationUuid: conversation?.uuid,
             type: OrderType.mystery,
             dealId: order.mysteryId,
-            partner: order.applicant!,
+            partner: order.owner!,
             isOwner: user.id == order.owner!.id,
           )));
     }
 
+  }
+  Future<void> _onProposeCancelPendingPayment(MysteryOrder order) async {
+    await runProposeCancelPendingMysteryPaymentFlow(
+      context: context,
+      orderId: order.id,
+      onCancelSuccess: () async {
+        if (!mounted) return;
+        Navigator.of(context).pop(true);
+      },
+    );
+  }
+  Future<void> onContact(MysteryOrder order) async{
+    final partner = order.owner!;
+    context.loaderOverlay.show();
+    final conversation = await ChatConversation.getChatConversation(
+        ownerId: partner.id,
+        applicantId: order.applicantId,
+        dealId: order.mysteryId,
+        type: OrderType.mystery.name);
+    if (mounted) {
+      context.loaderOverlay.hide();
+      SecurityGuard.push(context, MaterialPageRoute(
+          builder: (_) => OrderChatScreen(
+            conversationUuid: conversation?.uuid,
+            type: OrderType.mystery,
+            dealId: order.mysteryId,
+            partner: partner,
+            isOwner: false,
+          )));
+    }
+  }
+
+  Future<void> _onToPay(BuildContext context, MysteryOrder item) async{
+    Navigator.of(context).push(MaterialPageRoute(
+        builder: (_) =>
+            MysteryPaymentScreen(order: item, partner: item.owner!)));
   }
 }

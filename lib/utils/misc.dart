@@ -5,6 +5,8 @@ import 'package:flutter_dotenv/flutter_dotenv.dart';
 
 import 'package:humanize_duration/humanize_duration.dart';
 import 'package:intl/intl.dart';
+import 'package:intl_phone_field/countries.dart';
+import 'package:intl_phone_field/phone_number.dart';
 import 'package:timezone/timezone.dart' as timezone;
 
 import '../config/definition.dart';
@@ -240,4 +242,28 @@ String formatDuration(BuildContext context, int totalMinutes){
     final hoursNum = num.tryParse(formattedHour) ?? 1;
     return l10n.durationHours(hoursNum);
   }
+}
+
+PhoneNumber createPhoneNumber({required String isdCode, required String phoneNumber}) {
+  // 1. 清理区号（去掉可能存在的 + 号）
+  final cleanIsdCode = isdCode.replaceAll('+', '').trim();
+
+
+  final country = countries.firstWhere(
+        (c) => c.dialCode == cleanIsdCode,
+    orElse: () => countries.firstWhere((c) => c.dialCode == '1'), // 找不到时默认美国，或者抛出异常
+  );
+
+  // 3. 组装并返回 PhoneNumber 对象
+  return PhoneNumber(
+    countryISOCode: country.code,
+    countryCode: '+$cleanIsdCode',
+    number: phoneNumber.trim(),
+  );
+}
+
+String maskPhoneNumber({required String isdCode, required String phoneNumber}) {
+
+  String obsuredPhone = phoneNumber.replaceRange(2, 5, '****');
+  return '+$isdCode $obsuredPhone';
 }
