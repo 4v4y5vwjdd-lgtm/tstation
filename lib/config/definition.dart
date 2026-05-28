@@ -6,6 +6,7 @@ import 'package:intl_phone_field/countries.dart';
 
 import '../enums/supported_locale.dart';
 import '../main.dart';
+import '../models/notice_model.dart';
 import '../models/unread_counts.dart';
 
 class AppLocalization {
@@ -80,6 +81,10 @@ class Global {
   static void updateCounts(UnreadCounts newCounts) {
     unreadCountsNotifier.value = newCounts;
   }
+  // 版本升级
+  static bool needsUpdate = false;      // 是否有  新版本
+  static bool isForceUpdate = false;    // 是否是强制更新
+
   // TODO update this to a callback from the `User.fetchCancellationHistory` function instead of global variable
   static final List<int> cancellationCount = [0, 0, 0];
 }

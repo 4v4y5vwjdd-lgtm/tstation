@@ -1,5 +1,6 @@
 import 'package:flutter/cupertino.dart';
 import 'package:flutter/material.dart';
+import 'package:loader_overlay/loader_overlay.dart';
 
 import '../../enums/user_member_status.dart';
 import '../../l10n/l10n.dart';
@@ -14,9 +15,11 @@ import '../idle_market/idle_market_search_screen.dart';
 import '../user_profile/user_inactive_screen.dart';
 import 'auth/idle_goods_auth_screen.dart';
 import 'profile/mine_screen.dart';
+import 'widget/product_screen.dart';
 
 class IdleGoodsMainScreen extends StatefulWidget {
   final MainTab initTab;
+
   const IdleGoodsMainScreen({super.key, this.initTab = MainTab.home});
 
   @override
@@ -28,12 +31,19 @@ class _IdleGoodsMainScreenState extends State<IdleGoodsMainScreen> {
 
   int _getStackIndex(MainTab tab) {
     switch (tab) {
-      case MainTab.home: return 0;
-      case MainTab.search: return 1;
-      case MainTab.profile: return 2;
-      case MainTab.timeTrade: return 0; // 兜底保护，实际上会被 onTap 拦截
+      case MainTab.home:
+        return 0;
+      case MainTab.search:
+        return 1;
+      case MainTab.publish:
+        return 0;
+      case MainTab.profile:
+        return 2;
+      case MainTab.timeTrade:
+        return 0; // 兜底保护，实际上会被 onTap 拦截
     }
   }
+
   MainTab? _lastClickTab;
   DateTime? _lastClickTime;
 
@@ -48,7 +58,7 @@ class _IdleGoodsMainScreenState extends State<IdleGoodsMainScreen> {
         pushReplaceScreen(context, DealAppLayout(index: 0));
         break;
       case MainTab.profile:
-        if(user.hasMembership){
+        if (user.hasMembership) {
           pushReplaceScreen(context, DealAppLayout(index: 4));
         }
         break;
@@ -62,6 +72,7 @@ class _IdleGoodsMainScreenState extends State<IdleGoodsMainScreen> {
     super.initState();
     _currentTab = widget.initTab;
   }
+
   @override
   Widget build(BuildContext context) {
     return Scaffold(
@@ -79,12 +90,13 @@ class _IdleGoodsMainScreenState extends State<IdleGoodsMainScreen> {
       bottomNavigationBar: BottomNavigationBar(
         currentIndex: _currentTab.index,
         type: BottomNavigationBarType.fixed,
-        selectedItemColor: const Color(0xFF111111), // 极简黑
+        selectedItemColor: const Color(0xFF111111),
+        // 极简黑
         unselectedItemColor: Colors.grey,
         selectedFontSize: 12,
         unselectedFontSize: 12,
         onTap: onTap,
-        items:  [
+        items: [
           BottomNavigationBarItem(
               icon: Image.asset(
                 'assets/images/btn/home_inactive.png',
@@ -93,7 +105,7 @@ class _IdleGoodsMainScreenState extends State<IdleGoodsMainScreen> {
               ),
               activeIcon: ColorFiltered(
                 colorFilter:
-                ColorFilter.mode(AppColor.primary, BlendMode.srcIn),
+                    ColorFilter.mode(AppColor.primary, BlendMode.srcIn),
                 child: Image.asset(
                   'assets/images/btn/home.png',
                   width: 24,
@@ -102,27 +114,51 @@ class _IdleGoodsMainScreenState extends State<IdleGoodsMainScreen> {
                 ),
               ),
               label: L10n.of(context)!.idleGoodsHome),
-          BottomNavigationBarItem(icon: Icon(Icons.search_rounded), label: L10n.of(context)!.searchItems),
-          BottomNavigationBarItem(icon: Icon(Icons.hourglass_empty_rounded), label: L10n.of(context)!.timeTrading),
-          BottomNavigationBarItem(icon: Icon(Icons.person_outline_rounded), label: L10n.of(context)!.profile2),
+          BottomNavigationBarItem(
+              icon: Icon(Icons.search_rounded, size: 24),
+              label: L10n.of(context)!.searchItems),
+          BottomNavigationBarItem(
+              icon: Icon(Icons.add, size: 24), label: L10n.of(context)!.postItem),
+          BottomNavigationBarItem(
+              icon: ColorFiltered(
+                colorFilter:
+                ColorFilter.mode(AppColor.paragraph, BlendMode.srcIn),
+                child: Image.asset(
+                  'assets/images/more_time_108dp_FFFFFF.png',
+                  width: 26,
+                  height: 26,
+                  fit: BoxFit.contain,
+                ),
+              ),
+              activeIcon: ColorFiltered(
+                colorFilter:
+                    ColorFilter.mode(AppColor.primary, BlendMode.srcIn),
+                child: Image.asset(
+                  'assets/images/more_time_96dp_000000.png',
+                  width: 24,
+                  height: 24,
+                  fit: BoxFit.contain,
+                ),
+              ),
+              label: L10n.of(context)!.timeTrading),
+          BottomNavigationBarItem(
+              icon: Icon(Icons.person_outline_rounded, size: 24,),
+              label: L10n.of(context)!.profile2),
         ],
       ),
     );
   }
 
-
-  void onTap(int index)async{
+  void onTap(int index) async {
     closeKeyboard();
     final user = getIt.get<User>();
     final clickTab = MainTab.values[index];
     DateTime now = DateTime.now();
 
-
     if (_doubleTapSupportedTabs.contains(clickTab) && _currentTab == clickTab) {
       if (_lastClickTab == clickTab &&
           _lastClickTime != null &&
           now.difference(_lastClickTime!) < const Duration(milliseconds: 300)) {
-
         _handleDoubleTap(clickTab);
 
         _lastClickTime = null;
@@ -149,17 +185,45 @@ class _IdleGoodsMainScreenState extends State<IdleGoodsMainScreen> {
       }
     }
     if (!mounted) return;
-    if(clickTab == MainTab.timeTrade){
+    if (clickTab == MainTab.timeTrade) {
       Navigator.of(context).pushReplacement(
-          MaterialPageRoute(builder: (_) => DealAppLayout(index: 0))
-      );
+          MaterialPageRoute(builder: (_) => DealAppLayout(index: 0)));
       return;
     }
-    if(clickTab == MainTab.profile){
-      if(!user.isLoggedIn){
+    if (clickTab == MainTab.profile) {
+      if (!user.isLoggedIn) {
         pushScreen(context, IdleGoodsAuthScreen());
         return;
       }
+    }
+    if (clickTab == MainTab.publish) {
+      if (!user.isLoggedIn) {
+        pushScreen(context, IdleGoodsAuthScreen());
+        return;
+      }
+      context.loaderOverlay.show();
+      await user.updateUserStatus();
+      if (user.banned) {
+        Map<String, dynamic> resData = await user.fetchDeclinedDetails();
+        if (!mounted) return;
+        context.loaderOverlay.hide();
+        Navigator.of(context).push(
+          MaterialPageRoute(
+            builder: (context) => UserInactiveScreen(
+              details: resData['declined'],
+            ),
+          ),
+        );
+      }
+      if (!mounted) return;
+      context.loaderOverlay.hide();
+      final res = await pushScreen<bool>(context, ProductScreen());
+      if (res == true && mounted) {
+        setState(() {
+          _currentTab = MainTab.profile;
+        });
+      }
+      return;
     }
     setState(() {
       _currentTab = clickTab;

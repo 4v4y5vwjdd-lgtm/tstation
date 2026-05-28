@@ -18,6 +18,7 @@ import '../screens/jury/jury_party_consent_action_screen.dart';
 import '../services/api.dart';
 import '../widgets/screen/refund_failed_screen.dart';
 import '../widgets/screen/report_result_screen.dart';
+import '../widgets/screen/web_screen.dart';
 import 'common.dart';
 import 'deal.dart';
 import 'order_route_helper.dart';
@@ -39,6 +40,7 @@ class NotificationClickHandler{
     NOTIFIABLE_TYPE_JURY_INVITE: _handleJuryInvite,
     NOTIFIABLE_TYPE_JURY_PARTY_CONSENT: _handleJuryPartyConsent,
     NOTIFIABLE_TYPE_MEETING_SCHEDULE: _handleMeeting,
+    NOTIFIABLE_TYPE_TASK_REMINDER: _handleTaskReminder,
     // 以后新增直接加这里
   };
 
@@ -91,6 +93,21 @@ class NotificationClickHandler{
   Future<void> _handleUserVerify(SystemNotification notification)async{
     // TODO 更新为最新的身份审核界面
 
+  }
+
+  Future<void> _handleTaskReminder(SystemNotification notification)async{
+    final ctx = navigatorKey.currentContext;
+    if (ctx == null || !ctx.mounted) {
+      return;
+    }
+    ctx.loaderOverlay.show();
+    final res = await Api().get(path: 'api/user/task');
+    if(!ctx.mounted)return;
+    ctx.loaderOverlay.hide();
+    if(res?.success ?? false){
+      final url = res!.data!['url'];
+      pushScreen(ctx, WebScreen(approvalUrl: url, title: '任务中心'));
+    }
   }
 
   Future<void> _handleDealReport(SystemNotification notification)async{

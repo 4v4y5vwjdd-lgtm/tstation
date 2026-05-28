@@ -1,20 +1,18 @@
 
-import 'package:firebase_core/firebase_core.dart';
-import 'package:firebase_app_check/firebase_app_check.dart';
-import 'package:firebase_messaging/firebase_messaging.dart';
-import 'package:flutter/foundation.dart';
-import 'package:flutter_local_notifications/flutter_local_notifications.dart';
-import 'firebase_options.dart';
 import 'dart:async';
 import 'dart:convert';
-import 'package:flutter/material.dart';
+
 import 'package:app_links/app_links.dart';
+import 'package:firebase_app_check/firebase_app_check.dart';
+import 'package:firebase_core/firebase_core.dart';
+import 'package:firebase_messaging/firebase_messaging.dart';
+import 'package:flutter/foundation.dart';
+import 'package:flutter/material.dart';
 import 'package:flutter_dotenv/flutter_dotenv.dart';
+import 'package:flutter_local_notifications/flutter_local_notifications.dart';
 import 'package:flutter_timezone/flutter_timezone.dart';
 import 'package:get_it/get_it.dart';
 import 'package:google_fonts/google_fonts.dart';
-import 'package:google_maps_flutter_android/google_maps_flutter_android.dart';
-import 'package:google_maps_flutter_platform_interface/google_maps_flutter_platform_interface.dart';
 import 'package:intl_phone_field/countries.dart' as intl_phone;
 import 'package:loader_overlay/loader_overlay.dart';
 import 'package:logger/logger.dart';
@@ -25,12 +23,12 @@ import 'package:timezone/data/latest.dart' as tz;
 import 'config/definition.dart';
 import 'config/package.dart';
 import 'enums/page_component.dart';
+import 'firebase_options.dart';
 import 'l10n/l10n.dart';
 import 'models/app_language.dart';
 import 'models/review.dart';
 import 'models/translation.dart';
 import 'models/user.dart';
-import 'screens/idle_goods_screen/idle_goods_main_screen.dart';
 import 'services/api.dart';
 import 'services/chat_status_service.dart';
 import 'services/local_storage.dart';
@@ -46,7 +44,6 @@ import 'utils/server_clock.dart';
 import 'widgets/custom_splash_screen.dart';
 import 'widgets/navigation.dart';
 import 'widgets/simple_version_checker.dart';
-import 'screens/idle_market/idle_market_home_screen.dart';
 
 GetIt _getIt = GetIt.instance;
 final GlobalKey<NavigatorState> navigatorKey = GlobalKey<NavigatorState>();
@@ -55,12 +52,15 @@ StreamSubscription<Uri>? _linkSubscription;
 final FlutterLocalNotificationsPlugin flutterLocalNotificationsPlugin = FlutterLocalNotificationsPlugin();
 @pragma('vm:entry-point')
 Future<void> _firebaseMessagingBackgroundHandler(RemoteMessage message) async {
-  final type = message.data['type'];
   // NotificationHandler.handle(message.data);
+  // PushNotificationService.showLocalNotification(message);
+  /*final type = message.data['type'];
+
   if (type == NotificationHandler.TYPE_CHAT_MESSAGE) {
     // PushNotificationService.showLocalNotification(message);
     print('后台信息: ${message.data}');
   }
+  PushNotificationService.showLocalNotification(message);*/
 }
 // 定义高优先级通道
 const AndroidNotificationChannel channel = AndroidNotificationChannel(
@@ -104,11 +104,8 @@ Future<void> main() async {
   if(!kIsWeb){
 
 
-    // 3. 在 Android 上创建通道（高版本必须手动创建）
-    final androidImplementation = flutterLocalNotificationsPlugin
-        .resolvePlatformSpecificImplementation<AndroidFlutterLocalNotificationsPlugin>();
 
-    await androidImplementation?.createNotificationChannel(channel);
+
 
 
     // Initialize Firebase with auto-generated config
@@ -120,8 +117,14 @@ Future<void> main() async {
       androidProvider: AndroidProvider.playIntegrity, // Android security
       appleProvider: AppleProvider.appAttest, // iOS security
     );
-    FirebaseMessaging.onBackgroundMessage(_firebaseMessagingBackgroundHandler);
     await PushNotificationService.initialize();
+    // 3. 在 Android 上创建通道（高版本必须手动创建）
+    final androidImplementation = flutterLocalNotificationsPlugin
+        .resolvePlatformSpecificImplementation<AndroidFlutterLocalNotificationsPlugin>();
+
+    await androidImplementation?.createNotificationChannel(channel);
+    FirebaseMessaging.onBackgroundMessage(_firebaseMessagingBackgroundHandler);
+
   }
 
   // /// Init Google Map
@@ -163,20 +166,6 @@ Future<void> main() async {
 
 }
 
-Future<void> initDeepLinks() async {
-  final _appLinks = AppLinks();
-  /*// 冷启动
-  try {
-     _initUri = await _appLinks.getInitialLink();
-  } catch (e) {
-    print('Failed to get initial uri: $e');
-  }*/
-
-  // Handle link when app is in warm state (front or background)
-  _linkSubscription = _appLinks.uriLinkStream.listen((uri) async {
-    handleDeepLink(uri);
-  });
-}
 class DealApp extends StatefulWidget {
   final Locale locale;
   const DealApp({
@@ -211,8 +200,12 @@ class _DealAppState extends State<DealApp> with WidgetsBindingObserver {
       initialized = true;
       LocalStorage lstorage = GetIt.instance.get<LocalStorage>();
 
-      // 加载locationMap
+
       await Future.wait([
+        // 版本检查
+        SimpleVersionChecker.checkUpdate(),
+
+        // 加载locationMap
         lstorage.read(key: 'location').then((res) {
           if (res != null) {
             AppLocalization.locationMap = jsonDecode(res);
@@ -229,11 +222,9 @@ class _DealAppState extends State<DealApp> with WidgetsBindingObserver {
 
 
         updateLanguageLocale(),
-
-
         fetchShortPages(),
-
         fetchPages(),
+
         // 初始化用户
             () async {
           if (!mounted) return;
@@ -493,16 +484,7 @@ class _DealAppState extends State<DealApp> with WidgetsBindingObserver {
               ),
             ),
             future: initialize(),
-            done:  Builder(
-              builder: (context) {
-
-                final user = _getIt.get<User>();
-
-                return (user.hasMembership || !user.isLoggedIn) ? DealAppLayout(
-                  index: 0
-                ) : IdleGoodsMainScreen();
-              },
-            ),
+            done:  const DealAppLayout(index: 0),
           ),
           scrollBehavior: const CustomScrollBehavior(),
           routes: {
