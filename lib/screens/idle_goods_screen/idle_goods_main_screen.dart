@@ -135,13 +135,14 @@ class _IdleGoodsMainScreenState extends State<IdleGoodsMainScreen> {
     _lastClickTime = now;
     if (user.isLoggedIn) {
       await user.updateUserStatus();
-      if (user.banned) {
+      if (user.isAccountRestricted) {
         Map<String, dynamic> resData = await user.fetchDeclinedDetails();
         if (!mounted) return;
         Navigator.of(context).push(
           MaterialPageRoute(
             builder: (context) => UserInactiveScreen(
               details: resData['declined'],
+              cantLogin: true,
             ),
           ),
         );

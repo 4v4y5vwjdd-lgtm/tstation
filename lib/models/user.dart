@@ -67,6 +67,9 @@ class User {
   double balance = 0;
   bool banned = false;
   bool active = true;
+
+  /// 封禁（ban=1）或未激活（status=0）
+  bool get isAccountRestricted => banned || !active;
   bool canPost = false;
   bool canApply= false;
   UserVerifyStatus kyc = UserVerifyStatus.pending;
@@ -317,7 +320,7 @@ class User {
           jq == 1 || jq == true || jq == '1' || jq?.toString() == '1';
       userType = int.tryParse(userData['user_type']?.toString() ?? '');
       try{
-        /*if(!kIsWeb){
+        if(!kIsWeb){
           final currentDeviceToken = await PushNotificationService.fetchUserToken();
           if(currentDeviceToken == null){
             _logger.d('FCM Token 获取失败');
@@ -332,7 +335,7 @@ class User {
               fcm_token = currentDeviceToken;
             }
           }
-        }*/
+        }
       }catch(e, s){
         _logger.e(e, stackTrace: s);
       }

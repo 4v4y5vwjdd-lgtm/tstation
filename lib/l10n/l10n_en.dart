@@ -1879,6 +1879,15 @@ class L10nEn extends L10n {
   String get reviewAccount => 'Review Account';
 
   @override
+  String get accountBlockedTitle => 'Account blocked';
+
+  @override
+  String get accountBlockedMainLine => 'Your account has been blocked.';
+
+  @override
+  String get accountBlockedDetailPrefix => 'Details: ';
+
+  @override
   String get accountBannedTip => 'Your account has been blocked, details below. If you have any questions, please contact customer service. ';
 
   @override

@@ -3672,6 +3672,24 @@ abstract class L10n {
   /// **'Review Account'**
   String get reviewAccount;
 
+  /// No description provided for @accountBlockedTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Account blocked'**
+  String get accountBlockedTitle;
+
+  /// No description provided for @accountBlockedMainLine.
+  ///
+  /// In en, this message translates to:
+  /// **'Your account has been blocked.'**
+  String get accountBlockedMainLine;
+
+  /// No description provided for @accountBlockedDetailPrefix.
+  ///
+  /// In en, this message translates to:
+  /// **'Details: '**
+  String get accountBlockedDetailPrefix;
+
   /// No description provided for @accountBannedTip.
   ///
   /// In en, this message translates to:

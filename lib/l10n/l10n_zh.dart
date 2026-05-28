@@ -1867,6 +1867,15 @@ class L10nZh extends L10n {
   String get reviewAccount => '审核账户';
 
   @override
+  String get accountBlockedTitle => '账户被封';
+
+  @override
+  String get accountBlockedMainLine => '你的账户已被封锁。';
+
+  @override
+  String get accountBlockedDetailPrefix => '详细：';
+
+  @override
   String get accountBannedTip => '您的帐户已被封锁，详细内容如下。如有任何问题，请联络客服。';
 
   @override
@@ -4877,6 +4886,15 @@ class L10nZhHk extends L10nZh {
 
   @override
   String get reviewAccount => '審核賬戶';
+
+  @override
+  String get accountBlockedTitle => '帳戶被封';
+
+  @override
+  String get accountBlockedMainLine => '你的帳戶已被封鎖。';
+
+  @override
+  String get accountBlockedDetailPrefix => '詳細：';
 
   @override
   String get accountBannedTip => '您的帳戶已被封鎖，詳細內容如下。如有任何問題，請聯絡客服。';

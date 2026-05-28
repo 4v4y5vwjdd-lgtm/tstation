@@ -186,6 +186,24 @@ class _SearchResultScreenState extends State<SearchResultScreen>
     }
   }
 
+  void _bumpRandomSeedForSearch() {
+    if (_currentType == SearchType.user) return;
+    final now = DateTime.now().millisecondsSinceEpoch;
+    if (_currentType == SearchType.mystery ||
+        _currentType == SearchType.service) {
+      Global.globalSeed = now;
+    } else {
+      Global.globalDealSeed = now;
+    }
+  }
+
+  int _randomSeedForSearchType(SearchType type) {
+    if (type == SearchType.mystery || type == SearchType.service) {
+      return Global.globalSeed;
+    }
+    return Global.globalDealSeed;
+  }
+
   Future<void> _refreshResults() async {
     final keyword = _keywordController.text.trim();
     if (keyword.isNotEmpty) {
@@ -209,6 +227,7 @@ class _SearchResultScreenState extends State<SearchResultScreen>
       _page = 1;
       _isFetching = false;
     });
+    _bumpRandomSeedForSearch();
     context.loaderOverlay.show();
     _search();
   }
@@ -710,6 +729,7 @@ class _SearchResultScreenState extends State<SearchResultScreen>
             searchType == SearchType.all ||
             searchType == SearchType.speed,
       );
+      query['random_seed'] = _randomSeedForSearchType(searchType).toString();
       if (kDebugMode) {
         GetIt.instance.get<Logger>().d('Search query ($searchType): $query');
       }
@@ -808,6 +828,7 @@ class _SearchResultScreenState extends State<SearchResultScreen>
   }
 
   Future<void> _refresh() async {
+    _bumpRandomSeedForSearch();
     _searchEpoch++;
     setState(() {
       _orders.clear();

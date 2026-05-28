@@ -216,13 +216,14 @@ class _DealAppLayoutState extends State<DealAppLayout> {
       await _checkAppVersion();
       if (_user.isLoggedIn) {
         await _user.updateUserStatus();
-        if (_user.banned) {
+        if (_user.isAccountRestricted) {
           Map<String, dynamic> resData = await _user.fetchDeclinedDetails();
           if (!mounted) return;
           Navigator.of(context).push(
             MaterialPageRoute(
               builder: (context) => UserInactiveScreen(
                 details: resData['declined'],
+                cantLogin: true,
               ),
             ),
           );
@@ -599,13 +600,14 @@ class _DealAppLayoutState extends State<DealAppLayout> {
 
     if (_user.isLoggedIn) {
       await _user.updateUserStatus();
-      if (_user.banned) {
+      if (_user.isAccountRestricted) {
         Map<String, dynamic> resData = await _user.fetchDeclinedDetails();
         if (!mounted) return;
         Navigator.of(context).push(
           MaterialPageRoute(
             builder: (context) => UserInactiveScreen(
               details: resData['declined'],
+              cantLogin: true,
             ),
           ),
         );
