@@ -1146,5 +1146,6 @@
   "idleGoodsMarketplace": "闲置物品买卖",
   "confirmMarkAsSold": "确认标记为已售出",
   "markAsSoldWarning": "确认出售后就不能更改资料，出售记录可在您的个人档案查看。",
-  "forSale": "出售"
+  "forSale": "出售",
+  "taskCenter": "任务中心"
 }

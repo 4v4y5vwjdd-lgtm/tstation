@@ -3023,6 +3023,9 @@ class L10nZh extends L10n {
 
   @override
   String get forSale => '出售';
+
+  @override
+  String get taskCenter => '任务中心';
 }
 
 /// The translations for Chinese, as used in Hong Kong (`zh_HK`).
@@ -6041,4 +6044,7 @@ class L10nZhHk extends L10nZh {
 
   @override
   String get forSale => '出售';
+
+  @override
+  String get taskCenter => '任務中心';
 }

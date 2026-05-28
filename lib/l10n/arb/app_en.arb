@@ -1201,5 +1201,6 @@
   "idleGoodsMarketplace": "Idle Goods Marketplace",
   "confirmMarkAsSold": "Confirm Mark as Sold",
   "markAsSoldWarning": "Once marked as sold, you cannot modify the details. This will be recorded in your profile.",
-  "forSale": "For Sale"
+  "forSale": "For Sale",
+  "taskCenter": "Task Center"
 }

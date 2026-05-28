@@ -5867,6 +5867,12 @@ abstract class L10n {
   /// In en, this message translates to:
   /// **'For Sale'**
   String get forSale;
+
+  /// No description provided for @taskCenter.
+  ///
+  /// In en, this message translates to:
+  /// **'Task Center'**
+  String get taskCenter;
 }
 
 class _L10nDelegate extends LocalizationsDelegate<L10n> {

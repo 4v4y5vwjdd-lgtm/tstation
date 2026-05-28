@@ -106,7 +106,7 @@ class NotificationClickHandler{
     ctx.loaderOverlay.hide();
     if(res?.success ?? false){
       final url = res!.data!['url'];
-      pushScreen(ctx, WebScreen(approvalUrl: url, title: '任务中心'));
+      pushScreen(ctx, WebScreen(approvalUrl: url, title: L10n.of(ctx)!.taskCenter));
     }
   }
 
