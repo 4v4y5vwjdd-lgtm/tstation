@@ -7,9 +7,12 @@ import '../../../styles/color.dart';
 import 'partner_detail_provider.dart';
 import 'partner_info_card.dart';
 import 'partner_product_list.dart';
+
 class PartnerDetailScreen extends StatefulWidget {
   final int partnerId;
+
   const PartnerDetailScreen({super.key, required this.partnerId});
+
   @override
   State<PartnerDetailScreen> createState() => _PartnerDetailScreenState();
 }
@@ -17,6 +20,7 @@ class PartnerDetailScreen extends StatefulWidget {
 class _PartnerDetailScreenState extends State<PartnerDetailScreen>
     with SingleTickerProviderStateMixin {
   late TabController _tabController;
+
   @override
   void initState() {
     super.initState();
@@ -36,12 +40,31 @@ class _PartnerDetailScreenState extends State<PartnerDetailScreen>
       create: (_) => PartnerDetailProvider(partnerId: widget.partnerId)..init(),
       child: Scaffold(
         backgroundColor: const Color(0xfff5f5f5),
+        appBar: AppBar(
+          backgroundColor: AppColor.primary,
+          elevation: 0.0,
+          title: Text(
+            L10n.of(context)!.sellerInformationShort,
+            style: const TextStyle(fontSize: 18.0, color: Colors.white),
+          ),
+          leading: IconButton(
+            icon:
+                const Icon(Icons.arrow_back_ios_outlined, color: Colors.white),
+            onPressed: () {
+              Navigator.of(context).pop();
+            },
+          ),
+          automaticallyImplyLeading: false,
+          titleSpacing: 0,
+          centerTitle: true,
+        ),
         body: SafeArea(
-          child: Consumer<PartnerDetailProvider>(builder: (context, provider, child){
-            if(!provider.isInitialized){
+          child: Consumer<PartnerDetailProvider>(
+              builder: (context, provider, child) {
+            if (!provider.isInitialized) {
               return Center(child: CircularProgressIndicator());
             }
-            if(provider.partner == null){
+            if (provider.partner == null) {
               return Center(child: Text(L10n.of(context)!.retry));
             }
             _tabController.addListener(() {
@@ -51,19 +74,16 @@ class _PartnerDetailScreenState extends State<PartnerDetailScreen>
                     .handleTabSwitch(_tabController.index);
               }
             });
-            return  NestedScrollView(
+            return NestedScrollView(
               headerSliverBuilder: (context, innerBoxIsScrolled) {
                 return [
                   // 🚀 第一部分：分离出去的顶部用户基础信息与计数面板
                   SliverToBoxAdapter(
                       child: Column(
-                        children: [
-                          PartnerInfoCard(),
-                          SizedBox(height: 20),
-                        ],
-                      )
-
-                  ),
+                    children: [
+                      PartnerInfoCard(),
+                    ],
+                  )),
 
                   // 🚀 第二部分：分离出去的 TabBar 控制夹片
                   SliverPersistentHeader(
@@ -78,9 +98,17 @@ class _PartnerDetailScreenState extends State<PartnerDetailScreen>
                         indicatorColor: AppColor.secondary,
                         labelColor: AppColor.secondary,
                         unselectedLabelColor: AppColor.paragraph,
-                        tabs:  [
-                          Tab(child: Text(L10n.of(context)!.publishing, style: TextStyle(fontSize: 14), softWrap: false, overflow: TextOverflow.fade)),
-                          Tab(child: Text(L10n.of(context)!.soldOut, style: TextStyle(fontSize: 14), softWrap: false, overflow: TextOverflow.fade)),
+                        tabs: [
+                          Tab(
+                              child: Text(L10n.of(context)!.publishing,
+                                  style: TextStyle(fontSize: 14),
+                                  softWrap: false,
+                                  overflow: TextOverflow.fade)),
+                          Tab(
+                              child: Text(L10n.of(context)!.soldOut,
+                                  style: TextStyle(fontSize: 14),
+                                  softWrap: false,
+                                  overflow: TextOverflow.fade)),
                         ],
                       ),
                     ),
@@ -101,7 +129,6 @@ class _PartnerDetailScreenState extends State<PartnerDetailScreen>
       ),
     );
   }
-
 }
 
 class _TabBarDelegate extends SliverPersistentHeaderDelegate {
@@ -117,10 +144,10 @@ class _TabBarDelegate extends SliverPersistentHeaderDelegate {
 
   @override
   Widget build(
-      BuildContext context,
-      double shrinkOffset,
-      bool overlapsContent,
-      ) {
+    BuildContext context,
+    double shrinkOffset,
+    bool overlapsContent,
+  ) {
     return Container(
       color: Colors.white,
       child: tabBar,

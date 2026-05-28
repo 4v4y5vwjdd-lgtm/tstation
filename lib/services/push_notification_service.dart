@@ -17,7 +17,7 @@ import 'notification_handler.dart';
 
 final _logger = GetIt.instance.get<Logger>();
 class PushNotificationService {
-  static final FirebaseMessaging _fcm = FirebaseMessaging.instance;
+  static FirebaseMessaging get _fcm => FirebaseMessaging.instance;
 
   // 1. 初始化入口
   static Future<void> initialize() async {
@@ -72,7 +72,7 @@ class PushNotificationService {
   static void _initMessageListeners() {
     // 【前台】当 App 正在运行时收到消息
     FirebaseMessaging.onMessage.listen((RemoteMessage message) async{
-      print('${message.data}');
+      _logger.i('📨 收到前台消息: ${message.messageId}');
       final chatStatus = GetIt.instance.get<ChatStatusService>();
       if (dotenv.env['FIREBASE']! == 'true') {
         final type = message.data['type'];
@@ -100,7 +100,6 @@ class PushNotificationService {
     // 【后台点击】用户点击通知栏消息进入 App
     FirebaseMessaging.onMessageOpenedApp.listen((RemoteMessage message) {
       final notification = message.data;
-
       if (dotenv.env['FIREBASE']! == 'true') {
         NotificationHandler.handle(notification);
         NotificationHandler.clearBadge();
@@ -132,7 +131,7 @@ class PushNotificationService {
     RemoteNotification? notification = message.notification;
     AndroidNotification? android = message.notification?.android;
 
-    if (notification != null && android != null) {
+    if (notification != null) {
       flutterLocalNotificationsPlugin.show(
         notification.hashCode,
         message.data['title']?? notification.title,
@@ -142,7 +141,7 @@ class PushNotificationService {
             channel.id,
             channel.name,
             channelDescription: channel.description,
-            icon: android.smallIcon,
+            icon: '@mipmap/ic_launcher',
             importance: Importance.max,
             priority: Priority.high,
             fullScreenIntent: true, // 可选：增加提醒强度

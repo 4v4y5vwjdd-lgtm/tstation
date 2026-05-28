@@ -75,18 +75,19 @@ class _IdleMarketProductDetailScreenState
             color: AppColor.title,
           ),
         ),
+        centerTitle: true,
         actions: [
           IconButton(
             icon: const Icon(Icons.share),
             tooltip: l10n.share,
             iconSize: 22,
             onPressed: () async{
-              // TODO 分享物品
+              //  分享物品
               await ShareUtil.shareProduct(context, product: _detail!);
             },
           ),
           IconButton(onPressed: (){
-            // TODO 卖家详情
+            //  卖家详情
             final user = GetIt.I.get<User>();
             if(user.isLoggedIn){
               pushScreen(context, PartnerDetailScreen(partnerId: _detail!.userId));

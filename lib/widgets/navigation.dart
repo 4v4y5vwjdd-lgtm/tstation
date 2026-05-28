@@ -210,10 +210,17 @@ class _DealAppLayoutState extends State<DealAppLayout> {
 
   @override
   void initState() {
+    AppLocalization.currentLocale = AppLocalization.getCurrentLocale(navigatorKey.currentContext!);
+    _currentIndex = widget.index;
+    super.initState();
     WidgetsBinding.instance.addPostFrameCallback((_) async {
       await Future.delayed(const Duration(milliseconds: 250));
+      if(!mounted)return;
+      if(Global.needsUpdate){
+        SimpleVersionChecker.showUpdateDialog(context, Global.isForceUpdate);
+        Global.needsUpdate = false;
+      }
 
-      await _checkAppVersion();
       if (_user.isLoggedIn) {
         await _user.updateUserStatus();
         if (_user.banned) {
@@ -227,22 +234,27 @@ class _DealAppLayoutState extends State<DealAppLayout> {
             ),
           );
         }
-        NoticeManager.checkAndShowNotice();
+        if (!(_user.hasPassword ?? false)) {
+          await Future.delayed(const Duration(milliseconds: 250), () async{
+            if (!mounted) return;
+            AppToast.warn(L10n.of(context)!.noPassword);
+            await Navigator.of(context).push(
+              MaterialPageRoute(
+                builder: (context) => const RegisterPwdScreen(),
+              ),
+            );
+          });
+        }
+
+        await Future.wait([
+          ()async{
+            if(!mounted)return;
+            await NoticeManager.checkAndShowNotice(context);
+          }(),
+          DealNotification.count().then((count) => Global.notificationCount = count)
+        ]);
       }
-      if (!(_user.hasPassword ?? false) && _user.isLoggedIn) {
-        await Future.delayed(const Duration(milliseconds: 250), () {
-          AppToast.warn(L10n.of(context)!.noPassword);
-          if (!mounted) return;
-          Navigator.of(context).push(
-            MaterialPageRoute(
-              builder: (context) => const RegisterPwdScreen(),
-            ),
-          );
-        });
-      }
-      if(_user.isLoggedIn){
-        Global.notificationCount = await DealNotification.count();
-      }
+
       if(!mounted) return;
       final isHomeActive = ModalRoute.of(context)?.isCurrent ?? false;
       if(!_user.hasMembership &&  !Global.entryDialogShown && _currentIndex == 0 && isHomeActive){
@@ -251,9 +263,7 @@ class _DealAppLayoutState extends State<DealAppLayout> {
       }
       setState(() {});
     });
-    AppLocalization.currentLocale = AppLocalization.getCurrentLocale(navigatorKey.currentContext!);
-    _currentIndex = widget.index;
-    super.initState();
+
   }
 
   @override

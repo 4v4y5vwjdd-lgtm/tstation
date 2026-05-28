@@ -21,6 +21,7 @@ const NOTIFIABLE_TYPE_JURY_INVITE = 'jury_invite';
 const NOTIFIABLE_TYPE_JURY_PARTY_CONSENT = 'jury_party_consent';
 const NOTIFIABLE_TYPE_MEETING_SCHEDULE = 'meeting_schedule';
 const NOTIFIABLE_TYPE_MANUAL_PUSH = 'ManualPush';
+const NOTIFIABLE_TYPE_TASK_REMINDER = 'task_reminder';
 class SystemNotification {
   final int id;
   final String title;

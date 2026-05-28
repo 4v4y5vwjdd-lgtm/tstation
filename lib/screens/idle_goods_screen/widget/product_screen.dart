@@ -91,7 +91,7 @@ class _ProductScreenState extends State<ProductScreen> {
             leading: IconButton(
               icon: const Icon(Icons.arrow_back_ios, color: Colors.white),
               onPressed: () {
-                Navigator.of(context).pop();
+                Navigator.of(context).pop(false);
               },
             ),
             title: Text(

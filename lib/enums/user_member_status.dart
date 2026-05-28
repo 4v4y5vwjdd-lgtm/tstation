@@ -1,2 +1,2 @@
-enum MainTab { home, search, timeTrade, profile }
+enum MainTab { home, search, publish, timeTrade, profile }
 enum MineTabType {selling, sold, offShelf}
