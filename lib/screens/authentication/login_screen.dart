@@ -216,7 +216,8 @@ class _LoginScreenState extends State<LoginScreen> {
                                 errorMsg = formatErrorMap(res?.validationErrors());
                               });
                               final data = res?.data;
-                              if (data != null && data['ban'] == 1) {
+                              if (data != null &&
+                                  (data['ban'] == 1 || data['status'] == 0)) {
                                 if (!context.mounted) return;
                                 Navigator.of(context).push(
                                   MaterialPageRoute(
@@ -228,14 +229,6 @@ class _LoginScreenState extends State<LoginScreen> {
                                   ),
                                 );
                                 return;
-                              }
-                              if (data != null && data['status'] == 0) {
-                                if (!context.mounted) return;
-                                Navigator.of(context).push(
-                                  MaterialPageRoute(
-                                    builder: (context) => PlanSelectionPage(phone: _phoneNumber),
-                                  ),
-                                );
                               }
                             } else {
                               User user = _getIt.get<User>();

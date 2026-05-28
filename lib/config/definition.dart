@@ -68,6 +68,7 @@ class Global {
   static Map<dynamic, dynamic> settings = {};
   static int globalSeed = DateTime.now().millisecondsSinceEpoch;
   static int globalDealSeed = DateTime.now().millisecondsSinceEpoch;
+  static int globalIdleProductSeed = DateTime.now().millisecondsSinceEpoch;
 
   /// Temp variables
   static int? lastIndex;

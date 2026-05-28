@@ -67,6 +67,9 @@ class User {
   double balance = 0;
   bool banned = false;
   bool active = true;
+
+  /// 封禁（ban=1）或未激活（status=0）
+  bool get isAccountRestricted => banned || !active;
   bool canPost = false;
   bool canApply= false;
   UserVerifyStatus kyc = UserVerifyStatus.pending;

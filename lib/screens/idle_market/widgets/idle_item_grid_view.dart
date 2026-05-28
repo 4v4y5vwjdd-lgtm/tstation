@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_staggered_grid_view/flutter_staggered_grid_view.dart';
 import 'package:pull_to_refresh_flutter3/pull_to_refresh_flutter3.dart';
 
+import '../../../config/definition.dart';
 import '../../../l10n/l10n.dart';
 import '../../../models/paginated_data.dart';
 import '../../../styles/color.dart';
@@ -107,6 +108,7 @@ class _IdleItemGridViewState extends State<IdleItemGridView> {
 
   Future<void> _onRefresh() async {
     if (_paged) {
+      Global.globalIdleProductSeed = DateTime.now().millisecondsSinceEpoch;
       await _loadFirstPage();
       if (!mounted) return;
       _refreshController.refreshCompleted(resetFooterState: true);

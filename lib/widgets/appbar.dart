@@ -51,6 +51,7 @@ PreferredSizeWidget buildAppBar(
     return HomeAppbarSearch(
       currentCountry: currentCountry,
       hintText: L10n.of(ctx)!.findSomeGoodStuff,
+      showAreaSwitcher: index != 4,
       popupMenuItems: popupMenuItems,
       onAfterLocationChanged: () {
         Navigator.of(navigatorKey.currentContext!).pushAndRemoveUntil(
