@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:get_it/get_it.dart';
 
+import '../../main.dart';
 import '../../models/mystery_deal.dart';
 import '../../models/mystery_not_complete.dart';
 import '../../models/mystery_order.dart';
@@ -122,6 +123,33 @@ abstract final class JuryDisputeEntry {
       deal: deal,
       payment: payment,
       exitToDisputeRecordsTabOnBack: exitToDisputeRecordsTabOnBack,
+    );
+  }
+
+  /// 申請陪審成功後：清棧至首頁並打開陪審進度。
+  static Future<void> openDealJuryProgress(int dealId) async {
+    final nav = navigatorKey.currentState;
+    if (nav == null) {
+      return;
+    }
+    await nav.pushAndRemoveUntil<void>(
+      MaterialPageRoute<void>(
+        builder: (_) => JuryPartyCaseScreen.deal(dealId: dealId),
+      ),
+          (route) => route.isFirst,
+    );
+  }
+
+  static Future<void> openMysteryJuryProgress(int mysteryOrderId) async {
+    final nav = navigatorKey.currentState;
+    if (nav == null) {
+      return;
+    }
+    await nav.pushAndRemoveUntil<void>(
+      MaterialPageRoute<void>(
+        builder: (_) => JuryPartyCaseScreen.mystery(mysteryOrderId: mysteryOrderId),
+      ),
+          (route) => route.isFirst,
     );
   }
 }

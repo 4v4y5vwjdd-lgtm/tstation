@@ -268,6 +268,7 @@
   "pwdEmpty": "Password cannot be empty.",
   "enterPwd": "Enter your password",
   "completeDeal": "Complete order",
+  "completionInfo": "Completion details",
   "canAddPhoto": "You can add photo",
   "contactCs": "Contact",
   "reminded": "Reminded",
@@ -287,8 +288,8 @@
   "noRComment": "No Comment",
   "proposeTime": "Propose Time",
   "dealerNoRespondTip": "If you failed to respond within the timeframe, the system will automatically confirm that the order has been completed.",
-  "doerNoRespondTip": "If you failed to respond within the timeframe, the system will automatically confirm that the deal has not been completed.",
-  "dealerWaitingRespondTip": "Please wait patiently for the seller's response. If the seller does not respond, the system will automatically confirm that the deal has failed.",
+  "doerNoRespondTip": "If you failed to respond within the timeframe, the system will automatically confirm that the order failed.",
+  "dealerWaitingRespondTip": "Please wait patiently for the seller's response. If the seller does not respond, the system will automatically confirm that the order failed.",
   "doerWaitingRespondTip": "Please wait patiently for the buyer's response. If the buyer does not respond, the system will automatically confirm that the order is completed.",
   "waitingRespond": "Please wait for {partner}'s response",
   "doerAgreeNotCompleteTip": "Accepting means that the deal has not been completed and therefore no task fee will be paid.",
@@ -429,6 +430,8 @@
   "cannotNotComplete": "Cannot propose not complete",
   "proposedReasons2": "Proposed Reasons",
   "responseLimit": "The response cannot be shorter than 10 characters.",
+  "disputeReplyHint": "Please describe in detail (this may be used as jury evidence if enabled)",
+  "rejectNotCompleteConfirmMsg": "Confirm that you reject and the submitted information is correct.",
   "commentLimit": "The comment cannot be shorter than 10 characters.",
   "respondNow": "Please respond now",
   "timeLeft": "{time} left",
@@ -546,6 +549,7 @@
   "postTipConfirm": "I confirm and promise that I am a service provider, and the content of this release meets the personal exemption conditions stipulated by the above laws, the information is true, and I am willing to bear all legal responsibilities arising therefrom.",
   "goToPost": "Go to post",
   "completeOrder": "Complete Order",
+  "confirmFailedOrder": "Confirm Order Failure",
   "minimumTotal": "Minimum",
   "mysteryHourlyWage": "service hourly wage",
   "hourUnit": "{hour}hours",
@@ -837,6 +841,8 @@
     "description": "Tappable suffix on jury party consent notice; opens app intro Q&A jury section"
   },
   "juryPartyConsentDeclineDialogTitle": "Decline jury involvement?",
+  "juryPartyConsentAcceptDialogTitle": "Accept jury involvement?",
+  "juryPartyConsentAcceptSupplementHint": "Optional supplementary evidence (final submission if provided)",
   "juryPartyConsentDeclineMsgDoer": "by declining jury involvement you treat this order as not completed and you will not receive payment.",
   "juryPartyConsentDeclineMsgBuyer": "by declining jury involvement you treat this order as completed and you will be charged the corresponding amount.",
   "juryPartyConsentTimeRemaining": "Time to respond: ",
@@ -851,7 +857,7 @@
   "juryStatusRecruiting": "Recruiting jurors",
   "juryStatusVoting": "Voting in progress",
   "juryStatusClosed": "Closed",
-  "juryResultDealerWins": "Majority: publisher wins",
+  "juryResultDealerWins": "Majority: buyer wins",
   "juryResultApplicantWins": "Majority: seller wins",
   "juryCvRewardCongrats": "Congratulations! Your vote matched the ruling. You earned {points} contribution points.",
   "@juryCvRewardCongrats": {
@@ -862,14 +868,14 @@
     }
   },
   "juryCvRewardVoteMismatch": "Your vote did not match the winning side. You will not receive contribution points for this case.",
-  "juryVoteDealer": "Publisher should win",
+  "juryVoteDealer": "Buyer should win",
   "juryVoteApplicant": "Seller should win",
   "juryVoteSubmit": "Submit vote",
   "juryVoted": "You have voted",
   "juryWaitingVoteResult": "Waiting for voting results",
-  "juryTaskTitleLabel": "Title:",
+  "juryTaskTitleLabel": "Order title:",
   "juryTaskDescLabel": "Description:",
-  "jurySectionCompletionHeading": "Completion proof",
+  "jurySectionCompletionHeading": "Completion proof (provided by seller)",
   "juryCompletionPhotosLabel": "Photos",
   "juryCompletionDescLabel": "Completion notes",
   "jurySectionTimelineHeading": "Dispute timeline",
@@ -900,6 +906,14 @@
   "juryVoteReasonTooShort": "Reason must be at least 20 characters",
   "juryVoteReasonTooLong": "Reason must be at most 100 characters",
   "juryCaseTitle": "Jury case",
+  "juryJurorCaseIntro": "Please review this case fairly and objectively. Vote within the time limit; if your vote matches the winning side, you will earn {points} contribution points.",
+  "@juryJurorCaseIntro": {
+    "placeholders": {
+      "points": {
+        "type": "int"
+      }
+    }
+  },
   "juryPartyCaseAppBarTitle": "Jury progress",
   "juryPartyCasePendingCounterpartyTitle": "Waiting for the other party",
   "juryPartyCasePendingCounterpartyBody": "You have applied for platform jury adjudication. We are now waiting for the other party to confirm acceptance within the time limit. If they do not accept, it will be treated as their withdrawal from the dispute.",
@@ -925,7 +939,7 @@
       }
     }
   },
-  "juryInviteBodyLine1": "You must review the case fairly and objectively. If your vote matches the winning side, you will earn {points} contribution points.",
+  "juryInviteBodyLine1": "You are invited to serve as a juror and review this disputed order. If your vote matches the winning side, you will earn {points} contribution points. Please review the case fairly and objectively.",
   "@juryInviteBodyLine1": {
     "placeholders": {
       "points": {
@@ -938,7 +952,7 @@
   "juryInviteBodyLine2": "Please confirm whether you will take part in this jury before the countdown ends.",
   "juryInviteExampleCaption": "Example:",
   "juryInviteExampleBody": "Five jurors vote: 3 for Party A and 2 for Party B; Party A wins. Only the three jurors who voted for Party A receive contribution points.",
-  "juryInviteCountdown": "Countdown: {time}",
+  "juryInviteCountdown": "Response deadline: {time}",
   "@juryInviteCountdown": {
     "placeholders": {
       "time": {
@@ -946,15 +960,33 @@
       }
     }
   },
-  "juryInviteDecline": "Decline",
+  "juryInviteDecline": "Give up",
+  "juryInviteAcceptConfirmTitle": "Confirm acceptance",
+  "juryInviteAcceptConfirmMsg": "Confirm you will take part in this jury? After accepting, please review and vote within the deadline.",
+  "juryInviteDeclineConfirmTitle": "Confirm give up",
+  "juryInviteDeclineConfirmMsg": "Confirm you are giving up this jury invitation? You cannot accept it again afterwards.",
   "juryInviteBadNotice": "Invalid invitation data",
   "juryInviteAlreadyResponded": "You have already responded to this jury invitation.",
   "juryInviteExpired": "This jury invitation has expired.",
-  "juryInviteDeclined": "Declined",
+  "juryInviteDeclined": "Given up",
+  "juryProfileDutyTitle": "Jury case in progress",
+  "juryProfileDutyVoteCountdown": "Vote countdown: {time}",
+  "@juryProfileDutyVoteCountdown": {
+    "placeholders": {
+      "time": {
+        "type": "String"
+      }
+    }
+  },
+  "juryProfileDutyRecruiting": "Jurors are being recruited; voting will open soon",
+  "juryProfileDutyNotVoted": "You have not voted yet. Tap to review the case and vote",
+  "juryProfileDutyVoteDeadlinePassed": "The vote deadline has passed and you have not voted",
+  "juryProfileDutyVoted": "You have voted; awaiting the verdict",
+  "juryProfileDutyTapToOpen": "Tap to review the case and vote",
   "juryCaseAlreadyOpenNavigate": "A jury case is already in progress. Opening it for you.",
   "juryPartyCaseIntro": "Jurors vote fairly and impartially. Both parties' identities are hidden and all information is kept strictly confidential.",
   "juryPartyCaseDisputedItemsCaption": "Disputed orders",
-  "juryPartyCaseTaskTitleCaption": "Task title:",
+  "juryPartyCaseTaskTitleCaption": "Order title:",
   "juryPartyCaseApplicationContentCaption": "Application note (filled when accepting)",
   "juryPartyCaseApplicationRequireCaption": "Extra requirements (when accepting)",
   "juryPartyProgressRecruiting": "Jurors on board: {accepted} / {target} · Pending invitations: {pending}",
@@ -982,7 +1014,7 @@
       }
     }
   },
-  "juryRoleDealerShort": "Publisher",
+  "juryRoleDealerShort": "Buyer",
   "juryRoleApplicantShort": "Seller",
   "juryRolePartyShort": "Party",
   "juryEvidenceTimelineLine": "{role} · {time}",

@@ -14,6 +14,7 @@ import '../models/user.dart';
 import '../screens/authentication/authentication_screen.dart';
 import '../screens/order/apis/mystery_api.dart';
 import '../screens/jury/jury_invitation_action_screen.dart';
+import '../screens/jury/jury_party_case_screen.dart';
 import '../screens/jury/jury_party_consent_action_screen.dart';
 import '../services/api.dart';
 import '../widgets/screen/refund_failed_screen.dart';
@@ -36,8 +37,10 @@ class NotificationClickHandler{
     NOTIFIABLE_TYPE_USER_VERIFY: _handleUserVerify,
     NOTIFIABLE_TYPE_REFUND: _handleRefund,
     NOTIFIABLE_TYPE_MYSTERY_REPORT: _handleMysteryReport,
-    NOTIFIABLE_TYPE_JURY_INVITE: _handleJuryInvite,
-    NOTIFIABLE_TYPE_JURY_PARTY_CONSENT: _handleJuryPartyConsent,
+    NOTIFIABLE_TYPE_JURY_INVITE: _handleJuryNotification,
+    'jury_vote_reminder':_handleJuryNotification,
+    NOTIFIABLE_TYPE_JURY_PARTY_CONSENT: _handleJuryNotification,
+    NOTIFIABLE_TYPE_JURY_CASE_VERDICT: _handleJuryNotification,
     NOTIFIABLE_TYPE_MEETING_SCHEDULE: _handleMeeting,
     // 以后新增直接加这里
   };
@@ -105,27 +108,54 @@ class NotificationClickHandler{
     _pushPage(ReportResultScreen(order: order, dealReport: dealReport,));
   }
 
-  Future<void> _handleJuryInvite(SystemNotification notification) async {
+  Future<void> _handleJuryNotification(SystemNotification notification) async {
     final ctx = navigatorKey.currentContext;
     if (ctx == null || !ctx.mounted) {
       return;
     }
-    await Navigator.of(ctx).push<void>(
-      MaterialPageRoute<void>(
+
+    final Route<void>? route = switch (notification.notifiableType) {
+      NOTIFIABLE_TYPE_JURY_INVITE => MaterialPageRoute<void>(
         builder: (context) => JuryInvitationActionScreen(systemNotification: notification),
       ),
-    );
-  }
-
-  Future<void> _handleJuryPartyConsent(SystemNotification notification) async {
-    final ctx = navigatorKey.currentContext;
-    if (ctx == null || !ctx.mounted) {
-      return;
-    }
-    await Navigator.of(ctx).push<void>(
-      MaterialPageRoute<void>(
+      'jury_vote_reminder' => MaterialPageRoute<void>(
+        builder: (context) => JuryInvitationActionScreen(systemNotification: notification),
+      ),
+      NOTIFIABLE_TYPE_JURY_PARTY_CONSENT => MaterialPageRoute<void>(
         builder: (context) => JuryPartyConsentActionScreen(systemNotification: notification),
       ),
+      NOTIFIABLE_TYPE_JURY_CASE_VERDICT => _juryCaseVerdictRoute(notification),
+      _ => null,
+    };
+    if (route == null) {
+      return;
+    }
+    await Navigator.of(ctx).push<void>(route);
+  }
+
+  Route<void>? _juryCaseVerdictRoute(SystemNotification notification) {
+    final ad = notification.actionData;
+    if (ad == null) {
+      return null;
+    }
+    final kind = ad['kind']?.toString() ?? 'deal';
+    if (kind == 'mystery') {
+      final raw = ad['mystery_order_id'];
+      final orderId = raw is int ? raw : int.tryParse('$raw');
+      if (orderId == null || orderId < 1) {
+        return null;
+      }
+      return MaterialPageRoute<void>(
+        builder: (context) => JuryPartyCaseScreen.mystery(mysteryOrderId: orderId),
+      );
+    }
+    final raw = ad['deal_id'];
+    final dealId = raw is int ? raw : int.tryParse('$raw');
+    if (dealId == null || dealId < 1) {
+      return null;
+    }
+    return MaterialPageRoute<void>(
+      builder: (context) => JuryPartyCaseScreen.deal(dealId: dealId),
     );
   }
 

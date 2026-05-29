@@ -269,6 +269,7 @@
   "pwdEmpty": "密碼不得爲空",
   "enterPwd": "輸入密碼",
   "completeDeal": "訂單完成",
+  "completionInfo": "完成資料",
   "canAddPhoto": "可添加相片",
   "contactCs": "聯絡客服",
   "reminded": "已提醒",
@@ -288,11 +289,11 @@
   "noRComment": "沒有評語",
   "proposeTime": "提出時間",
   "dealerNoRespondTip": "若您超時未回應，系統將自動確認訂單完成。",
-  "doerNoRespondTip": "若您超時未回應，系統將自動確認任務失敗。",
-  "dealerWaitingRespondTip": "請耐心等待賣家回應，若賣家超時未回應，系統將自動確認任務失敗。",
+  "doerNoRespondTip": "若您超時未回應，系統將自動確認訂單失敗。",
+  "dealerWaitingRespondTip": "請耐心等待賣家回應，若賣家超時未回應，系統將自動確認訂單失敗。",
   "doerWaitingRespondTip": "請耐心等待買家回應，若買家超時未回應，系統將自動確認訂單完成。",
   "waitingRespond": "請等待{partner}回應",
-  "doerAgreeNotCompleteTip": "接受代表任務沒有完成因此不會獲得任務費",
+  "doerAgreeNotCompleteTip": "接受代表訂單沒有完成因此不會獲得訂單費",
   "dealerAgreeNotCompleteTip": "接受代表您確定訂單完成",
   "selectRatingException": "請選擇評分",
   "reviewSubmitted": "已記錄評價",
@@ -430,6 +431,8 @@
   "cannotNotComplete": "無法提出沒有完成",
   "proposedReasons2": "提出原因",
   "responseLimit": "回應長度不得少於10個字符",
+  "disputeReplyHint": "請詳述說明內容 (若啟用此為陪審團裁決依據)",
+  "rejectNotCompleteConfirmMsg": "確認不接受和提交的資料無誤。",
   "commentLimit": "説明長度不得少於10個字符",
   "respondNow": "請立即回應",
   "timeLeft": "還剩{time}",
@@ -547,6 +550,7 @@
   "postTipConfirm": "我確認並承諾本人爲服務提供者，本次發佈內容符合上述法律規定的個人豁免情形，信息真實，並願承擔由此產生的一切法律責任。",
   "goToPost": "去發佈",
   "completeOrder": "確認訂單完成",
+  "confirmFailedOrder": "確認訂單失敗",
   "minimumTotal": "最低",
   "mysteryHourlyWage": "服務時薪",
   "hourUnit": "{hour}小時",
@@ -695,7 +699,7 @@
   "searchTypeBuyTime": "買時間",
   "failedOrder": "訂單失敗",
   "acceptNotCompleted": "對方已接受沒有完成",
-  "changedToFailed": "任務狀態已轉爲任務失敗",
+  "changedToFailed": "订单狀態已轉爲订单失敗",
   "camera": "拍照",
   "gallery": "從相簿選擇",
   "fileTooLarge": "圖片大小不能超過{size}MB",
@@ -838,6 +842,8 @@
     "description": "陪審介入確認頁正文後可點連結，前往平台說明 Q&A 陪審區塊"
   },
   "juryPartyConsentDeclineDialogTitle": "確認不接受陪審？",
+  "juryPartyConsentAcceptDialogTitle": "確認接受陪審？",
+  "juryPartyConsentAcceptSupplementHint": "如需補充證明，此為最終提交資料",
   "juryPartyConsentDeclineMsgDoer": "您不接受陪審團介入，視為該訂單未完成，您將得不到報酬。",
   "juryPartyConsentDeclineMsgBuyer": "您不接受陪審團介入，視為該訂單已完成，您將會支付對應金額。",
   "juryPartyConsentTimeRemaining": "回應期限：",
@@ -846,8 +852,8 @@
   "juryStatusRecruiting": "招募陪審員中",
   "juryStatusVoting": "投票進行中",
   "juryStatusClosed": "已結案",
-  "juryResultDealerWins": "多數裁定：發布方勝",
-  "juryResultApplicantWins": "多數裁定：賣家方勝",
+  "juryResultDealerWins": "多數裁定：買家勝",
+  "juryResultApplicantWins": "多數裁定：賣家勝",
   "juryCvRewardCongrats": "恭喜您！您的投票與裁定一致，已獲得 {points} 貢獻值。",
   "@juryCvRewardCongrats": {
     "placeholders": {
@@ -857,14 +863,14 @@
     }
   },
   "juryCvRewardVoteMismatch": "投票結果與勝訴方未能一致，此次無法獲得貢獻值。",
-  "juryVoteDealer": "裁定發布方勝",
-  "juryVoteApplicant": "裁定賣家方勝",
+  "juryVoteDealer": "裁定買家勝",
+  "juryVoteApplicant": "裁定賣家勝",
   "juryVoteSubmit": "提交投票",
   "juryVoted": "您已投票",
   "juryWaitingVoteResult": "等待投票結果中",
-  "juryTaskTitleLabel": "任務標題：",
+  "juryTaskTitleLabel": "訂單標題：",
   "juryTaskDescLabel": "任務描述：",
-  "jurySectionCompletionHeading": "完成憑證",
+  "jurySectionCompletionHeading": "完成憑證（賣家提供）",
   "juryCompletionPhotosLabel": "相片",
   "juryCompletionDescLabel": "完成描述",
   "jurySectionTimelineHeading": "爭議協商時間線",
@@ -895,6 +901,14 @@
   "juryVoteReasonTooShort": "投票理由須至少 20 字",
   "juryVoteReasonTooLong": "投票理由不可超過 100 字",
   "juryCaseTitle": "陪審案件",
+  "juryJurorCaseIntro": "請秉持公正客觀之態度審理案件。請在限時內投票，若投票結果與最終勝出方一致，即可獲得{points}貢獻值。",
+  "@juryJurorCaseIntro": {
+    "placeholders": {
+      "points": {
+        "type": "int"
+      }
+    }
+  },
   "juryPartyCaseAppBarTitle": "陪審進度",
   "juryPartyCasePendingCounterpartyTitle": "等待對方確認",
   "juryPartyCasePendingCounterpartyBody": "您已申請平台陪審團介入判決，現在等待對方在限時內確認接受。若對方不接受，即視為他放棄爭議。",
@@ -920,7 +934,7 @@
       }
     }
   },
-  "juryInviteBodyLine1": "必須要公正客觀態度審閱案件，投票與最終勝訴方一致即可獲得{points}貢獻值。",
+  "juryInviteBodyLine1": "邀請閣下擔任陪審員，審核爭議訂單。若投票結果與最終勝出方一致，即可獲得{points}貢獻值。請秉持公正客觀之態度審理案件。",
   "@juryInviteBodyLine1": {
     "placeholders": {
       "points": {
@@ -933,7 +947,7 @@
   "juryInviteBodyLine2": "請於倒數時限內確認是否參與本次陪審。",
   "juryInviteExampleCaption": "舉例說明：",
   "juryInviteExampleBody": "5位陪審員投票，3票投甲方、2票投乙方，由甲方勝訴。只有投甲方的3位陪審員可獲得貢獻值。",
-  "juryInviteCountdown": "倒數計時：{time}",
+  "juryInviteCountdown": "回應期限：{time}",
   "@juryInviteCountdown": {
     "placeholders": {
       "time": {
@@ -941,15 +955,33 @@
       }
     }
   },
-  "juryInviteDecline": "拒絕",
+  "juryInviteDecline": "放棄",
+  "juryInviteAcceptConfirmTitle": "確認接受",
+  "juryInviteAcceptConfirmMsg": "確認參與本次陪審？接受後請於時限內完成審閱與投票。",
+  "juryInviteDeclineConfirmTitle": "確認放棄",
+  "juryInviteDeclineConfirmMsg": "確認放棄此次陪審邀請？放棄後將無法再接受本邀請。",
   "juryInviteBadNotice": "無法解析邀請資訊",
   "juryInviteAlreadyResponded": "您已回覆過此陪審邀請，無需再次操作。",
   "juryInviteExpired": "該陪審邀請已過期。",
-  "juryInviteDeclined": "已拒絕",
+  "juryInviteDeclined": "已放棄",
+  "juryProfileDutyTitle": "我的陪審案件",
+  "juryProfileDutyVoteCountdown": "投票剩餘：{time}",
+  "@juryProfileDutyVoteCountdown": {
+    "placeholders": {
+      "time": {
+        "type": "String"
+      }
+    }
+  },
+  "juryProfileDutyRecruiting": "陪審員招募中，請稍候進入投票",
+  "juryProfileDutyNotVoted": "您尚未投票，請點擊進入閱讀案件並投票",
+  "juryProfileDutyVoteDeadlinePassed": "投票時限已過，您尚未投票",
+  "juryProfileDutyVoted": "已投票，等待裁決結果",
+  "juryProfileDutyTapToOpen": "點擊進入閱讀案件並投票",
   "juryCaseAlreadyOpenNavigate": "已有進行中的陪審案件，已為您打開",
   "juryPartyCaseIntro": "陪審員將秉持公平公正原則進行投票，雙方身份均會隱藏，所有資料嚴格保密。",
   "juryPartyCaseDisputedItemsCaption": "爭議訂單",
-  "juryPartyCaseTaskTitleCaption": "任務標題：",
+  "juryPartyCaseTaskTitleCaption": "訂單標題：",
   "juryPartyCaseApplicationContentCaption": "申請說明（接單時填寫）",
   "juryPartyCaseApplicationRequireCaption": "附加要求（接單時填寫）",
   "juryPartyProgressRecruiting": "已接受陪審員：{accepted} / {target} · 待回覆邀請：{pending}",
@@ -977,8 +1009,8 @@
       }
     }
   },
-  "juryRoleDealerShort": "發單方",
-  "juryRoleApplicantShort": "賣家方",
+  "juryRoleDealerShort": "買家",
+  "juryRoleApplicantShort": "賣家",
   "juryRolePartyShort": "一方",
   "juryEvidenceTimelineLine": "{role} · {time}",
   "@juryEvidenceTimelineLine": {

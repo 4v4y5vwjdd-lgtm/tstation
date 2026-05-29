@@ -40,6 +40,7 @@ class _IdleMarketHomeScreenState extends State<IdleMarketHomeScreen> {
       user: _user,
       includePlayHow: false,
       includeSettings: false,
+      includeLegalDocuments: true,
       onProfileWhenLoggedOut: () {
         Navigator.of(context).push(
           MaterialPageRoute(

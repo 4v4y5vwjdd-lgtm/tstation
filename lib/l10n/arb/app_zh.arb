@@ -269,6 +269,7 @@
   "pwdEmpty": "密码不得为空",
   "enterPwd": "输入密码",
   "completeDeal": "订单完成",
+  "completionInfo": "完成资料",
   "canAddPhoto": "可添加相片",
   "contactCs": "联络客服",
   "reminded": "已提醒",
@@ -290,13 +291,13 @@
   "dealerNoRespondTip": "若您超时未回应，系统将自动确认订单完成。",
   "dealerNoRespondTip2": "若您超时未回应，系统将自动确认订单完成。",
   "doerNoRespondTip2": "若您超时未回应，系统将自动确认订单失败。",
-  "doerNoRespondTip": "若您超时未回应，系统将自动确认任务失败。",
-  "dealerWaitingRespondTip": "请耐心等待卖家回应，若卖家超时未回应，系统将自动确认任务失败。",
+  "doerNoRespondTip": "若您超时未回应，系统将自动确认订单失败。",
+  "dealerWaitingRespondTip": "请耐心等待卖家回应，若卖家超时未回应，系统将自动确认订单失败。",
   "dealerWaitingRespondTip2": "请耐心等待卖家回应，若卖家超时未回应，系统将自动确认订单失败。",
   "doerWaitingRespondTip2": "请耐心等待买家回应，若买家超时未回应，系统将自动确认订单完成。",
   "doerWaitingRespondTip": "请耐心等待买家回应，若买家超时未回应，系统将自动确认订单完成。",
   "waitingRespond": "请等待{partner}回应",
-  "doerAgreeNotCompleteTip": "接受代表任务没有完成因此不会获得任务费",
+  "doerAgreeNotCompleteTip": "接受代表订单没有完成因此不会获得订单费",
   "doerAgreeNotCompleteTip2": "接受代表订单没有完成因此不会获得订单费",
   "dealerAgreeNotCompleteTip2": "接受代表您确定订单完成",
   "dealerAgreeNotCompleteTip": "接受代表您确定订单完成",
@@ -436,6 +437,8 @@
   "cannotNotComplete": "无法提出没有完成",
   "proposedReasons2": "提出原因",
   "responseLimit": "回应长度不得少于10个字符",
+  "disputeReplyHint": "请详述说明内容 (若启用此为陪审团裁决依据)",
+  "rejectNotCompleteConfirmMsg": "确认不接受和提交的资料无误。",
   "commentLimit": "说明长度不得少于10个字符",
   "respondNow": "请立即回应",
   "timeLeft": "还剩{time}",
@@ -553,6 +556,7 @@
   "postTipConfirm": "我确认并承诺本人为服务提供者，本次发布内容符合上述法律规定的个人豁免情形，信息真实，并愿承担由此产生的一切法律责任。",
   "goToPost": "去发布",
   "completeOrder": "确认订单完成",
+  "confirmFailedOrder": "确认订单失败",
   "completedOrder": "订单完成",
   "minimumTotal": "最低",
   "mysteryHourlyWage": "服务时薪",
@@ -696,7 +700,7 @@
   "searchTypeBuyTime": "买时间",
   "failedOrder": "订单失败",
   "acceptNotCompleted": "对方已接受没有完成",
-  "changedToFailed": "任务状态已转为任务失败",
+  "changedToFailed": "订单状态已转为订单失败",
   "camera": "拍照",
   "gallery": "从相册选择",
   "fileTooLarge": "图片大小不能超过{size}MB",
@@ -838,6 +842,8 @@
     "description": "陪审介入确认页正文后可点链接，前往平台说明 Q&A 陪审区块"
   },
   "juryPartyConsentDeclineDialogTitle": "确认不接受陪审？",
+  "juryPartyConsentAcceptDialogTitle": "确认接受陪审？",
+  "juryPartyConsentAcceptSupplementHint": "如需补充证明，此为最终提交资料",
   "juryPartyConsentDeclineMsgDoer": "您不接受陪审团介入，视为该订单未完成，您将得不到报酬。",
   "juryPartyConsentDeclineMsgBuyer": "您不接受陪审团介入，视为该订单已完成，您将会支付对应金额。",
   "juryPartyConsentTimeRemaining": "回应期限：",
@@ -846,8 +852,8 @@
   "juryStatusRecruiting": "招募陪审员中",
   "juryStatusVoting": "投票进行中",
   "juryStatusClosed": "已结案",
-  "juryResultDealerWins": "多数裁定：发单方胜",
-  "juryResultApplicantWins": "多数裁定：卖家方胜",
+  "juryResultDealerWins": "多数裁定：买家胜",
+  "juryResultApplicantWins": "多数裁定：卖家胜",
   "juryCvRewardCongrats": "恭喜您！您的投票与裁定一致，获得 {points} 贡献值。",
   "@juryCvRewardCongrats": {
     "placeholders": {
@@ -857,14 +863,14 @@
     }
   },
   "juryCvRewardVoteMismatch": "投票结果与胜诉方未能一致，此次无法获得贡献值。",
-  "juryVoteDealer": "裁定发单方胜",
-  "juryVoteApplicant": "裁定卖家方胜",
+  "juryVoteDealer": "裁定买家胜",
+  "juryVoteApplicant": "裁定卖家胜",
   "juryVoteSubmit": "提交投票",
   "juryVoted": "您已投票",
   "juryWaitingVoteResult": "等待投票结果中",
-  "juryTaskTitleLabel": "任务标题：",
+  "juryTaskTitleLabel": "订单标题：",
   "juryTaskDescLabel": "任务描述：",
-  "jurySectionCompletionHeading": "完成凭证",
+  "jurySectionCompletionHeading": "完成凭证（卖家提供）",
   "juryCompletionPhotosLabel": "相片",
   "juryCompletionDescLabel": "完成描述",
   "jurySectionTimelineHeading": "争议协商时间线",
@@ -895,6 +901,14 @@
   "juryVoteReasonTooShort": "投票理由须至少 20 字",
   "juryVoteReasonTooLong": "投票理由不可超过 100 字",
   "juryCaseTitle": "陪审案件",
+  "juryJurorCaseIntro": "请秉持公正客观之态度审理案件。请在限时内投票，若投票结果与最终胜出方一致，即可获得{points}贡献值。",
+  "@juryJurorCaseIntro": {
+    "placeholders": {
+      "points": {
+        "type": "int"
+      }
+    }
+  },
   "juryPartyCaseAppBarTitle": "陪审进度",
   "juryPartyCasePendingCounterpartyTitle": "等待对方确认",
   "juryPartyCasePendingCounterpartyBody": "您已申请平台陪审团介入判决，现在等待对方在限时内确认接受。若对方不接受，即视为他放弃争议。",
@@ -920,7 +934,7 @@
       }
     }
   },
-  "juryInviteBodyLine1": "必须要公正客观态度审阅案件，投票与最终胜诉方一致即可获得{points}贡献值。",
+  "juryInviteBodyLine1": "邀请阁下担任陪审员，审核争议订单。若投票结果与最终胜出方一致，即可获得{points}贡献值。请秉持公正客观之态度审理案件。",
   "@juryInviteBodyLine1": {
     "placeholders": {
       "points": {
@@ -933,7 +947,7 @@
   "juryInviteBodyLine2": "请于倒数时限内确认是否参与本次陪审。",
   "juryInviteExampleCaption": "举例说明：",
   "juryInviteExampleBody": "5位陪审员投票，3票投甲方、2票投乙方，由甲方胜诉。只有投甲方的3位陪审员可获得贡献值。",
-  "juryInviteCountdown": "倒数计时：{time}",
+  "juryInviteCountdown": "回应期限：{time}",
   "@juryInviteCountdown": {
     "placeholders": {
       "time": {
@@ -941,15 +955,33 @@
       }
     }
   },
-  "juryInviteDecline": "拒绝",
+  "juryInviteDecline": "放弃",
+  "juryInviteAcceptConfirmTitle": "确认接受",
+  "juryInviteAcceptConfirmMsg": "确认参与本次陪审？接受后请于时限内完成审阅与投票。",
+  "juryInviteDeclineConfirmTitle": "确认放弃",
+  "juryInviteDeclineConfirmMsg": "确认放弃此次陪审邀请？放弃后将无法再接受本邀请。",
   "juryInviteBadNotice": "无法解析邀请信息",
   "juryInviteAlreadyResponded": "您已回复过此陪审邀请，无需再次操作。",
   "juryInviteExpired": "该陪审邀请已过期。",
-  "juryInviteDeclined": "已拒绝",
+  "juryInviteDeclined": "已放弃",
+  "juryProfileDutyTitle": "我的陪审案件",
+  "juryProfileDutyVoteCountdown": "投票剩余：{time}",
+  "@juryProfileDutyVoteCountdown": {
+    "placeholders": {
+      "time": {
+        "type": "String"
+      }
+    }
+  },
+  "juryProfileDutyRecruiting": "陪审员招募中，请稍候进入投票",
+  "juryProfileDutyNotVoted": "您尚未投票，请点击进入阅读案件并投票",
+  "juryProfileDutyVoteDeadlinePassed": "投票时限已过，您尚未投票",
+  "juryProfileDutyVoted": "已投票，等待裁决结果",
+  "juryProfileDutyTapToOpen": "点击进入阅读案件并投票",
   "juryCaseAlreadyOpenNavigate": "已有进行中的陪审案件，已为您打开",
   "juryPartyCaseIntro": "陪审员将秉持公平公正原则进行投票，双方身份均会隐藏，所有资料严格保密。",
   "juryPartyCaseDisputedItemsCaption": "争议订单",
-  "juryPartyCaseTaskTitleCaption": "任务标题：",
+  "juryPartyCaseTaskTitleCaption": "订单标题：",
   "juryPartyCaseApplicationContentCaption": "申请说明（接单时填写）",
   "juryPartyCaseApplicationRequireCaption": "附加要求（接单时填写）",
   "juryPartyProgressRecruiting": "已接受陪审员：{accepted} / {target} · 待回复邀请：{pending}",
@@ -977,8 +1009,8 @@
       }
     }
   },
-  "juryRoleDealerShort": "发单方",
-  "juryRoleApplicantShort": "卖家方",
+  "juryRoleDealerShort": "买家",
+  "juryRoleApplicantShort": "卖家",
   "juryRolePartyShort": "一方",
   "juryEvidenceTimelineLine": "{role} · {time}",
   "@juryEvidenceTimelineLine": {
