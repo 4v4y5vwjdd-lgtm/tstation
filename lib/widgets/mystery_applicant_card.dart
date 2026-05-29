@@ -186,7 +186,7 @@ class MysteryApplicantCard extends StatelessWidget{
                           Flexible(
                             child: _buildDataVerticalItem(
                               L10n.of(context)!.serviceForm,
-                              ServiceType.fromId(applicant.order.serviceType).getLocalizedLabel(context),
+                              applicant.order.serviceName ?? ServiceType.fromId(applicant.order.serviceType).getLocalizedLabel(context),
                             ),
                           ),
                         ],

@@ -326,6 +326,7 @@ class OrderRouteHelper {
           payment: payment,
         );
         if (!context.mounted) return null;
+        context.loaderOverlay.hide();
         return await Navigator.of(context).pushReplacement(
           MaterialPageRoute(builder: (_) => page),
         );

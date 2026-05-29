@@ -43,7 +43,7 @@ class _MysteryExpandableInfoState extends State<MysteryExpandableInfo> {
   Widget build(BuildContext context) {
     return LayoutBox(
       titleTrailing: Text(
-        MysteryOrderStatus.fromId(
+        widget.order.statusName ?? MysteryOrderStatus.fromId(
             widget.order.orderStatus!)
             .getLocalizedLabel(context),
         style: TextStyle(

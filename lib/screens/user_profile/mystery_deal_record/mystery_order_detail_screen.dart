@@ -181,7 +181,7 @@ class _MysteryOrderDetailScreenState extends State<MysteryOrderDetailScreen>{
                           _buildInfoRow(
                               icon: Icons.account_circle,
                               label: L10n.of(context)!.executionForm,
-                              value: ServiceType.fromId( widget.order.serviceType).getLocalizedLabel(context)
+                              value: widget.order.serviceName ?? ServiceType.fromId( widget.order.serviceType).getLocalizedLabel(context)
                           ),
                         ],
                       ),

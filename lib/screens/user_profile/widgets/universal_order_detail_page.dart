@@ -94,7 +94,7 @@ class UniversalOrderDetailPage extends StatelessWidget {
                     _buildInfoItem( L10n.of(context)!.servicePeoples,  L10n.of(context)!.personUnit(order.applicantCount)),
                     _buildInfoItem( L10n.of(context)!.serviceDuration,  L10n.of(context)!.hourUnit(order.applicantTime)),
                     // _buildInfoItem('申请类型', ApplicantType.fromId(order.applicantType).getLocalizedLabel(context)),
-                    _buildInfoItem( L10n.of(context)!.serviceForm, ServiceType.fromId(order.serviceType).getLocalizedLabel(context)),
+                    _buildInfoItem( L10n.of(context)!.serviceForm, order.serviceName ?? ServiceType.fromId(order.serviceType).getLocalizedLabel(context)),
                   ],
                 ),
                 const SizedBox(height: 12),

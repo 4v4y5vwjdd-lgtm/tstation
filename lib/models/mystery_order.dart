@@ -3,12 +3,15 @@ import 'package:flutter/widgets.dart';
 import 'package:get_it/get_it.dart';
 import 'package:logger/logger.dart';
 
+import '../config/definition.dart';
 import '../enums/mystery_order_status.dart';
+import '../enums/supported_locale.dart';
 import '../l10n/l10n.dart';
 import '../utils/misc.dart';
 import 'mystery_payment.dart';
 import 'partner.dart';
 import 'review.dart';
+import 'translation.dart';
 import 'user.dart';
 
 /// 用于接收申请信息
@@ -39,6 +42,8 @@ class MysteryOrder {
         required this.isMystery,
         this.evident,
         this.payment,
+        this.statusName,
+        this.serviceName,
         required this.imageUrls,
         required this.thumbUrls,
         this.reviewedByMe = false});
@@ -68,6 +73,8 @@ class MysteryOrder {
   final String? evident;
   final List<Uri?> imageUrls;
   final List<Uri?> thumbUrls;
+  final String? statusName;
+  final String? serviceName;
 
   final bool reviewedByMe;
   final MysteryPayment? payment;
@@ -117,7 +124,9 @@ class MysteryOrder {
         thumbUrls: getImagesUrl(json, 'thumb'),
         disputeContent: json['dispute_content'],
         reviewedByMe: json['reviewed_by_me'] == true,
-        payment:json['completed_payment'] == null ? null :  MysteryPayment.fromJson(json['completed_payment']));
+        payment:json['completed_payment'] == null ? null :  MysteryPayment.fromJson(json['completed_payment']),
+    statusName:   json['status'] == null ? null : Translation.fromFieldName('name', json['status']).get(AppLocalization.currentLocale ?? SupportedLocale.en),
+      serviceName:   json['service'] == null ? null : Translation.fromFieldName('name', json['service']).get(AppLocalization.currentLocale ?? SupportedLocale.en),);
   }
 
   MysteryOrder fillMissingFrom(MysteryOrder other) {
@@ -201,6 +210,6 @@ extension MysteryOrderApplicantAllRecordStatus on MysteryOrder {
         return L10n.of(context)!.pComplete;
       }
     }
-    return status.getLocalizedLabel(context);
+    return statusName ?? status.getLocalizedLabel(context);
   }
 }
