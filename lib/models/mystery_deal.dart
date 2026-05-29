@@ -2,11 +2,14 @@ import 'dart:convert';
 
 import 'package:flutter/cupertino.dart';
 
+import '../config/definition.dart';
+import '../enums/supported_locale.dart';
 import '../enums/verify_status.dart';
 import '../utils/misc.dart';
 import 'partner.dart';
 import 'review.dart';
 import 'tag.dart';
+import 'translation.dart';
 
 /// 接收mystery响应
 @immutable
@@ -43,6 +46,7 @@ class MysteryDeal {
     this.categoryId,
     this.warningComment,
     this.promote,
+    this.statusName,
   });
 
   final int id;
@@ -76,6 +80,7 @@ class MysteryDeal {
   final int? categoryId;
   final String? warningComment;
   final int? promote;
+  final String? statusName;
 
   bool get mysteryOwnerMustCloseNotUnpublish =>
       (transactionsCount ?? 0) > 0 || (doingCount ?? 0) > 0;
@@ -138,6 +143,7 @@ class MysteryDeal {
       categoryId: json['category_id'] == null ? null : (json['category_id'] as num).toInt(),
       warningComment: json['warning_comment'],
       promote: json['promote'] == null ? null : (json['promote'] as num).toInt(),
+      statusName: json['mystery_deal_status'] == null ? null : Translation.fromFieldName('name', json['mystery_deal_status']).get(AppLocalization.currentLocale ?? SupportedLocale.en),
     );
   }
 }

@@ -54,7 +54,8 @@ class MysteryOrderApi{
 
   // 获取申请者的信息
   static Future<PaginatedData<List<MysteryOrder>>?> getApplicants(
-      int mysteryId, int statusId, int page, FilterOptions filter) async {
+      int mysteryId, int statusId, int page, FilterOptions filter) async
+  {
     final request = {
       'page':page.toString(),
     };
@@ -89,7 +90,8 @@ class MysteryOrderApi{
   }
 // 获取用户发布的所有订单信息(根据状态)
   static Future<PaginatedData<List<MysteryOrder>>?> getOrdersByStatus(
-      {required MysteryOrderStatus status,required int page}) async {
+      {required MysteryOrderStatus status,required int page}) async
+  {
     final request = {
       'page':page.toString(),
     };
@@ -111,7 +113,8 @@ class MysteryOrderApi{
 
   // 获取用户申请的所有订单(根据状态)
   static Future<PaginatedData<List<MysteryOrder>>?> getMyOrdersByStatus(
-      {required MysteryOrderStatus status, required int page, String? sort,}) async{
+      {required MysteryOrderStatus status, required int page, String? sort,}) async
+  {
 
     final request = {
       'page':page.toString(),
@@ -136,7 +139,8 @@ class MysteryOrderApi{
 
   // 获取我发布的已完成的盲盒
   static Future<PaginatedData<List<MysteryOrder>>?> getCompletedMysteryOrders(
-      {required int page, required int userId}) async{
+      {required int page, required int userId}) async
+  {
 
     final request = {
       'page':page.toString(),
@@ -159,7 +163,8 @@ class MysteryOrderApi{
   }
   // 获取我发布的已失败的盲盒
   static Future<PaginatedData<List<MysteryOrder>>?> getFailedMysteryOrders(
-      {required int page, required int userId}) async{
+      {required int page, required int userId}) async
+  {
 
     final request = {
       'page':page.toString(),
@@ -211,7 +216,8 @@ class MysteryOrderApi{
 
   // 获取所有我申请的订单
   static Future<PaginatedData<List<MysteryOrder>>?> getMyAppliedOrders(
-      {required int page}) async{
+      {required int page}) async
+  {
 
     final request = {
       'page':page.toString(),

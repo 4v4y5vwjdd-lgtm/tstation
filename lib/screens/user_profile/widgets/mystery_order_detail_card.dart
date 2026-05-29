@@ -114,7 +114,7 @@ class MysteryOrderDetailCard extends StatelessWidget {
                     ),
                     _buildInfoItem(
                       L10n.of(context)!.serviceForm,
-                      ServiceType.fromId(order.serviceType).getLocalizedLabel(context),
+                      order.serviceName ?? ServiceType.fromId(order.serviceType).getLocalizedLabel(context),
                     ),
                   ],
                 ),

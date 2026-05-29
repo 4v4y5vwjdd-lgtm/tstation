@@ -6,7 +6,12 @@ import 'package:logger/logger.dart';
 import '../../../../config/definition.dart';
 import '../../../../enums/transaction_type.dart';
 import '../../../../l10n/l10n.dart';
+import '../../../../models/cancellation.dart';
+import '../../../../models/not_completed.dart';
 import '../../../../models/order.dart';
+import '../../../../models/payment.dart';
+import '../../../../models/refund.dart';
+import '../../../../models/refund_detail.dart';
 import '../../../../models/transaction.dart';
 import '../../../../models/user.dart';
 import '../../../../styles/color.dart';
@@ -17,6 +22,8 @@ import '../../../../utils/misc.dart';
 import '../../../../utils/order_route_helper.dart';
 import '../../../../widgets/composes/app_tag.dart';
 import '../../../authentication/authentication_screen.dart';
+import '../../deal_record/static_records/cancelled_deal_screen.dart';
+import '../../deal_record/static_records/failed_deal_screen.dart';
 import 'withdraw_detail_screen.dart';
 
 class TransactionRecord extends StatelessWidget {
@@ -30,7 +37,8 @@ class TransactionRecord extends StatelessWidget {
   Widget build(BuildContext context) {
     return GestureDetector(
       onTap: () async {
-        if(tran.category == BizTypeID.transDeal){
+        GetIt.instance.get<Logger>().d('transaction record: ${tran.category}');
+        if(tran.category == BizTypeID.transDeal ){
           context.loaderOverlay.show();
           Order? order = await Order.getDealById(
             context: context,
@@ -53,12 +61,44 @@ class TransactionRecord extends StatelessWidget {
           }
           context.loaderOverlay.hide();
         }
-        else if(tran.category == BizTypeID.transMystery || BizTypeID.transService == tran.category){
+        else if(tran.category == BizTypeID.transRefund){
+          try{
+            context.loaderOverlay.show();
+            final res = await Future.wait([
+              Payment.fetchPayment(paymentId: tran.id),
+              Order.getDealById(context: context, ids: tran.dealId),
+            ]);
+            final Payment? pay = await res[0];
+            final Order? order = await res[1];
+            if(pay==null || pay.refundedId == null || order==null) return;
+            Refund? refund = await Refund.fetchRefund(id: pay.refundedId!);
+            if(refund == null) return;
+            if(refund.refundType != 'failure'){
+              Cancellation? cancellation = await Cancellation.fetchById(id: refund.refundReasonId);
+              if(cancellation == null)return;
+              if(!context.mounted)return;
+              final user = GetIt.instance.get<User>();
+              pushScreen(context, CancelledDealScreen(order: order, payment: pay, cancellation: cancellation, userId: user.id!));
+            }else{
+              NotCompleted? notCompleted = await NotCompleted.getNotCompleted(refund.refundReasonId);
+              if(notCompleted == null)return;
+              if(!context.mounted)return;
+              pushScreen(context, FailedDealScreen(isOwner: true, payment: pay, notCompleted: notCompleted));
+            }
+
+          }catch(e, s){
+            GetIt.instance.get<Logger>().e(e, stackTrace: s);
+          }finally{
+            if(context.mounted)context.loaderOverlay.hide();
+          }
+        }
+        else if(BizTypeID.isMysteryTrans(tran.category)){
           await OrderRouteHelper.navigatorByStatus( orderId: tran.dealId!);
         }
         else if(tran.category == BizTypeID.transWithdraw || tran.category == BizTypeID.transReturn){
           pushScreen(context, WithdrawDetailScreen(transactionId: tran.dealId!,));
         }
+        
       },
       child: Container(
         color: Colors.transparent,

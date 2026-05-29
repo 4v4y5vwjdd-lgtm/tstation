@@ -372,7 +372,7 @@ class _MysteryAllRecordState extends State<MysteryAllRecord> {
                                   MysteryDealRecord(
                                     deal: deal,
                                     showBorder: true,
-                                    displayStatus: status.getLocalizedLabel(context),
+                                    displayStatus: deal.statusName ?? status.getLocalizedLabel(context),
                                     onTap: () async {
                                       final page = getWidgetByStatus(deal);
                                       if (context.mounted && page != null) {

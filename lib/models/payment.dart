@@ -75,4 +75,17 @@ class Payment {
       return null;
     }
   }
+  static Future<Payment?> fetchPayment({
+    required int paymentId,
+  }) async {
+    var res = await Api().get(
+      path: '/api/payment/detail/$paymentId',
+    );
+    if (res?.success ?? false) {
+      return fromJson(res!.data!['payment']);
+    } else {
+      AppToast.alert(res?.message ?? '');
+      return null;
+    }
+  }
 }

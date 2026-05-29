@@ -81,4 +81,14 @@ class NotCompleted {
       return null;
     }
   }
+
+  static Future<NotCompleted?> getNotCompleted(int id) async {
+    var res = await Api().get(path: '/api/reply/detail/$id');
+    if (res?.success ?? false) {
+      return NotCompleted.fromJson(res!.data!);
+    } else {
+      AppToast.alert(res?.message ?? '');
+      return null;
+    }
+  }
 }
