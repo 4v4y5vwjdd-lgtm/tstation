@@ -1,4 +1,3 @@
-import 'package:cached_network_image/cached_network_image.dart';
 import 'package:flutter/material.dart';
 import 'package:get_it/get_it.dart';
 
@@ -6,11 +5,11 @@ import '../../l10n/l10n.dart';
 import '../../models/user.dart';
 import '../../styles/color.dart';
 import '../../styles/scroll_behavior.dart';
-import '../../utils/common.dart';
 import '../../utils/jury_date_format.dart';
 import '../../widgets/expandable_plain_text.dart';
+import '../../widgets/composes/doer_completion_info_box.dart';
+import '../../widgets/composes/zoomable_preview_image.dart';
 import 'jury_dispute_api.dart';
-
 /// 當事人查看陪審進度：謎團訂單或開團訂單。
 class JuryPartyCaseScreen extends StatefulWidget {
   const JuryPartyCaseScreen.mystery({super.key, required this.mysteryOrderId})
@@ -153,6 +152,35 @@ class _JuryPartyCaseScreenState extends State<JuryPartyCaseScreen> {
     }
   }
 
+  ({DateTime? finishTime, String? remarks, List<String> evidentUrls}) _parseCompletionEvidence(
+      Map<String, dynamic>? caseMap,
+      ) {
+    final ce = caseMap?['completion_evidence'];
+    if (ce is! Map) {
+      return (finishTime: null, remarks: null, evidentUrls: const []);
+    }
+    final remarksRaw = ce['remarks']?.toString().trim() ?? '';
+    final remarks = remarksRaw.isEmpty ? null : remarksRaw;
+    DateTime? finishTime;
+    final completedAt = ce['completed_at']?.toString();
+    if (completedAt != null && completedAt.isNotEmpty) {
+      finishTime = DateTime.tryParse(completedAt);
+    }
+    final evidentUrls = <String>[];
+    final imgs = ce['images'];
+    if (imgs is List) {
+      for (final row in imgs) {
+        if (row is Map && row['url'] != null) {
+          final u = row['url'].toString();
+          if (u.isNotEmpty) {
+            evidentUrls.add(u);
+          }
+        }
+      }
+    }
+    return (finishTime: finishTime, remarks: remarks, evidentUrls: evidentUrls);
+  }
+
   Widget _buildPartyDisputeTimeline(L10n l, List<dynamic> rawList) {
     final list = _dedupePartyTimeline(rawList);
     if (list.isEmpty) {
@@ -226,78 +254,73 @@ class _JuryPartyCaseScreenState extends State<JuryPartyCaseScreen> {
   }
 
   Widget _metricCard({
-    required IconData icon,
     required String caption,
     required int current,
     required int target,
     required String detailLine,
-  }) {
-    final t = target <= 0 ? 1 : target;
-    final p = (current / t).clamp(0.0, 1.0);
-    return Container(
-      width: double.infinity,
-      padding: const EdgeInsets.all(14),
-      decoration: BoxDecoration(
-        color: Colors.white,
-        borderRadius: BorderRadius.circular(12),
-        border: Border.all(color: AppColor.paragraph.withOpacity(0.1)),
-        boxShadow: [
-          BoxShadow(
-            color: Colors.black.withOpacity(0.04),
-            blurRadius: 8,
-            offset: const Offset(0, 2),
-          ),
-        ],
-      ),
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          Row(
-            children: [
-              Icon(icon, size: 22, color: AppColor.primary),
-              const SizedBox(width: 8),
-              Expanded(
-                child: Text(
-                  caption,
-                  style: TextStyle(
-                    fontWeight: FontWeight.w600,
-                    fontSize: 14,
-                    color: AppColor.title,
-                  ),
-                ),
-              ),
-              Text(
-                '$current / $target',
+  }) {    final t = target <= 0 ? 1 : target;
+  final p = (current / t).clamp(0.0, 1.0);
+  return Container(
+    width: double.infinity,
+    padding: const EdgeInsets.all(14),
+    decoration: BoxDecoration(
+      color: Colors.white,
+      borderRadius: BorderRadius.circular(12),
+      border: Border.all(color: AppColor.paragraph.withOpacity(0.1)),
+      boxShadow: [
+        BoxShadow(
+          color: Colors.black.withOpacity(0.04),
+          blurRadius: 8,
+          offset: const Offset(0, 2),
+        ),
+      ],
+    ),
+    child: Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        Row(
+          children: [
+            Expanded(
+              child: Text(
+                caption,
                 style: TextStyle(
-                  fontSize: 13,
                   fontWeight: FontWeight.w600,
-                  color: AppColor.paragraph,
+                  fontSize: 14,
+                  color: AppColor.title,
                 ),
               ),
-            ],
-          ),
-          const SizedBox(height: 10),
-          ClipRRect(
-            borderRadius: BorderRadius.circular(5),
-            child: LinearProgressIndicator(
-              value: p,
-              minHeight: 8,
-              backgroundColor: AppColor.paragraph.withOpacity(0.1),
-              valueColor: AlwaysStoppedAnimation<Color>(AppColor.primary.withOpacity(0.85)),
+            ),              Text(
+              '$current / $target',
+              style: TextStyle(
+                fontSize: 13,
+                fontWeight: FontWeight.w600,
+                color: AppColor.paragraph,
+              ),
             ),
+          ],
+        ),
+        const SizedBox(height: 10),
+        ClipRRect(
+          borderRadius: BorderRadius.circular(5),
+          child: LinearProgressIndicator(
+            value: p,
+            minHeight: 8,
+            backgroundColor: AppColor.paragraph.withOpacity(0.1),
+            valueColor: AlwaysStoppedAnimation<Color>(AppColor.primary.withOpacity(0.85)),
           ),
-          const SizedBox(height: 8),
-          Text(
-            detailLine,
-            style: TextStyle(
-              color: AppColor.paragraph,
-              fontSize: 12,
-              height: 1.4,
-            ),
+        ),
+        const SizedBox(height: 8),
+        Text(
+          detailLine,
+          style: TextStyle(
+            color: AppColor.paragraph,
+            fontSize: 12,
+            height: 1.4,
           ),
-        ],
-      ),
-    );
+        ),
+      ],
+    ),
+  );
   }
 
   @override
@@ -366,27 +389,14 @@ class _JuryPartyCaseScreenState extends State<JuryPartyCaseScreen> {
                       color: _statusAccent(status).withOpacity(0.25),
                     ),
                   ),
-                  child: Row(
-                    children: [
-                      Icon(
-                        Icons.flag_outlined,
-                        size: 20,
-                        color: _statusAccent(status),
-                      ),
-                      const SizedBox(width: 8),
-                      Expanded(
-                        child: Text(
-                          _statusLabel(context, status),
-                          style: TextStyle(
-                            fontSize: 15,
-                            fontWeight: FontWeight.w700,
-                            color: _statusAccent(status),
-                          ),
-                        ),
-                      ),
-                    ],
-                  ),
-                ),
+                  child: Text(
+                    _statusLabel(context, status),
+                    style: TextStyle(
+                      fontSize: 15,
+                      fontWeight: FontWeight.w700,
+                      color: _statusAccent(status),
+                    ),
+                  ),                ),
                 const SizedBox(height: 14),
                 Container(
                   width: double.infinity,
@@ -396,31 +406,14 @@ class _JuryPartyCaseScreenState extends State<JuryPartyCaseScreen> {
                     borderRadius: BorderRadius.circular(12),
                     border: Border.all(color: AppColor.paragraph.withOpacity(0.1)),
                   ),
-                  child: Row(
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    children: [
-                      Padding(
-                        padding: const EdgeInsets.only(top: 2),
-                        child: Icon(
-                          Icons.info_outline,
-                          size: 20,
-                          color: AppColor.primary.withOpacity(0.9),
-                        ),
-                      ),
-                      const SizedBox(width: 10),
-                      Expanded(
-                        child: Text(
-                          l.juryPartyCaseIntro,
-                          style: TextStyle(
-                            color: AppColor.paragraph,
-                            fontSize: 14,
-                            height: 1.45,
-                          ),
-                        ),
-                      ),
-                    ],
-                  ),
-                ),
+                  child: Text(
+                    l.juryPartyCaseIntro,
+                    style: TextStyle(
+                      color: AppColor.paragraph,
+                      fontSize: 14,
+                      height: 1.45,
+                    ),
+                  ),                ),
                 Builder(
                   builder: (context) {
                     final ctxMap = _case!['context'];
@@ -447,12 +440,17 @@ class _JuryPartyCaseScreenState extends State<JuryPartyCaseScreen> {
                     final timelineRaw = ctxMap['dispute_timeline'];
                     final timelineList = timelineRaw is List ? timelineRaw : const <dynamic>[];
                     final useTimeline = _dedupePartyTimeline(timelineList).isNotEmpty;
-                    if (titleForCard.isEmpty &&
-                        !useTimeline &&
-                        reasonLabels.isEmpty &&
-                        commentRaw.isEmpty &&
-                        ac.isEmpty &&
-                        ar.isEmpty) {
+                    final completion = _parseCompletionEvidence(_case);
+                    final hasCompletion = completion.finishTime != null ||
+                        (completion.remarks != null && completion.remarks!.isNotEmpty) ||
+                        completion.evidentUrls.isNotEmpty;
+                    final hasDisputeContent = titleForCard.isNotEmpty ||
+                        useTimeline ||
+                        reasonLabels.isNotEmpty ||
+                        commentRaw.isNotEmpty ||
+                        ac.isNotEmpty ||
+                        ar.isNotEmpty;
+                    if (!hasCompletion && !hasDisputeContent) {
                       return const SizedBox.shrink();
                     }
                     final bodyStyle = TextStyle(
@@ -471,103 +469,104 @@ class _JuryPartyCaseScreenState extends State<JuryPartyCaseScreen> {
                       color: AppColor.title,
                       height: 1.3,
                     );
-                    return Padding(
-                      padding: const EdgeInsets.only(top: 14),
-                      child: Container(
-                        width: double.infinity,
-                        padding: const EdgeInsets.all(14),
-                        decoration: BoxDecoration(
-                          color: Colors.white,
-                          borderRadius: BorderRadius.circular(12),
-                          border: Border.all(color: AppColor.paragraph.withOpacity(0.1)),
-                        ),
-                        child: Column(
-                          crossAxisAlignment: CrossAxisAlignment.stretch,
-                          children: [
-                            Row(
-                              crossAxisAlignment: CrossAxisAlignment.center,
-                              children: [
-                                Icon(
-                                  Icons.balance_outlined,
-                                  size: 22,
-                                  color: AppColor.primary.withOpacity(0.95),
-                                ),
-                                const SizedBox(width: 8),
-                                Expanded(
-                                  child: Text(
+                    return Column(
+                      crossAxisAlignment: CrossAxisAlignment.stretch,
+                      children: [
+                        if (hasCompletion) ...[
+                          const SizedBox(height: 14),
+                          DoerCompletionInfoBox(
+                            title: l.jurySectionCompletionHeading,
+                            finishTime: completion.finishTime,
+                            remarks: completion.remarks,
+                            evidentUrls: completion.evidentUrls,
+                          ),
+                        ],
+                        if (hasDisputeContent)
+                          Padding(
+                            padding: const EdgeInsets.only(top: 14),
+                            child: Container(
+                              width: double.infinity,
+                              padding: const EdgeInsets.all(14),
+                              decoration: BoxDecoration(
+                                color: Colors.white,
+                                borderRadius: BorderRadius.circular(12),
+                                border: Border.all(color: AppColor.paragraph.withOpacity(0.1)),
+                              ),
+                              child: Column(
+                                crossAxisAlignment: CrossAxisAlignment.stretch,
+                                children: [
+                                  Text(
                                     l.juryPartyCaseDisputedItemsCaption,
                                     style: sectionTitleStyle,
                                   ),
-                                ),
-                              ],
+                                  const SizedBox(height: 14),
+                                  Text(l.juryPartyCaseTaskTitleCaption, style: captionStyle),
+                                  const SizedBox(height: 6),
+                                  Text(
+                                    titleForCard.isEmpty ? '—' : titleForCard,
+                                    style: bodyStyle,
+                                  ),
+                                  const SizedBox(height: 14),
+                                  if (useTimeline) ...[
+                                    _buildPartyDisputeTimeline(l, timelineList),
+                                  ] else ...[
+                                    Text('${l.proposedReasons}: ', style: captionStyle),
+                                    const SizedBox(height: 6),
+                                    if (reasonLabels.isEmpty)
+                                      Text('—', style: bodyStyle)
+                                    else
+                                      Wrap(
+                                        spacing: 6,
+                                        runSpacing: 6,
+                                        children: reasonLabels
+                                            .map(
+                                              (t) => Text(
+                                            '#$t',
+                                            style: bodyStyle,
+                                          ),
+                                        )
+                                            .toList(),
+                                      ),
+                                    const SizedBox(height: 14),
+                                    Text('${l.detailComment}: ', style: captionStyle),
+                                    const SizedBox(height: 6),
+                                    if (commentRaw.isEmpty)
+                                      Text('—', style: bodyStyle)
+                                    else
+                                      ExpandablePlainText(
+                                        text: commentRaw,
+                                        style: bodyStyle,
+                                        l: l,
+                                        collapsedMaxLines: 2,
+                                      ),
+                                  ],
+                                  if (ac.isNotEmpty || ar.isNotEmpty) ...[
+                                    const SizedBox(height: 16),
+                                    Divider(height: 1, color: AppColor.paragraph.withOpacity(0.12)),
+                                    if (ac.isNotEmpty) ...[
+                                      const SizedBox(height: 14),
+                                      Text(l.juryPartyCaseApplicationContentCaption, style: captionStyle),
+                                      const SizedBox(height: 6),
+                                      Text(ac, style: bodyStyle),
+                                    ],
+                                    if (ar.isNotEmpty) ...[
+                                      const SizedBox(height: 14),
+                                      Text(l.juryPartyCaseApplicationRequireCaption, style: captionStyle),
+                                      const SizedBox(height: 6),
+                                      Text(ar, style: bodyStyle),
+                                    ],
+                                  ],
+                                ],
+                              ),
                             ),
-                            const SizedBox(height: 14),
-                            Text(l.juryPartyCaseTaskTitleCaption, style: captionStyle),
-                            const SizedBox(height: 6),
-                            Text(
-                              titleForCard.isEmpty ? '—' : titleForCard,
-                              style: bodyStyle,
-                            ),
-                            const SizedBox(height: 14),
-                            if (useTimeline) ...[
-                              _buildPartyDisputeTimeline(l, timelineList),
-                            ] else ...[
-                              Text('${l.proposedReasons}: ', style: captionStyle),
-                              const SizedBox(height: 6),
-                              if (reasonLabels.isEmpty)
-                                Text('—', style: bodyStyle)
-                              else
-                                Wrap(
-                                  spacing: 6,
-                                  runSpacing: 6,
-                                  children: reasonLabels
-                                      .map(
-                                        (t) => Text(
-                                      '#$t',
-                                      style: bodyStyle,
-                                    ),
-                                  )
-                                      .toList(),
-                                ),
-                              const SizedBox(height: 14),
-                              Text('${l.detailComment}: ', style: captionStyle),
-                              const SizedBox(height: 6),
-                              if (commentRaw.isEmpty)
-                                Text('—', style: bodyStyle)
-                              else
-                                ExpandablePlainText(
-                                  text: commentRaw,
-                                  style: bodyStyle,
-                                  l: l,
-                                  collapsedMaxLines: 2,
-                                ),
-                            ],
-                            if (ac.isNotEmpty || ar.isNotEmpty) ...[
-                              const SizedBox(height: 16),
-                              Divider(height: 1, color: AppColor.paragraph.withOpacity(0.12)),
-                              if (ac.isNotEmpty) ...[
-                                const SizedBox(height: 14),
-                                Text(l.juryPartyCaseApplicationContentCaption, style: captionStyle),
-                                const SizedBox(height: 6),
-                                Text(ac, style: bodyStyle),
-                              ],
-                              if (ar.isNotEmpty) ...[
-                                const SizedBox(height: 14),
-                                Text(l.juryPartyCaseApplicationRequireCaption, style: captionStyle),
-                                const SizedBox(height: 6),
-                                Text(ar, style: bodyStyle),
-                              ],
-                            ],
-                          ],
-                        ),
-                      ),
+                          ),
+                      ],
                     );
                   },
                 ),
                 if (_case!['status'] == 'recruiting' || _case!['status'] == 'voting') ...[
                   const SizedBox(height: 14),
                   _metricCard(
-                    icon: Icons.group_outlined,
                     caption: l.juryPartyCaseMetricJurorsCaption,
                     current: _asInt(_case!['accepted_jurors']),
                     target: _asInt(_case!['target_jurors']),
@@ -581,7 +580,6 @@ class _JuryPartyCaseScreenState extends State<JuryPartyCaseScreen> {
                 if (_case!['status'] == 'voting') ...[
                   const SizedBox(height: 12),
                   _metricCard(
-                    icon: Icons.how_to_vote_outlined,
                     caption: l.juryPartyCaseMetricVotesCaption,
                     current: _asInt(_case!['votes_cast']),
                     target: _asInt(_case!['target_votes']),
@@ -633,12 +631,9 @@ class _JuryPartyCaseScreenState extends State<JuryPartyCaseScreen> {
                   ),
                 ],
               ] else if (partyConsentPending) ...[
-                Icon(Icons.hourglass_empty_outlined, size: 48, color: AppColor.primary.withOpacity(0.7)),
-                const SizedBox(height: 16),
-                Text(
-                  partyConsentIsRequester
-                      ? l.juryPartyCasePendingCounterpartyTitle
-                      : l.juryPartyCasePendingYourConsentTitle,
+                Text(                  partyConsentIsRequester
+                    ? l.juryPartyCasePendingCounterpartyTitle
+                    : l.juryPartyCasePendingYourConsentTitle,
                   style: TextStyle(
                     fontSize: 18,
                     fontWeight: FontWeight.w700,
@@ -690,36 +685,14 @@ class _PartyTimelineImageGridState extends State<_PartyTimelineImageGrid> {
     final visible = (!showToggle || _expanded) ? urls : urls.take(_collapsedCount).toList();
 
     final imageWidgets = visible.map<Widget>((url) {
-      return GestureDetector(
-        onLongPress: () {},
-        behavior: HitTestBehavior.opaque,
-        child: ClipRRect(
-          borderRadius: BorderRadius.circular(6),
-          child: SizedBox(
-            width: 88,
-            height: 88,
-            child: CachedNetworkImage(
-              httpHeaders: getImageHeaders(),
-              imageUrl: url,
-              fit: BoxFit.cover,
-              placeholder: (c, u) => const ColoredBox(
-                color: Color(0xFFEEEEEE),
-                child: Center(
-                  child: SizedBox(
-                    width: 22,
-                    height: 22,
-                    child: CircularProgressIndicator(strokeWidth: 2),
-                  ),
-                ),
-              ),
-              fadeOutDuration: Duration.zero,
-              fadeInDuration: Duration.zero,
-            ),
-          ),
-        ),
+      return ZoomablePreviewImage(
+        imageUrl: url,
+        height: 88,
+        width: 88,
+        borderRadius: 6,
+        needZoom: false,
       );
     }).toList();
-
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [

@@ -435,18 +435,29 @@ class _JuryPartyConsentActionScreenState extends State<JuryPartyConsentActionScr
     }
     showPaymentVerifyDialog(
       context: context,
-      title: l.completeOrder,
+      title: outcome ? l.confirmFailedOrder : l.completeOrder,
       onVerified: (password) {
         _submitDecline(password);
       },
     );
   }
 
+  Future<void> _onAcceptPressed() async {
+    if (_partyRequestId == null || _locked || !_initialDataReady || !mounted) {
+      return;
+    }
+    final supplement = await showJuryPartyConsentAcceptConfirmDialog(context);
+    if (!mounted || supplement == null) {
+      return;
+    }
+    await _respond(true, supplementRemarks: supplement.isEmpty ? null : supplement);
+  }
+
   Future<void> _submitDecline([String? password]) async {
     await _respond(false, password: password);
   }
 
-  Future<void> _respond(bool accept, {String? password}) async {
+  Future<void> _respond(bool accept, {String? password, String? supplementRemarks}) async {
     if (_partyRequestId == null || _locked || !_initialDataReady || !mounted) {
       return;
     }
@@ -459,12 +470,14 @@ class _JuryPartyConsentActionScreenState extends State<JuryPartyConsentActionScr
           _partyRequestId!,
           accept,
           password: password,
+          supplementRemarks: supplementRemarks,
         );
       } else {
         data = await JuryDisputeApi.respondMysteryPartyConsent(
           _partyRequestId!,
           accept,
           password: password,
+          supplementRemarks: supplementRemarks,
         );
       }
     } finally {
@@ -573,118 +586,134 @@ class _JuryPartyConsentActionScreenState extends State<JuryPartyConsentActionScr
           child: CircularProgressIndicator(strokeWidth: 3),
         ),
       )
-          : ScrollConfiguration(
-        behavior: DisableScrollGlow(),
-        child: Padding(
-          padding: const EdgeInsets.all(20),
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.stretch,
-            children: [
-              if (_orderTitle != null && _orderTitle!.isNotEmpty) ...[
-                Text(
-                  l.juryPartyConsentOrderTitleLabel,
-                  style: TextStyle(fontSize: 12, height: 1.3, color: AppColor.paragraph),
-                ),
-                const SizedBox(height: 6),
-                Text(
-                  _orderTitle!,
-                  maxLines: 4,
-                  overflow: TextOverflow.ellipsis,
-                  style: TextStyle(fontSize: 16, fontWeight: FontWeight.w600, height: 1.35, color: AppColor.title),
-                ),
-                const SizedBox(height: 16),
-              ],
-              Text(
-                widget.systemNotification?.title ?? l.juryPartyCasePendingYourConsentTitle,
-                style: TextStyle(fontSize: 16, fontWeight: FontWeight.w600, color: AppColor.title),
-              ),
-              const SizedBox(height: 12),
-              Text.rich(
-                TextSpan(
-                  style: TextStyle(fontSize: 14, height: 1.45, color: AppColor.paragraph),
+          : Column(
+        children: [
+          Expanded(
+            child: ScrollConfiguration(
+              behavior: DisableScrollGlow(),
+              child: SingleChildScrollView(
+                padding: const EdgeInsets.all(20),
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.stretch,
                   children: [
-                    TextSpan(text: l.juryPartyConsentScreenBody),
-                    TextSpan(
-                      text: l.juryPartyConsentJuryFaqLink,
-                      style: TextStyle(
-                        color: AppColor.error,
-                        fontWeight: FontWeight.w600,
+                    if (_orderTitle != null && _orderTitle!.isNotEmpty) ...[
+                      Text(
+                        l.juryPartyConsentOrderTitleLabel,
+                        style: TextStyle(fontSize: 12, height: 1.3, color: AppColor.paragraph),
                       ),
-                      recognizer: _juryFaqLinkTap,
-                    ),
-                  ],
-                ),
-              ),
-              if (broken) ...[
-                const SizedBox(height: 24),
-                Text(l.juryPartyConsentBadNotice, style: TextStyle(color: AppColor.paragraph)),
-              ],
-              if (!broken && _alreadyResolvedOnServer) ...[
-                const SizedBox(height: 20),
-                Text(
-                  l.juryPartyConsentAlreadyResolved,
-                  style: TextStyle(
-                    fontSize: 15,
-                    height: 1.4,
-                    fontWeight: FontWeight.w600,
-                    color: AppColor.paragraph,
-                  ),
-                ),
-              ],
-              if (!broken &&
-                  _negotiationDeadlineMs != null &&
-                  !_locked &&
-                  !_pastNegotiationDeadline) ...[
-                const SizedBox(height: 20),
-                Row(
-                  crossAxisAlignment: CrossAxisAlignment.baseline,
-                  textBaseline: TextBaseline.alphabetic,
-                  children: [
+                      const SizedBox(height: 6),
+                      Text(
+                        _orderTitle!,
+                        maxLines: 4,
+                        overflow: TextOverflow.ellipsis,
+                        style: TextStyle(fontSize: 16, fontWeight: FontWeight.w600, height: 1.35, color: AppColor.title),
+                      ),
+                      const SizedBox(height: 16),
+                    ],
                     Text(
-                      l.juryPartyConsentTimeRemaining,
-                      style: TextStyle(fontSize: 14, height: 1.4, color: AppColor.paragraph),
+                      widget.systemNotification?.title ?? l.juryPartyCasePendingYourConsentTitle,
+                      style: TextStyle(fontSize: 16, fontWeight: FontWeight.w600, color: AppColor.title),
                     ),
-                    const SizedBox(width: 4),
-                    Flexible(
-                      child: CountdownTimer(
-                        endTime: _negotiationDeadlineMs,
-                        onEnd: _onNegotiationDeadlineElapsed,
-                        widgetBuilder: (context, time) {
-                          final ms = _negotiationDeadlineMs! - DateTime.now().millisecondsSinceEpoch;
-                          return Text(
-                            durationFormat(
-                              Duration(milliseconds: ms < 0 ? 0 : ms),
-                              TimeFormat.units,
-                            ),
+                    const SizedBox(height: 12),
+                    Text.rich(
+                      TextSpan(
+                        style: TextStyle(fontSize: 14, height: 1.45, color: AppColor.paragraph),
+                        children: [
+                          TextSpan(text: l.juryPartyConsentScreenBody),
+                          TextSpan(
+                            text: l.juryPartyConsentJuryFaqLink,
                             style: TextStyle(
-                              color: AppColor.title,
-                              fontSize: 16,
+                              color: AppColor.error,
                               fontWeight: FontWeight.w600,
                             ),
-                          );
-                        },
+                            recognizer: _juryFaqLinkTap,
+                          ),
+                        ],
                       ),
                     ),
+                    if (broken) ...[
+                      const SizedBox(height: 24),
+                      Text(l.juryPartyConsentBadNotice, style: TextStyle(color: AppColor.paragraph)),
+                    ],
+                    if (!broken && _alreadyResolvedOnServer) ...[
+                      const SizedBox(height: 20),
+                      Text(
+                        l.juryPartyConsentAlreadyResolved,
+                        style: TextStyle(
+                          fontSize: 15,
+                          height: 1.4,
+                          fontWeight: FontWeight.w600,
+                          color: AppColor.paragraph,
+                        ),
+                      ),
+                    ],
+                    if (!broken &&
+                        _negotiationDeadlineMs != null &&
+                        !_locked &&
+                        !_pastNegotiationDeadline) ...[
+                      const SizedBox(height: 20),
+                      Row(
+                        crossAxisAlignment: CrossAxisAlignment.baseline,
+                        textBaseline: TextBaseline.alphabetic,
+                        children: [
+                          Text(
+                            l.juryPartyConsentTimeRemaining,
+                            style: TextStyle(fontSize: 14, height: 1.4, color: AppColor.paragraph),
+                          ),
+                          const SizedBox(width: 4),
+                          Flexible(
+                            child: CountdownTimer(
+                              endTime: _negotiationDeadlineMs,
+                              onEnd: _onNegotiationDeadlineElapsed,
+                              widgetBuilder: (context, time) {
+                                final ms = _negotiationDeadlineMs! - DateTime.now().millisecondsSinceEpoch;
+                                return Text(
+                                  durationFormat(
+                                    Duration(milliseconds: ms < 0 ? 0 : ms),
+                                    TimeFormat.units,
+                                  ),
+                                  style: TextStyle(
+                                    color: AppColor.title,
+                                    fontSize: 16,
+                                    fontWeight: FontWeight.w600,
+                                  ),
+                                );
+                              },
+                            ),
+                          ),
+                        ],
+                      ),
+                      const SizedBox(height: 8),
+                      Text(
+                        l.doerNoRespondTip,
+                        style: TextStyle(fontSize: 14, height: 1.4, color: AppColor.paragraph),
+                      ),
+                    ],
+                    if (!broken &&
+                        _negotiationDeadlineMs != null &&
+                        _pastNegotiationDeadline) ...[
+                      const SizedBox(height: 20),
+                      Text(
+                        l.juryPartyConsentTimeoutSettled,
+                        style: TextStyle(
+                          fontSize: 15,
+                          height: 1.4,
+                          fontWeight: FontWeight.w600,
+                          color: AppColor.error,
+                        ),
+                      ),
+                    ],
                   ],
                 ),
-              ],
-              if (!broken &&
-                  _negotiationDeadlineMs != null &&
-                  _pastNegotiationDeadline) ...[
-                const SizedBox(height: 20),
-                Text(
-                  l.juryPartyConsentTimeoutSettled,
-                  style: TextStyle(
-                    fontSize: 15,
-                    height: 1.4,
-                    fontWeight: FontWeight.w600,
-                    color: AppColor.error,
-                  ),
-                ),
-              ],
-              const Spacer(),
-              if (!broken && !_locked && !_pastNegotiationDeadline) ...[
-                Row(
+              ),
+            ),
+          ),
+          if (!broken && !_locked && !_pastNegotiationDeadline)
+            SafeArea(
+              top: false,
+              child: Padding(
+                padding: const EdgeInsets.fromLTRB(20, 0, 20, 20),
+                child: Row(
                   children: [
                     Expanded(
                       child: OutlinedButton(
@@ -705,16 +734,15 @@ class _JuryPartyConsentActionScreenState extends State<JuryPartyConsentActionScr
                           foregroundColor: Colors.white,
                           padding: const EdgeInsets.symmetric(vertical: 14),
                         ),
-                        onPressed: () => _respond(true),
+                        onPressed: _onAcceptPressed,
                         child: Text(l.accept),
                       ),
                     ),
                   ],
                 ),
-              ],
-            ],
-          ),
-        ),
+              ),
+            ),
+        ],
       ),
     );
   }

@@ -32,6 +32,7 @@ import '../../../utils/dialog.dart';
 import '../../../utils/misc.dart';
 import '../../../utils/security_guard.dart';
 import '../../../utils/toast.dart';
+import '../../../widgets/composes/doer_completion_info_box.dart';
 import '../../../widgets/composes/mystery_expandable_info.dart';
 import '../../../widgets/composes/order_meetup_section.dart';
 import '../../../widgets/custom_deal_button.dart';
@@ -397,158 +398,11 @@ class _WaitingMysteryScreenState extends State<WaitingMysteryScreen> {
                         //  完成留言
                         if (widget.order.evident != null ||
                             widget.order.completedRemark != null) ...[
-                          LayoutBox(
+                          DoerCompletionInfoBox(
                             title: L10n.of(context)!.completedOrder,
-                            child: Padding(
-                              padding: const EdgeInsets.all(8.0),
-                              child: Column(
-                                crossAxisAlignment: CrossAxisAlignment.start,
-                                children: [
-                                  Row(
-                                    children: [
-                                      Text(
-                                        '${L10n.of(context)!.finishTime}: ',
-                                        style: TextStyle(
-                                          color: AppColor.title,
-                                          fontSize: 14,
-                                        ),
-                                      ),
-                                      Text(
-                                        localTimezone(
-                                            widget.order.completedAt) ??
-                                            '',
-                                        style: TextStyle(
-                                          color: AppColor.paragraph,
-                                          fontSize: 14,
-                                        ),
-                                      ),
-                                    ],
-                                  ),
-                                  const SizedBox(
-                                    height: 5,
-                                  ),
-                                  Text.rich(
-                                    TextSpan(
-                                      children: [
-                                        TextSpan(
-                                          text:
-                                          '${L10n.of(context)!.detailComment}: ',
-                                          style: TextStyle(
-                                            color: AppColor.title,
-                                            fontSize: 14,
-                                          ),
-                                        ),
-                                        TextSpan(
-                                          text: widget.order.completedRemark,
-                                          style: TextStyle(
-                                            color: AppColor.paragraph,
-                                            fontSize: 14,
-                                          ),
-                                        )
-                                      ],
-                                    ),
-                                  ),
-                                  if (widget.order.evident != null) ...[
-                                    const SizedBox(
-                                      height: 5,
-                                    ),
-                                    Text(
-                                      '${L10n.of(context)!.finishImage}: ',
-                                      style: TextStyle(
-                                        color: AppColor.title,
-                                        fontSize: 14,
-                                      ),
-                                    ),
-                                    const SizedBox(
-                                      height: 8,
-                                    ),
-                                    GestureDetector(
-                                      onTap: () {
-                                        Navigator.of(context).push(
-                                          PageRouteBuilder(
-                                            opaque: false,
-                                            barrierColor:
-                                            Colors.black.withOpacity(0.7),
-                                            pageBuilder: (context, animation,
-                                                secondaryAnimation) =>
-                                                Stack(
-                                                  children: [
-                                                    PhotoView.customChild(
-                                                      backgroundDecoration:
-                                                      const BoxDecoration(
-                                                          color: Colors
-                                                              .transparent),
-                                                      minScale: 0.7,
-                                                      maxScale: 3.5,
-                                                      child: Stack(
-                                                        children: [
-                                                          GestureDetector(
-                                                            onTap: () =>
-                                                                Navigator.of(
-                                                                    context)
-                                                                    .pop(),
-                                                            child: Container(
-                                                                color: Colors
-                                                                    .transparent),
-                                                          ),
-                                                          Center(
-                                                            child: appImage(
-                                                              widget.order.evident
-                                                                  .toString(),
-                                                            ),
-                                                          )
-                                                        ],
-                                                      ),
-                                                    ),
-                                                    Positioned(
-                                                      top: 20,
-                                                      right: 10,
-                                                      child: TextButton(
-                                                        onPressed: () {
-                                                          Navigator.of(context)
-                                                              .pop();
-                                                        },
-                                                        style: TextButton.styleFrom(
-                                                          tapTargetSize:
-                                                          MaterialTapTargetSize
-                                                              .shrinkWrap,
-                                                          minimumSize:
-                                                          const Size(0, 0),
-                                                        ),
-                                                        child: const Icon(
-                                                          Icons.close,
-                                                          color: Colors.white,
-                                                        ),
-                                                      ),
-                                                    )
-                                                  ],
-                                                ),
-                                          ),
-                                        );
-                                      },
-                                      child: Container(
-                                        height: 100,
-                                        width: 100,
-                                        decoration: BoxDecoration(
-                                          border: Border.all(
-                                            color: Colors.grey,
-                                            width: 1.0,
-                                          ),
-                                          borderRadius: const BorderRadius.all(
-                                              Radius.circular(8.0)),
-                                          image: DecorationImage(
-                                            image: appNetworkImage(widget
-                                                .order.evident
-                                                .toString()),
-                                            fit: BoxFit.cover,
-                                          ),
-                                        ),
-                                      ),
-                                    ),
-                                  ],
-                                ],
-                              ),
-                            ),
+                            finishTime: widget.order.completedAt,
+                            remarks: widget.order.completedRemark,
+                            evidentUrl: widget.order.evident?.toString(),
                           ),
                           const SizedBox(
                             height: 10,

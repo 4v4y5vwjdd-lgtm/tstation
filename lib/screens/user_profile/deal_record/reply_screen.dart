@@ -20,13 +20,15 @@ import '../../../styles/scroll_behavior.dart';
 import '../../../utils/dialog.dart';
 import '../../../utils/misc.dart';
 import '../../../utils/toast.dart';
+import '../../../widgets/composes/doer_completion_info_box.dart';
 import '../../../widgets/layout_box.dart';
 import '../../../widgets/reply_negotiation_timeline.dart';
 import '../../order/widgets/form_fields/photo_form_field.dart';
 import '../widgets/deal_record.dart';
+import '../../../main.dart';
 import '../../jury/jury_dispute_api.dart';
+import '../../jury/jury_dispute_entry.dart';
 import '../../jury/jury_escalation_section.dart';
-import '../../jury/jury_party_case_screen.dart';
 
 import 'do_deal_records_screen.dart';
 import 'post_deal_records_screen.dart';
@@ -121,42 +123,28 @@ class _ReplyScreenState extends State<ReplyScreen> {
   }
 
   Future<void> _onRequestJuryDeal() async {
-    final go = await showJuryDisputeConfirmDialog(context);
-    if (go != true || !mounted) {
+    final supplement = await showJuryDisputeConfirmDialog(context);
+    if (supplement == null) {
       return;
     }
     Map<String, dynamic>? pr;
+    final overlayCtx = navigatorKey.currentContext ?? context;
     try {
-      if (!mounted) return;
-      context.loaderOverlay.show();
-      pr = await JuryDisputeApi.requestDealPartyConsent(widget.order.id);
+      overlayCtx.loaderOverlay.show();
+      pr = await JuryDisputeApi.requestDealPartyConsent(
+        widget.order.id,
+        supplementRemarks: supplement.isEmpty ? null : supplement,
+      );
     } finally {
-      if (mounted) {
-        context.loaderOverlay.hide();
-      }
+      overlayCtx.loaderOverlay.hide();
     }
-    if (!mounted || pr == null) {
+    if (pr == null) {
       return;
     }
-    final l = L10n.of(context)!;
-    AppToast.info(l.juryPartyConsentRequestedToast);
-    if (!mounted) {
-      return;
+    if (!JuryDisputeApi.isPartyConsentResultOpenJuryCase(pr)) {
+      AppToast.info(L10n.of(context)!.juryPartyConsentRequestedToast);
     }
-    final prSnap = pr;
-    setState(() {
-      _juryPartyConsentPendingChecked = true;
-      _juryPartyConsentPending = JuryDisputeApi.isPartyRequestMapPending(prSnap);
-      _juryPartyRequestMap =
-      _juryPartyConsentPending ? Map<String, dynamic>.from(prSnap) : null;
-    });
-    await Navigator.of(context).pushAndRemoveUntil(
-      MaterialPageRoute<void>(
-        builder: (_) =>
-            JuryPartyCaseScreen.deal(dealId: widget.order.id),
-      ),
-          (route) => route.isFirst,
-    );
+    await JuryDisputeEntry.openDealJuryProgress(widget.order.id);
   }
 
   /// 清栈到根后打开订单记录「争议」Tab，避免连续返回穿过等待页等中间页。
@@ -313,6 +301,15 @@ class _ReplyScreenState extends State<ReplyScreen> {
                     disableDate: true,
                   ),
                 ),
+                if (widget.order.evident != null ||
+                    widget.order.completedRemarks != null) ...[
+                  const SizedBox(height: 10),
+                  DoerCompletionInfoBox(
+                    finishTime: widget.order.completeTime,
+                    remarks: widget.order.completedRemarks,
+                    evidentUrl: widget.order.evident?.toString(),
+                  ),
+                ],
                 const SizedBox(
                   height: 10,
                 ),
@@ -528,7 +525,7 @@ class _ReplyScreenState extends State<ReplyScreen> {
                                         vertical: 10.0,
                                         horizontal: 10.0,
                                       ),
-                                      hintText: '${L10n.of(context)!.respond}...',
+                                      hintText: L10n.of(context)!.disputeReplyHint,
                                       hintStyle: const TextStyle(
                                         fontSize: 15,
                                       ),
@@ -538,10 +535,7 @@ class _ReplyScreenState extends State<ReplyScreen> {
                                     ),
                                     minLines: 5,
                                     validator: (value) {
-                                      if (_debateReplyPhotos.isNotEmpty) {
-                                        return null;
-                                      }
-                                      if (value == null || value.isEmpty || value.length < 10) {
+                                      if (value == null || value.trim().isEmpty || value.trim().length < 10) {
                                         return L10n.of(context)!.responseLimit;
                                       }
                                       return null;
@@ -581,6 +575,8 @@ class _ReplyScreenState extends State<ReplyScreen> {
                           onPressed: () async {
                             if (notAccept) {
                               if (!_formKey.currentState!.validate()) return;
+                              final confirmed = await showNotCompleteRejectConfirmDialog(context);
+                              if (!confirmed || !context.mounted) return;
                               setState(() {});
                               try {
                                 context.loaderOverlay.show();

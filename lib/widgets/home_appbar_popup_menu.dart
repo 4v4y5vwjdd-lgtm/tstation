@@ -17,6 +17,7 @@ List<PopupMenuEntry<dynamic>> buildHomeAppbarPopupMenuItems(
       required User user,
       bool includePlayHow = true,
       bool includeSettings = true,
+      bool includeLegalDocuments = false,
       VoidCallback? onPlayHowTap,
       VoidCallback? onOpenSettings,
       VoidCallback? onProfileWhenLoggedOut,
@@ -194,7 +195,7 @@ List<PopupMenuEntry<dynamic>> buildHomeAppbarPopupMenuItems(
         ),
       ),
     ],
-    if (!user.isLoggedIn) ...[
+    if (!user.isLoggedIn || includeLegalDocuments) ...[
       const PopupMenuDivider(height: 5),
       PopupMenuItem(
         value: 5,
@@ -229,7 +230,7 @@ List<PopupMenuEntry<dynamic>> buildHomeAppbarPopupMenuItems(
         ),
       ),
     ],
-    if (!user.isLoggedIn) ...[
+    if (!user.isLoggedIn || includeLegalDocuments) ...[
       const PopupMenuDivider(height: 5),
       PopupMenuItem(
         value: 6,

@@ -19,6 +19,8 @@ const NOTIFIABLE_TYPE_MYSTERY_CANCEL = 'mystery_cancel';
 const NOTIFIABLE_TYPE_JURY_INVITE = 'jury_invite';
 /// 對方確認是否同意陪審介入（後端 `JuryPartyConsentNotifier::NOTIFIABLE_TYPE`）
 const NOTIFIABLE_TYPE_JURY_PARTY_CONSENT = 'jury_party_consent';
+/// 陪審裁決結果（後端 `JuryPartyConsentNotifier::NOTIFIABLE_TYPE_CASE_VERDICT`）
+const NOTIFIABLE_TYPE_JURY_CASE_VERDICT = 'jury_case_verdict';
 const NOTIFIABLE_TYPE_MEETING_SCHEDULE = 'meeting_schedule';
 const NOTIFIABLE_TYPE_MANUAL_PUSH = 'ManualPush';
 const NOTIFIABLE_TYPE_TASK_REMINDER = 'task_reminder';
@@ -80,8 +82,8 @@ class SystemNotification {
       };
     }
     var res = await Api().get(
-      path: 'api/notification/system/read/$id',
-      queries: queries
+        path: 'api/notification/system/read/$id',
+        queries: queries
     );
     if (!(res?.success ?? true)) {
       AppToast.alert(res!.message);

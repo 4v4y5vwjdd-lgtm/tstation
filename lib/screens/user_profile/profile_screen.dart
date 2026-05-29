@@ -45,6 +45,7 @@ import '../settings/info_edit/user_info_screen.dart';
 import 'contribution/contribution_history_screen.dart';
 import 'deal_record/all_record_screen.dart';
 import 'deal_record/do_deal_records_screen.dart';
+import '../jury/jury_active_duty_panel.dart';
 import 'deal_record/do_mystery_screen.dart';
 import 'deal_record/favorite_screen.dart';
 import 'deal_record/partner_do_deal_screen.dart';
@@ -102,6 +103,8 @@ class UserProfileScreenState extends State<UserProfileScreen>
   bool isFetching = true;
   List<String> postCriteria = [];
   List<String> doCriteria = [];
+
+  final GlobalKey<JuryActiveDutyPanelState> _juryDutyPanelKey = GlobalKey<JuryActiveDutyPanelState>();
 
   void _openActivationGuideInGameplay() {
     if (!context.mounted) return;
@@ -299,6 +302,7 @@ class UserProfileScreenState extends State<UserProfileScreen>
       if (mounted) {
         score = await Partner.fetchPartnerScores(context, id: _user.id!);
       }
+      _juryDutyPanelKey.currentState?.reload();
     }
   }
 
@@ -1069,6 +1073,7 @@ class UserProfileScreenState extends State<UserProfileScreen>
                 ),
                 if (!_user.jiebRedCheckVerified)
                   _buildQualifiedMissionBanner(context),
+                JuryActiveDutyPanel(key: _juryDutyPanelKey),
                 const SizedBox(height: 15),
                 Column(
                   children: [
