@@ -742,7 +742,8 @@ class _SearchResultScreenState extends State<SearchResultScreen>
         paging['show_any'] = '1';
       }
 
-      if (searchType == SearchType.all) {
+      if (searchType == SearchType.all || searchType == SearchType.speed) {
+        // 王牌区与全部：合并接任务 + 买服务 + 盲盒（promote_only 由 SearchQuery 带上）
         final allResponse = await Order.searchAll(
           query: Map<String, String?>.from(query)..addAll(paging),
         );
@@ -758,8 +759,7 @@ class _SearchResultScreenState extends State<SearchResultScreen>
             _hasOrdersWithAddressInFullResult = allResponse.hasOrdersWithAddress;
           }
         }
-      } else if (searchType == SearchType.deal ||
-          searchType == SearchType.speed) {
+      } else if (searchType == SearchType.deal) {
         final dealQuery = Map<String, String?>.from(query)..addAll(paging);
         response = await Order.search(query: dealQuery);
         if (epoch != _searchEpoch || searchType != _currentType) return;
@@ -845,6 +845,7 @@ class _SearchResultScreenState extends State<SearchResultScreen>
     super.initState();
     _currentType = widget.type;
     _query = widget.query;
+    _applyTabSpecificQuery(_currentType);
     final initialPage = _categoryPageTypes.indexOf(_currentType);
     _ensureCategoryTabController();
     _keywordController =
