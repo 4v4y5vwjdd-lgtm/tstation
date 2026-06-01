@@ -557,6 +557,7 @@ class OrderMeetupSectionState extends State<OrderMeetupSection>
                     height: 180,
                     width: double.infinity,
                     onDisplayed: (){MeetingScheduleData.markSelfieViewed(scheduleType: widget.scheduleType, scheduleId: widget.orderId);},
+                    canZoom: false,
                   ),
                 ],
               );

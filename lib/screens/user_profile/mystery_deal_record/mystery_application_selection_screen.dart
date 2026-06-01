@@ -259,45 +259,21 @@ class _MysteryApplicationSelectionScreenState extends State<MysteryApplicationSe
                           ],
                         );
                       }
-                      return MysteryApplicantCard(applicant: applicant, onTap: ()async{
-                        context.loaderOverlay.show();
-                        final deal = await MysteryApi.getDealById(id: applicant.order.mysteryId);
-                        if(!context.mounted)return;
-                        context.loaderOverlay.hide();
-                        final refreshed = await Navigator.of(context).push<bool>(
-                          MaterialPageRoute<bool>(
-                            builder: (_) => MysteryOrderDetailScreen(
-                              order: applicant.order,
-                              isPublisher: true,
-                              deal: deal,
-                              actions: [
-                                CustomDealButton(
-                                  text: L10n.of(context)!.contact,
-                                  onPressed: () => onContact(applicant),
-                                  color: AppColor.primary,
-                                  isOutlined: true,
-                                  fontSize: 15,
-                                  height: 50,
-                                ),
-                                CustomDealButton(
-                                  text: L10n.of(context)!.confirmAccept,
-                                  onPressed: () async=> _showAssignConfirm(applicant),
-                                  color: AppColor.secondary,
-                                  isOutlined: false,
-                                  fontSize: 15,
-                                  height: 50,
-                                )
-                              ],
-                            ),
-                          ),
-                        );
-                        if (mounted && refreshed == true) {
-                          await _refresh();
-                          if (mounted) {
-                            Navigator.of(context).pop();
-                          }
-                        }
-                      },onContact: ()async=>onContact(applicant),);
+                      return MysteryApplicantCard(applicant: applicant, onTap: ()async=>onDetailTap(context, applicant),onContact: ()async=>onContact(applicant),
+                      actions: [
+                        CustomDealButton(
+                          text: L10n.of(context)!.contact2,
+                          onPressed: () => onContact(applicant),
+                          color: AppColor.primary,
+                          isOutlined: false,
+                        ),
+                        CustomDealButton(
+                          text: L10n.of(context)!.details,
+                          onPressed: ()async => onDetailTap(context, applicant),
+                          color: AppColor.secondary,
+                          isOutlined: false,
+                        ),
+                      ],);
                     },
                   ),
                 ),
@@ -438,6 +414,46 @@ class _MysteryApplicationSelectionScreenState extends State<MysteryApplicationSe
             partner: partner,
             isOwner: true,
           )));
+    }
+  }
+  
+  Future<void> onDetailTap(BuildContext context, MysteryApplicant applicant)async{
+    context.loaderOverlay.show();
+    final deal = await MysteryApi.getDealById(id: applicant.order.mysteryId);
+    if(!context.mounted)return;
+    context.loaderOverlay.hide();
+    final refreshed = await Navigator.of(context).push<bool>(
+      MaterialPageRoute<bool>(
+        builder: (_) => MysteryOrderDetailScreen(
+          order: applicant.order,
+          isPublisher: true,
+          deal: deal,
+          actions: [
+            CustomDealButton(
+              text: L10n.of(context)!.contact,
+              onPressed: () => onContact(applicant),
+              color: AppColor.primary,
+              isOutlined: true,
+              fontSize: 15,
+              height: 50,
+            ),
+            CustomDealButton(
+              text: L10n.of(context)!.confirmAccept,
+              onPressed: () async=> _showAssignConfirm(applicant),
+              color: AppColor.secondary,
+              isOutlined: false,
+              fontSize: 15,
+              height: 50,
+            )
+          ],
+        ),
+      ),
+    );
+    if (mounted && refreshed == true) {
+      await _refresh();
+      if (context.mounted) {
+        Navigator.of(context).pop();
+      }
     }
   }
 }

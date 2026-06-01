@@ -3084,6 +3084,36 @@ class L10nZh extends L10n {
 
   @override
   String get taskCenter => '任务中心';
+
+  @override
+  String get condition => '物品状况';
+
+  @override
+  String get selectCondition => '请选择物品状况';
+
+  @override
+  String get forFree => '免费';
+
+  @override
+  String get deliveryMethod => '交收方式(可选)';
+
+  @override
+  String get deliveryHint => '例如：旺角地鐵站面交 / 順豐到付';
+
+  @override
+  String get forSaleCapsule => '出售';
+
+  @override
+  String get forFreeCapsule => '免费赠送';
+
+  @override
+  String get deliveryMethod2 => '交收方式';
+
+  @override
+  String get deleteItemTitle => '确定删除此物品吗？';
+
+  @override
+  String get deleteItemWarning => '该操作确认后无法撤回！';
 }
 
 /// The translations for Chinese, as used in Hong Kong (`zh_HK`).
@@ -6163,4 +6193,34 @@ class L10nZhHk extends L10nZh {
 
   @override
   String get taskCenter => '任務中心';
+
+  @override
+  String get condition => '物品狀況';
+
+  @override
+  String get selectCondition => '請選擇物品狀況';
+
+  @override
+  String get forFree => '免費';
+
+  @override
+  String get deliveryMethod => '交收方式(可選)';
+
+  @override
+  String get deliveryHint => '例如：旺角地鐵站面交 / 順豐到付';
+
+  @override
+  String get forSaleCapsule => '出售';
+
+  @override
+  String get forFreeCapsule => '免費贈送';
+
+  @override
+  String get deliveryMethod2 => '交收方式';
+
+  @override
+  String get deleteItemTitle => '確定刪除此物品嗎？';
+
+  @override
+  String get deleteItemWarning => '該操作確認後無法撤回！';
 }

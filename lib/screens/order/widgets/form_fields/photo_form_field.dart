@@ -6,6 +6,7 @@ import 'package:get_it/get_it.dart';
 import 'package:image_picker/image_picker.dart';
 import 'package:keyboard_detection/keyboard_detection.dart';
 import 'package:logger/logger.dart';
+import 'package:material_symbols_icons/symbols.dart';
 import 'package:path_provider/path_provider.dart';
 
 import '../../../../l10n/l10n.dart';
@@ -265,7 +266,7 @@ class _PhotoFormFieldState extends State<PhotoFormField> {
                 for (var image in _selectedImages)
                   Padding(
                     padding: const EdgeInsets.all(2.0),
-                    child: PhotoSelectionDisplay(
+                    child: _SelectablePhotoWrapper(child: PhotoSelectionDisplay(
                       width: widget.boxWidth,
                       height: widget.boxHeight,
                       image: image,
@@ -282,7 +283,17 @@ class _PhotoFormFieldState extends State<PhotoFormField> {
                         widget.onChanged?.call(_selectedImages);
                         state.didChange(_selectedImages);
                       }),
-                    ),
+                      deletable: false,
+                    ), onRemoved:() => setState(() {
+                      int index = _selectedImages.indexOf(image);
+                      _selectedImages.remove(image);
+                      if (thumbnails?.isNotEmpty ?? false) {
+                        thumbnails?.removeAt(index);
+                      }
+
+                      widget.onChanged?.call(_selectedImages);
+                      state.didChange(_selectedImages);
+                    }), )
                   ),
                 if (_selectedImages.length < widget.capacity)
                   Padding(
@@ -322,6 +333,68 @@ class _PhotoFormFieldState extends State<PhotoFormField> {
           ),
         );
       },
+    );
+  }
+}
+
+
+class _SelectablePhotoWrapper extends StatefulWidget {
+  final Widget child;
+  final VoidCallback onRemoved;
+
+  const _SelectablePhotoWrapper({
+    required this.child,
+    required this.onRemoved,
+  });
+
+  @override
+  State<_SelectablePhotoWrapper> createState() => _SelectablePhotoWrapperState();
+}
+
+class _SelectablePhotoWrapperState extends State<_SelectablePhotoWrapper> {
+  bool _showDeleteButton = false;
+
+  @override
+  Widget build(BuildContext context) {
+    return GestureDetector(
+      onTap: () {
+        // 点击图片，切换删除按钮的显示/隐藏状态
+        setState(() {
+          _showDeleteButton = !_showDeleteButton;
+        });
+      },
+      child: Stack(
+        alignment: Alignment.center,
+        children: [
+          // 原本的图片显示组件
+          widget.child,
+
+          // 当被点击时，在正中央浮现带圆形红色底色的 X 按钮
+          if (_showDeleteButton) ...[
+
+            // 2. 圆形 X 删除按钮：放在 Stack 的正中央
+            GestureDetector(
+              onTap: () {
+                // 点击 X 按钮，触发删除回调
+                widget.onRemoved();
+              },
+              child: Container(
+                // 通过 padding 控制红色背景比图标大一圈的范围
+                padding: const EdgeInsets.all(4.0),
+                decoration:  BoxDecoration(
+                  color: AppColor.secondary.withValues(alpha: 0.35), // 红色背景
+                  shape: BoxShape.circle, // 圆形
+                ),
+                child: const Icon(
+                  Icons.close, // 你的自定义图标
+                  color: Colors.white, // 图标颜色为白色
+                  size: 36, // 图标大小
+                ),
+              ),
+            ),
+          ],
+        ],
+      ),
     );
   }
 }

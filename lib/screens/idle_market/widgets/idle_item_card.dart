@@ -1,10 +1,12 @@
 import 'package:flutter/material.dart';
 
+import '../../../l10n/l10n.dart';
 import '../../../styles/color.dart';
 import '../../../utils/common.dart';
 import '../../../utils/misc.dart';
 import '../../../utils/package.dart';
 import '../../../utils/product_repository.dart';
+import '../../../widgets/colored_corner.dart';
 
 const double kIdleMarketGridHorizontalPadding = 8;
 const double kIdleItemCardHorizontalPadding = 10;
@@ -35,86 +37,101 @@ class IdleItemCard extends StatelessWidget {
       onTap: onTap,
     );
   }
-
+  bool get isFree => price ==0;
   @override
   Widget build(BuildContext context) {
     return GestureDetector(
       onTap: onTap,
-      child: Container(
-        width: double.infinity,
-        margin: const EdgeInsets.all(4),
-        decoration: BoxDecoration(
-          color: Colors.white,
-          borderRadius: BorderRadius.circular(8),
-          boxShadow: [
-            BoxShadow(
-              color: Colors.black.withOpacity(0.06),
-              blurRadius: 6,
-              offset: const Offset(0, 2),
+      child: ColoredCorner(
+        // Minimize size to make it appears that it is not rendered
+        size: isFree ? 45 : 0,
+        content: Text.rich(
+          TextSpan(
+            text: isFree ? L10n.of(context)!.forFree : '',
+            style: const TextStyle(
+              fontSize: 11,
+              fontWeight: FontWeight.bold,
+              color: Colors.white,
             ),
-          ],
+          ),
         ),
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.stretch,
-          children: [
-            ClipRRect(
-              borderRadius: const BorderRadius.vertical(top: Radius.circular(8)),
-              child: _IdleItemImageStrip(urls: imageUrls),
-            ),
-            Padding(
-              padding: const EdgeInsets.fromLTRB(
-                kIdleItemCardHorizontalPadding,
-                8,
-                kIdleItemCardHorizontalPadding,
-                4,
+        color: AppColor.secondary,
+        child: Container(
+          width: double.infinity,
+          margin: const EdgeInsets.all(4),
+          decoration: BoxDecoration(
+            color: Colors.white,
+            borderRadius: BorderRadius.circular(8),
+            boxShadow: [
+              BoxShadow(
+                color: Colors.black.withOpacity(0.06),
+                blurRadius: 6,
+                offset: const Offset(0, 2),
               ),
-              child: Text(
-                title,
-                maxLines: 2,
-                overflow: TextOverflow.ellipsis,
-                style: TextStyle(
-                  fontSize: 14,
-                  fontWeight: FontWeight.w600,
-                  height: 1.25,
-                  color: AppColor.title,
+            ],
+          ),
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            children: [
+              ClipRRect(
+                borderRadius: const BorderRadius.vertical(top: Radius.circular(8)),
+                child: _IdleItemImageStrip(urls: imageUrls),
+              ),
+              Padding(
+                padding: const EdgeInsets.fromLTRB(
+                  kIdleItemCardHorizontalPadding,
+                  8,
+                  kIdleItemCardHorizontalPadding,
+                  4,
+                ),
+                child: Text(
+                  title,
+                  maxLines: 2,
+                  overflow: TextOverflow.ellipsis,
+                  style: TextStyle(
+                    fontSize: 14,
+                    fontWeight: FontWeight.w600,
+                    height: 1.25,
+                    color: AppColor.title,
+                  ),
                 ),
               ),
-            ),
-            Padding(
-              padding: const EdgeInsets.fromLTRB(
-                kIdleItemCardHorizontalPadding,
-                0,
-                kIdleItemCardHorizontalPadding,
-                10,
-              ),
-              child: SizedBox(
-                width: double.infinity,
-                child: Row(
-                  crossAxisAlignment: CrossAxisAlignment.end,
-                  children: [
-                    Expanded(
-                      child: Align(
-                        alignment: Alignment.bottomLeft,
-                        child: _IdleItemPrice(price: price),
+              Padding(
+                padding: const EdgeInsets.fromLTRB(
+                  kIdleItemCardHorizontalPadding,
+                  0,
+                  kIdleItemCardHorizontalPadding,
+                  10,
+                ),
+                child: SizedBox(
+                  width: double.infinity,
+                  child: Row(
+                    crossAxisAlignment: CrossAxisAlignment.end,
+                    children: [
+                      Expanded(
+                        child: Align(
+                          alignment: Alignment.bottomLeft,
+                          child: _IdleItemPrice(price: price),
+                        ),
                       ),
-                    ),
-                    const SizedBox(width: 8),
-                    Text(
-                      timeAgoDisplay(publishedAt),
-                      style: TextStyle(
-                        fontSize: 10,
-                        height: 1.2,
-                        color: AppColor.paragraph.withOpacity(0.9),
+                      const SizedBox(width: 8),
+                      Text(
+                        timeAgoDisplay(publishedAt),
+                        style: TextStyle(
+                          fontSize: 10,
+                          height: 1.2,
+                          color: AppColor.paragraph.withOpacity(0.9),
+                        ),
+                        maxLines: 1,
+                        overflow: TextOverflow.ellipsis,
+                        textAlign: TextAlign.right,
                       ),
-                      maxLines: 1,
-                      overflow: TextOverflow.ellipsis,
-                      textAlign: TextAlign.right,
-                    ),
-                  ],
+                    ],
+                  ),
                 ),
               ),
-            ),
-          ],
+            ],
+          ),
         ),
       ),
     );

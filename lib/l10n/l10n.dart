@@ -5981,6 +5981,66 @@ abstract class L10n {
   /// In en, this message translates to:
   /// **'Task Center'**
   String get taskCenter;
+
+  /// No description provided for @condition.
+  ///
+  /// In en, this message translates to:
+  /// **'Condition'**
+  String get condition;
+
+  /// No description provided for @selectCondition.
+  ///
+  /// In en, this message translates to:
+  /// **'Select Condition'**
+  String get selectCondition;
+
+  /// No description provided for @forFree.
+  ///
+  /// In en, this message translates to:
+  /// **'For Free'**
+  String get forFree;
+
+  /// No description provided for @deliveryMethod.
+  ///
+  /// In en, this message translates to:
+  /// **'Delivery Method (Optional)'**
+  String get deliveryMethod;
+
+  /// No description provided for @deliveryHint.
+  ///
+  /// In en, this message translates to:
+  /// **'e.g., Meet-up at Mong Kok / SF Express'**
+  String get deliveryHint;
+
+  /// No description provided for @forSaleCapsule.
+  ///
+  /// In en, this message translates to:
+  /// **'For Sale'**
+  String get forSaleCapsule;
+
+  /// No description provided for @forFreeCapsule.
+  ///
+  /// In en, this message translates to:
+  /// **'For Free'**
+  String get forFreeCapsule;
+
+  /// No description provided for @deliveryMethod2.
+  ///
+  /// In en, this message translates to:
+  /// **'Delivery Method'**
+  String get deliveryMethod2;
+
+  /// No description provided for @deleteItemTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Are you sure you want to delete this item?'**
+  String get deleteItemTitle;
+
+  /// No description provided for @deleteItemWarning.
+  ///
+  /// In en, this message translates to:
+  /// **'This action cannot be undone once confirmed!'**
+  String get deleteItemWarning;
 }
 
 class _L10nDelegate extends LocalizationsDelegate<L10n> {

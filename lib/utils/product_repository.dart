@@ -82,6 +82,7 @@ class ProductRepository {
   static const _searchPath = '/api/idle/product/search';
   static const _minePath = '/api/idle/product/mine';
   static const _mineCountsPath = '/api/idle/product/mine/counts';
+  static const _deletePath = '/api/idle/product/destroy';
 
   /// 首页信息流。
   static Future<PaginatedData<List<IdleMarketItem>>?> listFeed({
@@ -250,6 +251,15 @@ class ProductRepository {
 
     AppToast.alert(res?.message ?? '');
     return null;
+  }
+
+  static Future<bool> delete(int productId) async {
+    final res = await Api().post(path: '$_deletePath/$productId');
+    if (res?.success ?? false) {
+      return true;
+    }
+    AppToast.alert(res?.message ?? '');
+    return false;
   }
 
 }

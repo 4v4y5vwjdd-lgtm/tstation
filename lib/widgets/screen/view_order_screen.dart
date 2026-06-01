@@ -7,6 +7,7 @@ import 'package:custom_will_pop_scope/custom_will_pop_scope.dart';
 import 'package:flutter_dotenv/flutter_dotenv.dart';
 import 'package:get_it/get_it.dart';
 import 'package:loader_overlay/loader_overlay.dart';
+import 'package:material_symbols_icons/symbols.dart';
 import 'package:photo_view/photo_view_gallery.dart';
 
 import '../../config/definition.dart';
@@ -87,13 +88,17 @@ class _ViewOrderScreenState extends State<ViewOrderScreen> {
   final GlobalKey<ViewOrderMapState> _mapKey = GlobalKey<ViewOrderMapState>();
   late final int numberOfImg;
   late final priceHistoryLength = widget.order.priceHistory.length;
-  late final bool hasSecondaryButton =
-      widget.secondaryButtonColor != null && widget.secondaryButtonText != null && widget.secondaryButtonAction != null;
-  late final hasMainFloatingButton = widget.floatingButtonColor != null && widget.floatingButtonText != null && widget.floatingButtonAction != null;
+  late final bool hasSecondaryButton = widget.secondaryButtonColor != null &&
+      widget.secondaryButtonText != null &&
+      widget.secondaryButtonAction != null;
+  late final hasMainFloatingButton = widget.floatingButtonColor != null &&
+      widget.floatingButtonText != null &&
+      widget.floatingButtonAction != null;
   bool mapVisible = true;
   List<PopupMenuEntry> popupMenuButtons = [];
   bool isFavorite = false;
-  late bool applied = widget.order.applicantsId != null && widget.order.applicantsId!.isNotEmpty;
+  late bool applied = widget.order.applicantsId != null &&
+      widget.order.applicantsId!.isNotEmpty;
 
   bool _showLiveKmHint = false;
   String _kmToEnter = '0.000';
@@ -140,7 +145,9 @@ class _ViewOrderScreenState extends State<ViewOrderScreen> {
   }
 
   Future<void> _updateKmToEnter() async {
-    if (!mounted || widget.order.address?.latitude == null || widget.order.address?.longitude == null) return;
+    if (!mounted ||
+        widget.order.address?.latitude == null ||
+        widget.order.address?.longitude == null) return;
     try {
       final position = await getCurrentPosition();
       if (position == null || !mounted) return;
@@ -155,9 +162,9 @@ class _ViewOrderScreenState extends State<ViewOrderScreen> {
         });
       } else {
         setState(() => _kmToEnter = _kmRemainingToEnter(
-          position.latitude,
-          position.longitude,
-        ));
+              position.latitude,
+              position.longitude,
+            ));
       }
     } catch (_) {}
   }
@@ -202,7 +209,8 @@ class _ViewOrderScreenState extends State<ViewOrderScreen> {
           _acceptButtonDisabled = true;
         });
         _kmTimer?.cancel();
-        _kmTimer = Timer.periodic(const Duration(seconds: 2), (_) => _updateKmToEnter());
+        _kmTimer = Timer.periodic(
+            const Duration(seconds: 2), (_) => _updateKmToEnter());
         showKmToEnterRangeStaticDialog(context, initialKm);
       } else {
         // 在范围内：改提示并同时发起申请
@@ -238,7 +246,8 @@ class _ViewOrderScreenState extends State<ViewOrderScreen> {
     });
     Global.dealUpdateTime = widget.order.updateTime;
     WidgetsBinding.instance.addPostFrameCallback((_) async {
-      List<Map<String, dynamic>> favorites = (await User.fetchFavorites(context));
+      List<Map<String, dynamic>> favorites =
+          (await User.fetchFavorites(context));
       for (var favorite in favorites) {
         if (favorite['id'] == widget.order.id) {
           isFavorite = true;
@@ -341,7 +350,8 @@ class _ViewOrderScreenState extends State<ViewOrderScreen> {
           PopupMenuItem(
             value: 3,
             onTap: () async {
-              Partner? owner = await Partner.fetchPartnerById(widget.order.owner!.id);
+              Partner? owner =
+                  await Partner.fetchPartnerById(widget.order.owner!.id);
               if (_user.isLoggedIn) {
                 if (!mounted) return;
                 Navigator.of(context).push(
@@ -377,7 +387,8 @@ class _ViewOrderScreenState extends State<ViewOrderScreen> {
             ),
           ),
         ],
-        if (widget.order.statusId == 12 && _user.id == widget.order.owner?.id) ...[
+        if (widget.order.statusId == 12 &&
+            _user.id == widget.order.owner?.id) ...[
           const PopupMenuDivider(
             height: 5,
           ),
@@ -387,7 +398,8 @@ class _ViewOrderScreenState extends State<ViewOrderScreen> {
               final formKey = GlobalKey<FormState>();
 
               if (applied || (widget.order.cancelRecord?.isNotEmpty ?? false)) {
-                final TextEditingController controller = TextEditingController();
+                final TextEditingController controller =
+                    TextEditingController();
                 closeDealDialog(
                   context: context,
                   controller: controller,
@@ -407,7 +419,8 @@ class _ViewOrderScreenState extends State<ViewOrderScreen> {
                   TextSpan(
                     children: [
                       TextSpan(
-                        text: applied || (widget.order.cancelRecord?.isNotEmpty ?? false)
+                        text: applied ||
+                                (widget.order.cancelRecord?.isNotEmpty ?? false)
                             ? L10n.of(context)!.userCloseDeal
                             : L10n.of(context)!.unpublish,
                         style: const TextStyle(
@@ -428,10 +441,14 @@ class _ViewOrderScreenState extends State<ViewOrderScreen> {
         PopupMenuItem(
           value: 5,
           onTap: () {
-            final ruleTitle = Global.settings['deal_rules']?[PageComponent.title]
-                ?.get(AppLocalization.currentLocale!) ??'';
-            final details = Global.settings['deal_rules']?[PageComponent.details]
-                ?.get(AppLocalization.currentLocale!) ??'';
+            final ruleTitle = Global.settings['deal_rules']
+                        ?[PageComponent.title]
+                    ?.get(AppLocalization.currentLocale!) ??
+                '';
+            final details = Global.settings['deal_rules']
+                        ?[PageComponent.details]
+                    ?.get(AppLocalization.currentLocale!) ??
+                '';
             final rules = jsonDecode(details);
             Navigator.of(context).push(MaterialPageRoute(
                 builder: (_) =>
@@ -461,9 +478,11 @@ class _ViewOrderScreenState extends State<ViewOrderScreen> {
   @override
   Widget build(BuildContext context) {
     final ruleTitle = Global.settings['deal_rules']?[PageComponent.title]
-        ?.get(AppLocalization.currentLocale!) ??'';
+            ?.get(AppLocalization.currentLocale!) ??
+        '';
     final details = Global.settings['deal_rules']?[PageComponent.details]
-        ?.get(AppLocalization.currentLocale!) ??'';
+            ?.get(AppLocalization.currentLocale!) ??
+        '';
     final rules = jsonDecode(details);
     final isOwner = _user.id == widget.order.owner!.id;
     return CustomWillPopScope(
@@ -479,32 +498,32 @@ class _ViewOrderScreenState extends State<ViewOrderScreen> {
           backgroundColor: AppColor.primary,
           actions: popupMenuButtons.isNotEmpty
               ? <Widget>[
-            // 分享按钮
-            if(!isOwner)
-              IconButton(
-                onPressed: () =>
-                    ShareUtil.shareOrder(context, order: widget.order),
-                icon: Icon(
-                  Icons.share,
-                  color: Colors.white,
-                  size: 20,
-                ),
-              ),
-            PopupMenu(
-              items: popupMenuButtons,
-            ),
-          ]
+                  // 分享按钮
+                  if (!isOwner)
+                    IconButton(
+                      onPressed: () =>
+                          ShareUtil.shareOrder(context, order: widget.order),
+                      icon: Icon(
+                        Icons.share,
+                        color: Colors.white,
+                        size: 20,
+                      ),
+                    ),
+                  PopupMenu(
+                    items: popupMenuButtons,
+                  ),
+                ]
               : [
-            IconButton(
-              onPressed: () =>
-                  ShareUtil.shareOrder(context, order: widget.order),
-              icon: Icon(
-                Icons.share,
-                color: Colors.white,
-                size: 20,
-              ),
-            ),
-          ],
+                  IconButton(
+                    onPressed: () =>
+                        ShareUtil.shareOrder(context, order: widget.order),
+                    icon: Icon(
+                      Icons.share,
+                      color: Colors.white,
+                      size: 20,
+                    ),
+                  ),
+                ],
           leading: IconButton(
             icon: const Icon(
               Icons.arrow_back_ios,
@@ -529,7 +548,8 @@ class _ViewOrderScreenState extends State<ViewOrderScreen> {
           ),
           centerTitle: true,
         ),
-        body: SafeArea(child: Stack(
+        body: SafeArea(
+            child: Stack(
           children: [
             ScrollConfiguration(
               behavior: DisableScrollGlow(),
@@ -553,44 +573,77 @@ class _ViewOrderScreenState extends State<ViewOrderScreen> {
                                       Navigator.of(context).push(
                                         PageRouteBuilder(
                                           opaque: false,
-                                          barrierColor: Colors.black.withOpacity(0.7),
-                                          pageBuilder: (context, animation, secondaryAnimation) => Stack(
+                                          barrierColor:
+                                              Colors.black.withOpacity(0.7),
+                                          pageBuilder: (context, animation,
+                                                  secondaryAnimation) =>
+                                              Stack(
                                             children: [
-                                              PhotoViewGallery.builder(
-                                                backgroundDecoration: const BoxDecoration(color: Colors.transparent),
-                                                itemCount: widget.order.imageUrls.length,
-                                                scrollPhysics: const BouncingScrollPhysics(),
-                                                builder: (context, index) => PhotoViewGalleryPageOptions.customChild(
-                                                  minScale: 0.7,
-                                                  maxScale: 3.5,
-                                                  child: Stack(
-                                                    children: [
-                                                      GestureDetector(
-                                                        onTap: () => Navigator.of(context).pop(),
-                                                        child: Container(color: Colors.transparent),
-                                                      ),
-                                                      Center(
-                                                        child: appImage(
-                                                          widget.order.imageUrls[index].toString(),
+                                              Padding(
+                                                padding: const EdgeInsets.only(
+                                                    top: 80,
+                                                    left: 16,
+                                                    right: 16,
+                                                    bottom: 80),
+                                                child: PhotoViewGallery.builder(
+                                                  backgroundDecoration:
+                                                      const BoxDecoration(
+                                                          color: Colors
+                                                              .transparent),
+                                                  itemCount: widget
+                                                      .order.imageUrls.length,
+                                                  scrollPhysics:
+                                                      const BouncingScrollPhysics(),
+                                                  builder: (context, index) =>
+                                                      PhotoViewGalleryPageOptions
+                                                          .customChild(
+                                                    minScale: 0.7,
+                                                    maxScale: 3.5,
+                                                    child: Stack(
+                                                      children: [
+                                                        GestureDetector(
+                                                          onTap: () =>
+                                                              Navigator.of(
+                                                                      context)
+                                                                  .pop(),
+                                                          child: Container(
+                                                              color: Colors
+                                                                  .transparent),
                                                         ),
-                                                      )
-                                                    ],
+                                                        Center(
+                                                          child: appImage(
+                                                            widget
+                                                                .order
+                                                                .imageUrls[
+                                                                    index]
+                                                                .toString(),
+                                                          ),
+                                                        )
+                                                      ],
+                                                    ),
                                                   ),
-                                                ),
-                                                loadingBuilder: (context, event) => const Center(
-                                                  child: CircularProgressIndicator(),
+                                                  loadingBuilder:
+                                                      (context, event) =>
+                                                          const Center(
+                                                    child:
+                                                        CircularProgressIndicator(),
+                                                  ),
                                                 ),
                                               ),
                                               Positioned(
                                                 top: 20,
                                                 right: 10,
-                                                child: SafeArea(child: TextButton(
+                                                child: SafeArea(
+                                                    child: TextButton(
                                                   onPressed: () {
                                                     Navigator.of(context).pop();
                                                   },
                                                   style: TextButton.styleFrom(
-                                                    tapTargetSize: MaterialTapTargetSize.shrinkWrap,
-                                                    minimumSize: const Size(0, 0),
+                                                    tapTargetSize:
+                                                        MaterialTapTargetSize
+                                                            .shrinkWrap,
+                                                    minimumSize:
+                                                        const Size(0, 0),
                                                   ),
                                                   child: const Icon(
                                                     Icons.close,
@@ -606,7 +659,8 @@ class _ViewOrderScreenState extends State<ViewOrderScreen> {
                                   },
                                   child: CachedNetworkImage(
                                     httpHeaders: getImageHeaders(),
-                                    imageUrl: widget.order.imageUrls[0].toString(),
+                                    imageUrl:
+                                        widget.order.imageUrls[0].toString(),
                                     fit: BoxFit.cover,
                                     placeholder: (context, url) => const Center(
                                       child: CircularProgressIndicator(),
@@ -675,7 +729,8 @@ class _ViewOrderScreenState extends State<ViewOrderScreen> {
                             ],
                           ),
                         ),
-                      ] else if (widget.order.verify == VerifyStatus.warning) ...[
+                      ] else if (widget.order.verify ==
+                          VerifyStatus.warning) ...[
                         Padding(
                           padding: const EdgeInsets.fromLTRB(10, 0, 0, 15),
                           child: Row(
@@ -689,8 +744,10 @@ class _ViewOrderScreenState extends State<ViewOrderScreen> {
                                 width: 3,
                               ),
                               ExpandableInfoText(
-                                text:  widget.order.owner?.id != _user.id ? L10n.of(context)!.dealWarned : L10n.of(context)!.dealWarnedEdit,
-                                popupText:  widget.order.warningComment ?? '',
+                                text: widget.order.owner?.id != _user.id
+                                    ? L10n.of(context)!.dealWarned
+                                    : L10n.of(context)!.dealWarnedEdit,
+                                popupText: widget.order.warningComment ?? '',
                                 textStyle: TextStyle(
                                   color: AppColor.warning,
                                   fontSize: 14,
@@ -703,7 +760,8 @@ class _ViewOrderScreenState extends State<ViewOrderScreen> {
                             ],
                           ),
                         ),
-                      ] else if (widget.order.verify == VerifyStatus.checking) ...[
+                      ] else if (widget.order.verify ==
+                          VerifyStatus.checking) ...[
                         Padding(
                           padding: const EdgeInsets.fromLTRB(10, 0, 0, 15),
                           child: Row(
@@ -718,7 +776,7 @@ class _ViewOrderScreenState extends State<ViewOrderScreen> {
                               ),
                               ExpandableInfoText(
                                 text: L10n.of(context)!.underReview,
-                                popupText:  widget.order.warningComment ?? '',
+                                popupText: widget.order.warningComment ?? '',
                                 textStyle: TextStyle(
                                   color: AppColor.warning,
                                   fontSize: 14,
@@ -743,85 +801,99 @@ class _ViewOrderScreenState extends State<ViewOrderScreen> {
                                 width: MediaQuery.of(context).size.width * 0.68,
                                 child: Row(
                                   crossAxisAlignment: CrossAxisAlignment.end,
-                                  children: priceHistoryLength > 1 && widget.order.priceHistory[priceHistoryLength - 2]['price']! < widget.order.price
+                                  children: priceHistoryLength > 1 &&
+                                          widget.order.priceHistory[
+                                                      priceHistoryLength - 2]
+                                                  ['price']! <
+                                              widget.order.price
                                       ? [
-                                    Text(
-                                      L10n.of(context)!.orderAmount,
-                                      style: TextStyle(color: AppColor.title),
-                                      strutStyle: const StrutStyle(
-                                        height: 1,
-                                      ),
-                                    ),
-                                    const SizedBox(
-                                      width: 4,
-                                    ),
-                                    Text(
-                                      '${getCurrencySymbol()}${currency.format(widget.order.priceHistory[priceHistoryLength - 2]['price']!)}',
-                                      style: TextStyle(
-                                        color: AppColor.paragraph,
-                                        fontSize: 12,
-                                        decoration: TextDecoration.lineThrough,
-                                        height: 1.8,
-                                      ),
-                                    ),
-                                    const SizedBox(
-                                      width: 4,
-                                    ),
-                                    Text(
-                                      ('${getCurrencySymbol()}${currency.format(widget.order.price)}').split('.')[0],
-                                      style: TextStyle(
-                                        fontSize: 20,
-                                        color: AppColor.secondary,
-                                        fontWeight: FontWeight.w600,
-                                      ),
-                                    ),
-                                    if (('${getCurrencySymbol()}${currency.format(widget.order.price)}').split('.').length > 1)
-                                      Text(
-                                        '.${('${getCurrencySymbol()}${currency.format(widget.order.price)}').split('.')[1]}',
-                                        style: TextStyle(
-                                          fontSize: 14,
-                                          color: AppColor.secondary,
-                                          fontWeight: FontWeight.w600,
-                                          height: 1.5,
-                                        ),
-                                      ),
-                                  ]
+                                          Text(
+                                            L10n.of(context)!.orderAmount,
+                                            style: TextStyle(
+                                                color: AppColor.title),
+                                            strutStyle: const StrutStyle(
+                                              height: 1,
+                                            ),
+                                          ),
+                                          const SizedBox(
+                                            width: 4,
+                                          ),
+                                          Text(
+                                            '${getCurrencySymbol()}${currency.format(widget.order.priceHistory[priceHistoryLength - 2]['price']!)}',
+                                            style: TextStyle(
+                                              color: AppColor.paragraph,
+                                              fontSize: 12,
+                                              decoration:
+                                                  TextDecoration.lineThrough,
+                                              height: 1.8,
+                                            ),
+                                          ),
+                                          const SizedBox(
+                                            width: 4,
+                                          ),
+                                          Text(
+                                            ('${getCurrencySymbol()}${currency.format(widget.order.price)}')
+                                                .split('.')[0],
+                                            style: TextStyle(
+                                              fontSize: 20,
+                                              color: AppColor.secondary,
+                                              fontWeight: FontWeight.w600,
+                                            ),
+                                          ),
+                                          if (('${getCurrencySymbol()}${currency.format(widget.order.price)}')
+                                                  .split('.')
+                                                  .length >
+                                              1)
+                                            Text(
+                                              '.${('${getCurrencySymbol()}${currency.format(widget.order.price)}').split('.')[1]}',
+                                              style: TextStyle(
+                                                fontSize: 14,
+                                                color: AppColor.secondary,
+                                                fontWeight: FontWeight.w600,
+                                                height: 1.5,
+                                              ),
+                                            ),
+                                        ]
                                       : [
-                                    Text(
-                                      L10n.of(context)!.orderAmount,
-                                      style: TextStyle(
-                                        color: AppColor.title,
-                                        fontSize: 16,
-                                      ),
-                                      strutStyle: const StrutStyle(
-                                        height: 1.5,
-                                      ),
-                                    ),
-                                    const SizedBox(
-                                      width: 4,
-                                    ),
-                                    Text(
-                                      ('${getCurrencySymbol()}${currency.format(widget.order.price)}').split('.')[0],
-                                      style: TextStyle(
-                                        fontSize: 20,
-                                        color: AppColor.secondary,
-                                        fontWeight: FontWeight.w600,
-                                      ),
-                                    ),
-                                    if (('${getCurrencySymbol()}${currency.format(widget.order.price)}').split('.').length > 1)
-                                      Text(
-                                        '.${('${getCurrencySymbol()}${currency.format(widget.order.price)}').split('.')[1]}',
-                                        style: TextStyle(
-                                          fontSize: 14,
-                                          color: AppColor.secondary,
-                                          fontWeight: FontWeight.w600,
-                                          height: 1.5,
-                                        ),
-                                      ),
-                                    const SizedBox(
-                                      width: 4,
-                                    ),
-                                  ],
+                                          Text(
+                                            L10n.of(context)!.orderAmount,
+                                            style: TextStyle(
+                                              color: AppColor.title,
+                                              fontSize: 16,
+                                            ),
+                                            strutStyle: const StrutStyle(
+                                              height: 1.5,
+                                            ),
+                                          ),
+                                          const SizedBox(
+                                            width: 4,
+                                          ),
+                                          Text(
+                                            ('${getCurrencySymbol()}${currency.format(widget.order.price)}')
+                                                .split('.')[0],
+                                            style: TextStyle(
+                                              fontSize: 20,
+                                              color: AppColor.secondary,
+                                              fontWeight: FontWeight.w600,
+                                            ),
+                                          ),
+                                          if (('${getCurrencySymbol()}${currency.format(widget.order.price)}')
+                                                  .split('.')
+                                                  .length >
+                                              1)
+                                            Text(
+                                              '.${('${getCurrencySymbol()}${currency.format(widget.order.price)}').split('.')[1]}',
+                                              style: TextStyle(
+                                                fontSize: 14,
+                                                color: AppColor.secondary,
+                                                fontWeight: FontWeight.w600,
+                                                height: 1.5,
+                                              ),
+                                            ),
+                                          const SizedBox(
+                                            width: 4,
+                                          ),
+                                        ],
                                 ),
                               ),
                               Text(
@@ -848,31 +920,35 @@ class _ViewOrderScreenState extends State<ViewOrderScreen> {
                               mainAxisSize: MainAxisSize.min,
                               crossAxisAlignment: CrossAxisAlignment.center,
                               children: [
-                                widget.order.address?.radius != 0 && widget.order.address != null
+                                widget.order.address?.radius != 0 &&
+                                        widget.order.address != null
                                     ? Padding(
-                                  padding: const EdgeInsets.only(right: 3.0, top: 3),
-                                  child: ColorFiltered(
-                                    colorFilter: ColorFilter.mode(
-                                      AppColor.primary,
-                                      BlendMode.srcIn,
-                                    ),
-                                    child: Image.asset(
-                                      'assets/images/circle-dot.png',
-                                      height: 14,
-                                    ),
-                                  ),
-                                )
+                                        padding: const EdgeInsets.only(
+                                            right: 3.0, top: 3),
+                                        child: ColorFiltered(
+                                          colorFilter: ColorFilter.mode(
+                                            AppColor.primary,
+                                            BlendMode.srcIn,
+                                          ),
+                                          child: Image.asset(
+                                            'assets/images/circle-dot.png',
+                                            height: 14,
+                                          ),
+                                        ),
+                                      )
                                     : Padding(
-                                  padding: const EdgeInsets.only(top: 2.0),
-                                  child: Icon(
-                                    Icons.location_pin,
-                                    color: AppColor.primary,
-                                    size: 17,
-                                  ),
-                                ),
+                                        padding:
+                                            const EdgeInsets.only(top: 2.0),
+                                        child: Icon(
+                                          Icons.location_pin,
+                                          color: AppColor.primary,
+                                          size: 17,
+                                        ),
+                                      ),
                                 Flexible(
                                   child: Text(
-                                    widget.order.approxAddress ?? L10n.of(context)!.anyLocation,
+                                    widget.order.approxAddress ??
+                                        L10n.of(context)!.anyLocation,
                                     style: TextStyle(
                                       color: AppColor.title,
                                       fontSize: 14,
@@ -906,7 +982,8 @@ class _ViewOrderScreenState extends State<ViewOrderScreen> {
                           ],
                         ),
                       ),
-                      if (widget.order.tags != null && widget.order.tags!.isNotEmpty)
+                      if (widget.order.tags != null &&
+                          widget.order.tags!.isNotEmpty)
                         Padding(
                           padding: const EdgeInsets.fromLTRB(12, 20, 12, 0),
                           child: Row(
@@ -919,13 +996,14 @@ class _ViewOrderScreenState extends State<ViewOrderScreen> {
                                   spacing: 8,
                                   children: List.generate(
                                     widget.order.tags?.length ?? 0,
-                                        (index) {
+                                    (index) {
                                       Tag tag = widget.order.tags![index];
                                       return GestureDetector(
                                         onTap: () {
                                           Navigator.of(context).push(
                                             MaterialPageRoute(
-                                              builder: (context) => SearchResultScreen(
+                                              builder: (context) =>
+                                                  SearchResultScreen(
                                                 onFilter: (type) {
                                                   replaceWithHomeAndOpenSearch(
                                                     context,
@@ -936,9 +1014,11 @@ class _ViewOrderScreenState extends State<ViewOrderScreen> {
                                                 query: SearchQuery(
                                                   tags: [tag],
                                                   radius: 0,
-                                                  sortingOptions: Map.fromIterable(
+                                                  sortingOptions:
+                                                      Map.fromIterable(
                                                     SortingOption.values,
-                                                    value: (e) => SortingOrder.none,
+                                                    value: (e) =>
+                                                        SortingOrder.none,
                                                   ),
                                                 ),
                                               ),
@@ -983,10 +1063,12 @@ class _ViewOrderScreenState extends State<ViewOrderScreen> {
                                 ),
                                 if (widget.order.details != null) ...[
                                   SizedBox(
-                                    width: MediaQuery.of(context).size.width * 0.9,
+                                    width:
+                                        MediaQuery.of(context).size.width * 0.9,
                                     child: Text(
                                       widget.order.details ?? '',
-                                      style: TextStyle(color: AppColor.paragraph),
+                                      style:
+                                          TextStyle(color: AppColor.paragraph),
                                       softWrap: true,
                                     ),
                                   ),
@@ -1003,164 +1085,222 @@ class _ViewOrderScreenState extends State<ViewOrderScreen> {
                       ),
                       widget.order.imageUrls.isNotEmpty
                           ? Padding(
-                        padding: const EdgeInsets.fromLTRB(12, 20, 12, 0),
-                        child: Row(
-                          mainAxisAlignment: MainAxisAlignment.start,
-                          children: [
-                            for (var img in widget.order.imageUrls.asMap().entries) ...[
-                              GestureDetector(
-                                onTap: () {
-                                  Navigator.of(context).push(
-                                    PageRouteBuilder(
-                                      opaque: false,
-                                      barrierColor: Colors.black.withOpacity(0.7),
-                                      pageBuilder: (context, animation, secondaryAnimation) => Stack(
-                                        children: [
-                                          PhotoViewGallery.builder(
-                                            pageController: PageController(initialPage: img.key),
-                                            backgroundDecoration: const BoxDecoration(color: Colors.transparent),
-                                            itemCount: widget.order.imageUrls.length,
-                                            scrollPhysics: const BouncingScrollPhysics(),
-                                            builder: (context, index) => PhotoViewGalleryPageOptions.customChild(
-                                                minScale: 0.7,
-                                                maxScale: 3.5,
-                                                child: Stack(
-                                                  children: [
-                                                    GestureDetector(
-                                                      onTap: () => Navigator.of(context).pop(),
-                                                      child: Container(color: Colors.transparent),
+                              padding: const EdgeInsets.fromLTRB(12, 20, 12, 0),
+                              child: Row(
+                                mainAxisAlignment: MainAxisAlignment.start,
+                                children: [
+                                  for (var img in widget.order.imageUrls
+                                      .asMap()
+                                      .entries) ...[
+                                    GestureDetector(
+                                      onTap: () {
+                                        Navigator.of(context).push(
+                                          PageRouteBuilder(
+                                            opaque: false,
+                                            barrierColor:
+                                                Colors.black.withOpacity(0.7),
+                                            pageBuilder: (context, animation,
+                                                    secondaryAnimation) =>
+                                                Stack(
+                                              children: [
+                                                Padding(
+                                                  padding:
+                                                      const EdgeInsets.only(
+                                                          top: 80,
+                                                          left: 16,
+                                                          right: 16,
+                                                          bottom: 80),
+                                                  child:
+                                                      PhotoViewGallery.builder(
+                                                    pageController:
+                                                        PageController(
+                                                            initialPage:
+                                                                img.key),
+                                                    backgroundDecoration:
+                                                        const BoxDecoration(
+                                                            color: Colors
+                                                                .transparent),
+                                                    itemCount: widget
+                                                        .order.imageUrls.length,
+                                                    scrollPhysics:
+                                                        const BouncingScrollPhysics(),
+                                                    builder: (context, index) =>
+                                                        PhotoViewGalleryPageOptions
+                                                            .customChild(
+                                                                minScale: 0.7,
+                                                                maxScale: 3.5,
+                                                                child: Stack(
+                                                                  children: [
+                                                                    GestureDetector(
+                                                                      onTap: () =>
+                                                                          Navigator.of(context)
+                                                                              .pop(),
+                                                                      child: Container(
+                                                                          color:
+                                                                              Colors.transparent),
+                                                                    ),
+                                                                    Center(
+                                                                      child:
+                                                                          appImage(
+                                                                        widget
+                                                                            .order
+                                                                            .imageUrls[index]
+                                                                            .toString(),
+                                                                      ),
+                                                                    ),
+                                                                  ],
+                                                                )),
+                                                    loadingBuilder:
+                                                        (context, event) =>
+                                                            const Center(
+                                                      child:
+                                                          CircularProgressIndicator(),
                                                     ),
-                                                    Center(
-                                                      child: appImage(
-                                                        widget.order.imageUrls[index].toString(),
+                                                  ),
+                                                ),
+                                                Positioned(
+                                                    top: 20,
+                                                    right: 10,
+                                                    child: SafeArea(
+                                                      child: TextButton(
+                                                        onPressed: () {
+                                                          Navigator.of(context)
+                                                              .pop();
+                                                        },
+                                                        style: TextButton
+                                                            .styleFrom(
+                                                          tapTargetSize:
+                                                              MaterialTapTargetSize
+                                                                  .shrinkWrap,
+                                                          minimumSize:
+                                                              const Size(0, 0),
+                                                        ),
+                                                        child: const Icon(
+                                                          Icons.close,
+                                                          color: Colors.white,
+                                                        ),
                                                       ),
-                                                    ),
-                                                  ],
-                                                )
-
-                                            ),
-                                            loadingBuilder: (context, event) => const Center(
-                                              child: CircularProgressIndicator(),
+                                                    ))
+                                              ],
                                             ),
                                           ),
-                                          Positioned(
-                                              top: 20,
-                                              right: 10,
-                                              child: SafeArea(child: TextButton(
-                                                onPressed: () {
-                                                  Navigator.of(context).pop();
-                                                },
-                                                style: TextButton.styleFrom(
-                                                  tapTargetSize: MaterialTapTargetSize.shrinkWrap,
-                                                  minimumSize: const Size(0, 0),
-                                                ),
-                                                child: const Icon(
-                                                  Icons.close,
-                                                  color: Colors.white,
-                                                ),
-                                              ),)
-                                          )
-                                        ],
+                                        );
+                                      },
+                                      child: Padding(
+                                        padding:
+                                            const EdgeInsets.only(right: 8.0),
+                                        child: ClipRRect(
+                                          borderRadius:
+                                              BorderRadius.circular(5),
+                                          child: SizedBox(
+                                            height: 100,
+                                            width: 100,
+                                            child: appImage(
+                                              widget.order.thumbUrls.isEmpty ||
+                                                      widget.order.thumbUrls ==
+                                                          []
+                                                  ? img.value.toString()
+                                                  : widget
+                                                      .order.thumbUrls[img.key]
+                                                      .toString(),
+                                              loadingBuilder: (context, child,
+                                                  loadingProgress) {
+                                                if (loadingProgress == null)
+                                                  return child;
+                                                return const Center(
+                                                  child:
+                                                      CircularProgressIndicator(),
+                                                );
+                                              },
+                                              fit: BoxFit.cover,
+                                            ),
+                                          ),
+                                        ),
                                       ),
                                     ),
-                                  );
-                                },
-                                child: Padding(
-                                  padding: const EdgeInsets.only(right: 8.0),
-                                  child: ClipRRect(
-                                    borderRadius: BorderRadius.circular(5),
-                                    child: SizedBox(
-                                      height: 100,
-                                      width: 100,
-                                      child: appImage(
-                                        widget.order.thumbUrls.isEmpty || widget.order.thumbUrls == []
-                                            ? img.value.toString()
-                                            : widget.order.thumbUrls[img.key].toString(),
-                                        loadingBuilder: (context, child, loadingProgress) {
-                                          if (loadingProgress == null) return child;
-                                          return const Center(
-                                            child: CircularProgressIndicator(),
-                                          );
-                                        },
-                                        fit: BoxFit.cover,
-                                      ),
-                                    ),
-                                  ),
-                                ),
+                                  ]
+                                ],
                               ),
-                            ]
-                          ],
-                        ),
-                      )
+                            )
                           : Container(),
                       Padding(
                         padding: const EdgeInsets.fromLTRB(12, 20, 12, 0),
-                        child: widget.order.address?.fullAddress.get(SupportedLocale.zhHk) != null
+                        child: widget.order.address?.fullAddress
+                                    .get(SupportedLocale.zhHk) !=
+                                null
                             ? SizedBox(
-                          width: MediaQuery.of(context).size.width * 0.9,
-                          child: Column(
-                            crossAxisAlignment: CrossAxisAlignment.start,
-                            mainAxisAlignment: MainAxisAlignment.start,
-                            children: [
-                              Text(
-                                L10n.of(context)!.location,
-                                style: TextStyle(
-                                  fontSize: 16,
-                                  color: AppColor.title,
+                                width: MediaQuery.of(context).size.width * 0.9,
+                                child: Column(
+                                  crossAxisAlignment: CrossAxisAlignment.start,
+                                  mainAxisAlignment: MainAxisAlignment.start,
+                                  children: [
+                                    Text(
+                                      L10n.of(context)!.location,
+                                      style: TextStyle(
+                                        fontSize: 16,
+                                        color: AppColor.title,
+                                      ),
+                                    ),
+                                    const SizedBox(
+                                      height: 5,
+                                    ),
+                                    Text(
+                                      widget.order.address!.fullAddress
+                                          .get(AppLocalization.currentLocale!),
+                                      style: TextStyle(
+                                        color: AppColor.paragraph,
+                                      ),
+                                      maxLines: 2,
+                                    ),
+                                  ],
                                 ),
-                              ),
-                              const SizedBox(
-                                height: 5,
-                              ),
-                              Text(
-                                widget.order.address!.fullAddress.get(AppLocalization.currentLocale!),
-                                style: TextStyle(
-                                  color: AppColor.paragraph,
-                                ),
-                                maxLines: 2,
-                              ),
-                            ],
-                          ),
-                        )
+                              )
                             : Container(),
                       ),
                       widget.order.address?.radius != 0 &&
-                          widget.order.address != null &&
-                          !isOwner
+                              widget.order.address != null &&
+                              !isOwner
                           ? Padding(
-                        padding: const EdgeInsets.fromLTRB(12, 12, 12, 0),
-                        child: Row(
-                          children: [
-                            ColorFiltered(
-                              colorFilter: ColorFilter.mode(
-                                _inRangeHintShown ? const Color(0xFFE53935) : AppColor.secondary,
-                                BlendMode.srcIn,
+                              padding: const EdgeInsets.fromLTRB(12, 12, 12, 0),
+                              child: Row(
+                                children: [
+                                  ColorFiltered(
+                                    colorFilter: ColorFilter.mode(
+                                      _inRangeHintShown
+                                          ? const Color(0xFFE53935)
+                                          : AppColor.secondary,
+                                      BlendMode.srcIn,
+                                    ),
+                                    child: Image.asset(
+                                      'assets/images/circle-dot.png',
+                                      height: 12,
+                                    ),
+                                  ),
+                                  const SizedBox(
+                                    width: 5,
+                                  ),
+                                  Expanded(
+                                    child: Text(
+                                      _inRangeHintShown
+                                          ? L10n.of(context)!
+                                              .inRangeClickToApply
+                                          : _showLiveKmHint
+                                              ? L10n.of(context)!
+                                                  .kmToEnterRange(_kmToEnter)
+                                              : L10n.of(context)!.withinCircle,
+                                      style: TextStyle(
+                                        color: _inRangeHintShown
+                                            ? const Color(0xFF43A047)
+                                            : AppColor.title,
+                                      ),
+                                    ),
+                                  ),
+                                ],
                               ),
-                              child: Image.asset(
-                                'assets/images/circle-dot.png',
-                                height: 12,
-                              ),
-                            ),
-                            const SizedBox(
-                              width: 5,
-                            ),
-                            Expanded(
-                              child: Text(
-                                _inRangeHintShown
-                                    ? L10n.of(context)!.inRangeClickToApply
-                                    : _showLiveKmHint
-                                    ? L10n.of(context)!.kmToEnterRange(_kmToEnter)
-                                    : L10n.of(context)!.withinCircle,
-                                style: TextStyle(
-                                  color: _inRangeHintShown ? const Color(0xFF43A047) : AppColor.title,
-                                ),
-                              ),
-                            ),
-                          ],
-                        ),
-                      )
+                            )
                           : Container(),
-                      if (widget.order.address?.latitude != null && widget.order.address?.longitude != null) ...[
+                      if (widget.order.address?.latitude != null &&
+                          widget.order.address?.longitude != null) ...[
                         Padding(
                           padding: const EdgeInsets.all(10),
                           child: SizedBox(
@@ -1182,26 +1322,31 @@ class _ViewOrderScreenState extends State<ViewOrderScreen> {
                         child: Row(
                           mainAxisAlignment: MainAxisAlignment.start,
                           children: [
-                            Expanded(child:  Column(
-                              crossAxisAlignment: CrossAxisAlignment.start,
-                              children: [
-                                Text(
-                                  ruleTitle,
-                                  style: TextStyle(
-                                    fontSize: 16,
-                                    color: AppColor.title,
+                            Expanded(
+                              child: Column(
+                                crossAxisAlignment: CrossAxisAlignment.start,
+                                children: [
+                                  Text(
+                                    ruleTitle,
+                                    style: TextStyle(
+                                      fontSize: 16,
+                                      color: AppColor.title,
+                                    ),
                                   ),
-                                ),
-                                const SizedBox(
-                                  height: 5,
-                                ),
-                                Column(
-                                  children: rules.map<Widget>((rule){
-                                    return buildRuleItem(rule['index'] ?? '', rule['title'] ?? '', rule['content'] ?? '');
-                                  }).toList(),
-                                ),
-                              ],
-                            ),)
+                                  const SizedBox(
+                                    height: 5,
+                                  ),
+                                  Column(
+                                    children: rules.map<Widget>((rule) {
+                                      return buildRuleItem(
+                                          rule['index'] ?? '',
+                                          rule['title'] ?? '',
+                                          rule['content'] ?? '');
+                                    }).toList(),
+                                  ),
+                                ],
+                              ),
+                            )
                           ],
                         ),
                       ),
@@ -1219,7 +1364,8 @@ class _ViewOrderScreenState extends State<ViewOrderScreen> {
                 bottom: 0,
                 child: Container(
                   width: MediaQuery.of(context).size.width,
-                  padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 12),
+                  padding:
+                      const EdgeInsets.symmetric(horizontal: 12, vertical: 12),
                   decoration: BoxDecoration(
                     border: Border.all(
                       width: 0.5,
@@ -1231,25 +1377,26 @@ class _ViewOrderScreenState extends State<ViewOrderScreen> {
                     children: [
                       widget.btnDescription != null
                           ? Row(
-                        children: [
-                          SizedBox(
-                            width: MediaQuery.of(context).size.width * 0.92,
-                            child: Padding(
-                              padding: const EdgeInsets.only(bottom: 5),
-                              child: Text(
-                                widget.btnDescription!,
-                                style: TextStyle(
-                                  color: AppColor.paragraph,
-                                  fontSize: 12,
-                                  fontStyle: FontStyle.italic,
+                              children: [
+                                SizedBox(
+                                  width:
+                                      MediaQuery.of(context).size.width * 0.92,
+                                  child: Padding(
+                                    padding: const EdgeInsets.only(bottom: 5),
+                                    child: Text(
+                                      widget.btnDescription!,
+                                      style: TextStyle(
+                                        color: AppColor.paragraph,
+                                        fontSize: 12,
+                                        fontStyle: FontStyle.italic,
+                                      ),
+                                      textAlign: TextAlign.center,
+                                      maxLines: 2,
+                                    ),
+                                  ),
                                 ),
-                                textAlign: TextAlign.center,
-                                maxLines: 2,
-                              ),
-                            ),
-                          ),
-                        ],
-                      )
+                              ],
+                            )
                           : Container(),
                       Row(
                         mainAxisAlignment: MainAxisAlignment.spaceAround,
@@ -1261,9 +1408,11 @@ class _ViewOrderScreenState extends State<ViewOrderScreen> {
                                   if (context.mounted) {
                                     Navigator.of(context).push(
                                       MaterialPageRoute(
-                                        builder: (context) => PartnerDetailsScreen(
+                                        builder: (context) =>
+                                            PartnerDetailsScreen(
                                           partner: widget.order.owner!,
-                                          isUser: widget.order.owner?.id == _user.id,
+                                          isUser: widget.order.owner?.id ==
+                                              _user.id,
                                         ),
                                       ),
                                     );
@@ -1271,7 +1420,8 @@ class _ViewOrderScreenState extends State<ViewOrderScreen> {
                                 } else {
                                   Navigator.of(context).push(
                                     MaterialPageRoute(
-                                      builder: (context) => const AuthenticationScreen(),
+                                      builder: (context) =>
+                                          const AuthenticationScreen(),
                                     ),
                                   );
                                 }
@@ -1293,7 +1443,8 @@ class _ViewOrderScreenState extends State<ViewOrderScreen> {
                               onTap: () async {
                                 if (_user.isLoggedIn) {
                                   var res = await Api().get(
-                                    path: '/api/user/favorites/${widget.order.id}',
+                                    path:
+                                        '/api/user/favorites/${widget.order.id}',
                                   );
                                   if (res?.success ?? false) {
                                     AppToast.success(res!.message);
@@ -1304,110 +1455,165 @@ class _ViewOrderScreenState extends State<ViewOrderScreen> {
                                 } else {
                                   Navigator.of(context).push(
                                     MaterialPageRoute(
-                                      builder: (context) => const AuthenticationScreen(),
+                                      builder: (context) =>
+                                          const AuthenticationScreen(),
                                     ),
                                   );
                                 }
                               },
-                              text: isFavorite ? L10n.of(context)!.favorited : L10n.of(context)!.favorite,
+                              text: isFavorite
+                                  ? L10n.of(context)!.favorited
+                                  : L10n.of(context)!.favorite,
                               child: isFavorite
                                   ? Icon(
-                                Icons.bookmark,
-                                color: AppColor.primary,
-                                size: 20,
-                              )
+                                      Icons.bookmark,
+                                      color: AppColor.primary,
+                                      size: 20,
+                                    )
                                   : Image.asset(
-                                MaterialIconAssets.viewMysteryActionBookmarkAdd,
-                                width: 20,
-                                height: 20,
-                                color: AppColor.primary,
-                                colorBlendMode: BlendMode.srcIn,
-                              ),
+                                      MaterialIconAssets
+                                          .viewMysteryActionBookmarkAdd,
+                                      width: 20,
+                                      height: 20,
+                                      color: AppColor.primary,
+                                      colorBlendMode: BlendMode.srcIn,
+                                    ),
                             ),
                             const SizedBox(
                               width: 10,
                             ),
                             // TODO 修改为询问
                             SmallIconTextButton(
-                              onTap: !isOwner ? () async => await openChatScreen(context) : ()=>ShareUtil.shareOrder(context, order:widget.order),
-                              text: isOwner ? L10n.of(context)!.share: L10n.of(context)!.asked,
+                              onTap: !isOwner
+                                  ? () async => await openChatScreen(context)
+                                  : () => ShareUtil.shareOrder(context,
+                                      order: widget.order),
+                              text: isOwner
+                                  ? L10n.of(context)!.share
+                                  : L10n.of(context)!.asked,
                               child: isOwner
                                   ? Icon(
-                                Icons.share,
-                                color: AppColor.primary,
-                                size: 20,
-                              )
+                                      Icons.share,
+                                      color: AppColor.primary,
+                                      size: 20,
+                                    )
                                   : Image.asset(
-                                MaterialIconAssets.viewMysteryActionMessage,
-                                width: 20,
-                                height: 20,
-                                color: AppColor.primary,
-                                colorBlendMode: BlendMode.srcIn,
-                              ),
+                                      MaterialIconAssets
+                                          .viewMysteryActionMessage,
+                                      width: 20,
+                                      height: 20,
+                                      color: AppColor.primary,
+                                      colorBlendMode: BlendMode.srcIn,
+                                    ),
                             ),
                           ],
                           SizedBox(
-                            width: widget.enableShare ? MediaQuery.of(context).size.width * 0.54 : MediaQuery.of(context).size.width * 0.93,
+                            width: widget.enableShare
+                                ? MediaQuery.of(context).size.width * 0.54
+                                : MediaQuery.of(context).size.width * 0.93,
                             child: Column(
                               children: [
                                 Row(
                                   // XOR -> only return true when there is exactly one button
                                   mainAxisAlignment:
-                                  hasMainFloatingButton ^ hasSecondaryButton ? MainAxisAlignment.center : MainAxisAlignment.spaceEvenly,
+                                      hasMainFloatingButton ^ hasSecondaryButton
+                                          ? MainAxisAlignment.center
+                                          : MainAxisAlignment.spaceEvenly,
                                   children: [
                                     hasMainFloatingButton
                                         ? Padding(
-                                      padding: widget.enableShare ? const EdgeInsets.only(left: 5) : EdgeInsets.zero,
-                                      child: SizedBox(
-                                        width: widget.enableShare
-                                            ? hasSecondaryButton
-                                            ? MediaQuery.of(context).size.width * 0.25
-                                            : MediaQuery.of(context).size.width * 0.52
-                                            : hasSecondaryButton
-                                            ? 150
-                                            : 250,
-                                        height: 40,
-                                        child: FloatingActionButton.extended(
-                                          // Disable scaling animation
-                                          heroTag: null,
-                                          elevation: 0,
-                                          highlightElevation: 0,
-                                          backgroundColor: _acceptButtonDisabled
-                                              ? AppColor.paragraph.withOpacity(0.3)
-                                              : (widget.floatingButtonColor ?? AppColor.primary.withOpacity(0.7)),
-                                          shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(5)),
-                                          label: widget.floatingButtonText ?? Container(),
-                                          onPressed: _acceptButtonDisabled
-                                              ? null
-                                              : (hasMainFloatingButton ? _onFloatingButtonPressed : widget.floatingButtonAction),
-                                        ),
-                                      ),
-                                    )
+                                            padding: widget.enableShare
+                                                ? const EdgeInsets.only(left: 5)
+                                                : EdgeInsets.zero,
+                                            child: SizedBox(
+                                              width: widget.enableShare
+                                                  ? hasSecondaryButton
+                                                      ? MediaQuery.of(context)
+                                                              .size
+                                                              .width *
+                                                          0.25
+                                                      : MediaQuery.of(context)
+                                                              .size
+                                                              .width *
+                                                          0.52
+                                                  : hasSecondaryButton
+                                                      ? 150
+                                                      : 250,
+                                              height: 40,
+                                              child:
+                                                  FloatingActionButton.extended(
+                                                // Disable scaling animation
+                                                heroTag: null,
+                                                elevation: 0,
+                                                highlightElevation: 0,
+                                                backgroundColor:
+                                                    _acceptButtonDisabled
+                                                        ? AppColor.paragraph
+                                                            .withOpacity(0.3)
+                                                        : (widget
+                                                                .floatingButtonColor ??
+                                                            AppColor.primary
+                                                                .withOpacity(
+                                                                    0.7)),
+                                                shape: RoundedRectangleBorder(
+                                                    borderRadius:
+                                                        BorderRadius.circular(
+                                                            5)),
+                                                label:
+                                                    widget.floatingButtonText ??
+                                                        Container(),
+                                                onPressed: _acceptButtonDisabled
+                                                    ? null
+                                                    : (hasMainFloatingButton
+                                                        ? _onFloatingButtonPressed
+                                                        : widget
+                                                            .floatingButtonAction),
+                                              ),
+                                            ),
+                                          )
                                         : Container(),
                                     hasSecondaryButton
                                         ? Padding(
-                                      padding: widget.enableShare ? const EdgeInsets.only(left: 5) : EdgeInsets.zero,
-                                      child: SizedBox(
-                                        width: widget.enableShare
-                                            ? hasMainFloatingButton
-                                            ? MediaQuery.of(context).size.width * 0.25
-                                            : MediaQuery.of(context).size.width * 0.52
-                                            : hasMainFloatingButton
-                                            ? 150
-                                            : 250,
-                                        height: 40,
-                                        child: FloatingActionButton.extended(
-                                          // Disable scaling animation
-                                          heroTag: null,
-                                          elevation: 0,
-                                          highlightElevation: 0,
-                                          backgroundColor: widget.secondaryButtonColor ?? AppColor.primary.withOpacity(0.7),
-                                          shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(5)),
-                                          label: widget.secondaryButtonText ?? Container(),
-                                          onPressed: widget.secondaryButtonAction,
-                                        ),
-                                      ),
-                                    )
+                                            padding: widget.enableShare
+                                                ? const EdgeInsets.only(left: 5)
+                                                : EdgeInsets.zero,
+                                            child: SizedBox(
+                                              width: widget.enableShare
+                                                  ? hasMainFloatingButton
+                                                      ? MediaQuery.of(context)
+                                                              .size
+                                                              .width *
+                                                          0.25
+                                                      : MediaQuery.of(context)
+                                                              .size
+                                                              .width *
+                                                          0.52
+                                                  : hasMainFloatingButton
+                                                      ? 150
+                                                      : 250,
+                                              height: 40,
+                                              child:
+                                                  FloatingActionButton.extended(
+                                                // Disable scaling animation
+                                                heroTag: null,
+                                                elevation: 0,
+                                                highlightElevation: 0,
+                                                backgroundColor: widget
+                                                        .secondaryButtonColor ??
+                                                    AppColor.primary
+                                                        .withOpacity(0.7),
+                                                shape: RoundedRectangleBorder(
+                                                    borderRadius:
+                                                        BorderRadius.circular(
+                                                            5)),
+                                                label: widget
+                                                        .secondaryButtonText ??
+                                                    Container(),
+                                                onPressed: widget
+                                                    .secondaryButtonAction,
+                                              ),
+                                            ),
+                                          )
                                         : Container(),
                                   ],
                                 ),
@@ -1426,9 +1632,8 @@ class _ViewOrderScreenState extends State<ViewOrderScreen> {
     );
   }
 
-  Future<void> openChatScreen(BuildContext context) async{
-
-    if(!_user.isLoggedIn){
+  Future<void> openChatScreen(BuildContext context) async {
+    if (!_user.isLoggedIn) {
       Navigator.of(context).push(
         MaterialPageRoute(
           builder: (context) => const AuthenticationScreen(),
@@ -1445,14 +1650,16 @@ class _ViewOrderScreenState extends State<ViewOrderScreen> {
         type: OrderType.deal.name);
     if (context.mounted) {
       context.loaderOverlay.hide();
-      SecurityGuard.push(context, MaterialPageRoute(
-          builder: (_) => OrderChatScreen(
-            conversationUuid: conversation?.uuid,
-            type: OrderType.deal,
-            dealId: widget.order.id,
-            partner: widget.order.owner!,
-            isOwner: _user.id == widget.order.id,
-          )));
+      SecurityGuard.push(
+          context,
+          MaterialPageRoute(
+              builder: (_) => OrderChatScreen(
+                    conversationUuid: conversation?.uuid,
+                    type: OrderType.deal,
+                    dealId: widget.order.id,
+                    partner: widget.order.owner!,
+                    isOwner: _user.id == widget.order.id,
+                  )));
     }
   }
 }

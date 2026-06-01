@@ -3108,4 +3108,34 @@ class L10nEn extends L10n {
 
   @override
   String get taskCenter => 'Task Center';
+
+  @override
+  String get condition => 'Condition';
+
+  @override
+  String get selectCondition => 'Select Condition';
+
+  @override
+  String get forFree => 'For Free';
+
+  @override
+  String get deliveryMethod => 'Delivery Method (Optional)';
+
+  @override
+  String get deliveryHint => 'e.g., Meet-up at Mong Kok / SF Express';
+
+  @override
+  String get forSaleCapsule => 'For Sale';
+
+  @override
+  String get forFreeCapsule => 'For Free';
+
+  @override
+  String get deliveryMethod2 => 'Delivery Method';
+
+  @override
+  String get deleteItemTitle => 'Are you sure you want to delete this item?';
+
+  @override
+  String get deleteItemWarning => 'This action cannot be undone once confirmed!';
 }

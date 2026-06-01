@@ -59,7 +59,7 @@ class PhotoSelectionDisplay extends StatelessWidget {
                 shape: const CircleBorder(),
               ),
               child: Icon(
-                Symbols.cancel_rounded,
+                Icons.close,
                 color: AppColor.primary,
               ),
             ),

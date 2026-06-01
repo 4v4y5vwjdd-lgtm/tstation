@@ -1113,7 +1113,6 @@ class _WaitingMysteryScreenState extends State<WaitingMysteryScreen> {
   }
   void _checkCountdown() {
     final now = DateTime.now().millisecondsSinceEpoch;
-    getIt.get<Logger>().d('now: $now\nendTime: $endTime\ndiffer: ${now - endTime!}');
     if (now >= endTime!) {
       setState(() {
         countdownEnded = true;

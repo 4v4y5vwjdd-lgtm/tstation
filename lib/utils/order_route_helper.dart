@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:get_it/get_it.dart';
 import 'package:loader_overlay/loader_overlay.dart';
 import 'package:logger/logger.dart';
 
@@ -42,6 +43,7 @@ import 'common.dart';
 import 'deal.dart';
 import 'dialog.dart';
 import 'misc.dart';
+import 'toast.dart';
 
 class OrderRouteHelper {
   OrderRouteHelper._();
@@ -174,6 +176,7 @@ class OrderRouteHelper {
   }
 
   static Future<String?> _navByStatus(MysteryOrder order) async {
+    GetIt.instance.get<Logger>().e(order.statusName);
     final context = navigatorKey.currentContext;
     if (context == null) return null;
     final user = getIt.get<User>();
@@ -327,7 +330,7 @@ class OrderRouteHelper {
         );
         if (!context.mounted) return null;
         context.loaderOverlay.hide();
-        return await Navigator.of(context).pushReplacement(
+        return await Navigator.of(context).push(
           MaterialPageRoute(builder: (_) => page),
         );
       }
@@ -403,6 +406,21 @@ class OrderRouteHelper {
         context.loaderOverlay.hide();
         return pushScreen(context, PostMysteryScreen(tabIndex: 2));
       }
+    }else if(status == MysteryOrderStatus.withdraw){
+      // 取消申请
+      /*bool isOwner = order.owner?.id == user.id;
+      if (!isOwner) {
+        context.loaderOverlay.hide();
+        return pushScreen(context, DoMysteryScreen(tabIndex: 1));
+      } else {
+        context.loaderOverlay.hide();
+        return pushScreen(context, PostMysteryScreen(tabIndex: 2));
+      }*/
+      context.loaderOverlay.hide();
+      AppToast.warn('该订单已被取消');
+    }
+    else{
+      context.loaderOverlay.hide();
     }
     return null;
   }

@@ -364,7 +364,7 @@ class FailedDealScreen extends StatelessWidget {
                                         ),
                                       ),
                                       Text(
-                                        payment?.refundTxid ?? '',
+                                        refund?.refundNo ?? '',
                                         style: TextStyle(
                                           color: AppColor.paragraph,
                                           fontSize: 14,
@@ -386,7 +386,7 @@ class FailedDealScreen extends StatelessWidget {
                                         ),
                                       ),
                                       Text(
-                                        localTimezone(payment?.refundTime) ?? '',
+                                        localTimezone(refund?.updatedTime) ?? '',
                                         style: TextStyle(
                                           color: AppColor.paragraph,
                                           fontSize: 14,
