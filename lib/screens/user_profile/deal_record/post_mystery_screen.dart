@@ -773,6 +773,10 @@ class _PostMysteryRecordsScreenState extends State<PostMysteryScreen>
                       onPressed:()async => onContact(context, order) ,
                       color: AppColor.primary,
                       isOutlined: true,
+                      sideColor: AppColor.primary.withValues(alpha: 0.45),
+                      textStyle: const TextStyle(
+                          fontSize: 14,
+                          fontWeight: FontWeight.w600),
                     ),
                     CustomDealButton(
                       text: L10n.of(context)!.proposeCancelDeal,
