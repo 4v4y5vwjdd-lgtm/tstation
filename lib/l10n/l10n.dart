@@ -6041,6 +6041,12 @@ abstract class L10n {
   /// In en, this message translates to:
   /// **'This action cannot be undone once confirmed!'**
   String get deleteItemWarning;
+
+  /// No description provided for @orderHasBeenCanceled.
+  ///
+  /// In en, this message translates to:
+  /// **'This order has been canceled'**
+  String get orderHasBeenCanceled;
 }
 
 class _L10nDelegate extends LocalizationsDelegate<L10n> {

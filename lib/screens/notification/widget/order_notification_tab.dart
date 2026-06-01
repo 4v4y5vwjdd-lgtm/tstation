@@ -125,7 +125,7 @@ class OrderNotificationTabState extends State<OrderNotificationTab> with Automat
   void initIfNeeded() {
     if (!mounted) return;
     int currentCount = Global.unreadCountsNotifier.value.order;
-    if (currentCount > _lastCount || (currentCount > 0 && !_init)) {
+    if (currentCount > _lastCount ||!_init) {
       _lastCount = currentCount;
       _init = true;
       _refreshController.requestRefresh();

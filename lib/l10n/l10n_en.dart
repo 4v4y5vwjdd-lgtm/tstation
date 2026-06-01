@@ -3138,4 +3138,7 @@ class L10nEn extends L10n {
 
   @override
   String get deleteItemWarning => 'This action cannot be undone once confirmed!';
+
+  @override
+  String get orderHasBeenCanceled => 'This order has been canceled';
 }

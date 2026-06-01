@@ -1189,5 +1189,6 @@
   "forFreeCapsule": "免费赠送",
   "deliveryMethod2": "交收方式",
   "deleteItemTitle": "确定删除此物品吗？",
-  "deleteItemWarning": "该操作确认后无法撤回！"
+  "deleteItemWarning": "该操作确认后无法撤回！",
+  "orderHasBeenCanceled": "该订单已被取消"
 }

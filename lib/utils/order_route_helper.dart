@@ -417,7 +417,7 @@ class OrderRouteHelper {
         return pushScreen(context, PostMysteryScreen(tabIndex: 2));
       }*/
       context.loaderOverlay.hide();
-      AppToast.warn('该订单已被取消');
+      AppToast.warn(L10n.of(context)!.orderHasBeenCanceled);
     }
     else{
       context.loaderOverlay.hide();

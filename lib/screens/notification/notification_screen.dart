@@ -41,20 +41,27 @@ class _NotificationScreenState extends State<NotificationScreen> with SingleTick
         break;
     }
   }
+  void _dispatchRefresh() {
+    // 无论当前处于哪个 index，只要收到计数器变化，就尝试触发所有已经挂载的 Tab 自动刷新
+    orderKey.currentState?.initIfNeeded();
+    chatKey.currentState?.initIfNeeded();
+    systemKey.currentState?.initIfNeeded();
+  }
+
 
   @override
   void initState() {
+    super.initState();
     _tabController = TabController(length: 3, vsync: this);
     _tabController.addListener(() {
       if (!_tabController.indexIsChanging) {
         _handleTabChanged(_tabController.index);
       }
     });
+    Global.unreadCountsNotifier.addListener(_dispatchRefresh);
     WidgetsBinding.instance.addPostFrameCallback((_) async {
       _handleTabChanged(0);
     });
-
-    super.initState();
   }
 
 

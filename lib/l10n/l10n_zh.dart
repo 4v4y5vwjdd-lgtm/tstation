@@ -3114,6 +3114,9 @@ class L10nZh extends L10n {
 
   @override
   String get deleteItemWarning => '该操作确认后无法撤回！';
+
+  @override
+  String get orderHasBeenCanceled => '该订单已被取消';
 }
 
 /// The translations for Chinese, as used in Hong Kong (`zh_HK`).
@@ -6223,4 +6226,7 @@ class L10nZhHk extends L10nZh {
 
   @override
   String get deleteItemWarning => '該操作確認後無法撤回！';
+
+  @override
+  String get orderHasBeenCanceled => '該訂單已被取消';
 }
