@@ -8,10 +8,10 @@ import '../../widgets/navigation.dart';
 /// 主張已在 reason/comment；response 僅存雙方後續文字。至少 1 條表示對方已回過一則，可顯示申請陪審入口。
 bool juryEscalationEligible({
   required bool agree,
-  required bool csSupport,
+  required bool juryRequested,
   required List<dynamic>? responses,
 }) {
-  if (agree || csSupport) {
+  if (agree ) {
     return false;
   }
   return (responses?.length ?? 0) >= 1;

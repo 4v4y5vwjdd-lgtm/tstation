@@ -2365,7 +2365,10 @@ class L10nEn extends L10n {
   String get juryPartyConsentBadNotice => 'Cannot load request data. Try again from notifications.';
 
   @override
-  String get juryPartyConsentDecline => 'Decline';
+  String get juryPartyConsentDecline => 'Abandon dispute';
+
+  @override
+  String get juryPartyConsentAccept => 'Accept jury';
 
   @override
   String get juryPartyConsentRequestedToast => 'The other party will be asked to confirm whether they accept jury involvement. ';
@@ -2386,7 +2389,7 @@ class L10nEn extends L10n {
   String get juryPartyConsentJuryFaqLink => 'Jury FAQ >';
 
   @override
-  String get juryPartyConsentDeclineDialogTitle => 'Decline jury involvement?';
+  String get juryPartyConsentDeclineDialogTitle => 'Confirm abandoning dispute?';
 
   @override
   String get juryPartyConsentAcceptDialogTitle => 'Accept jury involvement?';
@@ -2395,10 +2398,10 @@ class L10nEn extends L10n {
   String get juryPartyConsentAcceptSupplementHint => 'Optional supplementary evidence (final submission if provided)';
 
   @override
-  String get juryPartyConsentDeclineMsgDoer => 'by declining jury involvement you treat this order as not completed and you will not receive payment.';
+  String get juryPartyConsentDeclineMsgDoer => 'By confirming, you abandon this dispute. The order will be treated as not completed and you will not receive payment.';
 
   @override
-  String get juryPartyConsentDeclineMsgBuyer => 'by declining jury involvement you treat this order as completed and you will be charged the corresponding amount.';
+  String get juryPartyConsentDeclineMsgBuyer => 'By confirming, you abandon this dispute. The order will be treated as complete with no refund.';
 
   @override
   String get juryPartyConsentTimeRemaining => 'Time to respond: ';
@@ -2595,6 +2598,9 @@ class L10nEn extends L10n {
 
   @override
   String get juryInviteAlreadyResponded => 'You have already responded to this jury invitation.';
+
+  @override
+  String get juryInviteEnteringCase => 'Opening jury case…';
 
   @override
   String get juryInviteExpired => 'This jury invitation has expired.';

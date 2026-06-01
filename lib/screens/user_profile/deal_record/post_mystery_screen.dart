@@ -998,30 +998,36 @@ class _PostMysteryRecordsScreenState extends State<PostMysteryScreen>
 
           actionButtons: const [],
           onTap: () async {
-            try{
+            try {
               context.loaderOverlay.show();
               final notCompleteFuture =
               MysteryDebateApi.getDebate(orderId: order.id);
-              final dealFuture =  MysteryApi.getDealById(id: order.mysteryId);
-              final paymentFuture = MysteryPayment.fetchPaymentDetails(orderId: order.id);
-              final notComplete = await notCompleteFuture;
-              final deal = await dealFuture;
+              final dealFuture = MysteryApi.getDealById(id: order.mysteryId);
+              final paymentFuture =
+              MysteryPayment.fetchPaymentDetails(orderId: order.id);
+              final pageFuture =
+              JuryDisputeEntry.buildMysteryReplyOrJuryProgress(
+                order: order,
+                partner: order.applicant!,
+                isOwner: true,
+                notCompletedFuture: notCompleteFuture,
+                dealFuture: dealFuture,
+                paymentFuture: paymentFuture,
+              );
               final payment = await paymentFuture;
-              if (context.mounted && payment!= null) {
-                final page = await JuryDisputeEntry.buildMysteryReplyOrJuryProgress(
-                  order: order,
-                  partner: order.applicant!,
-                  notCompleted: notComplete,
-                  isOwner: true,
-                  deal: deal,
-                  payment: payment,
-                );
-                if (!context.mounted) return;
-                context.loaderOverlay.hide();
-                Navigator.of(context).push(MaterialPageRoute(builder: (_) => page));
+              if (!context.mounted || payment == null) {
+                return;
               }
-            }finally{
-              if(context.mounted)context.loaderOverlay.hide();
+              final page = await pageFuture;
+              if (!context.mounted) {
+                return;
+              }
+              context.loaderOverlay.hide();
+              Navigator.of(context).push(MaterialPageRoute(builder: (_) => page));
+            } finally {
+              if (context.mounted) {
+                context.loaderOverlay.hide();
+              }
             }
           },
           isPublisher: true,
@@ -1200,8 +1206,8 @@ class _PostMysteryRecordsScreenState extends State<PostMysteryScreen>
       ),
     );
   }
-  
-  
+
+
   Future<void> onContact(BuildContext context, MysteryOrder order) async {
     context.loaderOverlay.show();
     final conversation = await ChatConversation.getChatConversation(
@@ -1212,7 +1218,7 @@ class _PostMysteryRecordsScreenState extends State<PostMysteryScreen>
     if (!context.mounted) return;
     context.loaderOverlay.hide();
     SecurityGuard.push(
-      context,
+        context,
         MaterialPageRoute(
             builder: (_) => OrderChatScreen(
               conversationUuid: conversation?.uuid,

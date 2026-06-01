@@ -12,17 +12,29 @@ import '../../widgets/composes/zoomable_preview_image.dart';
 import 'jury_dispute_api.dart';
 /// 當事人查看陪審進度：謎團訂單或開團訂單。
 class JuryPartyCaseScreen extends StatefulWidget {
-  const JuryPartyCaseScreen.mystery({super.key, required this.mysteryOrderId})
-      : kind = 'mystery',
+  const JuryPartyCaseScreen.mystery({
+    super.key,
+    required this.mysteryOrderId,
+    this.initialCase,
+    this.initialPartyRequest,
+  })  : kind = 'mystery',
         dealId = null;
 
-  const JuryPartyCaseScreen.deal({super.key, required this.dealId})
-      : kind = 'deal',
+  const JuryPartyCaseScreen.deal({
+    super.key,
+    required this.dealId,
+    this.initialCase,
+    this.initialPartyRequest,
+  })  : kind = 'deal',
         mysteryOrderId = null;
 
   final int? mysteryOrderId;
   final int? dealId;
   final String kind;
+  /// 路由階段已拉取的 case，避免進頁後重複 GET。
+  final Map<String, dynamic>? initialCase;
+  /// 路由階段已拉取的 party_request（待對方確認時）。
+  final Map<String, dynamic>? initialPartyRequest;
 
   @override
   State<JuryPartyCaseScreen> createState() => _JuryPartyCaseScreenState();
@@ -36,20 +48,30 @@ class _JuryPartyCaseScreenState extends State<JuryPartyCaseScreen> {
   @override
   void initState() {
     super.initState();
-    _load();
+    _case = widget.initialCase;
+    _partyRequest = widget.initialPartyRequest;
+    _loading = _case == null && _partyRequest == null;
+    if (_case != null || _partyRequest != null) {
+      WidgetsBinding.instance.addPostFrameCallback((_) => _load(silent: true));
+    } else {
+      _load();
+    }
   }
 
-  Future<void> _load() async {
-    setState(() => _loading = true);
+  /// [silent] 為 true 時不蓋全頁 loading，用於已有路由快照後的後台刷新。
+  Future<void> _load({bool silent = false}) async {
+    if (!silent) {
+      setState(() => _loading = _case == null && _partyRequest == null);
+    }
     Map<String, dynamic>? c;
     Map<String, dynamic>? pr;
     if (widget.kind == 'deal') {
-      c = await JuryDisputeApi.getCaseByDeal(widget.dealId!);
+      c = await JuryDisputeApi.getCaseByDeal(widget.dealId!, showErrorToast: !silent);
       if (c == null) {
         pr = await JuryDisputeApi.getPartyRequestByDeal(widget.dealId!, showErrorToast: false);
       }
     } else {
-      c = await JuryDisputeApi.getCaseByOrder(widget.mysteryOrderId!);
+      c = await JuryDisputeApi.getCaseByOrder(widget.mysteryOrderId!, showErrorToast: !silent);
       if (c == null) {
         pr = await JuryDisputeApi.getPartyRequestByOrder(widget.mysteryOrderId!, showErrorToast: false);
       }

@@ -827,7 +827,8 @@
   "juryEscalationActionLabel": "Request jury ruling",
   "juryPartyConsentActionTitle": "Jury involvement confirmation",
   "juryPartyConsentBadNotice": "Cannot load request data. Try again from notifications.",
-  "juryPartyConsentDecline": "Decline",
+  "juryPartyConsentDecline": "Abandon dispute",
+  "juryPartyConsentAccept": "Accept jury",
   "juryPartyConsentRequestedToast": "The other party will be asked to confirm whether they accept jury involvement. ",
   "juryPartyConsentAcceptedNavigateHint": "The jury process has started. ",
   "juryPartyConsentDeclinedDone": "Confirmed",
@@ -840,11 +841,11 @@
   "@juryPartyConsentJuryFaqLink": {
     "description": "Tappable suffix on jury party consent notice; opens app intro Q&A jury section"
   },
-  "juryPartyConsentDeclineDialogTitle": "Decline jury involvement?",
+  "juryPartyConsentDeclineDialogTitle": "Confirm abandoning dispute?",
   "juryPartyConsentAcceptDialogTitle": "Accept jury involvement?",
   "juryPartyConsentAcceptSupplementHint": "Optional supplementary evidence (final submission if provided)",
-  "juryPartyConsentDeclineMsgDoer": "by declining jury involvement you treat this order as not completed and you will not receive payment.",
-  "juryPartyConsentDeclineMsgBuyer": "by declining jury involvement you treat this order as completed and you will be charged the corresponding amount.",
+  "juryPartyConsentDeclineMsgDoer": "By confirming, you abandon this dispute. The order will be treated as not completed and you will not receive payment.",
+  "juryPartyConsentDeclineMsgBuyer": "By confirming, you abandon this dispute. The order will be treated as complete with no refund.",
   "juryPartyConsentTimeRemaining": "Time to respond: ",
   "@juryPartyConsentTimeRemaining": {
     "description": "Prefix before the countdown on the jury party consent (confirm) screen; same deadline as the dispute reply screen"
@@ -967,6 +968,7 @@
   "juryInviteDeclineConfirmMsg": "Confirm you are giving up this jury invitation? You cannot accept it again afterwards.",
   "juryInviteBadNotice": "Invalid invitation data",
   "juryInviteAlreadyResponded": "You have already responded to this jury invitation.",
+  "juryInviteEnteringCase": "Opening jury case…",
   "juryInviteExpired": "This jury invitation has expired.",
   "juryInviteDeclined": "Given up",
   "juryProfileDutyTitle": "Jury case in progress",
