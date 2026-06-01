@@ -1,3 +1,4 @@
+import 'dart:async';
 import 'package:flutter/material.dart';
 import 'package:get_it/get_it.dart';
 import 'package:logger/logger.dart';
@@ -8,15 +9,16 @@ import '../../../models/idle/product_model.dart';
 import '../../../utils/dialog.dart';
 import '../../../utils/product_repository.dart';
 
-// 定义一个内部类，用来聚合每个 Tab 独立的分页状态
 class TabPageState {
   List<ProductModel> items = [];
   int currentPage = 1;
   bool hasMore = true;
   bool isLoading = false;
-  bool isFirstLoaded = false; // 用于判断是否是第一次切换过来（实现懒加载）
+  bool isFirstLoaded = false;
 }
+
 final _logger = GetIt.I.get<Logger>();
+
 class MineProvider with ChangeNotifier {
   // 1. 顶部的数量看板状态
   int _sellingCount = 0;
@@ -30,19 +32,18 @@ class MineProvider with ChangeNotifier {
   bool _isCountLoading = false;
   bool get isCountLoading => _isCountLoading;
 
-  // 2. 使用 Map 统一管理三个 Tab 的分页状态
+  // 2. 统一管理三个 Tab 的分页状态
   final Map<ProductStatus, TabPageState> _tabStates = {
     ProductStatus.selling: TabPageState(),
     ProductStatus.sold: TabPageState(),
     ProductStatus.off: TabPageState(),
   };
 
-  // 暴露给 UI 的数据快捷访问器
   List<ProductModel> getItems(ProductStatus status) => _tabStates[status]!.items;
   bool isLoading(ProductStatus status) => _tabStates[status]!.isLoading;
   bool hasMore(ProductStatus status) => _tabStates[status]!.hasMore;
 
-  /// 📥 核心方法 1：获取顶部数量看板（通常进入页面就立刻调用）
+  /// 📥 核心方法 1：获取顶部数量看板
   Future<void> loadCounts() async {
     _isCountLoading = true;
     notifyListeners();
@@ -60,17 +61,15 @@ class MineProvider with ChangeNotifier {
     }
   }
 
-  /// 📥 核心方法 2：根据 Tab 状态进行懒加载和分页请求
+  /// 📥 核心方法 2：根据 Tab 状态进行分页请求
   Future<void> loadPage(ProductStatus status, {bool isRefresh = false}) async {
     final state = _tabStates[status]!;
 
-    // 如果已经在加载，或者非刷新情况下已经没有更多数据了，直接拦截
     if (state.isLoading || (!isRefresh && !state.hasMore)) return;
 
     if (isRefresh) {
       state.currentPage = 1;
       state.hasMore = true;
-      // 刷新时不清除原有数据，等新数据回来再替换，防止闪烁；也可以选择清除
     }
 
     state.isLoading = true;
@@ -107,15 +106,16 @@ class MineProvider with ChangeNotifier {
     }
   }
 
-  /// 🟢 供外部调用的全量刷新（通常用于从发布/编辑页返回时调用）
-  /// [currentStatus] 为当前用户正在浏览的 Tab 状态
+  /// 🟢 全量刷新（外部编辑/发布商品成功回传后调用）
   Future<void> refreshCurrentTabAndCounts(ProductStatus currentStatus) async {
-
+    // 同时发起计数刷新和当前激活列表的刷新
     await Future.wait([
       loadCounts(),
       loadPage(currentStatus, isRefresh: true),
     ]);
 
+    // ✨ 体验优化：除当前 Tab 之外，其他 Tab 全部标记为未加载状态，当切过去的时候自动重新请求，
+    // 能够彻底避免由于在 A 表单操作了数据，B 表单还留着缓存导致数字和列表对不上的现象。
     _tabStates.forEach((status, state) {
       if (status != currentStatus) {
         state.isFirstLoaded = false;
@@ -123,62 +123,96 @@ class MineProvider with ChangeNotifier {
     });
   }
 
-  /// 📥 核心方法 3：当切换 Tab 时触发的懒加载逻辑
+  /// 📥 切换 Tab 懒加载触发器
   void handleTabSwitch(int index) {
     final status = ProductStatus.values[index];
     final state = _tabStates[status]!;
 
-    // 只有当该 Tab 从未加载过时，才触发第一次接口请求（实现懒加载）
     if (!state.isFirstLoaded) {
       loadPage(status);
     }
   }
 
-  /// 🔧 业务操作：改变状态（下架/重新上架）
+  /// 🔧 业务操作：上架 / 下架 / 标记已售出
   Future<bool> updateProductStatus(ProductModel product, ProductStatus newStatus) async {
     try {
-      bool res = true;
-      if(newStatus == ProductStatus.sold){
+      if (newStatus == ProductStatus.sold) {
         final context = navigatorKey.currentContext;
-        if(context == null || !context.mounted) return true;
+        if (context == null || !context.mounted) return false;
 
-        await twoBtnDialog(context: context, title: L10n.of(context)!.confirmMarkAsSold, msg: L10n.of(context)!.markAsSoldWarning,
-        submitText: L10n.of(context)!.confirm,
-        onSubmit: () async {
-          Navigator.of(context).pop();
-           res = await processUpdate(product, newStatus);
-        }, onDismissed: () {res = false;});
-      }else{
-        res = await processUpdate(product, newStatus);
+        // ✨ 修复弹窗阻塞逻辑：使用 Completer 将 Dialog 弹窗里的按钮操作异步拦截返回
+        final completer = Completer<bool>();
+
+        await twoBtnDialog(
+          context: context,
+          title: L10n.of(context)!.confirmMarkAsSold,
+          msg: L10n.of(context)!.markAsSoldWarning,
+          submitText: L10n.of(context)!.confirm,
+          onSubmit: () async {
+            Navigator.of(context).pop();
+            final updateRes = await processUpdate(product, newStatus);
+            completer.complete(updateRes);
+          },
+          onDismissed: () {
+            if (!completer.isCompleted) {
+              completer.complete(false);
+            }
+          },
+        );
+
+        return completer.future;
+      } else {
+        return await processUpdate(product, newStatus);
       }
-      return res;
     } catch (e) {
       debugPrint('修改状态失败: $e');
       return false;
     }
   }
 
+  /// 执行状态变更的核心逻辑
   Future<bool> processUpdate(ProductModel product, ProductStatus newStatus) async {
-    try{
+    try {
       final updated = await ProductRepository.updateStatus(
         productId: product.id,
         status: newStatus.index,
       );
       if (updated == null) return false;
 
-      _tabStates[product.status]!.items.removeWhere((item) => item.id == product.id);
+      _tabStates.forEach((status, state) {
+        state.items.removeWhere((item) => item.id == product.id);
+      });
 
       if (_tabStates[newStatus]!.isFirstLoaded) {
         _tabStates[newStatus]!.items.insert(0, updated);
+      } else {
+        _tabStates[newStatus]!.isFirstLoaded = false;
       }
 
-      notifyListeners();
-      Future.microtask(loadCounts);
+      // 同步刷新数量看板，告别 microtask 造成的微延迟，让 UserInfoCard 的数字无缝刷新
+      await loadCounts();
       return true;
-    }catch(e){
-      debugPrint('修改状态失败: $e');
+    } catch (e) {
+      debugPrint('处理状态更新失败: $e');
     }
     return false;
   }
 
+  /// 删除商品
+  Future<bool> deleteProduct(ProductModel product) async {
+    try {
+      final deleted = await ProductRepository.delete(product.id);
+      if (!deleted) return false;
+
+      _tabStates.forEach((status, state) {
+        state.items.removeWhere((item) => item.id == product.id);
+      });
+
+      await loadCounts();
+      return true;
+    } catch (e, s) {
+      _logger.e(e, stackTrace: s);
+    }
+    return false;
+  }
 }

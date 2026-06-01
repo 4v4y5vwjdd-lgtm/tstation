@@ -7,6 +7,7 @@ import '../../../l10n/l10n.dart';
 import '../../../models/mystery_order.dart';
 import '../../../models/partner.dart';
 import '../../../styles/color.dart';
+import '../../../styles/text.dart';
 import '../../../utils/common.dart';
 import '../../../utils/misc.dart';
 import '../../../utils/package.dart';
@@ -292,8 +293,8 @@ class UniversalOrderDetailPage extends StatelessWidget {
 
         Padding(
           padding: const EdgeInsets.only(left: 8.0),
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.end,
+          child: Row(
+            crossAxisAlignment: CrossAxisAlignment.center,
             mainAxisSize: MainAxisSize.min,
             children: [
               Text(
@@ -301,16 +302,14 @@ class UniversalOrderDetailPage extends StatelessWidget {
                 style: const TextStyle(fontSize: 10, color: Colors.grey),
               ),
               if (statusName != null) ...[
-                const SizedBox(height: 2),
-                Text(
-                  statusName!,
+                const SizedBox(width: 5),
+                UnderlineText(
+                  text: statusName!,
                   style: TextStyle(
-                    fontSize: 12,
-                    color: AppColor.title,
-                    decoration: TextDecoration.underline,
-                    decorationColor: Colors.red,
-                    decorationThickness: 1.2,
+                    color: AppColor.primary,
+                    fontSize: 16,
                   ),
+                  color: AppColor.secondary,
                 ),
               ]
             ],

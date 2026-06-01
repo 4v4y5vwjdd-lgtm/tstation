@@ -23,8 +23,14 @@ class ProductModel {
   final ProductStatus status;
   final VerifyStatus verify;
   final DateTime createdAt;
+  final DateTime updatedAt;
   final List<ProductImageModel> images;
   final DateTime? publishedAt;
+
+  final int condition;           // 物品状况索引 (0-4)
+  final String conditionTitle;   // 后端翻译好的状况标题
+  final String conditionDesc;    // 后端翻译好的状况描述
+  final String deliveryMethod;   // 交收方式
   const ProductModel({
     required this.id,
     required this.title,
@@ -35,11 +41,16 @@ class ProductModel {
     required this.images,
     required this.verify,
     required this.createdAt,
+    required this.updatedAt,
     required this.userId,
     required this.productId,
-    this.publishedAt
+    this.publishedAt,
+    required this.condition,
+    required this.conditionTitle,
+    required this.conditionDesc,
+    required this.deliveryMethod,
   });
-
+  bool get isFree => price == 0;
   factory ProductModel.fromJson(
       Map<String, dynamic> json,
       ) {
@@ -57,6 +68,9 @@ class ProductModel {
       createdAt: DateTime.parse(
         json['created_at'],
       ),
+      updatedAt: DateTime.parse(
+        json['updated_at'],
+      ),
       images:  (json['images'] as List<dynamic>?)
         ?.map((e) => ProductImageModel.fromJson(e))
         .toList() ??
@@ -65,6 +79,10 @@ class ProductModel {
       userId: json['user_id'],
       publishedAt: json['published_at'] != null ? DateTime.parse(json['published_at']) : null,
       productId: json['product_id'],
+      condition: json['condition'] ?? 1,
+      conditionTitle: json['condition_detail']?['title'] ?? '',
+      conditionDesc: json['condition_detail']?['description'] ?? '',
+      deliveryMethod: json['delivery_method'] ?? '',
     );
   }
 
@@ -91,6 +109,11 @@ class ProductModel {
     int? userId,
     DateTime? publishedAt,
     String? productId,
+    DateTime? updatedAt,
+    int? condition,
+    String? conditionTitle,
+    String? conditionDesc,
+    String? deliveryMethod,
   }) {
     return ProductModel(
       id: id ?? this.id,
@@ -107,6 +130,11 @@ class ProductModel {
       userId: userId ?? this.userId,
       publishedAt: publishedAt ?? this.publishedAt,
       productId: productId ?? this.productId,
+      updatedAt: updatedAt ?? this.updatedAt,
+      condition: condition ?? this.condition,
+      conditionTitle: conditionTitle ?? this.conditionTitle,
+      conditionDesc: conditionDesc ?? this.conditionDesc,
+      deliveryMethod: deliveryMethod ?? this.deliveryMethod,
     );
   }
 }

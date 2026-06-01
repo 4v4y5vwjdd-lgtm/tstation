@@ -429,7 +429,7 @@ class _ApplicationSelectionScreenState extends State<ApplicationSelectionScreen>
                                                   ],
                                                 ),
 
-                                                const SizedBox(height: 5),
+                                                /*const SizedBox(height: 5),
 
                                                 /// 分数
                                                 if (applicant.applyStatus ==
@@ -550,7 +550,7 @@ class _ApplicationSelectionScreenState extends State<ApplicationSelectionScreen>
                                                         ),
                                                       ),
                                                     ],
-                                                  ),
+                                                  ),*/
                                               ],
                                             ),
                                           ),

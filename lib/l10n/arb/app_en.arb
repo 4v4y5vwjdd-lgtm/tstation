@@ -1234,5 +1234,15 @@
   "confirmMarkAsSold": "Confirm Mark as Sold",
   "markAsSoldWarning": "Once marked as sold, you cannot modify the details. This will be recorded in your profile.",
   "forSale": "For Sale",
-  "taskCenter": "Task Center"
+  "taskCenter": "Task Center",
+  "condition": "Condition",
+  "selectCondition": "Select Condition",
+  "forFree": "For Free",
+  "deliveryMethod": "Delivery Method (Optional)",
+  "deliveryHint": "e.g., Meet-up at Mong Kok / SF Express",
+  "forSaleCapsule": "For Sale",
+  "forFreeCapsule": "For Free",
+  "deliveryMethod2": "Delivery Method",
+  "deleteItemTitle": "Are you sure you want to delete this item?",
+  "deleteItemWarning": "This action cannot be undone once confirmed!"
 }

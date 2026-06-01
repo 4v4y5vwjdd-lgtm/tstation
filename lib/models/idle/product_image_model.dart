@@ -1,17 +1,29 @@
 class ProductImageModel {
   final String url;
   final String path;
+  final String thumbnailUrl;
+  final String thumbnailPath;
 
   const ProductImageModel({
     required this.url,
     required this.path,
-
+    required this.thumbnailUrl,
+    required this.thumbnailPath,
   });
 
   factory ProductImageModel.fromJson(Map<String, dynamic> json) {
+    final url =  json['url'] ?? '';
+    final path=json['path'] ?? '';
     return ProductImageModel(
-      url: json['url'] ?? '',
-      path: json['path'] ?? '',
+      url: url,
+      path: path,
+      thumbnailUrl: (json['thumbnail_url'] != null && json['thumbnail_url'].toString().isNotEmpty)
+          ? json['thumbnail_url']
+          : url,
+      thumbnailPath: (json['thumbnail_path'] != null && json['thumbnail_path'].toString().isNotEmpty)
+          ? json['thumbnail_path']
+          : path,
+
     );
   }
 
@@ -19,6 +31,8 @@ class ProductImageModel {
     return {
       'url': url,
       'path': path,
+      'thumbnail_url': thumbnailUrl,
+      'thumbnail_path': thumbnailPath,
     };
   }
 }

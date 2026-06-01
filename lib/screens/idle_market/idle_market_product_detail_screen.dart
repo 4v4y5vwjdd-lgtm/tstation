@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:get_it/get_it.dart';
+import 'package:material_symbols_icons/symbols.dart';
 
 import '../../l10n/l10n.dart';
 import '../../models/idle/product_model.dart';
@@ -193,6 +194,39 @@ class _IdleMarketProductDetailScreenState
         ),
         const Divider(height: 1),
         _SectionBlock(
+          title: l10n.condition,
+          child: Text(
+            detail.conditionTitle.trim().isEmpty
+                ? l10n.condition
+                : detail.conditionTitle,
+            style: TextStyle(
+              fontSize: 15,
+              height: 1.5,
+              color: detail.conditionTitle.trim().isEmpty
+                  ? AppColor.paragraph
+                  : AppColor.title,
+            ),
+          ),
+        ),
+        const Divider(height: 1),
+        if(detail.deliveryMethod.isNotEmpty)
+          _SectionBlock(
+            title: l10n.deliveryMethod2,
+            child: Text(
+              detail.deliveryMethod.trim().isEmpty
+                  ? l10n.deliveryMethod2
+                  : detail.deliveryMethod,
+              style: TextStyle(
+                fontSize: 15,
+                height: 1.5,
+                color: detail.deliveryMethod.trim().isEmpty
+                    ? AppColor.paragraph
+                    : AppColor.title,
+              ),
+            ),
+          ),
+        const Divider(height: 1),
+        _SectionBlock(
           title: l10n.idleMarketContact,
           child: SelectableText(
             detail.contact.trim().isEmpty
@@ -371,7 +405,8 @@ class _FullscreenImagePagerState extends State<_FullscreenImagePager> {
       backgroundColor: Colors.black,
       body: Stack(
         children: [
-          GestureDetector(
+          Padding(padding: const EdgeInsets.only(top: 100, bottom: 40, left: 24, right: 24),
+          child: GestureDetector(
             onTap: () => Navigator.of(context).pop(),
             behavior: HitTestBehavior.opaque,
             child: PageView.builder(
@@ -398,7 +433,7 @@ class _FullscreenImagePagerState extends State<_FullscreenImagePager> {
                 );
               },
             ),
-          ),
+          ),),
           Positioned(
             top: MediaQuery.paddingOf(context).top + 16,
             right: 16,

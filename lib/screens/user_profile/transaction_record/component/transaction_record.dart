@@ -66,7 +66,7 @@ class TransactionRecord extends StatelessWidget {
             context.loaderOverlay.show();
             final res = await Future.wait([
               Payment.fetchPayment(paymentId: tran.id),
-              Order.getDealById(context: context, ids: tran.dealId),
+              Order.getDealById(context: context, ids: tran.dealId, disabledCountry: true),
             ]);
             final Payment? pay = await res[0];
             final Order? order = await res[1];
@@ -83,7 +83,7 @@ class TransactionRecord extends StatelessWidget {
               NotCompleted? notCompleted = await NotCompleted.getNotCompleted(refund.refundReasonId);
               if(notCompleted == null)return;
               if(!context.mounted)return;
-              pushScreen(context, FailedDealScreen(isOwner: true, payment: pay, notCompleted: notCompleted));
+              pushScreen(context, FailedDealScreen(isOwner: true, payment: pay, notCompleted: notCompleted, order: order, refund: refund,));
             }
 
           }catch(e, s){

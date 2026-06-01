@@ -262,7 +262,8 @@ class _MysteryListTabState extends State<MysteryListTab> with AutomaticKeepAlive
           context.loaderOverlay.hide();
         }
       };
-    }else if(widget.status == MysteryOrderStatus.rate){
+    }
+    else if(widget.status == MysteryOrderStatus.rate){
       return ()async{
         try{
           context.loaderOverlay.show();
@@ -295,10 +296,14 @@ class _MysteryListTabState extends State<MysteryListTab> with AutomaticKeepAlive
             onPressed: ()=>onContact(order),
             color: AppColor.primary,
             isOutlined: true,
+            textStyle: const TextStyle(
+                fontSize: 14,
+                fontWeight: FontWeight.w600),
+            sideColor: AppColor.primary.withValues(alpha: 0.45),
           ),
           CustomDealButton(text: L10n.of(context)!.cancelApply, onPressed: ()async{
             showConfirmDialog(context: context, title: L10n.of(context)!.cancelApply, msg: L10n.of(context)!.sureCancelApply2,
-                onConfirm: ()async{_handleCancelApply(order.id, index);});
+                onConfirm: ()async{_handleCancelApply(order.id, index, pop: true);});
           }, color: AppColor.primary, isOutlined: false,
             fontSize: 15,
             height: 50,)
@@ -310,6 +315,10 @@ class _MysteryListTabState extends State<MysteryListTab> with AutomaticKeepAlive
             onPressed: ()=>onContact(order),
             color: AppColor.primary,
             isOutlined: true,
+            textStyle: const TextStyle(
+                fontSize: 14,
+                fontWeight: FontWeight.w600),
+            sideColor: AppColor.primary.withValues(alpha: 0.45),
           ),
           CustomDealButton(
             text: L10n.of(context)!.proposeCancelDeal,
@@ -361,7 +370,7 @@ class _MysteryListTabState extends State<MysteryListTab> with AutomaticKeepAlive
   }
 
   //  取消申请
-  Future<void> _handleCancelApply(int orderId, int index) async {
+  Future<void> _handleCancelApply(int orderId, int index, {bool pop = false}) async {
     try{
       context.loaderOverlay.show();
       final newOrder = await MysteryOrderApi.getOrderById(orderId: orderId);
@@ -381,6 +390,7 @@ class _MysteryListTabState extends State<MysteryListTab> with AutomaticKeepAlive
       setState(() {
         _dataList.removeAt(index); // 成功后从列表移除
       });
+      if(pop) Navigator.of(context).pop();
       ScaffoldMessenger.of(context).showSnackBar( SnackBar(content: Text(L10n.of(context)!.cancelApply)));
     }
   }

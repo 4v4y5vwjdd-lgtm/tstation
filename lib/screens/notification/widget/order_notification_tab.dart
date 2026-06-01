@@ -123,12 +123,15 @@ class OrderNotificationTabState extends State<OrderNotificationTab> with Automat
 
   bool _init = false;
   void initIfNeeded() {
+    if (!mounted) return;
     int currentCount = Global.unreadCountsNotifier.value.order;
-    if (currentCount > _lastCount || !_init) {
+    if (currentCount > _lastCount || (currentCount > 0 && !_init)) {
+      _lastCount = currentCount;
+      _init = true;
       _refreshController.requestRefresh();
-      if(!_init) _init = true;
+    } else {
+      _lastCount = currentCount;
     }
-    _lastCount = currentCount;
   }
   @override
   Widget build(BuildContext context) {
@@ -198,6 +201,7 @@ class OrderNotificationTabState extends State<OrderNotificationTab> with Automat
   Future<void> handleMystery(BuildContext context, DealNotification notification) async {
     final noticeId = notification.noticeId;
     final order = notification.order as MysteryOrder;
+    GetIt.instance.get<Logger>().d('handleMystery: $noticeId}');
     switch(noticeId){
       case 7:
       case 8:

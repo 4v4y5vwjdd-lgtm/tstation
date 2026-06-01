@@ -38,10 +38,17 @@ class _ProductListTunnelState extends State<ProductListTunnel> {
   }
 
   void _onScroll() {
-    // 距离底部还有 100 像素时提前触发加载下一页，体验更流畅
     if (_scrollController.position.pixels >= _scrollController.position.maxScrollExtent - 100) {
       context.read<MineProvider>().loadPage(widget.status);
     }
+  }
+
+  /// ✨ 提取统一的刷新逻辑，确保列表和顶部数量看板同时更新
+  Future<void> _handleRefresh(MineProvider provider) async {
+    await Future.wait([
+      provider.loadCounts(),
+      provider.loadPage(widget.status, isRefresh: true),
+    ]);
   }
 
   @override
@@ -51,29 +58,33 @@ class _ProductListTunnelState extends State<ProductListTunnel> {
     final isLoading = provider.isLoading(widget.status);
     final hasMore = provider.hasMore(widget.status);
 
-    // 如果该 Tab 正在第一次加载且列表为空，展示 Loading
     if (isLoading && items.isEmpty) {
       return const Center(child: CircularProgressIndicator());
     }
 
+    // 空列表状态
     if (items.isEmpty) {
       return RefreshIndicator(
-        onRefresh: () => context.read<MineProvider>().loadPage(widget.status, isRefresh: true),
+        onRefresh: () => _handleRefresh(provider),
         child: ListView(
-          children:  [
-            SizedBox(height: 100),
-            Center(child: Text(L10n.of(context)!.noRelatedItems, style: TextStyle(color: Colors.grey))),
+          // ✨ 关键解决：强制允许滚动。即使只有一两行或者空数据，也能稳稳拉出下拉刷新
+          physics: const AlwaysScrollableScrollPhysics(),
+          children: [
+            const SizedBox(height: 100),
+            Center(child: Text(L10n.of(context)!.noRelatedItems, style: const TextStyle(color: Colors.grey))),
           ],
         ),
       );
     }
 
+    // 正常列表状态
     return RefreshIndicator(
-      onRefresh: () => context.read<MineProvider>().loadPage(widget.status, isRefresh: true),
+      onRefresh: () => _handleRefresh(provider),
       child: ListView.builder(
         controller: _scrollController,
+        // ✨ 关键解决：即使只有 1~2 个商品，强制使其支持物理滚动回弹，保证随时随地都能下拉刷新成功
+        physics: const AlwaysScrollableScrollPhysics(),
         padding: const EdgeInsets.only(top: 14, bottom: 30),
-        // 项数 + 1 是为了在最底部渲染“加载中...”或“没有更多”的提示足部
         itemCount: items.length + 1,
         itemBuilder: (context, index) {
           if (index == items.length) {
@@ -85,7 +96,6 @@ class _ProductListTunnelState extends State<ProductListTunnel> {
     );
   }
 
-  // 底部上拉加载状态指示器
   Widget _buildFooter(bool isLoading, bool hasMore) {
     if (isLoading) {
       return const Padding(
@@ -94,15 +104,14 @@ class _ProductListTunnelState extends State<ProductListTunnel> {
       );
     }
     if (!hasMore) {
-      return  Padding(
-        padding: EdgeInsets.symmetric(vertical: 16),
-        child: Center(child: Text(L10n.of(context)!.noMoreData, style: TextStyle(color: Colors.grey, fontSize: 13))),
+      return Padding(
+        padding: const EdgeInsets.symmetric(vertical: 16),
+        child: Center(child: Text(L10n.of(context)!.noMoreData, style: const TextStyle(color: Colors.grey, fontSize: 13))),
       );
     }
     return const SizedBox.shrink();
   }
 
-  // 单项物品卡片样式保持不变 (仅取值转为 product 对象强类型)
   void _openDetail(BuildContext context, ProductModel product) {
     final mineProvider = context.read<MineProvider>();
     Navigator.of(context).push(
@@ -122,7 +131,7 @@ class _ProductListTunnelState extends State<ProductListTunnel> {
     final provider = context.read<MineProvider>();
     String imageUrl = 'https://images.unsplash.com/photo-1511707171634-5f897ff02aa9';
     if (product.images.isNotEmpty) {
-      imageUrl = product.images.first.url;
+      imageUrl = product.images.first.thumbnailUrl;
     }
 
     return GestureDetector(
@@ -135,10 +144,9 @@ class _ProductListTunnelState extends State<ProductListTunnel> {
           borderRadius: BorderRadius.circular(18),
           boxShadow: [BoxShadow(color: Colors.black.withOpacity(0.03), blurRadius: 10, offset: const Offset(0, 4))],
         ),
-        child:Row(
+        child: Row(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-
             ClipRRect(
               borderRadius: BorderRadius.circular(14),
               child: Image.network(
@@ -181,7 +189,7 @@ class _ProductListTunnelState extends State<ProductListTunnel> {
                   Row(
                     children: [
                       Text(
-                        timeAgoDisplay(product.createdAt),
+                        timeAgoDisplay(product.updatedAt),
                         style: TextStyle(
                           fontSize: 12,
                           color: Colors.grey.shade500,
@@ -190,8 +198,8 @@ class _ProductListTunnelState extends State<ProductListTunnel> {
                       const Spacer(),
                       if (currentStatus == ProductStatus.selling) ...[
                         CustomDealButton(
-                          onPressed: () async{
-                            final res = await Navigator.of(context).push(
+                          onPressed: () async {
+                            final res = await Navigator.of(context).push<bool>(
                               MaterialPageRoute(
                                 builder: (_) => ChangeNotifierProvider.value(
                                     value: provider,
@@ -199,7 +207,8 @@ class _ProductListTunnelState extends State<ProductListTunnel> {
                                 ),
                               ),
                             );
-                            if(res){
+                            // ✨ 明确对齐 bool 的真值判断
+                            if (res == true && context.mounted) {
                               provider.refreshCurrentTabAndCounts(currentStatus);
                             }
                           },
@@ -209,10 +218,16 @@ class _ProductListTunnelState extends State<ProductListTunnel> {
                         ),
                       ] else if (currentStatus == ProductStatus.off)
                         CustomDealButton(
-                          onPressed: () => provider.updateProductStatus(
-                            product,
-                            ProductStatus.selling,
-                          ),
+                          onPressed: () async {
+                            final success = await provider.updateProductStatus(
+                              product,
+                              ProductStatus.selling,
+                            );
+                            if (success && context.mounted) {
+
+                              provider.loadCounts();
+                            }
+                          },
                           color: AppColor.primary,
                           text: L10n.of(context)!.relist,
                           isOutlined: false,
@@ -224,7 +239,7 @@ class _ProductListTunnelState extends State<ProductListTunnel> {
             ),
           ],
         ),
-      )
+      ),
     );
   }
 }
