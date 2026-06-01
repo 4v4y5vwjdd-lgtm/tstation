@@ -17,12 +17,20 @@ import '../../widgets/composes/zoomable_preview_image.dart';
 import 'jury_dispute_api.dart';
 
 class JuryJurorCaseScreen extends StatefulWidget {
-  const JuryJurorCaseScreen({super.key, required this.caseId, this.kind = 'mystery'});
+  const JuryJurorCaseScreen({
+    super.key,
+    required this.caseId,
+    this.kind = 'mystery',
+    this.initialCase,
+  });
 
   final int caseId;
 
   /// `mystery` → `/api/jury/mystery/*`，`deal` → `/api/jury/deal/*`
   final String kind;
+
+  /// 跳轉前已拉取的 case，避免進頁後全屏 loading。
+  final Map<String, dynamic>? initialCase;
 
   @override
   State<JuryJurorCaseScreen> createState() => _JuryJurorCaseScreenState();
@@ -117,7 +125,13 @@ class _JuryJurorCaseScreenState extends State<JuryJurorCaseScreen> {
       }
     });
     _setJuryScreenshotProtection(true);
-    _load();
+    _case = widget.initialCase;
+    _loading = _case == null;
+    if (_case != null) {
+      WidgetsBinding.instance.addPostFrameCallback((_) => _load(silent: true));
+    } else {
+      _load();
+    }
   }
 
   void _onReasonChanged() {
@@ -176,8 +190,10 @@ class _JuryJurorCaseScreenState extends State<JuryJurorCaseScreen> {
     super.dispose();
   }
 
-  Future<void> _load() async {
-    setState(() => _loading = true);
+  Future<void> _load({bool silent = false}) async {
+    if (!silent) {
+      setState(() => _loading = _case == null);
+    }
     final c = await JuryDisputeApi.getCaseDetail(widget.caseId, kind: widget.kind);
     if (!mounted) {
       return;

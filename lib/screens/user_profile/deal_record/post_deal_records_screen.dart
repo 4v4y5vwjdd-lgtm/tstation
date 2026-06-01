@@ -922,7 +922,17 @@ class _PostDealRecordsScreenState extends State<PostDealRecordsScreen> with Sing
                                     showBorder: true,
                                     onTap: () async {
                                       context.loaderOverlay.show();
-                                      NotCompleted? notCompleted = await Order.fetchNotCompleted(id: order.id);
+                                      final notCompletedFuture =
+                                      Order.fetchNotCompleted(id: order.id);
+                                      final pageFuture =
+                                      JuryDisputeEntry.buildDealReplyOrJuryProgress(
+                                        order: order,
+                                        partner: order.finalApplicant!,
+                                        payment: order.payment,
+                                        notCompletedFuture: notCompletedFuture,
+                                        isOwner: true,
+                                      );
+                                      final notCompleted = await notCompletedFuture;
                                       if (!context.mounted) return;
                                       if (notCompleted?.agree ?? false) {
                                         context.loaderOverlay.hide();
@@ -954,13 +964,7 @@ class _PostDealRecordsScreenState extends State<PostDealRecordsScreen> with Sing
                                         );
                                         return;
                                       }
-                                      final page = await JuryDisputeEntry.buildDealReplyOrJuryProgress(
-                                        order: order,
-                                        partner: order.finalApplicant!,
-                                        payment: order.payment,
-                                        notCompleted: notCompleted!,
-                                        isOwner: true,
-                                      );
+                                      final page = await pageFuture;
                                       if (!context.mounted) return;
                                       Navigator.of(context).push(
                                         MaterialPageRoute(builder: (_) => page),

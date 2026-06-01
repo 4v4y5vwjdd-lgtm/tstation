@@ -144,7 +144,11 @@ class _ReplyScreenState extends State<ReplyScreen> {
     if (!JuryDisputeApi.isPartyConsentResultOpenJuryCase(pr)) {
       AppToast.info(L10n.of(context)!.juryPartyConsentRequestedToast);
     }
-    await JuryDisputeEntry.openDealJuryProgress(widget.order.id);
+    await JuryDisputeEntry.openDealJuryProgress(
+      widget.order.id,
+      initialPartyRequest:
+      JuryDisputeApi.isPartyConsentResultOpenJuryCase(pr) ? null : pr,
+    );
   }
 
   /// 清栈到根后打开订单记录「争议」Tab，避免连续返回穿过等待页等中间页。
@@ -320,28 +324,6 @@ class _ReplyScreenState extends State<ReplyScreen> {
                     child: Column(
                       crossAxisAlignment: CrossAxisAlignment.start,
                       children: [
-                        if (_notCompleted.csSupport) ...[
-                          Text(
-                            L10n.of(context)!.csProcessing,
-                            style: TextStyle(
-                              color: AppColor.secondary,
-                              fontSize: 14,
-                            ),
-                          ),
-                          const SizedBox(
-                            height: 5,
-                          ),
-                          Text(
-                            L10n.of(context)!.csProcessingTip,
-                            style: TextStyle(
-                              color: AppColor.secondary,
-                              fontSize: 14,
-                            ),
-                          ),
-                          const SizedBox(
-                            height: 5,
-                          ),
-                        ],
                         ReplyNegotiationTimeline(
                           l: L10n.of(context)!,
                           currentUserId: user.id,
@@ -658,7 +640,7 @@ class _ReplyScreenState extends State<ReplyScreen> {
                 // 陪審入口勿僅在「輪到己方回覆」時顯示；自己已回覆、等待對方時也應可見。
                 if (juryEscalationEligible(
                   agree: _notCompleted.agree,
-                  csSupport: _notCompleted.csSupport,
+                  juryRequested: _notCompleted.juryRequested,
                   responses: _notCompleted.responses,
                 ))
                   JuryEscalationSection(onRequestJury: _onRequestJuryDeal),

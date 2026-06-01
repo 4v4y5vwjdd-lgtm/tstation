@@ -32,7 +32,7 @@ import '../../jury/jury_escalation_section.dart';
 import '../../order/apis/mystery_debate_api.dart';
 import '../deal_record/do_mystery_screen.dart';
 import '../deal_record/post_mystery_screen.dart';
-import '../widgets/mystery_deal_record.dart';
+import '../../../widgets/mystery_details_box.dart';
 
 
 
@@ -149,7 +149,11 @@ class _MysteryReplyScreenState extends State<MysteryReplyScreen> {
     if (!JuryDisputeApi.isPartyConsentResultOpenJuryCase(pr)) {
       AppToast.info(L10n.of(context)!.juryPartyConsentRequestedToast);
     }
-    await JuryDisputeEntry.openMysteryJuryProgress(widget.order.id);
+    await JuryDisputeEntry.openMysteryJuryProgress(
+      widget.order.id,
+      initialPartyRequest:
+      JuryDisputeApi.isPartyConsentResultOpenJuryCase(pr) ? null : pr,
+    );
   }
 
   void _exitToDisputeRecordsTab() {
@@ -301,12 +305,13 @@ class _MysteryReplyScreenState extends State<MysteryReplyScreen> {
                 const SizedBox(
                   height: 10,
                 ),
-                LayoutBox(
-                  title: L10n.of(context)!.dealDetail,
-                  child: MysteryDealRecord(
-                    deal: widget.deal,
-                    disableDate: true,
-                  ),
+                MysteryDetailsBox(
+                  order: widget.order,
+                  isOwner: widget.isOwner,
+                  counterparty: widget.partner,
+                  showBackground: false,
+                  showContent: false,
+                  titleAlignedWithPrice: true,
                 ),
                 if (widget.order.evident != null ||
                     widget.order.completedRemark != null) ...[
@@ -327,28 +332,6 @@ class _MysteryReplyScreenState extends State<MysteryReplyScreen> {
                     child: Column(
                       crossAxisAlignment: CrossAxisAlignment.start,
                       children: [
-                        if (_notCompleted.csSupport) ...[
-                          Text(
-                            L10n.of(context)!.csProcessing2,
-                            style: TextStyle(
-                              color: AppColor.secondary,
-                              fontSize: 14,
-                            ),
-                          ),
-                          const SizedBox(
-                            height: 5,
-                          ),
-                          Text(
-                            L10n.of(context)!.csProcessingTip,
-                            style: TextStyle(
-                              color: AppColor.secondary,
-                              fontSize: 14,
-                            ),
-                          ),
-                          const SizedBox(
-                            height: 5,
-                          ),
-                        ],
                         ReplyNegotiationTimeline(
                           l: L10n.of(context)!,
                           currentUserId: user.id,
@@ -663,7 +646,7 @@ class _MysteryReplyScreenState extends State<MysteryReplyScreen> {
                 ],
                 if (juryEscalationEligible(
                   agree: _notCompleted.agree,
-                  csSupport: _notCompleted.csSupport,
+                  juryRequested: _notCompleted.juryRequested,
                   responses: _notCompleted.responses,
                 ))
                   JuryEscalationSection(onRequestJury: _onRequestJuryMystery),

@@ -20,7 +20,7 @@ import '../../../utils/misc.dart';
 import '../../../widgets/layout_box.dart';
 import '../../order/apis/mystery_order_api.dart';
 import '../../jury/jury_dispute_entry.dart';
-import '../widgets/mystery_deal_record.dart';
+import '../../../widgets/mystery_details_box.dart';
 
 
 class MysteryNotCompleteScreen extends StatefulWidget {
@@ -194,13 +194,12 @@ class _MysteryNotCompleteScreenState extends State<MysteryNotCompleteScreen> {
                 const SizedBox(
                   height: 10,
                 ),
-                LayoutBox(
-                  title: L10n.of(context)!.dealDetail,
-                  // 加载盲盒详情
-                  child: MysteryDealRecord(
-                    deal: widget.deal,
-                    disableDate: true,
-                  ),
+                MysteryDetailsBox(
+                  order: widget.order,
+                  isOwner: isOwner,
+                  showBackground: false,
+                  showContent: false,
+                  titleAlignedWithPrice: true,
                 ),
                 const SizedBox(
                   height: 10,

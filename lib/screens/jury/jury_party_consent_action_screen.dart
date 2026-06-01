@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:flutter/gestures.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_countdown_timer/flutter_countdown_timer.dart';
@@ -28,6 +30,7 @@ class _JuryListConsentContext {
     this.mysteryOrderId,
     required this.partyRequest,
     this.orderTitle,
+    this.declineIncompleteOutcome,
   });
 
   final String kind;
@@ -35,6 +38,7 @@ class _JuryListConsentContext {
   final int? mysteryOrderId;
   final Map<String, dynamic> partyRequest;
   final String? orderTitle;
+  final bool? declineIncompleteOutcome;
 }
 
 /// 系統通知：`jury_party_consent`，由對方確認是否同意進入陪審。
@@ -57,6 +61,7 @@ class JuryPartyConsentActionScreen extends StatefulWidget {
     required int dealId,
     required Map<String, dynamic> partyRequest,
     String? orderTitle,
+    bool? declineIncompleteOutcome,
   }) : this._(
     key: key,
     systemNotification: null,
@@ -66,6 +71,7 @@ class JuryPartyConsentActionScreen extends StatefulWidget {
       mysteryOrderId: null,
       partyRequest: partyRequest,
       orderTitle: orderTitle,
+      declineIncompleteOutcome: declineIncompleteOutcome,
     ),
   );
 
@@ -74,6 +80,7 @@ class JuryPartyConsentActionScreen extends StatefulWidget {
     required int mysteryOrderId,
     required Map<String, dynamic> partyRequest,
     String? orderTitle,
+    bool? declineIncompleteOutcome,
   }) : this._(
     key: key,
     systemNotification: null,
@@ -83,6 +90,7 @@ class JuryPartyConsentActionScreen extends StatefulWidget {
       mysteryOrderId: mysteryOrderId,
       partyRequest: partyRequest,
       orderTitle: orderTitle,
+      declineIncompleteOutcome: declineIncompleteOutcome,
     ),
   );
 
@@ -101,7 +109,6 @@ class _JuryPartyConsentActionScreenState extends State<JuryPartyConsentActionScr
   bool _locked = false;
   /// 後端已無 pending 陪審確認（例如已接受／不接受後再從通知進入）
   bool _alreadyResolvedOnServer = false;
-  bool _initialDataReady = false;
   String? _orderTitle;
   late final TapGestureRecognizer _juryFaqLinkTap;
   /// 拒絕陪審後是否走「未完成」後果（做單／發布方）；`false` 為買單／接單方「已完成＋付款」後果。
@@ -209,30 +216,37 @@ class _JuryPartyConsentActionScreenState extends State<JuryPartyConsentActionScr
       if (ots.isNotEmpty) {
         _orderTitle = ots;
       }
+      if (le.declineIncompleteOutcome != null) {
+        _declineIncompleteOutcome = le.declineIncompleteOutcome;
+      }
+      _applyPartyRequestSnapshot(le.partyRequest, fromLocalSnapshot: true);
     }
-    WidgetsBinding.instance.addPostFrameCallback((_) async {
-      try {
+    WidgetsBinding.instance.addPostFrameCallback((_) => _bootstrapRemoteData());
+  }
+
+  Future<void> _bootstrapRemoteData() async {
+    if (!mounted) {
+      return;
+    }
+    try {
+      if (widget._list != null) {
+        unawaited(_refreshPartyRequestFromServer());
         if (_declineIncompleteOutcome == null) {
           await _ensureDeclineIncompleteOutcome();
         }
-        if (!mounted) {
-          return;
-        }
-        await _syncPendingPartyRequestStatus();
-        if (!mounted) {
-          return;
-        }
-        await _loadNegotiationDeadline();
-      } finally {
-        if (mounted) {
-          setState(() => _initialDataReady = true);
-        }
+      } else {
+        await Future.wait<void>([
+          if (_declineIncompleteOutcome == null) _ensureDeclineIncompleteOutcome(),
+          _refreshPartyRequestFromServer(),
+        ]);
       }
-    });
+    } catch (_) {
+      // 保持已有本地快照展示
+    }
   }
 
-  /// 從通知再進入時重新建頁，須向後端確認是否仍有待回覆；否則不應顯示回應期限倒計時。
-  Future<void> _syncPendingPartyRequestStatus() async {
+  /// 單次拉取 party_request，同步 pending 狀態與回應期限（取代原先兩次相同 GET）。
+  Future<void> _refreshPartyRequestFromServer() async {
     if (!mounted) {
       return;
     }
@@ -242,19 +256,56 @@ class _JuryPartyConsentActionScreenState extends State<JuryPartyConsentActionScr
     if (_kind != 'deal' && (_mysteryOrderId == null || _mysteryOrderId! < 1)) {
       return;
     }
-    final pending = await JuryDisputeApi.getHasPendingPartyRequest(
-      kind: _kind,
-      dealId: _dealId,
-      mysteryOrderId: _mysteryOrderId,
-    );
-    if (!mounted || pending == null) {
+    Map<String, dynamic>? pr;
+    try {
+      if (_kind == 'deal') {
+        pr = await JuryDisputeApi.getPartyRequestByDeal(_dealId!, showErrorToast: false);
+      } else {
+        pr = await JuryDisputeApi.getPartyRequestByOrder(_mysteryOrderId!, showErrorToast: false);
+      }
+    } catch (_) {
       return;
     }
-    if (!pending) {
+    if (!mounted) {
+      return;
+    }
+    _applyPartyRequestSnapshot(pr);
+  }
+
+  void _applyPartyRequestSnapshot(
+      Map<String, dynamic>? pr, {
+        bool fromLocalSnapshot = false,
+      }) {
+    if (pr == null || !JuryDisputeApi.isPartyRequestMapPending(pr)) {
+      if (fromLocalSnapshot) {
+        return;
+      }
       setState(() {
         _locked = true;
         _alreadyResolvedOnServer = true;
         _negotiationDeadlineMs = null;
+      });
+      return;
+    }
+
+    final created = _parsePartyRequestCreatedAt(pr);
+    final end = created != null ? _partyConsentDeadlineMsFromCreatedAt(created) : null;
+    setState(() {
+      _negotiationDeadlineMs = end;
+      if (!fromLocalSnapshot) {
+        _alreadyResolvedOnServer = false;
+      }
+    });
+
+    if (!fromLocalSnapshot &&
+        end != null &&
+        DateTime.now().millisecondsSinceEpoch >= end &&
+        !_locked &&
+        !_alreadyResolvedOnServer) {
+      WidgetsBinding.instance.addPostFrameCallback((_) {
+        if (mounted) {
+          _onNegotiationDeadlineElapsed();
+        }
       });
     }
   }
@@ -309,52 +360,6 @@ class _JuryPartyConsentActionScreenState extends State<JuryPartyConsentActionScr
     }
   }
 
-  Future<void> _loadNegotiationDeadline() async {
-    if (!mounted) {
-      return;
-    }
-    if (_locked || _alreadyResolvedOnServer) {
-      return;
-    }
-    if (_kind == 'deal' && (_dealId == null || _dealId! < 1)) {
-      return;
-    }
-    if (_kind != 'deal' && (_mysteryOrderId == null || _mysteryOrderId! < 1)) {
-      return;
-    }
-    Map<String, dynamic>? pr;
-    try {
-      if (_kind == 'deal') {
-        pr = await JuryDisputeApi.getPartyRequestByDeal(_dealId!, showErrorToast: false);
-      } else {
-        pr = await JuryDisputeApi.getPartyRequestByOrder(_mysteryOrderId!, showErrorToast: false);
-      }
-    } catch (_) {
-      return;
-    }
-    if (!mounted || pr == null || !JuryDisputeApi.isPartyRequestMapPending(pr)) {
-      return;
-    }
-    final created = _parsePartyRequestCreatedAt(pr);
-    if (!mounted || created == null) {
-      return;
-    }
-    final end = _partyConsentDeadlineMsFromCreatedAt(created);
-    if (!mounted || end == null) {
-      return;
-    }
-    setState(() {
-      _negotiationDeadlineMs = end;
-    });
-    if (DateTime.now().millisecondsSinceEpoch >= end) {
-      WidgetsBinding.instance.addPostFrameCallback((_) {
-        if (mounted) {
-          _onNegotiationDeadlineElapsed();
-        }
-      });
-    }
-  }
-
   Future<void> _readBoundNotificationIfAny() async {
     final id = widget.systemNotification?.id;
     if (id == null || id < 1) {
@@ -375,7 +380,7 @@ class _JuryPartyConsentActionScreenState extends State<JuryPartyConsentActionScr
     if (!mounted) {
       return;
     }
-    await _syncPendingPartyRequestStatus();
+    await _refreshPartyRequestFromServer();
     if (!mounted) {
       return;
     }
@@ -405,7 +410,7 @@ class _JuryPartyConsentActionScreenState extends State<JuryPartyConsentActionScr
   }
 
   Future<void> _onDeclinePressed() async {
-    if (_partyRequestId == null || _locked || !_initialDataReady || !mounted) {
+    if (_partyRequestId == null || _locked || !mounted) {
       return;
     }
     if (_declineIncompleteOutcome == null) {
@@ -443,7 +448,7 @@ class _JuryPartyConsentActionScreenState extends State<JuryPartyConsentActionScr
   }
 
   Future<void> _onAcceptPressed() async {
-    if (_partyRequestId == null || _locked || !_initialDataReady || !mounted) {
+    if (_partyRequestId == null || _locked || !mounted) {
       return;
     }
     final supplement = await showJuryPartyConsentAcceptConfirmDialog(context);
@@ -458,7 +463,7 @@ class _JuryPartyConsentActionScreenState extends State<JuryPartyConsentActionScr
   }
 
   Future<void> _respond(bool accept, {String? password, String? supplementRemarks}) async {
-    if (_partyRequestId == null || _locked || !_initialDataReady || !mounted) {
+    if (_partyRequestId == null || _locked || !mounted) {
       return;
     }
     setState(() => _locked = true);
@@ -515,7 +520,10 @@ class _JuryPartyConsentActionScreenState extends State<JuryPartyConsentActionScr
         if (_kind == 'deal' && dealId is int) {
           await Navigator.of(context).pushReplacement<void, void>(
             MaterialPageRoute<void>(
-              builder: (context) => JuryPartyCaseScreen.deal(dealId: dealId),
+              builder: (context) => JuryPartyCaseScreen.deal(
+                dealId: dealId,
+                initialCase: caseMap,
+              ),
             ),
           );
           return;
@@ -525,7 +533,10 @@ class _JuryPartyConsentActionScreenState extends State<JuryPartyConsentActionScr
           if (oid != null && oid > 0) {
             await Navigator.of(context).pushReplacement<void, void>(
               MaterialPageRoute<void>(
-                builder: (context) => JuryPartyCaseScreen.mystery(mysteryOrderId: oid),
+                builder: (context) => JuryPartyCaseScreen.mystery(
+                  mysteryOrderId: oid,
+                  initialCase: caseMap,
+                ),
               ),
             );
             return;
@@ -578,15 +589,7 @@ class _JuryPartyConsentActionScreenState extends State<JuryPartyConsentActionScr
         title: Text(l.juryPartyConsentActionTitle, style: const TextStyle(color: Colors.white, fontSize: 18)),
         centerTitle: true,
       ),
-      body: !_initialDataReady
-          ? const Center(
-        child: SizedBox(
-          width: 36,
-          height: 36,
-          child: CircularProgressIndicator(strokeWidth: 3),
-        ),
-      )
-          : Column(
+      body: Column(
         children: [
           Expanded(
             child: ScrollConfiguration(
@@ -597,24 +600,37 @@ class _JuryPartyConsentActionScreenState extends State<JuryPartyConsentActionScr
                   crossAxisAlignment: CrossAxisAlignment.stretch,
                   children: [
                     if (_orderTitle != null && _orderTitle!.isNotEmpty) ...[
-                      Text(
-                        l.juryPartyConsentOrderTitleLabel,
-                        style: TextStyle(fontSize: 12, height: 1.3, color: AppColor.paragraph),
+                      Container(
+                        width: double.infinity,
+                        padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 12),
+                        decoration: BoxDecoration(
+                          color: const Color(0xFFF7F8FA),
+                          borderRadius: BorderRadius.circular(10),
+                          border: Border.all(color: Colors.grey.shade200),
+                        ),
+                        child: Column(
+                          crossAxisAlignment: CrossAxisAlignment.start,
+                          children: [
+                            Text(
+                              l.juryPartyConsentOrderTitleLabel,
+                              style: TextStyle(fontSize: 12, height: 1.3, color: AppColor.paragraph),
+                            ),
+                            const SizedBox(height: 6),
+                            Text(
+                              _orderTitle!,
+                              maxLines: 4,
+                              overflow: TextOverflow.ellipsis,
+                              style: TextStyle(
+                                fontSize: 15,
+                                height: 1.35,
+                                color: AppColor.title,
+                              ),
+                            ),
+                          ],
+                        ),
                       ),
-                      const SizedBox(height: 6),
-                      Text(
-                        _orderTitle!,
-                        maxLines: 4,
-                        overflow: TextOverflow.ellipsis,
-                        style: TextStyle(fontSize: 16, fontWeight: FontWeight.w600, height: 1.35, color: AppColor.title),
-                      ),
-                      const SizedBox(height: 16),
+                      const SizedBox(height: 20),
                     ],
-                    Text(
-                      widget.systemNotification?.title ?? l.juryPartyCasePendingYourConsentTitle,
-                      style: TextStyle(fontSize: 16, fontWeight: FontWeight.w600, color: AppColor.title),
-                    ),
-                    const SizedBox(height: 12),
                     Text.rich(
                       TextSpan(
                         style: TextStyle(fontSize: 14, height: 1.45, color: AppColor.paragraph),
@@ -735,7 +751,7 @@ class _JuryPartyConsentActionScreenState extends State<JuryPartyConsentActionScr
                           padding: const EdgeInsets.symmetric(vertical: 14),
                         ),
                         onPressed: _onAcceptPressed,
-                        child: Text(l.accept),
+                        child: Text(l.juryPartyConsentAccept),
                       ),
                     ),
                   ],
