@@ -29,6 +29,9 @@ class MysteryOrderDetailCard extends StatelessWidget {
   /// 他人资料页列表：仅发布标题、发布者、时间、价格，不展示申请/要求等。
   final bool visitorSummaryMode;
 
+  /// 争议等页：不显示用户名/头像，标题与价格在同一行对齐。
+  final bool titleAlignedWithPrice;
+
   /// 列表页左右留白；0 表示不额外留白（嵌在 [LayoutBox] 等容器内时用默认）。
   final double horizontalListInset;
 
@@ -42,6 +45,7 @@ class MysteryOrderDetailCard extends StatelessWidget {
     this.showContent = true,
     this.showBackground = true,
     this.visitorSummaryMode = false,
+    this.titleAlignedWithPrice = false,
     this.horizontalListInset = 0,
   });
 
@@ -96,9 +100,13 @@ class MysteryOrderDetailCard extends StatelessWidget {
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
-              _buildUserInfoHeader(context, targetUser),
-              const SizedBox(height: 4),
-              _buildMysteryContext(context),
+              if (titleAlignedWithPrice) ...[
+                _buildTitlePriceHeader(context),
+              ] else ...[
+                _buildUserInfoHeader(context, targetUser),
+                const SizedBox(height: 4),
+                _buildMysteryContext(context),
+              ],
               const SizedBox(height: 4),
               if(!order.isMystery)...[
                 Row(
@@ -223,6 +231,54 @@ class MysteryOrderDetailCard extends StatelessWidget {
           ),
         ),
       ),
+    );
+  }
+
+  Widget _buildTitlePriceHeader(BuildContext context) {
+    return Row(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        Expanded(
+          child: Text(
+            order.mysteryTitle ?? '',
+            maxLines: 2,
+            overflow: TextOverflow.ellipsis,
+            style: TextStyle(
+              fontSize: 16,
+              fontWeight: FontWeight.w600,
+              color: AppColor.title,
+            ),
+          ),
+        ),
+        const SizedBox(width: 8),
+        Column(
+          crossAxisAlignment: CrossAxisAlignment.end,
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            Text(
+              formatPrice2(price: order.price),
+              style: TextStyle(
+                fontSize: 16,
+                fontWeight: FontWeight.w600,
+                color: AppColor.secondary,
+              ),
+            ),
+            if (statusName != null) ...[
+              const SizedBox(height: 2),
+              Text(
+                statusName!,
+                style: TextStyle(
+                  fontSize: 12,
+                  color: AppColor.title,
+                  decoration: TextDecoration.underline,
+                  decorationColor: Colors.red,
+                  decorationThickness: 1.2,
+                ),
+              ),
+            ],
+          ],
+        ),
+      ],
     );
   }
 

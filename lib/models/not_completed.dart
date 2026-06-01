@@ -15,7 +15,7 @@ class NotCompleted {
   /// 與後端 `deal_not_completed.dealer_id` 一致：普通任務下為「提出未完成」的一方用戶 id
   final int? dealerId;
   final int? doerId;
-  final bool csSupport;
+  final bool juryRequested;
   final bool agree;
   final DateTime createTime;
   final DateTime updateTime;
@@ -29,7 +29,7 @@ class NotCompleted {
     this.lastResponseId,
     this.dealerId,
     this.doerId,
-    required this.csSupport,
+    required this.juryRequested,
     required this.agree,
     required this.createTime,
     required this.updateTime,
@@ -47,6 +47,10 @@ class NotCompleted {
 
   static NotCompleted fromJson(Map<String, dynamic> json) {
     GetIt.I.get<Logger>().i(json);
+    final dynamic juryRequestedRaw = json['jury_requested'];
+    final bool juryRequested = juryRequestedRaw == 1 ||
+        juryRequestedRaw == true ||
+        juryRequestedRaw?.toString() == '1';
     return NotCompleted(
       comment: json['comment'],
       reasons: json['reasons'],
@@ -65,21 +69,11 @@ class NotCompleted {
       )
           .toList(),
       agree: json['agree'] == 1,
-      csSupport: json['cs_support'] == 1,
+      juryRequested: juryRequested,
       lastResponseId: json['last_response_id'],
       createTime: toUtc(json['created_at']),
       updateTime: toUtc(json['updated_at']),
     );
-  }
-
-  static Future<NotCompleted?> requestCustomerSupport(int dealId) async {
-    var res = await Api().get(path: '/api/reply/cs/$dealId');
-    if (res?.success ?? false) {
-      return NotCompleted.fromJson(res!.data!);
-    } else {
-      AppToast.alert(res?.message ?? '');
-      return null;
-    }
   }
 
   static Future<NotCompleted?> getNotCompleted(int id) async {

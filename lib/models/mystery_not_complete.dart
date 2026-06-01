@@ -11,7 +11,7 @@ class MysteryNotComplete {
   final int? dealerId;
   /// 與後端 `mystery_not_completed.doer_id` 一致：盲盒單下為「提出未完成」的申請方用戶 id
   final int? doerId;
-  final bool csSupport;
+  final bool juryRequested;
   final bool agree;
   final DateTime createTime;
   final DateTime updateTime;
@@ -23,7 +23,7 @@ class MysteryNotComplete {
     this.lastResponseId,
     this.dealerId,
     this.doerId,
-    required this.csSupport,
+    required this.juryRequested,
     required this.agree,
     required this.createTime,
     required this.updateTime,
@@ -40,6 +40,10 @@ class MysteryNotComplete {
   }
 
   static MysteryNotComplete fromJson(Map<String, dynamic> json) {
+    final dynamic juryRequestedRaw = json['jury_requested'];
+    final bool juryRequested = juryRequestedRaw == 1 ||
+        juryRequestedRaw == true ||
+        juryRequestedRaw?.toString() == '1';
     return MysteryNotComplete(
       comment: json['comment'],
       reasons: json['reasons'],
@@ -58,20 +62,11 @@ class MysteryNotComplete {
       )
           .toList(),
       agree: json['agree'] == 1,
-      csSupport: json['cs_support'] == 1,
+      juryRequested: juryRequested,
       lastResponseId: json['last_response_id'],
       createTime: toUtc(json['created_at']),
       updateTime: toUtc(json['updated_at']),
     );
   }
 
-  static Future<MysteryNotComplete?>  requestCustomerSupport({required int orderId})async{
-    var res = await Api().get(path: 'api/mystery_debate/csSupport/$orderId');
-    if (res?.success ?? false) {
-      return MysteryNotComplete.fromJson(res!.data!);
-    } else {
-      print(res?.message);
-      return null;
-    }
-  }
 }

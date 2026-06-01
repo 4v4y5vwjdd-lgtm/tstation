@@ -10,8 +10,9 @@ import '../../models/not_completed.dart';
 import '../../models/order.dart';
 import '../../models/partner.dart';
 import '../../models/payment.dart';
-import '../../models/system_notification.dart';
 import '../../models/user.dart';
+import '../order/apis/mystery_api.dart';
+import '../order/apis/mystery_debate_api.dart';
 import '../user_profile/deal_record/reply_screen.dart';
 import '../user_profile/mystery_deal_record/mystery_reply_screen.dart';
 import 'jury_dispute_api.dart';
@@ -20,57 +21,46 @@ import 'jury_party_case_screen.dart';
 
 /// 從「未完成／回應失敗」進入時：已開陪審案或陪審確認尚待對方（pending）→ [JuryPartyCaseScreen]；否則爭議頁。
 abstract final class JuryDisputeEntry {
-  static int? _partyRequestRowId(Map<String, dynamic> pr) {
-    final v = pr['id'];
-    if (v is int) {
-      return v;
-    }
-    return int.tryParse('$v');
-  }
-
   static Future<Widget> buildDealReplyOrJuryProgress({
     required Order order,
     required Partner partner,
     required Payment? payment,
-    required NotCompleted notCompleted,
+    NotCompleted? notCompleted,
+    Future<NotCompleted?>? notCompletedFuture,
     required bool isOwner,
     bool exitToDisputeRecordsTabOnBack = false,
   }) async {
     final dealId = order.id;
-    final results = await Future.wait<dynamic>([
-      JuryDisputeApi.getCaseByDeal(dealId, showErrorToast: false),
-      JuryDisputeApi.getPartyRequestByDeal(dealId, showErrorToast: false),
-    ]);
-    final jurCase = results[0] as Map<String, dynamic>?;
-    final pr = results[1] as Map<String, dynamic>?;
     final uid = GetIt.instance.get<User>().id;
-    if (jurCase != null) {
-      return JuryPartyCaseScreen.deal(dealId: dealId);
-    }
+
+    // 輕量 party-consent 優先：待確認時不必拉完整 caseByDeal。
+    final pr = await JuryDisputeApi.getPartyRequestByDeal(dealId, showErrorToast: false);
     if (pr != null && JuryDisputeApi.isPartyRequestMapPending(pr)) {
       if (!JuryDisputeApi.isPartyConsentRequestedByUser(pr, uid)) {
-        final linked = await SystemNotification.findJuryPartyConsentNotification(
-          kind: 'deal',
-          dealId: dealId,
-          partyRequestId: _partyRequestRowId(pr),
-        );
-        if (linked != null) {
-          await SystemNotification.read(id: linked.id);
-          return JuryPartyConsentActionScreen(systemNotification: linked);
-        }
         return JuryPartyConsentActionScreen.juryListDealEntry(
           dealId: dealId,
           partyRequest: pr,
           orderTitle: order.title,
+          declineIncompleteOutcome: uid == order.finalApplicant?.id,
         );
       }
-      return JuryPartyCaseScreen.deal(dealId: dealId);
+      return JuryPartyCaseScreen.deal(dealId: dealId, initialPartyRequest: pr);
     }
+
+    final jurCase = await JuryDisputeApi.getCaseByDeal(dealId, showErrorToast: false);
+    if (jurCase != null) {
+      return JuryPartyCaseScreen.deal(dealId: dealId, initialCase: jurCase);
+    }
+
+    final nc = notCompleted ??
+        (notCompletedFuture != null
+            ? await notCompletedFuture
+            : await Order.fetchNotCompleted(id: dealId));
     return ReplyScreen(
       order: order,
       partner: partner,
       payment: payment,
-      notCompleted: notCompleted,
+      notCompleted: nc!,
       isOwner: isOwner,
       exitToDisputeRecordsTabOnBack: exitToDisputeRecordsTabOnBack,
     );
@@ -79,75 +69,121 @@ abstract final class JuryDisputeEntry {
   static Future<Widget> buildMysteryReplyOrJuryProgress({
     required MysteryOrder order,
     required Partner partner,
-    required MysteryNotComplete notCompleted,
     required bool isOwner,
-    required MysteryDeal deal,
-    required MysteryPayment payment,
+    MysteryNotComplete? notCompleted,
+    Future<MysteryNotComplete>? notCompletedFuture,
+    MysteryDeal? deal,
+    Future<MysteryDeal>? dealFuture,
+    MysteryPayment? payment,
+    Future<MysteryPayment?>? paymentFuture,
     bool exitToDisputeRecordsTabOnBack = false,
   }) async {
     final oid = order.id;
-    final results = await Future.wait<dynamic>([
-      JuryDisputeApi.getCaseByOrder(oid, showErrorToast: false),
-      JuryDisputeApi.getPartyRequestByOrder(oid, showErrorToast: false),
-    ]);
-    final jurCase = results[0] as Map<String, dynamic>?;
-    final pr = results[1] as Map<String, dynamic>?;
     final uid = GetIt.instance.get<User>().id;
-    if (jurCase != null) {
-      return JuryPartyCaseScreen.mystery(mysteryOrderId: oid);
-    }
+
+    final pr = await JuryDisputeApi.getPartyRequestByOrder(oid, showErrorToast: false);
     if (pr != null && JuryDisputeApi.isPartyRequestMapPending(pr)) {
       if (!JuryDisputeApi.isPartyConsentRequestedByUser(pr, uid)) {
-        final linked = await SystemNotification.findJuryPartyConsentNotification(
-          kind: 'mystery',
-          mysteryOrderId: oid,
-          partyRequestId: _partyRequestRowId(pr),
-        );
-        if (linked != null) {
-          await SystemNotification.read(id: linked.id);
-          return JuryPartyConsentActionScreen(systemNotification: linked);
-        }
         return JuryPartyConsentActionScreen.juryListMysteryEntry(
           mysteryOrderId: oid,
           partyRequest: pr,
           orderTitle: order.mysteryTitle,
+          declineIncompleteOutcome: uid == order.owner?.id,
         );
       }
-      return JuryPartyCaseScreen.mystery(mysteryOrderId: oid);
+      return JuryPartyCaseScreen.mystery(mysteryOrderId: oid, initialPartyRequest: pr);
     }
+
+    final jurCase = await JuryDisputeApi.getCaseByOrder(oid, showErrorToast: false);
+    if (jurCase != null) {
+      return JuryPartyCaseScreen.mystery(mysteryOrderId: oid, initialCase: jurCase);
+    }
+
+    final nc = notCompleted ??
+        (notCompletedFuture != null
+            ? await notCompletedFuture
+            : await MysteryDebateApi.getDebate(orderId: oid));
+    final d = deal ??
+        (dealFuture != null
+            ? await dealFuture
+            : await MysteryApi.getDealById(id: order.mysteryId));
+    final p = payment ??
+        (paymentFuture != null
+            ? await paymentFuture
+            : await MysteryPayment.fetchPaymentDetails(orderId: oid));
     return MysteryReplyScreen(
       order: order,
       partner: partner,
-      notCompleted: notCompleted,
+      notCompleted: nc,
       isOwner: isOwner,
-      deal: deal,
-      payment: payment,
+      deal: d,
+      payment: p!,
       exitToDisputeRecordsTabOnBack: exitToDisputeRecordsTabOnBack,
     );
   }
 
   /// 申請陪審成功後：清棧至首頁並打開陪審進度。
-  static Future<void> openDealJuryProgress(int dealId) async {
+  static Future<void> openDealJuryProgress(
+      int dealId, {
+        Map<String, dynamic>? initialCase,
+        Map<String, dynamic>? initialPartyRequest,
+      }) async {
     final nav = navigatorKey.currentState;
     if (nav == null) {
       return;
     }
+    var jurCase = initialCase;
+    var pr = initialPartyRequest;
+    if (jurCase == null && pr == null) {
+      final results = await Future.wait<dynamic>([
+        JuryDisputeApi.getCaseByDeal(dealId, showErrorToast: false),
+        JuryDisputeApi.getPartyRequestByDeal(dealId, showErrorToast: false),
+      ]);
+      jurCase = results[0] as Map<String, dynamic>?;
+      if (jurCase == null) {
+        pr = results[1] as Map<String, dynamic>?;
+      }
+    }
     await nav.pushAndRemoveUntil<void>(
       MaterialPageRoute<void>(
-        builder: (_) => JuryPartyCaseScreen.deal(dealId: dealId),
+        builder: (_) => JuryPartyCaseScreen.deal(
+          dealId: dealId,
+          initialCase: jurCase,
+          initialPartyRequest: pr,
+        ),
       ),
           (route) => route.isFirst,
     );
   }
 
-  static Future<void> openMysteryJuryProgress(int mysteryOrderId) async {
+  static Future<void> openMysteryJuryProgress(
+      int mysteryOrderId, {
+        Map<String, dynamic>? initialCase,
+        Map<String, dynamic>? initialPartyRequest,
+      }) async {
     final nav = navigatorKey.currentState;
     if (nav == null) {
       return;
     }
+    var jurCase = initialCase;
+    var pr = initialPartyRequest;
+    if (jurCase == null && pr == null) {
+      final results = await Future.wait<dynamic>([
+        JuryDisputeApi.getCaseByOrder(mysteryOrderId, showErrorToast: false),
+        JuryDisputeApi.getPartyRequestByOrder(mysteryOrderId, showErrorToast: false),
+      ]);
+      jurCase = results[0] as Map<String, dynamic>?;
+      if (jurCase == null) {
+        pr = results[1] as Map<String, dynamic>?;
+      }
+    }
     await nav.pushAndRemoveUntil<void>(
       MaterialPageRoute<void>(
-        builder: (_) => JuryPartyCaseScreen.mystery(mysteryOrderId: mysteryOrderId),
+        builder: (_) => JuryPartyCaseScreen.mystery(
+          mysteryOrderId: mysteryOrderId,
+          initialCase: jurCase,
+          initialPartyRequest: pr,
+        ),
       ),
           (route) => route.isFirst,
     );

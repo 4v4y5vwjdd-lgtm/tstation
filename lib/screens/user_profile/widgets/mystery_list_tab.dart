@@ -216,30 +216,38 @@ class _MysteryListTabState extends State<MysteryListTab> with AutomaticKeepAlive
     if(widget.status == MysteryOrderStatus.debatable){
       return () async{
         context.loaderOverlay.show();
-        try{
-          final notCompleteFuture =  MysteryDebateApi.getDebate(orderId: order.id);
-          final dealFuture =  MysteryApi.getDealById(id: order.mysteryId);
+        try {
+          final notCompleteFuture = MysteryDebateApi.getDebate(orderId: order.id);
+          final dealFuture = MysteryApi.getDealById(id: order.mysteryId);
           final paymentFuture = MysteryPayment.fetchPaymentDetails(orderId: order.id);
-          final notComplete = await notCompleteFuture;
-          final deal = await dealFuture;
-          final payment = await paymentFuture;
-          if(context.mounted && payment != null) {
-            final page = await JuryDisputeEntry.buildMysteryReplyOrJuryProgress(
-              order: order,
-              partner: deal.owner!,
-              notCompleted: notComplete,
-              isOwner: false,
-              deal: deal,
-              payment: payment,
-            );
-            if (!context.mounted) return;
-            context.loaderOverlay.hide();
-            Navigator.of(context).push(
-              MaterialPageRoute(builder: (_) => page),
-            );
+          final partner = order.owner;
+          if (partner == null) {
+            return;
           }
-        }finally{
-          if(context.mounted)context.loaderOverlay.hide();
+          final pageFuture = JuryDisputeEntry.buildMysteryReplyOrJuryProgress(
+            order: order,
+            partner: partner,
+            isOwner: false,
+            notCompletedFuture: notCompleteFuture,
+            dealFuture: dealFuture,
+            paymentFuture: paymentFuture,
+          );
+          final payment = await paymentFuture;
+          if (!context.mounted || payment == null) {
+            return;
+          }
+          final page = await pageFuture;
+          if (!context.mounted) {
+            return;
+          }
+          context.loaderOverlay.hide();
+          Navigator.of(context).push(
+            MaterialPageRoute(builder: (_) => page),
+          );
+        } finally {
+          if (context.mounted) {
+            context.loaderOverlay.hide();
+          }
         }
       };
     }

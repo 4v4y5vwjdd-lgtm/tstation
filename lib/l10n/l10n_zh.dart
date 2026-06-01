@@ -2353,7 +2353,10 @@ class L10nZh extends L10n {
   String get juryPartyConsentBadNotice => '无法载入请求资料，请返回通知列表重试。';
 
   @override
-  String get juryPartyConsentDecline => '不接受';
+  String get juryPartyConsentDecline => '放弃争议';
+
+  @override
+  String get juryPartyConsentAccept => '接受陪审';
 
   @override
   String get juryPartyConsentRequestedToast => '已向对方发起确认';
@@ -2374,7 +2377,7 @@ class L10nZh extends L10n {
   String get juryPartyConsentJuryFaqLink => '陪审团说明>';
 
   @override
-  String get juryPartyConsentDeclineDialogTitle => '确认不接受陪审？';
+  String get juryPartyConsentDeclineDialogTitle => '确认放弃争议';
 
   @override
   String get juryPartyConsentAcceptDialogTitle => '确认接受陪审？';
@@ -2383,10 +2386,10 @@ class L10nZh extends L10n {
   String get juryPartyConsentAcceptSupplementHint => '如需补充证明，此为最终提交资料';
 
   @override
-  String get juryPartyConsentDeclineMsgDoer => '您不接受陪审团介入，视为该订单未完成，您将得不到报酬。';
+  String get juryPartyConsentDeclineMsgDoer => '您确认放弃争议，订单即视作未完成，您将得不到报酬。';
 
   @override
-  String get juryPartyConsentDeclineMsgBuyer => '您不接受陪审团介入，视为该订单已完成，您将会支付对应金额。';
+  String get juryPartyConsentDeclineMsgBuyer => '您确认放弃争议，订单即视作完成，不予退款。';
 
   @override
   String get juryPartyConsentTimeRemaining => '回应期限：';
@@ -2583,6 +2586,9 @@ class L10nZh extends L10n {
 
   @override
   String get juryInviteAlreadyResponded => '您已回复过此陪审邀请，无需再次操作。';
+
+  @override
+  String get juryInviteEnteringCase => '正在进入陪审案件…';
 
   @override
   String get juryInviteExpired => '该陪审邀请已过期。';
@@ -5435,7 +5441,10 @@ class L10nZhHk extends L10nZh {
   String get juryPartyConsentBadNotice => '無法載入請求資料，請返回通知列表重試。';
 
   @override
-  String get juryPartyConsentDecline => '不接受';
+  String get juryPartyConsentDecline => '放棄爭議';
+
+  @override
+  String get juryPartyConsentAccept => '接受陪審';
 
   @override
   String get juryPartyConsentRequestedToast => '已向對方發起確認';
@@ -5456,7 +5465,7 @@ class L10nZhHk extends L10nZh {
   String get juryPartyConsentJuryFaqLink => '陪審團說明>';
 
   @override
-  String get juryPartyConsentDeclineDialogTitle => '確認不接受陪審？';
+  String get juryPartyConsentDeclineDialogTitle => '確認放棄爭議';
 
   @override
   String get juryPartyConsentAcceptDialogTitle => '確認接受陪審？';
@@ -5465,10 +5474,10 @@ class L10nZhHk extends L10nZh {
   String get juryPartyConsentAcceptSupplementHint => '如需補充證明，此為最終提交資料';
 
   @override
-  String get juryPartyConsentDeclineMsgDoer => '您不接受陪審團介入，視為該訂單未完成，您將得不到報酬。';
+  String get juryPartyConsentDeclineMsgDoer => '您確認放棄爭議，訂單即視作未完成，您將得不到報酬。';
 
   @override
-  String get juryPartyConsentDeclineMsgBuyer => '您不接受陪審團介入，視為該訂單已完成，您將會支付對應金額。';
+  String get juryPartyConsentDeclineMsgBuyer => '您確認放棄爭議，訂單即視作完成，不予退款。';
 
   @override
   String get juryPartyConsentTimeRemaining => '回應期限：';
@@ -5665,6 +5674,9 @@ class L10nZhHk extends L10nZh {
 
   @override
   String get juryInviteAlreadyResponded => '您已回覆過此陪審邀請，無需再次操作。';
+
+  @override
+  String get juryInviteEnteringCase => '正在進入陪審案件…';
 
   @override
   String get juryInviteExpired => '該陪審邀請已過期。';

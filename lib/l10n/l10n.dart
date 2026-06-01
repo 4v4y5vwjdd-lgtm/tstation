@@ -4623,8 +4623,14 @@ abstract class L10n {
   /// No description provided for @juryPartyConsentDecline.
   ///
   /// In en, this message translates to:
-  /// **'Decline'**
+  /// **'Abandon dispute'**
   String get juryPartyConsentDecline;
+
+  /// No description provided for @juryPartyConsentAccept.
+  ///
+  /// In en, this message translates to:
+  /// **'Accept jury'**
+  String get juryPartyConsentAccept;
 
   /// No description provided for @juryPartyConsentRequestedToast.
   ///
@@ -4665,7 +4671,7 @@ abstract class L10n {
   /// No description provided for @juryPartyConsentDeclineDialogTitle.
   ///
   /// In en, this message translates to:
-  /// **'Decline jury involvement?'**
+  /// **'Confirm abandoning dispute?'**
   String get juryPartyConsentDeclineDialogTitle;
 
   /// No description provided for @juryPartyConsentAcceptDialogTitle.
@@ -4683,13 +4689,13 @@ abstract class L10n {
   /// No description provided for @juryPartyConsentDeclineMsgDoer.
   ///
   /// In en, this message translates to:
-  /// **'by declining jury involvement you treat this order as not completed and you will not receive payment.'**
+  /// **'By confirming, you abandon this dispute. The order will be treated as not completed and you will not receive payment.'**
   String get juryPartyConsentDeclineMsgDoer;
 
   /// No description provided for @juryPartyConsentDeclineMsgBuyer.
   ///
   /// In en, this message translates to:
-  /// **'by declining jury involvement you treat this order as completed and you will be charged the corresponding amount.'**
+  /// **'By confirming, you abandon this dispute. The order will be treated as complete with no refund.'**
   String get juryPartyConsentDeclineMsgBuyer;
 
   /// Prefix before the countdown on the jury party consent (confirm) screen; same deadline as the dispute reply screen
@@ -5051,6 +5057,12 @@ abstract class L10n {
   /// In en, this message translates to:
   /// **'You have already responded to this jury invitation.'**
   String get juryInviteAlreadyResponded;
+
+  /// No description provided for @juryInviteEnteringCase.
+  ///
+  /// In en, this message translates to:
+  /// **'Opening jury case…'**
+  String get juryInviteEnteringCase;
 
   /// No description provided for @juryInviteExpired.
   ///

@@ -29,10 +29,10 @@ class _JuryInvitationActionScreenState extends State<JuryInvitationActionScreen>
   String? _caseNo;
   int? _caseIdHint;
   String? _parseError;
-  /// 後端邀請狀態（進頁 GET 對齊）；null 表示未拉到或失敗。
+  /// 後端邀請狀態（進頁 GET 對齊）；null 表示尚未同步完成。
   String? _serverInvitationStatus;
-  /// 首次拉取邀請詳情中；解析成功後首幀即為 true，避免先閃出按鈕／倒計時再「整頁刷新」。
-  bool _invitationLoading = false;
+  /// 後台同步邀請詳情中；不阻塞整頁，僅影響按鈕是否可點。
+  bool _invitationSyncing = false;
   /// 進頁時查詢是否已是陪審員（例如已按接受後退出），避免再顯示過期「接受」並觸發 invitation_not_pending。
   bool _checkingJuror = false;
   /// 後端依會員倍率計算的可獲貢獻值；未返回時介面暫用 100。
@@ -45,32 +45,112 @@ class _JuryInvitationActionScreenState extends State<JuryInvitationActionScreen>
   void initState() {
     super.initState();
     _parseActionData();
-    WidgetsBinding.instance.addPostFrameCallback((_) async {
-      if (_parseError != null || _invitationId == null || _kind == null) {
-        await _bootstrapIfAlreadyJuror();
-        return;
-      }
-      final inv = await JuryDisputeApi.getInvitation(_invitationId!, kind: _kind!);
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      _syncCountdownTimer();
+      _refreshInvitationFromServer();
+    });
+  }
+
+  Future<void> _refreshInvitationFromServer() async {
+    if (_parseError != null || _invitationId == null || _kind == null) {
       if (!mounted) {
         return;
       }
-      setState(() {
-        _invitationLoading = false;
-        if (inv != null) {
-          _serverInvitationStatus = inv['status']?.toString();
-          final dl = inv['respond_deadline_at']?.toString();
-          if (dl != null && dl.isNotEmpty) {
-            _deadlineStr = dl;
-          }
-          _jurorCvRewardAmount = _parseJurorCvRewardAmount(inv['juror_cv_reward_amount']);
-          if (_serverInvitationStatus == 'accepted') {
-            _checkingJuror = true;
-          }
+      if (_parseError == null) {
+        await _bootstrapIfAlreadyJuror();
+      }
+      return;
+    }
+
+    final caseId = _caseIdHint;
+    final kind = _kind!;
+
+    if (!mounted) {
+      return;
+    }
+    setState(() => _invitationSyncing = true);
+
+    final inv = await JuryDisputeApi.getInvitation(_invitationId!, kind: kind);
+
+    if (!mounted) {
+      return;
+    }
+
+    String? status;
+    if (inv != null) {
+      status = inv['status']?.toString();
+      final dl = inv['respond_deadline_at']?.toString();
+      if (dl != null && dl.isNotEmpty) {
+        _deadlineStr = dl;
+      }
+      _jurorCvRewardAmount = _parseJurorCvRewardAmount(inv['juror_cv_reward_amount']);
+    }
+
+    if (status == 'accepted' || status == 'vote_waived') {
+      final cid = _caseIdFromResponse(inv) ?? caseId;
+      if (cid != null && cid > 0) {
+        if (!mounted) {
+          return;
         }
-      });
-      _syncCountdownTimer();
-      await _bootstrapIfAlreadyJuror();
+        setState(() => _checkingJuror = true);
+        final initialCase = await JuryDisputeApi.getCaseDetail(cid, kind: kind);
+        if (!mounted) {
+          return;
+        }
+        final navigated = await _openJurorCaseScreen(
+          caseId: cid,
+          knownRole: 'juror',
+          initialCase: initialCase,
+        );
+        if (!mounted) {
+          return;
+        }
+        if (navigated) {
+          unawaited(SystemNotification.read(id: widget.systemNotification.id));
+        } else {
+          setState(() => _checkingJuror = false);
+        }
+        return;
+      }
+    }
+
+    // invitation 拉取失敗時，兜底查 role（例如已接受後再點通知）。
+    if (inv == null && caseId != null && caseId > 0) {
+      final role = await JuryDisputeApi.getCaseDetailRole(caseId, kind: kind);
+      if (!mounted) {
+        return;
+      }
+      if (role == 'juror') {
+        setState(() => _checkingJuror = true);
+        final initialCase = await JuryDisputeApi.getCaseDetail(caseId, kind: kind);
+        if (!mounted) {
+          return;
+        }
+        final navigated = await _openJurorCaseScreen(
+          caseId: caseId,
+          knownRole: role,
+          initialCase: initialCase,
+        );
+        if (!mounted) {
+          return;
+        }
+        if (navigated) {
+          unawaited(SystemNotification.read(id: widget.systemNotification.id));
+        } else {
+          setState(() => _checkingJuror = false);
+        }
+        return;
+      }
+    }
+
+    if (!mounted) {
+      return;
+    }
+    setState(() {
+      _invitationSyncing = false;
+      _serverInvitationStatus = status;
     });
+    _syncCountdownTimer();
   }
 
   @override
@@ -157,33 +237,36 @@ class _JuryInvitationActionScreenState extends State<JuryInvitationActionScreen>
     return false;
   }
 
-  bool get _showRespondButtons {
-    if (_invitationLoading) {
+  bool get _showRespondButtonRow {
+    if (_inviteDeclinedUi || _inviteExpiredUi || _checkingJuror) {
       return false;
     }
-    if (_inviteDeclinedUi || _inviteExpiredUi) {
+    if (_serverInvitationStatus == 'accepted' || _serverInvitationStatus == 'vote_waived') {
       return false;
     }
-    final st = _serverInvitationStatus;
-    if (st == 'accepted' || st == 'vote_waived') {
-      return false;
+    if (_serverInvitationStatus == 'pending') {
+      return !_isPastRespondDeadline;
     }
-    if (st != null && st != 'pending') {
-      return false;
-    }
-    return !_isPastRespondDeadline;
+    // 同步前：用通知 deadline 先展示倒計時與禁用按鈕
+    return _serverInvitationStatus == null && !_isPastRespondDeadline;
   }
 
-  /// 僅在內容穩定、且確實需要倒計時時顯示（拉取中／轉跳陪審案件頁時不顯示，避免倒計時空轉）。
+  bool get _respondButtonsEnabled {
+    return _serverInvitationStatus == 'pending' &&
+        !_isPastRespondDeadline &&
+        !_locked &&
+        !_checkingJuror &&
+        !_invitationSyncing;
+  }
+
+  /// 僅在內容穩定、且確實需要倒計時時顯示（轉跳陪審案件頁時不顯示，避免倒計時空轉）。
   /// 按下接受／拒絕送出後 [_locked] 為 true：立刻隱藏倒計時並停 Timer，避免等接口期間仍在跳秒。
   bool get _showCountdownLine =>
       !_locked &&
           !_inviteDeclinedUi &&
           !_inviteExpiredUi &&
-          !_invitationLoading &&
           !_checkingJuror &&
-          (_showRespondButtons ||
-              (_serverInvitationStatus == 'pending' && !_isPastRespondDeadline));
+          _showRespondButtonRow;
 
   void _maybeStopCountdownTimer() {
     if (_showCountdownLine) {
@@ -218,7 +301,7 @@ class _JuryInvitationActionScreenState extends State<JuryInvitationActionScreen>
       return;
     }
     setState(() => _checkingJuror = true);
-    final navigated = await _navigateToJurorCaseIfApplicable();
+    final navigated = await _openJurorCaseScreen();
     if (!mounted) {
       return;
     }
@@ -228,20 +311,29 @@ class _JuryInvitationActionScreenState extends State<JuryInvitationActionScreen>
     _syncCountdownTimer();
   }
 
-  /// 若當前用戶對該 [case_id] 已是接受狀態的陪審員，則進入投票／材料頁。
-  Future<bool> _navigateToJurorCaseIfApplicable() async {
-    if (_caseIdHint == null || _caseIdHint! < 1 || _kind == null || !mounted) {
+  /// 進入陪審員案件頁；[knownRole] 為 `juror` 時跳過 role GET。
+  Future<bool> _openJurorCaseScreen({
+    int? caseId,
+    String? knownRole,
+    Map<String, dynamic>? initialCase,
+  }) async {
+    final cid = caseId ?? _caseIdHint;
+    if (cid == null || cid < 1 || _kind == null || !mounted) {
       return false;
     }
-    final role = await JuryDisputeApi.getCaseDetailRole(_caseIdHint!, kind: _kind!);
-    if (!mounted || role != 'juror') {
-      return false;
+    var role = knownRole;
+    if (role != 'juror') {
+      role = await JuryDisputeApi.getCaseDetailRole(cid, kind: _kind!);
+      if (!mounted || role != 'juror') {
+        return false;
+      }
     }
     await Navigator.of(context).pushReplacement(
       MaterialPageRoute<void>(
         builder: (context) => JuryJurorCaseScreen(
-          caseId: _caseIdHint!,
+          caseId: cid,
           kind: _kind!,
+          initialCase: initialCase,
         ),
       ),
     );
@@ -273,9 +365,6 @@ class _JuryInvitationActionScreenState extends State<JuryInvitationActionScreen>
         _caseNo = (cno != null && cno.isNotEmpty) ? cno : null;
         _caseIdHint = caseId;
         _parseError = invId == null ? 'bad' : null;
-        if (invId != null) {
-          _invitationLoading = true;
-        }
       });
     } catch (_) {
       setState(() => _parseError = 'bad');
@@ -297,7 +386,7 @@ class _JuryInvitationActionScreenState extends State<JuryInvitationActionScreen>
     if (_invitationId == null || _kind == null || _locked) {
       return;
     }
-    if (!_showRespondButtons) {
+    if (!_respondButtonsEnabled) {
       return;
     }
     if (!mounted) {
@@ -344,11 +433,16 @@ class _JuryInvitationActionScreenState extends State<JuryInvitationActionScreen>
       if (accept) {
         final caseId = _caseIdFromResponse(inv) ?? _caseIdHint;
         if (caseId != null && caseId > 0) {
+          final initialCase = await JuryDisputeApi.getCaseDetail(caseId, kind: _kind!);
+          if (!mounted) {
+            return;
+          }
           await Navigator.of(context).pushReplacement(
             MaterialPageRoute<void>(
               builder: (context) => JuryJurorCaseScreen(
                 caseId: caseId,
                 kind: _kind!,
+                initialCase: initialCase,
               ),
             ),
           );
@@ -385,7 +479,7 @@ class _JuryInvitationActionScreenState extends State<JuryInvitationActionScreen>
     }
 
     // 例如已接受後退出再進：改嘗試進案件頁
-    if (await _navigateToJurorCaseIfApplicable()) {
+    if (await _openJurorCaseScreen()) {
       return;
     }
     if (fail.isNotEmpty && mounted) {
@@ -395,7 +489,7 @@ class _JuryInvitationActionScreenState extends State<JuryInvitationActionScreen>
   }
 
   Future<void> _onAcceptPressed() async {
-    if (_locked || _checkingJuror || !_showRespondButtons) {
+    if (_locked || _checkingJuror || !_respondButtonsEnabled) {
       return;
     }
     final ok = await showJuryInviteAcceptConfirmDialog(context);
@@ -406,7 +500,7 @@ class _JuryInvitationActionScreenState extends State<JuryInvitationActionScreen>
   }
 
   Future<void> _onDeclinePressed() async {
-    if (_locked || _checkingJuror || !_showRespondButtons) {
+    if (_locked || _checkingJuror || !_respondButtonsEnabled) {
       return;
     }
     final ok = await showJuryInviteDeclineConfirmDialog(context);
@@ -417,8 +511,28 @@ class _JuryInvitationActionScreenState extends State<JuryInvitationActionScreen>
   }
 
   Widget? _buildBottomPanel(L10n l) {
-    if (_invitationLoading || _checkingJuror) {
-      return null;
+    if (_checkingJuror) {
+      return SafeArea(
+        top: false,
+        child: Padding(
+          padding: const EdgeInsets.fromLTRB(16, 8, 16, 16),
+          child: Row(
+            mainAxisAlignment: MainAxisAlignment.center,
+            children: [
+              SizedBox(
+                width: 18,
+                height: 18,
+                child: CircularProgressIndicator(strokeWidth: 2, color: AppColor.primary),
+              ),
+              const SizedBox(width: 10),
+              Text(
+                l.juryInviteEnteringCase,
+                style: TextStyle(fontSize: 15, color: AppColor.paragraph, height: 1.45),
+              ),
+            ],
+          ),
+        ),
+      );
     }
 
     late final Widget content;
@@ -444,7 +558,7 @@ class _JuryInvitationActionScreenState extends State<JuryInvitationActionScreen>
           height: 1.45,
         ),
       );
-    } else if (_showRespondButtons) {
+    } else if (_showRespondButtonRow) {
       content = Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         mainAxisSize: MainAxisSize.min,
@@ -474,39 +588,64 @@ class _JuryInvitationActionScreenState extends State<JuryInvitationActionScreen>
             ),
             const SizedBox(height: 16),
           ],
-          Row(
-            children: [
-              Expanded(
-                child: OutlinedButton(
-                  style: OutlinedButton.styleFrom(
-                    foregroundColor: AppColor.primary,
-                    side: BorderSide(color: AppColor.primary),
-                    padding: const EdgeInsets.symmetric(vertical: 14),
-                    disabledForegroundColor: AppColor.paragraph.withOpacity(0.45),
+          if (_invitationSyncing)
+            Padding(
+              padding: const EdgeInsets.symmetric(vertical: 18),
+              child: Center(
+                child: SizedBox(
+                  width: 28,
+                  height: 28,
+                  child: CircularProgressIndicator(
+                    strokeWidth: 2.5,
+                    color: AppColor.primary,
                   ),
-                  onPressed: (_locked || _checkingJuror) ? null : _onDeclinePressed,
-                  child: Text(l.juryInviteDecline),
                 ),
               ),
-              const SizedBox(width: 12),
-              Expanded(
-                child: ElevatedButton(
-                  style: ElevatedButton.styleFrom(
-                    backgroundColor: AppColor.primary,
-                    padding: const EdgeInsets.symmetric(vertical: 14),
-                    disabledBackgroundColor: AppColor.paragraph.withOpacity(0.35),
+            )
+          else
+            Row(
+              children: [
+                Expanded(
+                  child: OutlinedButton(
+                    style: OutlinedButton.styleFrom(
+                      foregroundColor: AppColor.primary,
+                      side: BorderSide(color: AppColor.primary),
+                      padding: const EdgeInsets.symmetric(vertical: 14),
+                      disabledForegroundColor: AppColor.paragraph.withOpacity(0.45),
+                    ),
+                    onPressed: _respondButtonsEnabled ? _onDeclinePressed : null,
+                    child: Text(l.juryInviteDecline),
                   ),
-                  onPressed: (_locked || _checkingJuror) ? null : _onAcceptPressed,
-                  child: Text(l.accept),
                 ),
-              ),
-            ],
-          ),
+                const SizedBox(width: 12),
+                Expanded(
+                  child: ElevatedButton(
+                    style: ElevatedButton.styleFrom(
+                      backgroundColor: AppColor.primary,
+                      padding: const EdgeInsets.symmetric(vertical: 14),
+                      disabledBackgroundColor: AppColor.paragraph.withOpacity(0.35),
+                    ),
+                    onPressed: _respondButtonsEnabled ? _onAcceptPressed : null,
+                    child: Text(l.accept),
+                  ),
+                ),
+              ],
+            ),
         ],
+      );
+    } else if (_serverInvitationStatus != null) {
+      content = Text(
+        l.juryInviteAlreadyResponded,
+        textAlign: TextAlign.center,
+        style: TextStyle(
+          fontSize: 15,
+          color: AppColor.paragraph,
+          height: 1.45,
+        ),
       );
     } else {
       content = Text(
-        l.juryInviteAlreadyResponded,
+        l.juryInviteBadNotice,
         textAlign: TextAlign.center,
         style: TextStyle(
           fontSize: 15,
@@ -610,8 +749,6 @@ class _JuryInvitationActionScreenState extends State<JuryInvitationActionScreen>
           padding: const EdgeInsets.all(16),
           child: Text(l.juryInviteBadNotice, style: TextStyle(color: AppColor.paragraph)),
         )
-            : _checkingJuror || _invitationLoading
-            ? const Center(child: CircularProgressIndicator())
             : Column(
           crossAxisAlignment: CrossAxisAlignment.stretch,
           children: [

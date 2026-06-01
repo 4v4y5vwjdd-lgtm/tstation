@@ -1230,7 +1230,7 @@ class _SearchResultScreenState extends State<SearchResultScreen>
         MaterialPageRoute<void>(
           builder: (context) => PartnerDetailsScreen(
             partner: partner,
-            isUser: true,
+            isUser: _user.id != null && partner.id == _user.id,
           ),
         ),
       );
