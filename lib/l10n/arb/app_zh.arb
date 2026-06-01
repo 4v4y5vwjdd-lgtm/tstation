@@ -845,6 +845,7 @@
   "juryPartyConsentDeclineDialogTitle": "确认放弃争议",
   "juryPartyConsentAcceptDialogTitle": "确认接受陪审？",
   "juryPartyConsentAcceptSupplementHint": "如需补充证明，此为最终提交资料",
+  "jurySupplementPhotosCaption": "补充图片（选填，最多 2 张）",
   "juryPartyConsentDeclineMsgDoer": "您确认放弃争议，订单即视作未完成，您将得不到报酬。",
   "juryPartyConsentDeclineMsgBuyer": "您确认放弃争议，订单即视作完成，不予退款。",
   "juryPartyConsentTimeRemaining": "回应期限：",

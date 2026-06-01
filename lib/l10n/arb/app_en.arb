@@ -844,6 +844,7 @@
   "juryPartyConsentDeclineDialogTitle": "Confirm abandoning dispute?",
   "juryPartyConsentAcceptDialogTitle": "Accept jury involvement?",
   "juryPartyConsentAcceptSupplementHint": "Optional supplementary evidence (final submission if provided)",
+  "jurySupplementPhotosCaption": "Supplementary photos (optional, up to 2)",
   "juryPartyConsentDeclineMsgDoer": "By confirming, you abandon this dispute. The order will be treated as not completed and you will not receive payment.",
   "juryPartyConsentDeclineMsgBuyer": "By confirming, you abandon this dispute. The order will be treated as complete with no refund.",
   "juryPartyConsentTimeRemaining": "Time to respond: ",

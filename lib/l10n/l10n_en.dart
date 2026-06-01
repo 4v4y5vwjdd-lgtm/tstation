@@ -2398,6 +2398,9 @@ class L10nEn extends L10n {
   String get juryPartyConsentAcceptSupplementHint => 'Optional supplementary evidence (final submission if provided)';
 
   @override
+  String get jurySupplementPhotosCaption => 'Supplementary photos (optional, up to 2)';
+
+  @override
   String get juryPartyConsentDeclineMsgDoer => 'By confirming, you abandon this dispute. The order will be treated as not completed and you will not receive payment.';
 
   @override

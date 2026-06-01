@@ -2386,6 +2386,9 @@ class L10nZh extends L10n {
   String get juryPartyConsentAcceptSupplementHint => '如需补充证明，此为最终提交资料';
 
   @override
+  String get jurySupplementPhotosCaption => '补充图片（选填，最多 2 张）';
+
+  @override
   String get juryPartyConsentDeclineMsgDoer => '您确认放弃争议，订单即视作未完成，您将得不到报酬。';
 
   @override
@@ -5472,6 +5475,9 @@ class L10nZhHk extends L10nZh {
 
   @override
   String get juryPartyConsentAcceptSupplementHint => '如需補充證明，此為最終提交資料';
+
+  @override
+  String get jurySupplementPhotosCaption => '補充圖片（選填，最多 2 張）';
 
   @override
   String get juryPartyConsentDeclineMsgDoer => '您確認放棄爭議，訂單即視作未完成，您將得不到報酬。';

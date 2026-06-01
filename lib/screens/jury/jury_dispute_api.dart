@@ -55,10 +55,14 @@ class JuryDisputeApi {
   static Future<Map<String, dynamic>?> requestDealPartyConsent(
       int dealId, {
         String? supplementRemarks,
+        List<String>? supplementImagesBase64,
       }) async {
     final payload = <String, dynamic>{'deal_id': dealId};
     if (supplementRemarks != null && supplementRemarks.trim().isNotEmpty) {
       payload['supplement_remarks'] = supplementRemarks.trim();
+    }
+    if (supplementImagesBase64 != null && supplementImagesBase64.isNotEmpty) {
+      payload['supplement_images'] = supplementImagesBase64;
     }
     final res = await Api().post(
       path: '$_dealBase/party-consent/request',
@@ -158,6 +162,7 @@ class JuryDisputeApi {
       bool accept, {
         String? password,
         String? supplementRemarks,
+        List<String>? supplementImagesBase64,
       }) async {
     final payload = <String, dynamic>{'accept': accept};
     if (!accept && password != null && password.isNotEmpty) {
@@ -165,6 +170,9 @@ class JuryDisputeApi {
     }
     if (accept && supplementRemarks != null && supplementRemarks.trim().isNotEmpty) {
       payload['supplement_remarks'] = supplementRemarks.trim();
+    }
+    if (accept && supplementImagesBase64 != null && supplementImagesBase64.isNotEmpty) {
+      payload['supplement_images'] = supplementImagesBase64;
     }
     final res = await Api().post(
       path: '$_dealBase/party-consent/$partyRequestId/respond',
@@ -181,10 +189,14 @@ class JuryDisputeApi {
   static Future<Map<String, dynamic>?> requestMysteryPartyConsent(
       int mysteryOrderId, {
         String? supplementRemarks,
+        List<String>? supplementImagesBase64,
       }) async {
     final payload = <String, dynamic>{'mystery_order_id': mysteryOrderId};
     if (supplementRemarks != null && supplementRemarks.trim().isNotEmpty) {
       payload['supplement_remarks'] = supplementRemarks.trim();
+    }
+    if (supplementImagesBase64 != null && supplementImagesBase64.isNotEmpty) {
+      payload['supplement_images'] = supplementImagesBase64;
     }
     final res = await Api().post(
       path: '$_mysteryBase/party-consent/request',
@@ -217,6 +229,7 @@ class JuryDisputeApi {
       bool accept, {
         String? password,
         String? supplementRemarks,
+        List<String>? supplementImagesBase64,
       }) async {
     final payload = <String, dynamic>{'accept': accept};
     if (!accept && password != null && password.isNotEmpty) {
@@ -224,6 +237,9 @@ class JuryDisputeApi {
     }
     if (accept && supplementRemarks != null && supplementRemarks.trim().isNotEmpty) {
       payload['supplement_remarks'] = supplementRemarks.trim();
+    }
+    if (accept && supplementImagesBase64 != null && supplementImagesBase64.isNotEmpty) {
+      payload['supplement_images'] = supplementImagesBase64;
     }
     final res = await Api().post(
       path: '$_mysteryBase/party-consent/$partyRequestId/respond',
