@@ -29,6 +29,7 @@ import '../../../main.dart';
 import '../../jury/jury_dispute_api.dart';
 import '../../jury/jury_dispute_entry.dart';
 import '../../jury/jury_escalation_section.dart';
+import '../../jury/jury_supplement_submit_screen.dart';
 import '../../order/apis/mystery_debate_api.dart';
 import '../deal_record/do_mystery_screen.dart';
 import '../deal_record/post_mystery_screen.dart';
@@ -128,7 +129,13 @@ class _MysteryReplyScreenState extends State<MysteryReplyScreen> {
   }
 
   Future<void> _onRequestJuryMystery() async {
-    final supplement = await showJuryDisputeConfirmDialog(context);
+    final l = L10n.of(context)!;
+    final supplement = await JurySupplementSubmitScreen.open(
+      context,
+      title: l.juryDisputeConfirmTitle,
+      message: l.juryDisputeConfirmMsg,
+      hintText: l.juryPartyConsentAcceptSupplementHint,
+    );
     if (supplement == null) {
       return;
     }
@@ -138,7 +145,8 @@ class _MysteryReplyScreenState extends State<MysteryReplyScreen> {
       overlayCtx.loaderOverlay.show();
       pr = await JuryDisputeApi.requestMysteryPartyConsent(
         widget.order.id,
-        supplementRemarks: supplement.isEmpty ? null : supplement,
+        supplementRemarks: supplement.remarks.isEmpty ? null : supplement.remarks,
+        supplementImagesBase64: supplement.imagesBase64,
       );
     } finally {
       overlayCtx.loaderOverlay.hide();

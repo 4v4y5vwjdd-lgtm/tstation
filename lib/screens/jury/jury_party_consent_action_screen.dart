@@ -21,6 +21,7 @@ import '../../widgets/navigation.dart';
 import '../order/apis/mystery_order_api.dart';
 import 'jury_dispute_api.dart';
 import 'jury_party_case_screen.dart';
+import 'jury_supplement_submit_screen.dart';
 
 /// 從爭議/未完成列表點入時攜帶的上下文（無 [SystemNotification]）。
 class _JuryListConsentContext {
@@ -451,18 +452,32 @@ class _JuryPartyConsentActionScreenState extends State<JuryPartyConsentActionScr
     if (_partyRequestId == null || _locked || !mounted) {
       return;
     }
-    final supplement = await showJuryPartyConsentAcceptConfirmDialog(context);
+    final l = L10n.of(context)!;
+    final supplement = await JurySupplementSubmitScreen.open(
+      context,
+      title: l.juryPartyConsentAcceptDialogTitle,
+      hintText: l.juryPartyConsentAcceptSupplementHint,
+    );
     if (!mounted || supplement == null) {
       return;
     }
-    await _respond(true, supplementRemarks: supplement.isEmpty ? null : supplement);
+    await _respond(
+      true,
+      supplementRemarks: supplement.remarks.isEmpty ? null : supplement.remarks,
+      supplementImagesBase64: supplement.imagesBase64,
+    );
   }
 
   Future<void> _submitDecline([String? password]) async {
     await _respond(false, password: password);
   }
 
-  Future<void> _respond(bool accept, {String? password, String? supplementRemarks}) async {
+  Future<void> _respond(
+      bool accept, {
+        String? password,
+        String? supplementRemarks,
+        List<String>? supplementImagesBase64,
+      }) async {
     if (_partyRequestId == null || _locked || !mounted) {
       return;
     }
@@ -476,6 +491,7 @@ class _JuryPartyConsentActionScreenState extends State<JuryPartyConsentActionScr
           accept,
           password: password,
           supplementRemarks: supplementRemarks,
+          supplementImagesBase64: supplementImagesBase64,
         );
       } else {
         data = await JuryDisputeApi.respondMysteryPartyConsent(
@@ -483,6 +499,7 @@ class _JuryPartyConsentActionScreenState extends State<JuryPartyConsentActionScr
           accept,
           password: password,
           supplementRemarks: supplementRemarks,
+          supplementImagesBase64: supplementImagesBase64,
         );
       }
     } finally {

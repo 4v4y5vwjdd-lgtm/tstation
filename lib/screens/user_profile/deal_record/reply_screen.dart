@@ -29,6 +29,7 @@ import '../../../main.dart';
 import '../../jury/jury_dispute_api.dart';
 import '../../jury/jury_dispute_entry.dart';
 import '../../jury/jury_escalation_section.dart';
+import '../../jury/jury_supplement_submit_screen.dart';
 
 import 'do_deal_records_screen.dart';
 import 'post_deal_records_screen.dart';
@@ -123,7 +124,13 @@ class _ReplyScreenState extends State<ReplyScreen> {
   }
 
   Future<void> _onRequestJuryDeal() async {
-    final supplement = await showJuryDisputeConfirmDialog(context);
+    final l = L10n.of(context)!;
+    final supplement = await JurySupplementSubmitScreen.open(
+      context,
+      title: l.juryDisputeConfirmTitle,
+      message: l.juryDisputeConfirmMsg,
+      hintText: l.juryPartyConsentAcceptSupplementHint,
+    );
     if (supplement == null) {
       return;
     }
@@ -133,7 +140,8 @@ class _ReplyScreenState extends State<ReplyScreen> {
       overlayCtx.loaderOverlay.show();
       pr = await JuryDisputeApi.requestDealPartyConsent(
         widget.order.id,
-        supplementRemarks: supplement.isEmpty ? null : supplement,
+        supplementRemarks: supplement.remarks.isEmpty ? null : supplement.remarks,
+        supplementImagesBase64: supplement.imagesBase64,
       );
     } finally {
       overlayCtx.loaderOverlay.hide();
@@ -324,6 +332,28 @@ class _ReplyScreenState extends State<ReplyScreen> {
                     child: Column(
                       crossAxisAlignment: CrossAxisAlignment.start,
                       children: [
+                        if (_notCompleted.juryRequested) ...[
+                          Text(
+                            L10n.of(context)!.csProcessing,
+                            style: TextStyle(
+                              color: AppColor.secondary,
+                              fontSize: 14,
+                            ),
+                          ),
+                          const SizedBox(
+                            height: 5,
+                          ),
+                          Text(
+                            L10n.of(context)!.csProcessingTip,
+                            style: TextStyle(
+                              color: AppColor.secondary,
+                              fontSize: 14,
+                            ),
+                          ),
+                          const SizedBox(
+                            height: 5,
+                          ),
+                        ],
                         ReplyNegotiationTimeline(
                           l: L10n.of(context)!,
                           currentUserId: user.id,

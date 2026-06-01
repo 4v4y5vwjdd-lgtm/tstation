@@ -4686,6 +4686,12 @@ abstract class L10n {
   /// **'Optional supplementary evidence (final submission if provided)'**
   String get juryPartyConsentAcceptSupplementHint;
 
+  /// No description provided for @jurySupplementPhotosCaption.
+  ///
+  /// In en, this message translates to:
+  /// **'Supplementary photos (optional, up to 2)'**
+  String get jurySupplementPhotosCaption;
+
   /// No description provided for @juryPartyConsentDeclineMsgDoer.
   ///
   /// In en, this message translates to:

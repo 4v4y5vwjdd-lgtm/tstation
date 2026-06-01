@@ -845,6 +845,7 @@
   "juryPartyConsentDeclineDialogTitle": "確認放棄爭議",
   "juryPartyConsentAcceptDialogTitle": "確認接受陪審？",
   "juryPartyConsentAcceptSupplementHint": "如需補充證明，此為最終提交資料",
+  "jurySupplementPhotosCaption": "補充圖片（選填，最多 2 張）",
   "juryPartyConsentDeclineMsgDoer": "您確認放棄爭議，訂單即視作未完成，您將得不到報酬。",
   "juryPartyConsentDeclineMsgBuyer": "您確認放棄爭議，訂單即視作完成，不予退款。",
   "juryPartyConsentTimeRemaining": "回應期限：",
