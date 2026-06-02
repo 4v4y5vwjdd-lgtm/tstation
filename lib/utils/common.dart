@@ -109,7 +109,8 @@ Widget appImage(String url, {
 }
 
 ImageProvider appNetworkImage(String url) {
-  return NetworkImage(url, headers: getImageHeaders());
+  String cleanCacheKey = url.contains('?') ? url.split('?').first : url;
+  return CachedNetworkImageProvider(url, headers: getImageHeaders(),cacheKey: cleanCacheKey);
 }
 
 Map<String, String> getImageHeaders() {
