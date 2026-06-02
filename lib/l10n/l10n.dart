@@ -6065,6 +6065,12 @@ abstract class L10n {
   /// In en, this message translates to:
   /// **'This order has been canceled'**
   String get orderHasBeenCanceled;
+
+  /// No description provided for @loginToView.
+  ///
+  /// In en, this message translates to:
+  /// **'Log in to view'**
+  String get loginToView;
 }
 
 class _L10nDelegate extends LocalizationsDelegate<L10n> {

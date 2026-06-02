@@ -124,6 +124,7 @@ class _IdleMarketProductDetailScreenState
       ProductModel detail,
       L10n l10n,
       ) {
+    final user = GetIt.I.get<User>();
     final bottomGap = widget.ownerActionBar != null
         ? 16.0
         : MediaQuery.paddingOf(context).bottom + 16;
@@ -228,10 +229,8 @@ class _IdleMarketProductDetailScreenState
         const Divider(height: 1),
         _SectionBlock(
           title: l10n.idleMarketContact,
-          child: SelectableText(
-            detail.contact.trim().isEmpty
-                ? l10n.idleMarketNoContact
-                : detail.contact,
+          child: user.isLoggedIn ? SelectableText(
+            detail.contact,
             style: TextStyle(
               fontSize: 15,
               height: 1.5,
@@ -239,7 +238,28 @@ class _IdleMarketProductDetailScreenState
                   ? AppColor.paragraph
                   : AppColor.title,
             ),
-          ),
+          ) : TextButton(onPressed: (){
+            pushScreen(context, IdleGoodsAuthScreen());
+          }, child: Row(
+            mainAxisAlignment: MainAxisAlignment.start,
+            crossAxisAlignment: CrossAxisAlignment.center,
+            children: [
+              Text(
+                l10n.loginToView,
+                style: TextStyle(
+                  fontSize: 15,
+                  height: 1.5,
+                  color: AppColor.title,
+                ),
+              ),
+              const SizedBox(width: 4),
+              Icon(
+                Icons.arrow_forward_ios,
+                size: 16,
+                color: AppColor.paragraph,
+              ),
+            ],
+          )),
         ),
         SizedBox(height: bottomGap),
       ],

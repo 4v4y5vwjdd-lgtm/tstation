@@ -1186,12 +1186,13 @@
   "condition": "物品状况",
   "selectCondition": "请选择物品状况",
   "forFree": "免费",
-  "deliveryMethod": "交收方式(可选)",
+  "deliveryMethod": "交收方式(选填)",
   "deliveryHint": "例如：旺角地鐵站面交 / 順豐到付",
   "forSaleCapsule": "出售",
   "forFreeCapsule": "免费赠送",
   "deliveryMethod2": "交收方式",
   "deleteItemTitle": "确定删除此物品吗？",
   "deleteItemWarning": "该操作确认后无法撤回！",
-  "orderHasBeenCanceled": "该订单已被取消"
+  "orderHasBeenCanceled": "该订单已被取消",
+  "loginToView": "登录查看"
 }

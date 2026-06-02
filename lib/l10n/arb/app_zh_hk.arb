@@ -1187,12 +1187,13 @@
   "condition": "物品狀況",
   "selectCondition": "請選擇物品狀況",
   "forFree": "免費",
-  "deliveryMethod": "交收方式(可選)",
+  "deliveryMethod": "交收方式(選填)",
   "deliveryHint": "例如：旺角地鐵站面交 / 順豐到付",
   "forSaleCapsule": "出售",
   "forFreeCapsule": "免費贈送",
   "deliveryMethod2": "交收方式",
   "deleteItemTitle": "確定刪除此物品嗎？",
   "deleteItemWarning": "該操作確認後無法撤回！",
-  "orderHasBeenCanceled": "該訂單已被取消"
+  "orderHasBeenCanceled": "該訂單已被取消",
+  "loginToView": "登入查看"
 }

@@ -103,11 +103,11 @@ class _ProductScreenState extends State<ProductScreen> {
 
     super.initState();
 
-    // ✨ 页面初始化时拉取后端状态列表
+    //  页面初始化时拉取后端状态列表
     _fetchRemoteConditions();
   }
 
-  // ✨ 从后端动态拉取物品状态列表
+  //  从后端动态拉取物品状态列表
   Future<void> _fetchRemoteConditions() async {
     try {
       final response = await Api().get(path: 'api/idle/product/conditions');
@@ -239,17 +239,17 @@ class _ProductScreenState extends State<ProductScreen> {
       child: Container(
         padding: const EdgeInsets.symmetric(horizontal: 22, vertical: 8),
         decoration: BoxDecoration(
-          color: isSelected ? themeColor.withOpacity(0.12) : Colors.white,
+          color: isSelected ? themeColor.withValues(alpha: 0.12) : Colors.white,
           borderRadius: BorderRadius.circular(20),
           border: Border.all(
-            color: isSelected ? themeColor : Colors.grey.shade300,
+            color: isSelected ? themeColor : AppColor.paragraph,
             width: 1.5,
           ),
         ),
         child: Text(
           title,
           style: TextStyle(
-            color: isSelected ? themeColor : Colors.grey.shade700,
+            color: isSelected ? themeColor : AppColor.paragraph,
             fontWeight: isSelected ? FontWeight.bold : FontWeight.normal,
             fontSize: 14,
           ),
@@ -299,8 +299,7 @@ class _ProductScreenState extends State<ProductScreen> {
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
-
-
+                    // 标题
                     TitledTextFormField(
                       title: Text(
                         L10n.of(context)!.title,
@@ -338,37 +337,6 @@ class _ProductScreenState extends State<ProductScreen> {
                       padding: const EdgeInsets.symmetric(vertical: 6.0),
                     ),
                     const SizedBox(height: 12),
-
-                    //  动态渲染后端传过来的状态选择整行
-                    TitledFormRow(
-                      title: l10n.condition,
-                      child: InkWell(
-                        onTap: _showConditionPicker,
-                        child: Container(
-                          padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 14),
-                          decoration: BoxDecoration(
-                            color: Colors.grey.shade100,
-                            borderRadius: BorderRadius.circular(6),
-                            border: Border.all(color: Colors.grey.shade300, width: 0.5),
-                          ),
-                          child: Row(
-                            mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                            children: [
-                              Text(
-                                _selectedCondition != null ? _selectedCondition!.label : l10n.selectCondition,
-                                style: TextStyle(
-                                  fontSize: 15,
-                                  fontWeight: FontWeight.w500,
-                                  color: _selectedCondition != null ? Colors.black : Colors.grey.shade500,
-                                ),
-                              ),
-                              Icon(Icons.arrow_forward_ios, size: 15, color: Colors.grey.shade500),
-                            ],
-                          ),
-                        ),
-                      ),
-                    ),
-                    const SizedBox(height: 32),
 
                     //  价格部分连带 For Sale / For Free 胶囊切换
                     Text(
@@ -419,9 +387,11 @@ class _ProductScreenState extends State<ProductScreen> {
                           if (!isNumeric(value)) {
                             return L10n.of(context)!.inputNumber;
                           }
-                          final parsed = double.tryParse(value);
-
-                          if (parsed == null ||parsed > DealPriceLimits.maxHkd) {
+                          final parsed = double.parse(value);
+                          if ( parsed < 0) {
+                            return L10n.of(context)!.validAmountTip;
+                          }
+                          if (parsed > DealPriceLimits.maxHkd) {
                             return L10n.of(context)!.dealPriceTooHigh(DealPriceLimits.maxHkdDisplay);
                           }
                           return null;
@@ -432,6 +402,38 @@ class _ProductScreenState extends State<ProductScreen> {
                       const SizedBox(height: 22),
                     ],
 
+                    //  状态
+                    TitledFormRow(
+                      title: l10n.condition,
+                      child: InkWell(
+                        onTap: _showConditionPicker,
+                        child: Container(
+                          padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 14),
+                          decoration: BoxDecoration(
+                            color: Colors.grey.shade100,
+                            borderRadius: BorderRadius.circular(6),
+                            border: Border.all(color: Colors.grey.shade300, width: 0.5),
+                          ),
+                          child: Row(
+                            mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                            children: [
+                              Text(
+                                _selectedCondition != null ? _selectedCondition!.label : l10n.selectCondition,
+                                style: TextStyle(
+                                  fontSize: 15,
+                                  fontWeight: FontWeight.w500,
+                                  color: _selectedCondition != null ? Colors.black : Colors.grey.shade500,
+                                ),
+                              ),
+                              Icon(Icons.arrow_forward_ios, size: 15, color: Colors.grey.shade500),
+                            ],
+                          ),
+                        ),
+                      ),
+                    ),
+                    const SizedBox(height: 32),
+
+                    // 内容
                     TitledTextFormField(
                       title: Text(
                         L10n.of(context)!.content,
@@ -464,6 +466,33 @@ class _ProductScreenState extends State<ProductScreen> {
                       padding: const EdgeInsets.symmetric(vertical: 0),
                     ),
                     const SizedBox(height: 12),
+                    // 交收
+                    TitledTextFormField(
+                      title: Text(
+                        l10n.deliveryMethod,
+                        style: TextStyle(
+                          fontSize: 15,
+                          color: AppColor.title,
+                        ),
+                      ),
+
+                      field: TextFormField(
+                        controller: _deliveryController,
+                        textInputAction: TextInputAction.done,
+                        decoration: OlDealInputDecoration(
+                          isDense: true,
+                          contentPadding: const EdgeInsets.symmetric(
+                            vertical: 10.0,
+                            horizontal: 10.0,
+                          ),
+                        ),
+                        maxLines: 2,
+                        validator: (String? value) => null,
+                      ),
+                      padding: const EdgeInsets.only(bottom: 6),
+                    ),
+                    const SizedBox(height: 32),
+                    // 联络
                     TitledTextFormField(
                       title: Text(
                         L10n.of(context)!.contactInfo,
@@ -494,31 +523,8 @@ class _ProductScreenState extends State<ProductScreen> {
                       padding: const EdgeInsets.only(bottom: 6),
                     ),
                     const SizedBox(height: 32),
-                    TitledTextFormField(
-                      title: Text(
-                        l10n.deliveryMethod,
-                        style: TextStyle(
-                          fontSize: 15,
-                          color: AppColor.title,
-                        ),
-                      ),
 
-                      field: TextFormField(
-                        controller: _deliveryController,
-                        textInputAction: TextInputAction.done,
-                        decoration: OlDealInputDecoration(
-                          isDense: true,
-                          contentPadding: const EdgeInsets.symmetric(
-                            vertical: 10.0,
-                            horizontal: 10.0,
-                          ),
-                        ),
-                        maxLines: 2,
-                        validator: (String? value) => null,
-                      ),
-                      padding: const EdgeInsets.only(bottom: 6),
-                    ),
-                    const SizedBox(height: 32),
+                    // 图片
                     TitledTextFormField(
                       title: Text(
                         L10n.of(context)!.photoWithNumber(3),

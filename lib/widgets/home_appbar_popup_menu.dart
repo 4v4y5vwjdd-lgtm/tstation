@@ -161,40 +161,7 @@ List<PopupMenuEntry<dynamic>> buildHomeAppbarPopupMenuItems(
         ],
       ),
     ),
-    if (user.isLoggedIn) ...[
-      const PopupMenuDivider(height: 5),
-      PopupMenuItem(
-        value: 4,
-        onTap: () async {
-          context.loaderOverlay.show();
-          await user.logout().then((_) {
-            if (!context.mounted) return;
-            onAfterLogout();
-            context.loaderOverlay.hide();
-          });
-        },
-        child: Row(
-          children: [
-            Image.asset(
-              MaterialIconAssets.logoutMenu,
-              width: 15,
-              height: 15,
-              fit: BoxFit.contain,
-            ),
-            const SizedBox(width: 5),
-            Text.rich(
-              TextSpan(
-                text: l10n.logout,
-                style: const TextStyle(
-                  fontSize: 14,
-                  fontWeight: FontWeight.w400,
-                ),
-              ),
-            ),
-          ],
-        ),
-      ),
-    ],
+
     if (!user.isLoggedIn || includeLegalDocuments) ...[
       const PopupMenuDivider(height: 5),
       PopupMenuItem(
@@ -255,6 +222,40 @@ List<PopupMenuEntry<dynamic>> buildHomeAppbarPopupMenuItems(
             Text.rich(
               TextSpan(
                 text: privacyTitle,
+                style: const TextStyle(
+                  fontSize: 14,
+                  fontWeight: FontWeight.w400,
+                ),
+              ),
+            ),
+          ],
+        ),
+      ),
+    ],
+    if (user.isLoggedIn) ...[
+      const PopupMenuDivider(height: 5),
+      PopupMenuItem(
+        value: 4,
+        onTap: () async {
+          context.loaderOverlay.show();
+          await user.logout().then((_) {
+            if (!context.mounted) return;
+            onAfterLogout();
+            context.loaderOverlay.hide();
+          });
+        },
+        child: Row(
+          children: [
+            Image.asset(
+              MaterialIconAssets.logoutMenu,
+              width: 15,
+              height: 15,
+              fit: BoxFit.contain,
+            ),
+            const SizedBox(width: 5),
+            Text.rich(
+              TextSpan(
+                text: l10n.logout,
                 style: const TextStyle(
                   fontSize: 14,
                   fontWeight: FontWeight.w400,

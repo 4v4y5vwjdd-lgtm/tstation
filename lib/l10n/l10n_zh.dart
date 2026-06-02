@@ -3104,7 +3104,7 @@ class L10nZh extends L10n {
   String get forFree => '免费';
 
   @override
-  String get deliveryMethod => '交收方式(可选)';
+  String get deliveryMethod => '交收方式(选填)';
 
   @override
   String get deliveryHint => '例如：旺角地鐵站面交 / 順豐到付';
@@ -3126,6 +3126,9 @@ class L10nZh extends L10n {
 
   @override
   String get orderHasBeenCanceled => '该订单已被取消';
+
+  @override
+  String get loginToView => '登录查看';
 }
 
 /// The translations for Chinese, as used in Hong Kong (`zh_HK`).
@@ -6225,7 +6228,7 @@ class L10nZhHk extends L10nZh {
   String get forFree => '免費';
 
   @override
-  String get deliveryMethod => '交收方式(可選)';
+  String get deliveryMethod => '交收方式(選填)';
 
   @override
   String get deliveryHint => '例如：旺角地鐵站面交 / 順豐到付';
@@ -6247,4 +6250,7 @@ class L10nZhHk extends L10nZh {
 
   @override
   String get orderHasBeenCanceled => '該訂單已被取消';
+
+  @override
+  String get loginToView => '登入查看';
 }

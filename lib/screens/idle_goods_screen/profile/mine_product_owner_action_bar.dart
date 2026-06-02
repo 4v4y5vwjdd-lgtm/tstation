@@ -52,7 +52,7 @@ class _MineProductOwnerActionBarState extends State<MineProductOwnerActionBar> {
     final ok = await action();
     if (!mounted) return;
     if (ok) {
-      Navigator.of(context).pop();
+      Navigator.of(context).pop(true);
       return;
     }
     setState(() => _busy = false);

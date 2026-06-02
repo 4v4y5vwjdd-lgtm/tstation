@@ -2,7 +2,9 @@
 import 'package:flutter/material.dart';
 import 'package:loader_overlay/loader_overlay.dart';
 import 'package:logger/logger.dart';
+import 'package:provider/provider.dart';
 import '../enums/order_type.dart';
+import '../enums/user_member_status.dart';
 import '../l10n/l10n.dart';
 import '../main.dart';
 import '../models/deal_report.dart';
@@ -12,6 +14,10 @@ import '../models/refund_detail.dart';
 import '../models/system_notification.dart';
 import '../models/user.dart';
 import '../screens/authentication/authentication_screen.dart';
+import '../screens/idle_goods_screen/idle_goods_main_screen.dart';
+import '../screens/idle_goods_screen/profile/mine_product_owner_action_bar.dart';
+import '../screens/idle_goods_screen/profile/mine_provider.dart';
+import '../screens/idle_market/idle_market_product_detail_screen.dart';
 import '../screens/order/apis/mystery_api.dart';
 import '../screens/jury/jury_invitation_action_screen.dart';
 import '../screens/jury/jury_party_case_screen.dart';
@@ -23,6 +29,7 @@ import '../widgets/screen/web_screen.dart';
 import 'common.dart';
 import 'deal.dart';
 import 'order_route_helper.dart';
+import 'product_repository.dart';
 import 'toast.dart';
 
 class NotificationClickHandler{
@@ -44,6 +51,7 @@ class NotificationClickHandler{
     NOTIFIABLE_TYPE_JURY_CASE_VERDICT: _handleJuryNotification,
     NOTIFIABLE_TYPE_MEETING_SCHEDULE: _handleMeeting,
     NOTIFIABLE_TYPE_TASK_REMINDER: _handleTaskReminder,
+    NOTIFIABLE_TYPE_SYSTEM: _handleWebview, // 产品
     // 以后新增直接加这里
   };
 
@@ -219,6 +227,37 @@ class NotificationClickHandler{
       AppToast.alert(L10n.of(ctx)!.unknownError);
     }
   }
+
+  Future<void> _handleWebview(SystemNotification notification) async{
+    final isProduct = notification.actionData?['url'] == '/my-products';
+    if(isProduct){
+      if(notification.notifiableId == null){
+        AppToast.alert(L10n.of(navigatorKey.currentContext!)!.failedDeal2);
+        return;
+      }
+      final product = await ProductRepository.fetchDetail(notification.notifiableId!);
+      if(product == null){
+        AppToast.alert(L10n.of(navigatorKey.currentContext!)!.failedDeal2);
+        return;
+      }
+
+      final context = navigatorKey.currentContext;
+      if(context == null || !context.mounted)return;
+      final res = await pushScreen(context,
+        ChangeNotifierProvider.value(
+          value: getIt<MineProvider>(),
+          child: IdleMarketProductDetailScreen(
+            productId: product.id,
+            ownerActionBar: MineProductOwnerActionBar.maybeFor(product),
+          ),
+        ),
+      );
+      if(res == true && context.mounted){
+        pushReplaceScreen(context, IdleGoodsMainScreen(initTab: MainTab.profile,));
+      }
+    }
+  }
+
   void _pushPage(Widget page){
     if(navigatorKey.currentContext == null)return;
     final context = navigatorKey.currentContext;

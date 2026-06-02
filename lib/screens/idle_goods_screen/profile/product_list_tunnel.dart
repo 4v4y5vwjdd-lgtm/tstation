@@ -2,12 +2,14 @@ import 'package:flutter/material.dart';
 import 'package:intl/intl.dart';
 import 'package:provider/provider.dart';
 
+import '../../../enums/verify_status.dart';
 import '../../../l10n/l10n.dart';
 import '../../../models/idle/product_model.dart';
 import '../../../styles/color.dart';
 import '../../../utils/common.dart';
 import '../../../utils/misc.dart';
 import '../../../utils/package.dart';
+import '../../../widgets/composes/expand_info_text.dart';
 import '../../../widgets/custom_deal_button.dart';
 import '../../idle_market/idle_market_product_detail_screen.dart';
 import '../widget/product_screen.dart';
@@ -67,7 +69,6 @@ class _ProductListTunnelState extends State<ProductListTunnel> {
       return RefreshIndicator(
         onRefresh: () => _handleRefresh(provider),
         child: ListView(
-          // ✨ 关键解决：强制允许滚动。即使只有一两行或者空数据，也能稳稳拉出下拉刷新
           physics: const AlwaysScrollableScrollPhysics(),
           children: [
             const SizedBox(height: 100),
@@ -82,7 +83,6 @@ class _ProductListTunnelState extends State<ProductListTunnel> {
       onRefresh: () => _handleRefresh(provider),
       child: ListView.builder(
         controller: _scrollController,
-        // ✨ 关键解决：即使只有 1~2 个商品，强制使其支持物理滚动回弹，保证随时随地都能下拉刷新成功
         physics: const AlwaysScrollableScrollPhysics(),
         padding: const EdgeInsets.only(top: 14, bottom: 30),
         itemCount: items.length + 1,
@@ -167,6 +167,15 @@ class _ProductListTunnelState extends State<ProductListTunnel> {
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
+                  if(product.verify == VerifyStatus.warning || product.verify == VerifyStatus.declined)...[
+                    ExpandableInfoText(text: L10n.of(context)!.dealWarnedEdit, popupText: product.rejectionReason,
+                    textStyle: TextStyle(color: AppColor.warning, fontSize: 11),),
+                    const SizedBox(height: 8),
+                  ],
+                  if(product.verify == VerifyStatus.checking)...[
+                    ExpandableInfoText(text: L10n.of(context)!.underReview, popupText: product.rejectionReason,),
+                    SizedBox(height: 8,)
+                  ],
                   Text(
                     product.title,
                     maxLines: 2,

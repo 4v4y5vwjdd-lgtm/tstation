@@ -3150,4 +3150,7 @@ class L10nEn extends L10n {
 
   @override
   String get orderHasBeenCanceled => 'This order has been canceled';
+
+  @override
+  String get loginToView => 'Log in to view';
 }

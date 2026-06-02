@@ -1248,5 +1248,6 @@
   "deliveryMethod2": "Delivery Method",
   "deleteItemTitle": "Are you sure you want to delete this item?",
   "deleteItemWarning": "This action cannot be undone once confirmed!",
-  "orderHasBeenCanceled": "This order has been canceled"
+  "orderHasBeenCanceled": "This order has been canceled",
+  "loginToView": "Log in to view"
 }

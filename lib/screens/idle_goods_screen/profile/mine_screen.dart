@@ -28,7 +28,7 @@ class _MineScreenState extends State<MineScreen>
   void initState() {
     super.initState();
     _tabController = TabController(length: 3, vsync: this);
-    _provider = MineProvider();
+    _provider = getIt.get<MineProvider>();
     if(_user.isLoggedIn){
       _provider.loadCounts();
       _provider.loadPage(ProductStatus.selling);

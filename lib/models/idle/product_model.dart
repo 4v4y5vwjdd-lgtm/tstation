@@ -26,6 +26,7 @@ class ProductModel {
   final DateTime updatedAt;
   final List<ProductImageModel> images;
   final DateTime? publishedAt;
+  final String? rejectionReason;
 
   final int condition;           // 物品状况索引 (0-4)
   final String conditionTitle;   // 后端翻译好的状况标题
@@ -49,6 +50,7 @@ class ProductModel {
     required this.conditionTitle,
     required this.conditionDesc,
     required this.deliveryMethod,
+    this.rejectionReason
   });
   bool get isFree => price == 0;
   factory ProductModel.fromJson(
@@ -83,6 +85,7 @@ class ProductModel {
       conditionTitle: json['condition_detail']?['title'] ?? '',
       conditionDesc: json['condition_detail']?['description'] ?? '',
       deliveryMethod: json['delivery_method'] ?? '',
+      rejectionReason: json['reject_reason'],
     );
   }
 
@@ -114,6 +117,7 @@ class ProductModel {
     String? conditionTitle,
     String? conditionDesc,
     String? deliveryMethod,
+    String? rejectionReason,
   }) {
     return ProductModel(
       id: id ?? this.id,
@@ -135,6 +139,7 @@ class ProductModel {
       conditionTitle: conditionTitle ?? this.conditionTitle,
       conditionDesc: conditionDesc ?? this.conditionDesc,
       deliveryMethod: deliveryMethod ?? this.deliveryMethod,
+      rejectionReason: rejectionReason ?? this.rejectionReason,
     );
   }
 }

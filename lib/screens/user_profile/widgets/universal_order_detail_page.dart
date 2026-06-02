@@ -293,7 +293,7 @@ class UniversalOrderDetailPage extends StatelessWidget {
 
         Padding(
           padding: const EdgeInsets.only(left: 8.0),
-          child: Row(
+          child: Column(
             crossAxisAlignment: CrossAxisAlignment.center,
             mainAxisSize: MainAxisSize.min,
             children: [

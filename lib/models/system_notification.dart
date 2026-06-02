@@ -24,6 +24,7 @@ const NOTIFIABLE_TYPE_JURY_CASE_VERDICT = 'jury_case_verdict';
 const NOTIFIABLE_TYPE_MEETING_SCHEDULE = 'meeting_schedule';
 const NOTIFIABLE_TYPE_MANUAL_PUSH = 'ManualPush';
 const NOTIFIABLE_TYPE_TASK_REMINDER = 'task_reminder';
+const NOTIFIABLE_TYPE_SYSTEM = 'system';
 class SystemNotification {
   final int id;
   final String title;

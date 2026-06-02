@@ -29,6 +29,7 @@ import 'models/app_language.dart';
 import 'models/review.dart';
 import 'models/translation.dart';
 import 'models/user.dart';
+import 'screens/idle_goods_screen/profile/mine_provider.dart';
 import 'services/api.dart';
 import 'services/chat_status_service.dart';
 import 'services/local_storage.dart';
@@ -85,7 +86,7 @@ Future<void> main() async {
 // 初始化聊天状态
   _getIt.registerSingleton<ChatStatusService>(ChatStatusService());
   _getIt.registerSingleton<LocalStorage>(LocalStorage());
-
+  _getIt.registerLazySingleton<MineProvider>(() => MineProvider());
 
   final res = await Future.wait([
     User.fromLocal(lstorage: _getIt.get<LocalStorage>()),
