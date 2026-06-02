@@ -492,7 +492,12 @@ class _JuryInvitationActionScreenState extends State<JuryInvitationActionScreen>
     if (_locked || _checkingJuror || !_respondButtonsEnabled) {
       return;
     }
-    final ok = await showJuryInviteAcceptConfirmDialog(context);
+    final l = L10n.of(context)!;
+    final ok = await showMaterialConfirmDialog(
+      context,
+      title: l.juryInviteAcceptConfirmTitle,
+      message: l.juryInviteAcceptConfirmMsg,
+    );
     if (!mounted || !ok) {
       return;
     }
@@ -503,7 +508,12 @@ class _JuryInvitationActionScreenState extends State<JuryInvitationActionScreen>
     if (_locked || _checkingJuror || !_respondButtonsEnabled) {
       return;
     }
-    final ok = await showJuryInviteDeclineConfirmDialog(context);
+    final l = L10n.of(context)!;
+    final ok = await showMaterialConfirmDialog(
+      context,
+      title: l.juryInviteDeclineConfirmTitle,
+      message: l.juryInviteDeclineConfirmMsg,
+    );
     if (!mounted || !ok) {
       return;
     }

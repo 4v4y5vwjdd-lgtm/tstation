@@ -4,6 +4,7 @@ import 'dart:io';
 import 'package:flutter/material.dart';
 import 'package:keyboard_detection/keyboard_detection.dart';
 
+import '../../utils/dialog.dart';
 import '../../l10n/l10n.dart';
 import '../../styles/color.dart';
 import '../../styles/scroll_behavior.dart';
@@ -64,7 +65,17 @@ class _JurySupplementSubmitScreenState extends State<JurySupplementSubmitScreen>
     super.dispose();
   }
 
-  void _onConfirm() {
+  Future<void> _onConfirm() async {
+    final l = L10n.of(context)!;
+    final confirmed = await showMaterialConfirmDialog(
+      context,
+      title: l.confirmSubmit,
+      message: l.jurySupplementSubmitConfirmMsg,
+    );
+    if (!confirmed || !mounted) {
+      return;
+    }
+
     final remarks = _controller.text.trim();
     List<String>? imagesBase64;
     if (_photos.isNotEmpty) {

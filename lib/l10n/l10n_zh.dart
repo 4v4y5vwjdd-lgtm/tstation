@@ -814,7 +814,7 @@ class L10nZh extends L10n {
   }
 
   @override
-  String get doerAgreeNotCompleteTip => '接受代表订单没有完成因此不会获得订单费';
+  String get doerAgreeNotCompleteTip => '接受代表订单没有完成，因此不会获得订单费';
 
   @override
   String get dealerAgreeNotCompleteTip => '接受代表您确定订单完成';
@@ -1918,7 +1918,7 @@ class L10nZh extends L10n {
   String get doerWaitingRespondTip2 => '请耐心等待买家回应，若买家超时未回应，系统将自动确认订单完成。';
 
   @override
-  String get doerAgreeNotCompleteTip2 => '接受代表订单没有完成因此不会获得订单费';
+  String get doerAgreeNotCompleteTip2 => '接受代表订单没有完成，因此不会获得订单费';
 
   @override
   String get dealerAgreeNotCompleteTip2 => '接受代表您确定订单完成';
@@ -2380,13 +2380,16 @@ class L10nZh extends L10n {
   String get juryPartyConsentDeclineDialogTitle => '确认放弃争议';
 
   @override
-  String get juryPartyConsentAcceptDialogTitle => '确认接受陪审？';
+  String get juryPartyConsentAcceptDialogTitle => '确认接受陪审';
 
   @override
   String get juryPartyConsentAcceptSupplementHint => '如需补充证明，此为最终提交资料';
 
   @override
   String get jurySupplementPhotosCaption => '补充图片（选填，最多 2 张）';
+
+  @override
+  String get jurySupplementSubmitConfirmMsg => '此为最终提交资料，提交后无法修改，是否确认提交？';
 
   @override
   String get juryPartyConsentDeclineMsgDoer => '您确认放弃争议，订单即视作未完成，您将得不到报酬。';
@@ -2457,7 +2460,7 @@ class L10nZh extends L10n {
   String get juryCompletionDescLabel => '完成描述';
 
   @override
-  String get jurySectionTimelineHeading => '争议协商时间线';
+  String get jurySectionTimelineHeading => '争议双方时间线';
 
   @override
   String get juryVoteCountdownIntro => '请于限时内投票，逾期视为自动放弃本次陪审。';
@@ -2629,16 +2632,16 @@ class L10nZh extends L10n {
   String get juryPartyCaseIntro => '陪审员将秉持公平公正原则进行投票，双方身份均会隐藏，所有资料严格保密。';
 
   @override
-  String get juryPartyCaseDisputedItemsCaption => '争议订单';
+  String get juryPartyCaseDisputedItemsCaption => '争议双方时间线';
 
   @override
   String get juryPartyCaseTaskTitleCaption => '订单标题：';
 
   @override
-  String get juryPartyCaseApplicationContentCaption => '申请说明（接单时填写）';
+  String get juryPartyCaseApplicationContentCaption => '服务内容';
 
   @override
-  String get juryPartyCaseApplicationRequireCaption => '附加要求（接单时填写）';
+  String get juryPartyCaseApplicationRequireCaption => '服务要求';
 
   @override
   String juryPartyProgressRecruiting(int accepted, int target, int pending) {
@@ -3938,7 +3941,7 @@ class L10nZhHk extends L10nZh {
   }
 
   @override
-  String get doerAgreeNotCompleteTip => '接受代表訂單沒有完成因此不會獲得訂單費';
+  String get doerAgreeNotCompleteTip => '接受代表訂單沒有完成，因此不會獲得訂單費';
 
   @override
   String get dealerAgreeNotCompleteTip => '接受代表您確定訂單完成';
@@ -5042,7 +5045,7 @@ class L10nZhHk extends L10nZh {
   String get doerWaitingRespondTip2 => '請耐心等待買家回應，若買家超時未回應，系統將自動確認訂單完成。';
 
   @override
-  String get doerAgreeNotCompleteTip2 => '接受代表訂單沒有完成因此不會獲得訂單費';
+  String get doerAgreeNotCompleteTip2 => '接受代表訂單沒有完成，因此不會獲得訂單費';
 
   @override
   String get dealerAgreeNotCompleteTip2 => '接受代表您確定訂單完成';
@@ -5504,13 +5507,16 @@ class L10nZhHk extends L10nZh {
   String get juryPartyConsentDeclineDialogTitle => '確認放棄爭議';
 
   @override
-  String get juryPartyConsentAcceptDialogTitle => '確認接受陪審？';
+  String get juryPartyConsentAcceptDialogTitle => '確認接受陪審';
 
   @override
   String get juryPartyConsentAcceptSupplementHint => '如需補充證明，此為最終提交資料';
 
   @override
   String get jurySupplementPhotosCaption => '補充圖片（選填，最多 2 張）';
+
+  @override
+  String get jurySupplementSubmitConfirmMsg => '此為最終提交資料，提交後無法修改，是否確認提交？';
 
   @override
   String get juryPartyConsentDeclineMsgDoer => '您確認放棄爭議，訂單即視作未完成，您將得不到報酬。';
@@ -5581,7 +5587,7 @@ class L10nZhHk extends L10nZh {
   String get juryCompletionDescLabel => '完成描述';
 
   @override
-  String get jurySectionTimelineHeading => '爭議協商時間線';
+  String get jurySectionTimelineHeading => '爭議雙方時間線';
 
   @override
   String get juryVoteCountdownIntro => '請於限時內投票，逾期視為自動放棄本次陪審。';
@@ -5753,16 +5759,16 @@ class L10nZhHk extends L10nZh {
   String get juryPartyCaseIntro => '陪審員將秉持公平公正原則進行投票，雙方身份均會隱藏，所有資料嚴格保密。';
 
   @override
-  String get juryPartyCaseDisputedItemsCaption => '爭議訂單';
+  String get juryPartyCaseDisputedItemsCaption => '爭議雙方時間線';
 
   @override
   String get juryPartyCaseTaskTitleCaption => '訂單標題：';
 
   @override
-  String get juryPartyCaseApplicationContentCaption => '申請說明（接單時填寫）';
+  String get juryPartyCaseApplicationContentCaption => '服務內容';
 
   @override
-  String get juryPartyCaseApplicationRequireCaption => '附加要求（接單時填寫）';
+  String get juryPartyCaseApplicationRequireCaption => '服務要求';
 
   @override
   String juryPartyProgressRecruiting(int accepted, int target, int pending) {

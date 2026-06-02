@@ -2151,14 +2151,15 @@ void dealDisputeDialog({
   );
 }
 
-/// 陪審相關確認彈窗。
-Future<bool> _showJuryMaterialConfirmDialog(
+/// 通用確認彈窗（取消 / 確定），回傳 true 表示用戶確認。
+Future<bool> showMaterialConfirmDialog(
     BuildContext context, {
       required String title,
-      required String msg,
-      required String confirmLabel,
+      required String message,
+      String? confirmLabel,
     }) async {
   final l = L10n.of(context)!;
+  final resolvedConfirmLabel = confirmLabel ?? l.confirm;
   var confirmed = false;
   await Dialogs.materialDialog(
     context: context,
@@ -2170,7 +2171,7 @@ Future<bool> _showJuryMaterialConfirmDialog(
       fontSize: 16,
       fontWeight: FontWeight.w600,
     ),
-    msg: msg,
+    msg: message,
     msgStyle: TextStyle(
       color: AppColor.paragraph,
     ),
@@ -2207,7 +2208,7 @@ Future<bool> _showJuryMaterialConfirmDialog(
               ),
               onPressed: () => Navigator.of(context).pop(true),
               child: Text(
-                confirmLabel,
+                resolvedConfirmLabel,
                 style: const TextStyle(
                   color: Colors.white,
                   fontSize: 14,
@@ -2222,214 +2223,6 @@ Future<bool> _showJuryMaterialConfirmDialog(
   return confirmed;
 }
 
-Future<bool> showNotCompleteRejectConfirmDialog(BuildContext context) {
-  final l = L10n.of(context)!;
-  return _showJuryMaterialConfirmDialog(
-    context,
-    title: l.reject,
-    msg: l.rejectNotCompleteConfirmMsg,
-    confirmLabel: l.submit,
-  );
-}
-
-Future<bool> showJuryInviteAcceptConfirmDialog(BuildContext context) {
-  final l = L10n.of(context)!;
-  return _showJuryMaterialConfirmDialog(
-    context,
-    title: l.juryInviteAcceptConfirmTitle,
-    msg: l.juryInviteAcceptConfirmMsg,
-    confirmLabel: l.confirm,
-  );
-}
-
-Future<bool> showJuryInviteDeclineConfirmDialog(BuildContext context) {
-  final l = L10n.of(context)!;
-  return _showJuryMaterialConfirmDialog(
-    context,
-    title: l.juryInviteDeclineConfirmTitle,
-    msg: l.juryInviteDeclineConfirmMsg,
-    confirmLabel: l.confirm,
-  );
-}
-
-/// 可選填補充說明；確認回傳 trimmed 字串（可為空），取消回傳 null。
-Future<String?> _showJurySupplementMaterialDialog(
-    BuildContext context, {
-      required String title,
-      String? msg,
-    }) {
-  final l = L10n.of(context)!;
-  return showDialog<String>(
-    context: context,
-    barrierDismissible: true,
-    builder: (dialogContext) => _JurySupplementDialog(
-      title: title,
-      msg: msg,
-      hintText: l.juryPartyConsentAcceptSupplementHint,
-      cancelLabel: l.cancel,
-      confirmLabel: l.confirm,
-    ),
-  );
-}
-
-class _JurySupplementDialog extends StatefulWidget {
-  const _JurySupplementDialog({
-    required this.title,
-    required this.hintText,
-    required this.cancelLabel,
-    required this.confirmLabel,
-    this.msg,
-  });
-
-  final String title;
-  final String? msg;
-  final String hintText;
-  final String cancelLabel;
-  final String confirmLabel;
-
-  @override
-  State<_JurySupplementDialog> createState() => _JurySupplementDialogState();
-}
-
-class _JurySupplementDialogState extends State<_JurySupplementDialog> {
-  late final TextEditingController _controller = TextEditingController();
-
-  @override
-  void dispose() {
-    _controller.dispose();
-    super.dispose();
-  }
-
-  @override
-  Widget build(BuildContext context) {
-    return AlertDialog(
-      shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16)),
-      backgroundColor: const Color(0xfffefefe),
-      title: Text(
-        widget.title,
-        style: const TextStyle(fontSize: 16, fontWeight: FontWeight.w600),
-        textAlign: TextAlign.center,
-      ),
-      content: SingleChildScrollView(
-        child: Column(
-          mainAxisSize: MainAxisSize.min,
-          crossAxisAlignment: CrossAxisAlignment.stretch,
-          children: [
-            if (widget.msg != null) ...[
-              Text(
-                widget.msg!,
-                style: TextStyle(color: AppColor.paragraph),
-                textAlign: TextAlign.center,
-              ),
-              const SizedBox(height: 12),
-            ],
-            TextField(
-              controller: _controller,
-              maxLength: 500,
-              maxLines: 4,
-              keyboardType: TextInputType.multiline,
-              decoration: InputDecoration(
-                hintText: widget.hintText,
-                hintStyle: TextStyle(
-                  fontSize: 14,
-                  color: AppColor.paragraph.withOpacity(0.85),
-                ),
-                counterStyle: TextStyle(color: AppColor.paragraph, fontSize: 12),
-                border: OutlineInputBorder(borderRadius: BorderRadius.circular(5)),
-                contentPadding: const EdgeInsets.symmetric(horizontal: 12, vertical: 10),
-              ),
-              style: const TextStyle(fontSize: 14),
-            ),
-          ],
-        ),
-      ),
-      actionsPadding: const EdgeInsets.fromLTRB(16, 0, 16, 12),
-      actions: [
-        Row(
-          mainAxisAlignment: MainAxisAlignment.spaceAround,
-          children: [
-            SizedBox(
-              width: MediaQuery.sizeOf(context).width * 0.32,
-              height: 35,
-              child: OutlinedButton(
-                style: OutlinedButton.styleFrom(
-                  backgroundColor: Colors.transparent,
-                  foregroundColor: AppColor.paragraph,
-                ),
-                onPressed: () => Navigator.of(context).pop(),
-                child: Text(
-                  widget.cancelLabel,
-                  style: TextStyle(color: AppColor.paragraph, fontSize: 14),
-                ),
-              ),
-            ),
-            SizedBox(
-              width: MediaQuery.sizeOf(context).width * 0.32,
-              height: 35,
-              child: ElevatedButton(
-                style: ElevatedButton.styleFrom(
-                  elevation: 0,
-                  backgroundColor: AppColor.primary,
-                ),
-                onPressed: () => Navigator.of(context).pop(_controller.text.trim()),
-                child: Text(
-                  widget.confirmLabel,
-                  style: const TextStyle(color: Colors.white, fontSize: 14),
-                ),
-              ),
-            ),
-          ],
-        ),
-      ],
-    );
-  }
-}
-
-/// 申請陪審裁決確認；可選填補充證明（最多 500 字）。取消回傳 null。
-Future<String?> showJuryDisputeConfirmDialog(BuildContext context) {
-  final l = L10n.of(context)!;
-  return _showJurySupplementMaterialDialog(
-    context,
-    title: l.juryDisputeConfirmTitle,
-    msg: l.juryDisputeConfirmMsg,
-  );
-}
-
-/// 陪審員提交投票前確認。
-Future<bool> showJuryVoteConfirmDialog(
-    BuildContext context, String partyLabel) {
-  final l = L10n.of(context)!;
-  return _showJuryMaterialConfirmDialog(
-    context,
-    title: l.juryVoteConfirmTitle,
-    msg: l.juryVoteConfirmBody(partyLabel),
-    confirmLabel: l.juryVoteConfirmButton,
-  );
-}
-
-/// 陪審介入確認頁：點「不接受」後之後果說明（取消 / 確認）。
-Future<bool> showJuryPartyConsentDeclineConfirmDialog(
-    BuildContext context, {
-      required String title,
-      required String message,
-    }) {
-  final l = L10n.of(context)!;
-  return _showJuryMaterialConfirmDialog(
-    context,
-    title: title,
-    msg: message,
-    confirmLabel: l.confirm,
-  );
-}
-
-/// 陪審介入確認頁：點「接受」後確認；可選填補充證明（最多 500 字）。取消回傳 null。
-Future<String?> showJuryPartyConsentAcceptConfirmDialog(BuildContext context) {
-  final l = L10n.of(context)!;
-  return _showJurySupplementMaterialDialog(
-    context,
-    title: l.juryPartyConsentAcceptDialogTitle,
-  );
-}
 
 Future<void> mysteryDisputeProceedAfterConfirm(
     BuildContext context, {

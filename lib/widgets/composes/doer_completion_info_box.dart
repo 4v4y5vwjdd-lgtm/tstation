@@ -17,6 +17,8 @@ class DoerCompletionInfoBox extends StatelessWidget {
     this.evidentUrl,
     this.evidentUrls,
     this.needZoom = false,
+    this.borderRadius,
+    this.showShadow = true,
   });
 
   final String? title;
@@ -25,6 +27,12 @@ class DoerCompletionInfoBox extends StatelessWidget {
   final String? evidentUrl;
   final List<String>? evidentUrls;
   final bool needZoom;
+
+  /// 外框圆角；未传时 [LayoutBox] 默认 5。
+  final double? borderRadius;
+
+  /// 外框阴影；陪審頁可设 false，与同页其它卡片一致。
+  final bool showShadow;
 
   List<String> get _imageUrls {
     if (evidentUrls != null && evidentUrls!.isNotEmpty) {
@@ -52,6 +60,8 @@ class DoerCompletionInfoBox extends StatelessWidget {
 
     return LayoutBox(
       title: title ?? l.completionInfo,
+      borderRadius: borderRadius,
+      showShadow: showShadow,
       child: Padding(
         padding: const EdgeInsets.all(8.0),
         child: Column(

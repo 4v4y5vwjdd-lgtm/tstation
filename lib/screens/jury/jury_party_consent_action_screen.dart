@@ -426,7 +426,7 @@ class _JuryPartyConsentActionScreenState extends State<JuryPartyConsentActionScr
       return;
     }
     final l = L10n.of(context)!;
-    final go = await showJuryPartyConsentDeclineConfirmDialog(
+    final go = await showMaterialConfirmDialog(
       context,
       title: l.juryPartyConsentDeclineDialogTitle,
       message: outcome ? l.juryPartyConsentDeclineMsgDoer : l.juryPartyConsentDeclineMsgBuyer,
@@ -616,7 +616,9 @@ class _JuryPartyConsentActionScreenState extends State<JuryPartyConsentActionScr
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.stretch,
                   children: [
-                    if (_orderTitle != null && _orderTitle!.isNotEmpty) ...[
+                    if (_kind != 'mystery' &&
+                        _orderTitle != null &&
+                        _orderTitle!.isNotEmpty) ...[
                       Container(
                         width: double.infinity,
                         padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 12),
@@ -718,7 +720,9 @@ class _JuryPartyConsentActionScreenState extends State<JuryPartyConsentActionScr
                       ),
                       const SizedBox(height: 8),
                       Text(
-                        l.doerNoRespondTip,
+                        (_declineIncompleteOutcome ?? true)
+                            ? l.doerNoRespondTip
+                            : l.dealerNoRespondTip,
                         style: TextStyle(fontSize: 14, height: 1.4, color: AppColor.paragraph),
                       ),
                     ],

@@ -332,28 +332,6 @@ class _ReplyScreenState extends State<ReplyScreen> {
                     child: Column(
                       crossAxisAlignment: CrossAxisAlignment.start,
                       children: [
-                        if (_notCompleted.juryRequested) ...[
-                          Text(
-                            L10n.of(context)!.csProcessing,
-                            style: TextStyle(
-                              color: AppColor.secondary,
-                              fontSize: 14,
-                            ),
-                          ),
-                          const SizedBox(
-                            height: 5,
-                          ),
-                          Text(
-                            L10n.of(context)!.csProcessingTip,
-                            style: TextStyle(
-                              color: AppColor.secondary,
-                              fontSize: 14,
-                            ),
-                          ),
-                          const SizedBox(
-                            height: 5,
-                          ),
-                        ],
                         ReplyNegotiationTimeline(
                           l: L10n.of(context)!,
                           currentUserId: user.id,
@@ -587,7 +565,13 @@ class _ReplyScreenState extends State<ReplyScreen> {
                           onPressed: () async {
                             if (notAccept) {
                               if (!_formKey.currentState!.validate()) return;
-                              final confirmed = await showNotCompleteRejectConfirmDialog(context);
+                              final l = L10n.of(context)!;
+                              final confirmed = await showMaterialConfirmDialog(
+                                context,
+                                title: l.reject,
+                                message: l.rejectNotCompleteConfirmMsg,
+                                confirmLabel: l.submit,
+                              );
                               if (!confirmed || !context.mounted) return;
                               setState(() {});
                               try {
@@ -667,13 +651,13 @@ class _ReplyScreenState extends State<ReplyScreen> {
                     ],
                   ),
                 ],
-                // 陪審入口勿僅在「輪到己方回覆」時顯示；自己已回覆、等待對方時也應可見。
                 if (juryEscalationEligible(
                   agree: _notCompleted.agree,
                   juryRequested: _notCompleted.juryRequested,
                   responses: _notCompleted.responses,
                 ))
                   JuryEscalationSection(onRequestJury: _onRequestJuryDeal),
+                SizedBox(height: MediaQuery.of(context).padding.bottom + 36),
               ],
             ),
           ),

@@ -2,6 +2,7 @@ import 'dart:async';
 
 import 'package:flutter/foundation.dart' show kIsWeb;
 import 'package:flutter/material.dart';
+import 'package:loader_overlay/loader_overlay.dart';
 import 'package:screen_protector/screen_protector.dart';
 
 import '../../config/definition.dart';
@@ -39,6 +40,7 @@ class JuryJurorCaseScreen extends StatefulWidget {
 class _JuryJurorCaseScreenState extends State<JuryJurorCaseScreen> {
   Map<String, dynamic>? _case;
   bool _loading = true;
+  bool _submittingVote = false;
   String? _voteChoice;
   final TextEditingController _voteReasonController = TextEditingController();
   Timer? _deadlineTicker;
@@ -248,7 +250,10 @@ class _JuryJurorCaseScreenState extends State<JuryJurorCaseScreen> {
 
   bool get _canSubmitVote {
     final r = _voteReasonController.text.trim();
-    return _voteChoice != null && r.length >= _reasonMin && r.length <= _reasonMax;
+    return !_submittingVote &&
+        _voteChoice != null &&
+        r.length >= _reasonMin &&
+        r.length <= _reasonMax;
   }
 
   bool get _jurorHasVoted => _jsonTruthy(_case?['has_voted']);
@@ -279,25 +284,39 @@ class _JuryJurorCaseScreenState extends State<JuryJurorCaseScreen> {
       return;
     }
     final partyLabel = v == 'dealer' ? l.juryRoleDealerShort : l.juryRoleApplicantShort;
-    final confirmed = await showJuryVoteConfirmDialog(context, partyLabel);
+    final confirmed = await showMaterialConfirmDialog(
+      context,
+      title: l.juryVoteConfirmTitle,
+      message: l.juryVoteConfirmBody(partyLabel),
+      confirmLabel: l.juryVoteConfirmButton,
+    );
     if (confirmed != true || !mounted) {
       return;
     }
-    final updated = await JuryDisputeApi.submitVote(
-      widget.caseId,
-      v,
-      kind: widget.kind,
-      voteReason: reason,
-    );
-    if (!mounted) {
-      return;
-    }
-    if (updated != null) {
-      final m = Map<String, dynamic>.from(updated);
-      m['has_voted'] = true;
-      setState(() => _case = m);
-    } else {
-      await _load();
+    setState(() => _submittingVote = true);
+    context.loaderOverlay.show();
+    try {
+      final updated = await JuryDisputeApi.submitVote(
+        widget.caseId,
+        v,
+        kind: widget.kind,
+        voteReason: reason,
+      );
+      if (!mounted) {
+        return;
+      }
+      if (updated != null) {
+        final m = Map<String, dynamic>.from(updated);
+        m['has_voted'] = true;
+        setState(() => _case = m);
+      } else {
+        await _load();
+      }
+    } finally {
+      if (mounted) {
+        context.loaderOverlay.hide();
+        setState(() => _submittingVote = false);
+      }
     }
   }
 
@@ -310,18 +329,20 @@ class _JuryJurorCaseScreenState extends State<JuryJurorCaseScreen> {
     return lookupL10n(sl.locale);
   }
 
-  BoxDecoration _cardDecoration() {
+  BoxDecoration _cardDecoration({bool showShadow = true}) {
     return BoxDecoration(
       color: Colors.white,
       borderRadius: BorderRadius.circular(12),
       border: Border.all(color: AppColor.paragraph.withOpacity(0.1)),
-      boxShadow: [
+      boxShadow: showShadow
+          ? [
         BoxShadow(
           color: Colors.black.withOpacity(0.04),
           blurRadius: 8,
           offset: const Offset(0, 2),
         ),
-      ],
+      ]
+          : null,
     );
   }
 
@@ -520,6 +541,7 @@ class _JuryJurorCaseScreenState extends State<JuryJurorCaseScreen> {
     final arRaw = ctxMap?['application_require']?.toString();
     final ar = arRaw != null ? arRaw.trim() : '';
     final title = (_case!['deal_title']?.toString() ?? '').trim();
+    final showOrderTitle = widget.kind == 'deal';
     final bodyStyle = TextStyle(
       color: AppColor.paragraph,
       fontSize: 14,
@@ -540,18 +562,14 @@ class _JuryJurorCaseScreenState extends State<JuryJurorCaseScreen> {
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
           _sectionHeading(l, title: l.dealDetail),
-          const SizedBox(height: 14),
-          Text(l.juryPartyCaseTaskTitleCaption, style: captionStyle),
-          const SizedBox(height: 6),
-          Text(
-            title.isEmpty ? '—' : title,
-            style: bodyStyle,
-          ),
-          if (listing.isNotEmpty) ...[
+          if (showOrderTitle) ...[
             const SizedBox(height: 14),
-            Text(l.juryTaskDescLabel, style: captionStyle),
+            Text(l.juryPartyCaseTaskTitleCaption, style: captionStyle),
             const SizedBox(height: 6),
-            ExpandablePlainText(text: listing, style: bodyStyle, l: l),
+            Text(
+              title.isEmpty ? '—' : title,
+              style: bodyStyle,
+            ),
           ],
           if (ac.isNotEmpty) ...[
             const SizedBox(height: 14),
@@ -609,7 +627,7 @@ class _JuryJurorCaseScreenState extends State<JuryJurorCaseScreen> {
       return Container(
         width: double.infinity,
         padding: const EdgeInsets.all(16),
-        decoration: _cardDecoration(),
+        decoration: _cardDecoration(showShadow: false),
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
@@ -625,6 +643,8 @@ class _JuryJurorCaseScreenState extends State<JuryJurorCaseScreen> {
       finishTime: completion.finishTime,
       remarks: completion.remarks,
       evidentUrls: completion.evidentUrls,
+      borderRadius: 12,
+      showShadow: false,
     );
   }
 
@@ -856,7 +876,16 @@ class _JuryJurorCaseScreenState extends State<JuryJurorCaseScreen> {
                 shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(8)),
               ),
               onPressed: _canSubmitVote ? () => _onSubmitVotePressed(l) : null,
-              child: Text(l.submit),
+              child: _submittingVote
+                  ? const SizedBox(
+                width: 22,
+                height: 22,
+                child: CircularProgressIndicator(
+                  strokeWidth: 2,
+                  color: Colors.white,
+                ),
+              )
+                  : Text(l.submit),
             ),
           ),
         ],

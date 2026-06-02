@@ -574,7 +574,13 @@ class _MysteryReplyScreenState extends State<MysteryReplyScreen> {
                             // 不接受
                             if (notAccept) {
                               if (!_formKey.currentState!.validate()) return;
-                              final confirmed = await showNotCompleteRejectConfirmDialog(context);
+                              final l = L10n.of(context)!;
+                              final confirmed = await showMaterialConfirmDialog(
+                                context,
+                                title: l.reject,
+                                message: l.rejectNotCompleteConfirmMsg,
+                                confirmLabel: l.submit,
+                              );
                               if (!confirmed || !context.mounted) return;
                               setState(() {});
                               try {
@@ -658,6 +664,7 @@ class _MysteryReplyScreenState extends State<MysteryReplyScreen> {
                   responses: _notCompleted.responses,
                 ))
                   JuryEscalationSection(onRequestJury: _onRequestJuryMystery),
+                SizedBox(height: MediaQuery.of(context).padding.bottom + 36),
               ],
             ),
           ),
