@@ -168,13 +168,19 @@ class _ProductListTunnelState extends State<ProductListTunnel> {
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
                   if(product.verify == VerifyStatus.warning || product.verify == VerifyStatus.declined)...[
-                    ExpandableInfoText(text: L10n.of(context)!.dealWarnedEdit, popupText: product.rejectionReason,
-                    textStyle: TextStyle(color: AppColor.warning, fontSize: 11),),
-                    const SizedBox(height: 8),
+                    Align(
+                      alignment: Alignment.centerRight,
+                      child: ExpandableInfoText(text: L10n.of(context)!.dealWarnedEdit, popupText: product.rejectionReason,
+                        textStyle: TextStyle(color: AppColor.warning, fontSize: 11),),
+                    ),
+                    const SizedBox(height: 4),
                   ],
                   if(product.verify == VerifyStatus.checking)...[
-                    ExpandableInfoText(text: L10n.of(context)!.underReview, popupText: product.rejectionReason,),
-                    SizedBox(height: 8,)
+                    Align(
+                      alignment: Alignment.centerRight,
+                      child:  ExpandableInfoText(text: L10n.of(context)!.underReview, popupText: product.rejectionReason,),
+                    ),
+                    SizedBox(height: 4,)
                   ],
                   Text(
                     product.title,

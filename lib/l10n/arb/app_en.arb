@@ -259,7 +259,7 @@
   "googleServiceException": "Google's service is temporarily unavailable.",
   "unknownError": "Unknown Error",
   "dealWarned": "This deal is warned by the admin as it failed the verification process.",
-  "dealWarnedEdit": "This deal contains inappropriate content, please edit immediately.",
+  "dealWarnedEdit": "the order violates the rules, check the reasons",
   "selectLocation": "Select Location",
   "extraFeeAmount": "Extra Fee Amount",
   "enterFee": "Enter the amount of fee...",

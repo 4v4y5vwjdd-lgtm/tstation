@@ -1467,7 +1467,7 @@ abstract class L10n {
   /// No description provided for @dealWarnedEdit.
   ///
   /// In en, this message translates to:
-  /// **'This deal contains inappropriate content, please edit immediately.'**
+  /// **'the order violates the rules, check the reasons'**
   String get dealWarnedEdit;
 
   /// No description provided for @selectLocation.

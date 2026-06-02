@@ -260,7 +260,7 @@
   "googleServiceException": "Google 暫時未能提供服務",
   "unknownError": "未知的錯誤",
   "dealWarned": "此任務因未經審核已被管理員警告",
-  "dealWarnedEdit": "訂單含有不當的內容，請立即更新。",
+  "dealWarnedEdit": "訂單違規了去看原因",
   "selectLocation": "選擇地區",
   "extraFeeAmount": "加碼金額",
   "enterFee": "輸入金額...",

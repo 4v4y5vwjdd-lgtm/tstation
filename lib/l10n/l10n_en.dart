@@ -713,7 +713,7 @@ class L10nEn extends L10n {
   String get dealWarned => 'This deal is warned by the admin as it failed the verification process.';
 
   @override
-  String get dealWarnedEdit => 'This deal contains inappropriate content, please edit immediately.';
+  String get dealWarnedEdit => 'the order violates the rules, check the reasons';
 
   @override
   String get selectLocation => 'Select Location';

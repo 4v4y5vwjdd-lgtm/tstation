@@ -260,7 +260,7 @@
   "googleServiceException": "Google 暂时未能提供服务",
   "unknownError": "未知的错误",
   "dealWarned": "此任务因未经审核已被管理员警告",
-  "dealWarnedEdit": "订单含有不当的内容，请立即更新。",
+  "dealWarnedEdit": "订单违规了去看原因",
   "selectLocation": "选择地区",
   "extraFeeAmount": "加码金额",
   "enterFee": "输入金额...",

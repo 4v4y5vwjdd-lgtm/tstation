@@ -713,7 +713,7 @@ class L10nZh extends L10n {
   String get dealWarned => '此任务因未经审核已被管理员警告';
 
   @override
-  String get dealWarnedEdit => '订单含有不当的内容，请立即更新。';
+  String get dealWarnedEdit => '订单违规了去看原因';
 
   @override
   String get selectLocation => '选择地区';
@@ -3840,7 +3840,7 @@ class L10nZhHk extends L10nZh {
   String get dealWarned => '此任務因未經審核已被管理員警告';
 
   @override
-  String get dealWarnedEdit => '訂單含有不當的內容，請立即更新。';
+  String get dealWarnedEdit => '訂單違規了去看原因';
 
   @override
   String get selectLocation => '選擇地區';
