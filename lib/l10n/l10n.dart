@@ -4677,7 +4677,7 @@ abstract class L10n {
   /// No description provided for @juryPartyConsentAcceptDialogTitle.
   ///
   /// In en, this message translates to:
-  /// **'Accept jury involvement?'**
+  /// **'Accept jury involvement'**
   String get juryPartyConsentAcceptDialogTitle;
 
   /// No description provided for @juryPartyConsentAcceptSupplementHint.
@@ -4691,6 +4691,12 @@ abstract class L10n {
   /// In en, this message translates to:
   /// **'Supplementary photos (optional, up to 2)'**
   String get jurySupplementPhotosCaption;
+
+  /// No description provided for @jurySupplementSubmitConfirmMsg.
+  ///
+  /// In en, this message translates to:
+  /// **'This is your final submission and cannot be changed afterward. Submit now?'**
+  String get jurySupplementSubmitConfirmMsg;
 
   /// No description provided for @juryPartyConsentDeclineMsgDoer.
   ///

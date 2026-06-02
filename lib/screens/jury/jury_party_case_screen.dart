@@ -51,9 +51,7 @@ class _JuryPartyCaseScreenState extends State<JuryPartyCaseScreen> {
     _case = widget.initialCase;
     _partyRequest = widget.initialPartyRequest;
     _loading = _case == null && _partyRequest == null;
-    if (_case != null || _partyRequest != null) {
-      WidgetsBinding.instance.addPostFrameCallback((_) => _load(silent: true));
-    } else {
+    if (_loading) {
       _load();
     }
   }
@@ -66,15 +64,19 @@ class _JuryPartyCaseScreenState extends State<JuryPartyCaseScreen> {
     Map<String, dynamic>? c;
     Map<String, dynamic>? pr;
     if (widget.kind == 'deal') {
-      c = await JuryDisputeApi.getCaseByDeal(widget.dealId!, showErrorToast: !silent);
-      if (c == null) {
-        pr = await JuryDisputeApi.getPartyRequestByDeal(widget.dealId!, showErrorToast: false);
-      }
+      final results = await Future.wait<dynamic>([
+        JuryDisputeApi.getCaseByDeal(widget.dealId!, showErrorToast: !silent),
+        JuryDisputeApi.getPartyRequestByDeal(widget.dealId!, showErrorToast: false),
+      ]);
+      c = results[0] as Map<String, dynamic>?;
+      pr = c == null ? results[1] as Map<String, dynamic>? : null;
     } else {
-      c = await JuryDisputeApi.getCaseByOrder(widget.mysteryOrderId!, showErrorToast: !silent);
-      if (c == null) {
-        pr = await JuryDisputeApi.getPartyRequestByOrder(widget.mysteryOrderId!, showErrorToast: false);
-      }
+      final results = await Future.wait<dynamic>([
+        JuryDisputeApi.getCaseByOrder(widget.mysteryOrderId!, showErrorToast: !silent),
+        JuryDisputeApi.getPartyRequestByOrder(widget.mysteryOrderId!, showErrorToast: false),
+      ]);
+      c = results[0] as Map<String, dynamic>?;
+      pr = c == null ? results[1] as Map<String, dynamic>? : null;
     }
     if (!mounted) {
       return;
@@ -386,7 +388,12 @@ class _JuryPartyCaseScreenState extends State<JuryPartyCaseScreen> {
           )
               : ListView(
             physics: const AlwaysScrollableScrollPhysics(),
-            padding: const EdgeInsets.fromLTRB(16, 16, 16, 28),
+            padding: EdgeInsets.fromLTRB(
+              16,
+              16,
+              16,
+              28 + MediaQuery.of(context).padding.bottom,
+            ),
             children: [
               if (_case != null) ...[
                 Text(
@@ -411,14 +418,17 @@ class _JuryPartyCaseScreenState extends State<JuryPartyCaseScreen> {
                       color: _statusAccent(status).withOpacity(0.25),
                     ),
                   ),
+                  alignment: Alignment.center,
                   child: Text(
                     _statusLabel(context, status),
+                    textAlign: TextAlign.center,
                     style: TextStyle(
                       fontSize: 15,
                       fontWeight: FontWeight.w700,
                       color: _statusAccent(status),
                     ),
-                  ),                ),
+                  ),
+                ),
                 const SizedBox(height: 14),
                 Container(
                   width: double.infinity,
@@ -435,7 +445,8 @@ class _JuryPartyCaseScreenState extends State<JuryPartyCaseScreen> {
                       fontSize: 14,
                       height: 1.45,
                     ),
-                  ),                ),
+                  ),
+                ),
                 Builder(
                   builder: (context) {
                     final ctxMap = _case!['context'];
@@ -444,7 +455,9 @@ class _JuryPartyCaseScreenState extends State<JuryPartyCaseScreen> {
                     }
                     final ac = ctxMap['application_content']?.toString().trim() ?? '';
                     final ar = ctxMap['application_require']?.toString().trim() ?? '';
+                    final listing = (ctxMap['listing_details']?.toString() ?? '').trim();
                     final titleForCard = partyTitle;
+                    final showOrderTitle = widget.kind == 'deal';
                     final reasonRaw = ctxMap['not_complete_reason_labels'];
                     final reasonLabels = <String>[];
                     if (reasonRaw is List) {
@@ -466,13 +479,14 @@ class _JuryPartyCaseScreenState extends State<JuryPartyCaseScreen> {
                     final hasCompletion = completion.finishTime != null ||
                         (completion.remarks != null && completion.remarks!.isNotEmpty) ||
                         completion.evidentUrls.isNotEmpty;
-                    final hasDisputeContent = titleForCard.isNotEmpty ||
-                        useTimeline ||
-                        reasonLabels.isNotEmpty ||
-                        commentRaw.isNotEmpty ||
+                    final hasOrderDetail = (showOrderTitle && titleForCard.isNotEmpty) ||
+                        listing.isNotEmpty ||
                         ac.isNotEmpty ||
                         ar.isNotEmpty;
-                    if (!hasCompletion && !hasDisputeContent) {
+                    final hasDisputeContent = useTimeline ||
+                        reasonLabels.isNotEmpty ||
+                        commentRaw.isNotEmpty;
+                    if (!hasCompletion && !hasOrderDetail && !hasDisputeContent) {
                       return const SizedBox.shrink();
                     }
                     final bodyStyle = TextStyle(
@@ -494,6 +508,42 @@ class _JuryPartyCaseScreenState extends State<JuryPartyCaseScreen> {
                     return Column(
                       crossAxisAlignment: CrossAxisAlignment.stretch,
                       children: [
+                        const SizedBox(height: 14),
+                        if (hasOrderDetail) ...[
+                          Container(
+                            width: double.infinity,
+                            padding: const EdgeInsets.all(14),
+                            decoration: BoxDecoration(
+                              color: Colors.white,
+                              borderRadius: BorderRadius.circular(12),
+                              border: Border.all(color: AppColor.paragraph.withOpacity(0.1)),
+                            ),
+                            child: Column(
+                              crossAxisAlignment: CrossAxisAlignment.start,
+                              children: [
+                                Text(l.dealDetail, style: sectionTitleStyle),
+                                if (showOrderTitle && titleForCard.isNotEmpty) ...[
+                                  const SizedBox(height: 14),
+                                  Text(l.juryPartyCaseTaskTitleCaption, style: captionStyle),
+                                  const SizedBox(height: 6),
+                                  Text(titleForCard, style: bodyStyle),
+                                ],
+                                if (ac.isNotEmpty) ...[
+                                  const SizedBox(height: 14),
+                                  Text(l.juryPartyCaseApplicationContentCaption, style: captionStyle),
+                                  const SizedBox(height: 6),
+                                  ExpandablePlainText(text: ac, style: bodyStyle, l: l),
+                                ],
+                                if (ar.isNotEmpty) ...[
+                                  const SizedBox(height: 14),
+                                  Text(l.juryPartyCaseApplicationRequireCaption, style: captionStyle),
+                                  const SizedBox(height: 6),
+                                  ExpandablePlainText(text: ar, style: bodyStyle, l: l),
+                                ],
+                              ],
+                            ),
+                          ),
+                        ],
                         if (hasCompletion) ...[
                           const SizedBox(height: 14),
                           DoerCompletionInfoBox(
@@ -501,6 +551,8 @@ class _JuryPartyCaseScreenState extends State<JuryPartyCaseScreen> {
                             finishTime: completion.finishTime,
                             remarks: completion.remarks,
                             evidentUrls: completion.evidentUrls,
+                            borderRadius: 12,
+                            showShadow: false,
                           ),
                         ],
                         if (hasDisputeContent)
@@ -520,13 +572,6 @@ class _JuryPartyCaseScreenState extends State<JuryPartyCaseScreen> {
                                   Text(
                                     l.juryPartyCaseDisputedItemsCaption,
                                     style: sectionTitleStyle,
-                                  ),
-                                  const SizedBox(height: 14),
-                                  Text(l.juryPartyCaseTaskTitleCaption, style: captionStyle),
-                                  const SizedBox(height: 6),
-                                  Text(
-                                    titleForCard.isEmpty ? '—' : titleForCard,
-                                    style: bodyStyle,
                                   ),
                                   const SizedBox(height: 14),
                                   if (useTimeline) ...[
@@ -561,22 +606,6 @@ class _JuryPartyCaseScreenState extends State<JuryPartyCaseScreen> {
                                         l: l,
                                         collapsedMaxLines: 2,
                                       ),
-                                  ],
-                                  if (ac.isNotEmpty || ar.isNotEmpty) ...[
-                                    const SizedBox(height: 16),
-                                    Divider(height: 1, color: AppColor.paragraph.withOpacity(0.12)),
-                                    if (ac.isNotEmpty) ...[
-                                      const SizedBox(height: 14),
-                                      Text(l.juryPartyCaseApplicationContentCaption, style: captionStyle),
-                                      const SizedBox(height: 6),
-                                      Text(ac, style: bodyStyle),
-                                    ],
-                                    if (ar.isNotEmpty) ...[
-                                      const SizedBox(height: 14),
-                                      Text(l.juryPartyCaseApplicationRequireCaption, style: captionStyle),
-                                      const SizedBox(height: 6),
-                                      Text(ar, style: bodyStyle),
-                                    ],
                                   ],
                                 ],
                               ),

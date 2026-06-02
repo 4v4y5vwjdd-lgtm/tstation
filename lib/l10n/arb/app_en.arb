@@ -842,9 +842,10 @@
     "description": "Tappable suffix on jury party consent notice; opens app intro Q&A jury section"
   },
   "juryPartyConsentDeclineDialogTitle": "Confirm abandoning dispute?",
-  "juryPartyConsentAcceptDialogTitle": "Accept jury involvement?",
+  "juryPartyConsentAcceptDialogTitle": "Accept jury involvement",
   "juryPartyConsentAcceptSupplementHint": "Optional supplementary evidence (final submission if provided)",
   "jurySupplementPhotosCaption": "Supplementary photos (optional, up to 2)",
+  "jurySupplementSubmitConfirmMsg": "This is your final submission and cannot be changed afterward. Submit now?",
   "juryPartyConsentDeclineMsgDoer": "By confirming, you abandon this dispute. The order will be treated as not completed and you will not receive payment.",
   "juryPartyConsentDeclineMsgBuyer": "By confirming, you abandon this dispute. The order will be treated as complete with no refund.",
   "juryPartyConsentTimeRemaining": "Time to respond: ",

@@ -44,6 +44,9 @@ class ReplyScreen extends StatefulWidget {
   final bool isOwner;
   /// 为 true 时（例如从「提出未完成」提交后进入）：返回键落到订单记录争议 Tab。
   final bool exitToDisputeRecordsTabOnBack;
+  /// Entry 已查过 party-consent 时设为 true，避免进页重复 GET。
+  final bool partyRequestPrefetched;
+  final Map<String, dynamic>? prefetchedPartyRequest;
   const ReplyScreen({
     super.key,
     required this.order,
@@ -52,6 +55,8 @@ class ReplyScreen extends StatefulWidget {
     required this.notCompleted,
     required this.isOwner,
     this.exitToDisputeRecordsTabOnBack = false,
+    this.partyRequestPrefetched = false,
+    this.prefetchedPartyRequest,
   });
 
   @override
@@ -92,22 +97,33 @@ class _ReplyScreenState extends State<ReplyScreen> {
     autoCompleteTime = (_notCompleted.updateTime.millisecondsSinceEpoch +
         (int.tryParse(Global.settings['complete_time']?.toString() ?? '') ?? 0) * 60 * 1000);
     super.initState();
-    WidgetsBinding.instance.addPostFrameCallback((_) async {
-      final pr = await JuryDisputeApi.getPartyRequestByDeal(
-        widget.order.id,
-        showErrorToast: false,
-      );
-      if (!mounted) {
-        return;
-      }
-      final prSnap = pr;
-      setState(() {
-        _juryPartyConsentPendingChecked = true;
-        _juryPartyConsentPending = JuryDisputeApi.isPartyRequestMapPending(prSnap);
-        _juryPartyRequestMap = _juryPartyConsentPending && prSnap != null
-            ? Map<String, dynamic>.from(prSnap!)
-            : null;
+    if (widget.partyRequestPrefetched) {
+      _applyPrefetchedPartyRequest(widget.prefetchedPartyRequest);
+    } else {
+      WidgetsBinding.instance.addPostFrameCallback((_) async {
+        final pr = await JuryDisputeApi.getPartyRequestByDeal(
+          widget.order.id,
+          showErrorToast: false,
+        );
+        if (!mounted) {
+          return;
+        }
+        _applyPrefetchedPartyRequest(pr);
       });
+    }
+  }
+
+  void _applyPrefetchedPartyRequest(Map<String, dynamic>? prSnap) {
+    if (!mounted) {
+      return;
+    }
+    final pending = JuryDisputeApi.isPartyRequestMapPending(prSnap);
+    setState(() {
+      _juryPartyConsentPendingChecked = true;
+      _juryPartyConsentPending = pending;
+      _juryPartyRequestMap = pending && prSnap != null
+          ? Map<String, dynamic>.from(prSnap)
+          : null;
     });
   }
 
@@ -332,28 +348,6 @@ class _ReplyScreenState extends State<ReplyScreen> {
                     child: Column(
                       crossAxisAlignment: CrossAxisAlignment.start,
                       children: [
-                        if (_notCompleted.juryRequested) ...[
-                          Text(
-                            L10n.of(context)!.csProcessing,
-                            style: TextStyle(
-                              color: AppColor.secondary,
-                              fontSize: 14,
-                            ),
-                          ),
-                          const SizedBox(
-                            height: 5,
-                          ),
-                          Text(
-                            L10n.of(context)!.csProcessingTip,
-                            style: TextStyle(
-                              color: AppColor.secondary,
-                              fontSize: 14,
-                            ),
-                          ),
-                          const SizedBox(
-                            height: 5,
-                          ),
-                        ],
                         ReplyNegotiationTimeline(
                           l: L10n.of(context)!,
                           currentUserId: user.id,
@@ -587,7 +581,13 @@ class _ReplyScreenState extends State<ReplyScreen> {
                           onPressed: () async {
                             if (notAccept) {
                               if (!_formKey.currentState!.validate()) return;
-                              final confirmed = await showNotCompleteRejectConfirmDialog(context);
+                              final l = L10n.of(context)!;
+                              final confirmed = await showMaterialConfirmDialog(
+                                context,
+                                title: l.reject,
+                                message: l.rejectNotCompleteConfirmMsg,
+                                confirmLabel: l.submit,
+                              );
                               if (!confirmed || !context.mounted) return;
                               setState(() {});
                               try {
@@ -667,13 +667,13 @@ class _ReplyScreenState extends State<ReplyScreen> {
                     ],
                   ),
                 ],
-                // 陪審入口勿僅在「輪到己方回覆」時顯示；自己已回覆、等待對方時也應可見。
                 if (juryEscalationEligible(
                   agree: _notCompleted.agree,
                   juryRequested: _notCompleted.juryRequested,
                   responses: _notCompleted.responses,
                 ))
                   JuryEscalationSection(onRequestJury: _onRequestJuryDeal),
+                SizedBox(height: MediaQuery.of(context).padding.bottom + 36),
               ],
             ),
           ),
