@@ -51,9 +51,7 @@ class _JuryPartyCaseScreenState extends State<JuryPartyCaseScreen> {
     _case = widget.initialCase;
     _partyRequest = widget.initialPartyRequest;
     _loading = _case == null && _partyRequest == null;
-    if (_case != null || _partyRequest != null) {
-      WidgetsBinding.instance.addPostFrameCallback((_) => _load(silent: true));
-    } else {
+    if (_loading) {
       _load();
     }
   }
@@ -66,15 +64,19 @@ class _JuryPartyCaseScreenState extends State<JuryPartyCaseScreen> {
     Map<String, dynamic>? c;
     Map<String, dynamic>? pr;
     if (widget.kind == 'deal') {
-      c = await JuryDisputeApi.getCaseByDeal(widget.dealId!, showErrorToast: !silent);
-      if (c == null) {
-        pr = await JuryDisputeApi.getPartyRequestByDeal(widget.dealId!, showErrorToast: false);
-      }
+      final results = await Future.wait<dynamic>([
+        JuryDisputeApi.getCaseByDeal(widget.dealId!, showErrorToast: !silent),
+        JuryDisputeApi.getPartyRequestByDeal(widget.dealId!, showErrorToast: false),
+      ]);
+      c = results[0] as Map<String, dynamic>?;
+      pr = c == null ? results[1] as Map<String, dynamic>? : null;
     } else {
-      c = await JuryDisputeApi.getCaseByOrder(widget.mysteryOrderId!, showErrorToast: !silent);
-      if (c == null) {
-        pr = await JuryDisputeApi.getPartyRequestByOrder(widget.mysteryOrderId!, showErrorToast: false);
-      }
+      final results = await Future.wait<dynamic>([
+        JuryDisputeApi.getCaseByOrder(widget.mysteryOrderId!, showErrorToast: !silent),
+        JuryDisputeApi.getPartyRequestByOrder(widget.mysteryOrderId!, showErrorToast: false),
+      ]);
+      c = results[0] as Map<String, dynamic>?;
+      pr = c == null ? results[1] as Map<String, dynamic>? : null;
     }
     if (!mounted) {
       return;

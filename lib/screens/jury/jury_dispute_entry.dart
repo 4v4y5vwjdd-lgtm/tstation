@@ -21,6 +21,19 @@ import 'jury_party_case_screen.dart';
 
 /// 從「未完成／回應失敗」進入時：已開陪審案或陪審確認尚待對方（pending）→ [JuryPartyCaseScreen]；否則爭議頁。
 abstract final class JuryDisputeEntry {
+  static Map<String, dynamic>? _mapFromJson(dynamic raw) {
+    if (raw == null) {
+      return null;
+    }
+    if (raw is Map<String, dynamic>) {
+      return raw;
+    }
+    if (raw is Map) {
+      return Map<String, dynamic>.from(raw);
+    }
+    return null;
+  }
+
   static Future<Widget> buildDealReplyOrJuryProgress({
     required Order order,
     required Partner partner,
@@ -33,8 +46,126 @@ abstract final class JuryDisputeEntry {
     final dealId = order.id;
     final uid = GetIt.instance.get<User>().id;
 
-    // 輕量 party-consent 優先：待確認時不必拉完整 caseByDeal。
-    final pr = await JuryDisputeApi.getPartyRequestByDeal(dealId, showErrorToast: false);
+    final fromContext = await _buildDealFromReplyContext(
+      dealId: dealId,
+      uid: uid,
+      order: order,
+      partner: partner,
+      payment: payment,
+      notCompleted: notCompleted,
+      notCompletedFuture: notCompletedFuture,
+      isOwner: isOwner,
+      exitToDisputeRecordsTabOnBack: exitToDisputeRecordsTabOnBack,
+    );
+    if (fromContext != null) {
+      return fromContext;
+    }
+
+    final ncFuture = notCompleted != null
+        ? Future<NotCompleted?>.value(notCompleted)
+        : (notCompletedFuture ?? Order.fetchNotCompleted(id: dealId));
+
+    final results = await Future.wait<dynamic>([
+      JuryDisputeApi.getPartyRequestByDeal(dealId, showErrorToast: false),
+      JuryDisputeApi.getCaseByDeal(dealId, showErrorToast: false),
+      ncFuture,
+    ]);
+
+    return _buildDealWidgetFromParts(
+      dealId: dealId,
+      uid: uid,
+      order: order,
+      partner: partner,
+      payment: payment,
+      isOwner: isOwner,
+      exitToDisputeRecordsTabOnBack: exitToDisputeRecordsTabOnBack,
+      pr: results[0] as Map<String, dynamic>?,
+      jurCase: results[1] as Map<String, dynamic>?,
+      nc: results[2] as NotCompleted?,
+    );
+  }
+
+  static Future<Widget?> _buildDealFromReplyContext({
+    required int dealId,
+    int? uid,
+    required Order order,
+    required Partner partner,
+    required Payment? payment,
+    NotCompleted? notCompleted,
+    Future<NotCompleted?>? notCompletedFuture,
+    required bool isOwner,
+    required bool exitToDisputeRecordsTabOnBack,
+  }) async {
+    final ctx = await JuryDisputeApi.getDealReplyContext(dealId, showErrorToast: false);
+    if (ctx == null) {
+      return null;
+    }
+
+    final route = ctx['route']?.toString() ?? 'reply';
+    final pr = _mapFromJson(ctx['party_request']);
+    final jurCase = _mapFromJson(ctx['case']);
+
+    if (route == 'jury_consent') {
+      if (pr == null) {
+        return null;
+      }
+      return JuryPartyConsentActionScreen.juryListDealEntry(
+        dealId: dealId,
+        partyRequest: pr,
+        orderTitle: order.title,
+        declineIncompleteOutcome: uid == order.finalApplicant?.id,
+      );
+    }
+
+    if (route == 'jury_progress') {
+      if (jurCase != null) {
+        return JuryPartyCaseScreen.deal(dealId: dealId, initialCase: jurCase);
+      }
+      if (pr != null) {
+        return JuryPartyCaseScreen.deal(dealId: dealId, initialPartyRequest: pr);
+      }
+      return null;
+    }
+
+    var nc = notCompleted;
+    if (nc == null) {
+      final raw = _mapFromJson(ctx['not_completed']);
+      if (raw != null) {
+        nc = NotCompleted.fromJson(raw);
+      } else if (notCompletedFuture != null) {
+        nc = await notCompletedFuture;
+      } else {
+        nc = await Order.fetchNotCompleted(id: dealId);
+      }
+    }
+    if (nc == null) {
+      throw StateError('not_completed_missing');
+    }
+
+    return ReplyScreen(
+      order: order,
+      partner: partner,
+      payment: payment,
+      notCompleted: nc,
+      isOwner: isOwner,
+      exitToDisputeRecordsTabOnBack: exitToDisputeRecordsTabOnBack,
+      partyRequestPrefetched: true,
+      prefetchedPartyRequest: pr,
+    );
+  }
+
+  static Widget _buildDealWidgetFromParts({
+    required int dealId,
+    int? uid,
+    required Order order,
+    required Partner partner,
+    required Payment? payment,
+    required bool isOwner,
+    required bool exitToDisputeRecordsTabOnBack,
+    required Map<String, dynamic>? pr,
+    required Map<String, dynamic>? jurCase,
+    required NotCompleted? nc,
+  }) {
     if (pr != null && JuryDisputeApi.isPartyRequestMapPending(pr)) {
       if (!JuryDisputeApi.isPartyConsentRequestedByUser(pr, uid)) {
         return JuryPartyConsentActionScreen.juryListDealEntry(
@@ -47,22 +178,22 @@ abstract final class JuryDisputeEntry {
       return JuryPartyCaseScreen.deal(dealId: dealId, initialPartyRequest: pr);
     }
 
-    final jurCase = await JuryDisputeApi.getCaseByDeal(dealId, showErrorToast: false);
     if (jurCase != null) {
       return JuryPartyCaseScreen.deal(dealId: dealId, initialCase: jurCase);
     }
 
-    final nc = notCompleted ??
-        (notCompletedFuture != null
-            ? await notCompletedFuture
-            : await Order.fetchNotCompleted(id: dealId));
+    if (nc == null) {
+      throw StateError('not_completed_missing');
+    }
     return ReplyScreen(
       order: order,
       partner: partner,
       payment: payment,
-      notCompleted: nc!,
+      notCompleted: nc,
       isOwner: isOwner,
       exitToDisputeRecordsTabOnBack: exitToDisputeRecordsTabOnBack,
+      partyRequestPrefetched: true,
+      prefetchedPartyRequest: pr,
     );
   }
 
@@ -81,48 +212,196 @@ abstract final class JuryDisputeEntry {
     final oid = order.id;
     final uid = GetIt.instance.get<User>().id;
 
-    final pr = await JuryDisputeApi.getPartyRequestByOrder(oid, showErrorToast: false);
-    if (pr != null && JuryDisputeApi.isPartyRequestMapPending(pr)) {
-      if (!JuryDisputeApi.isPartyConsentRequestedByUser(pr, uid)) {
-        return JuryPartyConsentActionScreen.juryListMysteryEntry(
-          mysteryOrderId: oid,
-          partyRequest: pr,
-          orderTitle: order.mysteryTitle,
-          declineIncompleteOutcome: uid == order.owner?.id,
-        );
+    final fromContext = await _buildMysteryFromReplyContext(
+      mysteryOrderId: oid,
+      uid: uid,
+      order: order,
+      partner: partner,
+      isOwner: isOwner,
+      notCompleted: notCompleted,
+      notCompletedFuture: notCompletedFuture,
+      deal: deal,
+      dealFuture: dealFuture,
+      payment: payment,
+      paymentFuture: paymentFuture,
+      exitToDisputeRecordsTabOnBack: exitToDisputeRecordsTabOnBack,
+    );
+    if (fromContext != null) {
+      return fromContext;
+    }
+
+    final results = await Future.wait<dynamic>([
+      JuryDisputeApi.getPartyRequestByOrder(oid, showErrorToast: false),
+      JuryDisputeApi.getCaseByOrder(oid, showErrorToast: false),
+      notCompleted != null
+          ? Future<MysteryNotComplete>.value(notCompleted)
+          : (notCompletedFuture ?? MysteryDebateApi.getDebate(orderId: oid)),
+      deal != null
+          ? Future<MysteryDeal>.value(deal)
+          : (dealFuture ?? MysteryApi.getDealById(id: order.mysteryId)),
+      payment != null
+          ? Future<MysteryPayment?>.value(payment)
+          : (paymentFuture ?? MysteryPayment.fetchPaymentDetails(orderId: oid)),
+    ]);
+
+    return _buildMysteryWidgetFromParts(
+      mysteryOrderId: oid,
+      uid: uid,
+      order: order,
+      partner: partner,
+      isOwner: isOwner,
+      exitToDisputeRecordsTabOnBack: exitToDisputeRecordsTabOnBack,
+      pr: results[0] as Map<String, dynamic>?,
+      jurCase: results[1] as Map<String, dynamic>?,
+      nc: results[2] as MysteryNotComplete,
+      d: results[3] as MysteryDeal,
+      p: results[4] as MysteryPayment?,
+    );
+  }
+
+  static Future<Widget?> _buildMysteryFromReplyContext({
+    required int mysteryOrderId,
+    int? uid,
+    required MysteryOrder order,
+    required Partner partner,
+    required bool isOwner,
+    MysteryNotComplete? notCompleted,
+    Future<MysteryNotComplete>? notCompletedFuture,
+    MysteryDeal? deal,
+    Future<MysteryDeal>? dealFuture,
+    MysteryPayment? payment,
+    Future<MysteryPayment?>? paymentFuture,
+    required bool exitToDisputeRecordsTabOnBack,
+  }) async {
+    final ctx = await JuryDisputeApi.getMysteryReplyContext(mysteryOrderId, showErrorToast: false);
+    if (ctx == null) {
+      return null;
+    }
+
+    final route = ctx['route']?.toString() ?? 'reply';
+    final pr = _mapFromJson(ctx['party_request']);
+    final jurCase = _mapFromJson(ctx['case']);
+
+    if (route == 'jury_consent') {
+      if (pr == null) {
+        return null;
       }
-      return JuryPartyCaseScreen.mystery(mysteryOrderId: oid, initialPartyRequest: pr);
+      return JuryPartyConsentActionScreen.juryListMysteryEntry(
+        mysteryOrderId: mysteryOrderId,
+        partyRequest: pr,
+        orderTitle: order.mysteryTitle,
+        declineIncompleteOutcome: uid == order.owner?.id,
+      );
     }
 
-    final jurCase = await JuryDisputeApi.getCaseByOrder(oid, showErrorToast: false);
-    if (jurCase != null) {
-      return JuryPartyCaseScreen.mystery(mysteryOrderId: oid, initialCase: jurCase);
+    if (route == 'jury_progress') {
+      if (jurCase != null) {
+        return JuryPartyCaseScreen.mystery(mysteryOrderId: mysteryOrderId, initialCase: jurCase);
+      }
+      if (pr != null) {
+        return JuryPartyCaseScreen.mystery(mysteryOrderId: mysteryOrderId, initialPartyRequest: pr);
+      }
+      return null;
     }
 
-    final nc = notCompleted ??
-        (notCompletedFuture != null
-            ? await notCompletedFuture
-            : await MysteryDebateApi.getDebate(orderId: oid));
-    final d = deal ??
-        (dealFuture != null
-            ? await dealFuture
-            : await MysteryApi.getDealById(id: order.mysteryId));
-    final p = payment ??
-        (paymentFuture != null
-            ? await paymentFuture
-            : await MysteryPayment.fetchPaymentDetails(orderId: oid));
+    var nc = notCompleted;
+    if (nc == null) {
+      final debateRaw = _mapFromJson(ctx['debate']);
+      if (debateRaw != null) {
+        nc = MysteryNotComplete.fromJson(debateRaw);
+      } else if (notCompletedFuture != null) {
+        nc = await notCompletedFuture;
+      } else {
+        nc = await MysteryDebateApi.getDebate(orderId: mysteryOrderId);
+      }
+    }
+
+    var d = deal;
+    if (d == null) {
+      final dealRaw = _mapFromJson(ctx['mysteryDeal']);
+      if (dealRaw != null) {
+        d = MysteryDeal.fromJson(dealRaw);
+      } else if (dealFuture != null) {
+        d = await dealFuture;
+      } else {
+        d = await MysteryApi.getDealById(id: order.mysteryId);
+      }
+    }
+
+    var p = payment;
+    if (p == null) {
+      final paymentRaw = _mapFromJson(ctx['mysteryPayment']);
+      if (paymentRaw != null) {
+        p = MysteryPayment.fromJson(paymentRaw);
+      } else if (paymentFuture != null) {
+        p = await paymentFuture;
+      } else {
+        p = await MysteryPayment.fetchPaymentDetails(orderId: mysteryOrderId);
+      }
+    }
+
+    if (p == null) {
+      throw StateError('payment_missing');
+    }
+
     return MysteryReplyScreen(
       order: order,
       partner: partner,
       notCompleted: nc,
       isOwner: isOwner,
       deal: d,
-      payment: p!,
+      payment: p,
       exitToDisputeRecordsTabOnBack: exitToDisputeRecordsTabOnBack,
+      partyRequestPrefetched: true,
+      prefetchedPartyRequest: pr,
     );
   }
 
-  /// 申請陪審成功後：清棧至首頁並打開陪審進度。
+  static Widget _buildMysteryWidgetFromParts({
+    required int mysteryOrderId,
+    int? uid,
+    required MysteryOrder order,
+    required Partner partner,
+    required bool isOwner,
+    required bool exitToDisputeRecordsTabOnBack,
+    required Map<String, dynamic>? pr,
+    required Map<String, dynamic>? jurCase,
+    required MysteryNotComplete nc,
+    required MysteryDeal d,
+    required MysteryPayment? p,
+  }) {
+    if (pr != null && JuryDisputeApi.isPartyRequestMapPending(pr)) {
+      if (!JuryDisputeApi.isPartyConsentRequestedByUser(pr, uid)) {
+        return JuryPartyConsentActionScreen.juryListMysteryEntry(
+          mysteryOrderId: mysteryOrderId,
+          partyRequest: pr,
+          orderTitle: order.mysteryTitle,
+          declineIncompleteOutcome: uid == order.owner?.id,
+        );
+      }
+      return JuryPartyCaseScreen.mystery(mysteryOrderId: mysteryOrderId, initialPartyRequest: pr);
+    }
+
+    if (jurCase != null) {
+      return JuryPartyCaseScreen.mystery(mysteryOrderId: mysteryOrderId, initialCase: jurCase);
+    }
+
+    if (p == null) {
+      throw StateError('payment_missing');
+    }
+    return MysteryReplyScreen(
+      order: order,
+      partner: partner,
+      notCompleted: nc,
+      isOwner: isOwner,
+      deal: d,
+      payment: p,
+      exitToDisputeRecordsTabOnBack: exitToDisputeRecordsTabOnBack,
+      partyRequestPrefetched: true,
+      prefetchedPartyRequest: pr,
+    );
+  }
+
   static Future<void> openDealJuryProgress(
       int dealId, {
         Map<String, dynamic>? initialCase,

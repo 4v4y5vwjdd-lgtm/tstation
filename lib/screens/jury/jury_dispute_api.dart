@@ -7,6 +7,51 @@ import '../../utils/toast.dart';
 class JuryDisputeApi {
   static const _mysteryBase = '/api/jury/mystery';
   static const _dealBase = '/api/jury/deal';
+  static const _disputeBase = '/api/dispute';
+
+  /// 聚合入口：一次返回陪審路由 + 回應頁所需資料（`GET /api/dispute/deal/{dealId}/reply-context`）。
+  static Future<Map<String, dynamic>?> getDealReplyContext(
+      int dealId, {
+        bool showErrorToast = false,
+      }) async {
+    final res = await Api().get(path: '$_disputeBase/deal/$dealId/reply-context');
+    if (res == null || !res.success) {
+      if (showErrorToast) {
+        AppToast.alert(res?.message ?? '');
+      }
+      return null;
+    }
+    final data = res.data;
+    if (data == null) {
+      return null;
+    }
+    if (data is Map<String, dynamic>) {
+      return data;
+    }
+    return Map<String, dynamic>.from(data as Map);
+  }
+
+  /// 聚合入口：一次返回陪審路由 + 回應頁所需資料（`GET /api/dispute/mystery/{mysteryOrderId}/reply-context`）。
+  static Future<Map<String, dynamic>?> getMysteryReplyContext(
+      int mysteryOrderId, {
+        bool showErrorToast = false,
+      }) async {
+    final res = await Api().get(path: '$_disputeBase/mystery/$mysteryOrderId/reply-context');
+    if (res == null || !res.success) {
+      if (showErrorToast) {
+        AppToast.alert(res?.message ?? '');
+      }
+      return null;
+    }
+    final data = res.data;
+    if (data == null) {
+      return null;
+    }
+    if (data is Map<String, dynamic>) {
+      return data;
+    }
+    return Map<String, dynamic>.from(data as Map);
+  }
 
   /// 與後端 `DealJuryService` / `MysteryJuryService` 拋出訊息一致
   static const juryCaseAlreadyOpen = 'jury_case_already_open';

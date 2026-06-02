@@ -47,6 +47,8 @@ class MysteryReplyScreen extends StatefulWidget {
   final MysteryPayment payment;
   /// 为 true 时（例如从「提出未完成」提交后进入）：返回键落到盲盒订单记录争议 Tab。
   final bool exitToDisputeRecordsTabOnBack;
+  final bool partyRequestPrefetched;
+  final Map<String, dynamic>? prefetchedPartyRequest;
   const MysteryReplyScreen({
     super.key,
     required this.order,
@@ -56,6 +58,8 @@ class MysteryReplyScreen extends StatefulWidget {
     required this.deal,
     required this.payment,
     this.exitToDisputeRecordsTabOnBack = false,
+    this.partyRequestPrefetched = false,
+    this.prefetchedPartyRequest,
   });
 
   @override
@@ -97,22 +101,33 @@ class _MysteryReplyScreenState extends State<MysteryReplyScreen> {
     autoCompleteTime = (_notCompleted.updateTime.millisecondsSinceEpoch +
         (int.tryParse(Global.settings['complete_time']?.toString() ?? '') ?? 0) * 60 * 1000);
     super.initState();
-    WidgetsBinding.instance.addPostFrameCallback((_) async {
-      final pr = await JuryDisputeApi.getPartyRequestByOrder(
-        widget.order.id,
-        showErrorToast: false,
-      );
-      if (!mounted) {
-        return;
-      }
-      final prSnap = pr;
-      setState(() {
-        _juryPartyConsentPendingChecked = true;
-        _juryPartyConsentPending = JuryDisputeApi.isPartyRequestMapPending(prSnap);
-        _juryPartyRequestMap = _juryPartyConsentPending && prSnap != null
-            ? Map<String, dynamic>.from(prSnap!)
-            : null;
+    if (widget.partyRequestPrefetched) {
+      _applyPrefetchedPartyRequest(widget.prefetchedPartyRequest);
+    } else {
+      WidgetsBinding.instance.addPostFrameCallback((_) async {
+        final pr = await JuryDisputeApi.getPartyRequestByOrder(
+          widget.order.id,
+          showErrorToast: false,
+        );
+        if (!mounted) {
+          return;
+        }
+        _applyPrefetchedPartyRequest(pr);
       });
+    }
+  }
+
+  void _applyPrefetchedPartyRequest(Map<String, dynamic>? prSnap) {
+    if (!mounted) {
+      return;
+    }
+    final pending = JuryDisputeApi.isPartyRequestMapPending(prSnap);
+    setState(() {
+      _juryPartyConsentPendingChecked = true;
+      _juryPartyConsentPending = pending;
+      _juryPartyRequestMap = pending && prSnap != null
+          ? Map<String, dynamic>.from(prSnap)
+          : null;
     });
   }
 
