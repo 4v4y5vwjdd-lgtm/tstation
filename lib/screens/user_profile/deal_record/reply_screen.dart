@@ -21,6 +21,7 @@ import '../../../utils/dialog.dart';
 import '../../../utils/misc.dart';
 import '../../../utils/toast.dart';
 import '../../../widgets/composes/doer_completion_info_box.dart';
+import '../../../widgets/composes/order_expandable_info.dart';
 import '../../../widgets/layout_box.dart';
 import '../../../widgets/reply_negotiation_timeline.dart';
 import '../../order/widgets/form_fields/photo_form_field.dart';
@@ -67,9 +68,6 @@ class _ReplyScreenState extends State<ReplyScreen> {
   final TextEditingController _controller = TextEditingController();
   final _formKey = GlobalKey<FormState>();
   bool agree = true;
-  String? paymentId;
-  String? paymentMethod;
-  String? paymentTime;
   String? finishTime;
   String? replyTime;
   final User user = GetIt.instance.get<User>();
@@ -87,9 +85,6 @@ class _ReplyScreenState extends State<ReplyScreen> {
   @override
   void initState() {
     _notCompleted = widget.notCompleted;
-    paymentId = widget.payment?.paymentId;
-    paymentMethod = widget.payment?.paymentMethod;
-    paymentTime = widget.payment?.paymentTime;
     finishTime = localTimezone(widget.order.completeTime);
     replyTime = localTimezone(_notCompleted.createTime);
     autoNotCompleteTime = (_notCompleted.updateTime.millisecondsSinceEpoch +
@@ -175,6 +170,32 @@ class _ReplyScreenState extends State<ReplyScreen> {
     );
   }
 
+  Widget _expandableInfoRow(String label, String? value) {
+    return Padding(
+      padding: const EdgeInsets.only(top: 5),
+      child: Row(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Text('$label: ', style: TextStyle(color: AppColor.title, fontSize: 14)),
+          Expanded(
+            child: Text(
+              value ?? '',
+              style: TextStyle(color: AppColor.paragraph, fontSize: 14, height: 1.4),
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+
+  List<Widget> _disputeOrderExpandableTrailing(L10n l) {
+    return [
+      if (widget.order.completeTime != null)
+        _expandableInfoRow(l.finishTime, localTimezone(widget.order.completeTime)),
+      _expandableInfoRow(l.proposeTime, replyTime),
+    ];
+  }
+
   /// 清栈到根后打开订单记录「争议」Tab，避免连续返回穿过等待页等中间页。
   void _exitToDisputeRecordsTab() {
     if (!mounted) return;
@@ -217,107 +238,13 @@ class _ReplyScreenState extends State<ReplyScreen> {
             padding: const EdgeInsets.all(8.0),
             child: Column(
               children: [
-                LayoutBox(
-                  title: L10n.of(context)!.notComplete,
-                  child: Padding(
-                    padding: const EdgeInsets.fromLTRB(8, 5, 8, 8),
-                    child: Row(
-                      children: [
-                        Column(
-                          crossAxisAlignment: CrossAxisAlignment.start,
-                          children: [
-                            Row(
-                              children: [
-                                Text(
-                                  '${L10n.of(context)!.orderNumber}: ',
-                                  style: TextStyle(
-                                    color: AppColor.title,
-                                    fontSize: 14,
-                                  ),
-                                ),
-                                Text(
-                                  '${widget.payment?.orderId}',
-                                  style: TextStyle(
-                                    color: AppColor.paragraph,
-                                    fontSize: 14,
-                                    height: 1.4,
-                                  ),
-                                ),
-                              ],
-                            ),
-                            const SizedBox(
-                              height: 5,
-                            ),
-                            Row(
-                              children: [
-                                Text(
-                                  '${L10n.of(context)!.startTime}: ',
-                                  style: TextStyle(
-                                    color: AppColor.title,
-                                    fontSize: 14,
-                                  ),
-                                ),
-                                Text(
-                                  localTimezone(widget.order.startTime) ?? '',
-                                  style: TextStyle(
-                                    color: AppColor.paragraph,
-                                    fontSize: 14,
-                                    height: 1.4,
-                                  ),
-                                ),
-                              ],
-                            ),
-                            if (widget.order.completeTime != null) ...[
-                              const SizedBox(
-                                height: 5,
-                              ),
-                              Row(
-                                children: [
-                                  Text(
-                                    '${L10n.of(context)!.finishTime}: ',
-                                    style: TextStyle(
-                                      color: AppColor.title,
-                                      fontSize: 14,
-                                    ),
-                                  ),
-                                  Text(
-                                    localTimezone(widget.order.completeTime) ?? '',
-                                    style: TextStyle(
-                                      color: AppColor.paragraph,
-                                      fontSize: 14,
-                                      height: 1.4,
-                                    ),
-                                  ),
-                                ],
-                              ),
-                            ],
-                            const SizedBox(
-                              height: 5,
-                            ),
-                            Row(
-                              children: [
-                                Text(
-                                  '${L10n.of(context)!.proposeTime}: ',
-                                  style: TextStyle(
-                                    color: AppColor.title,
-                                    fontSize: 14,
-                                  ),
-                                ),
-                                Text(
-                                  replyTime ?? '',
-                                  style: TextStyle(
-                                    color: AppColor.paragraph,
-                                    fontSize: 14,
-                                    height: 1.4,
-                                  ),
-                                ),
-                              ],
-                            ),
-                          ],
-                        ),
-                      ],
-                    ),
-                  ),
+                OrderExpandableInfo(
+                  order: widget.order,
+                  isOwner: widget.isOwner,
+                  payment: widget.payment,
+                  statusText: L10n.of(context)!.notComplete,
+                  expandedTrailingChildren:
+                  _disputeOrderExpandableTrailing(L10n.of(context)!),
                 ),
                 const SizedBox(
                   height: 10,

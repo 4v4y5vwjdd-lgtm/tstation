@@ -118,6 +118,8 @@ class _JuryPartyConsentActionScreenState extends State<JuryPartyConsentActionScr
   /// 陪審確認專用截止：`party_request.created_at` + `jury_party_consent_minutes`（缺省用 `not_complete_time`），
   /// 與未完成爭議「回應頁」的 `deal_not_completed.updated_at` 倒計時分開計算。
   int? _negotiationDeadlineMs;
+  /// 通知入口：首屏拉取 party_request / 倒計時完成前顯示頁內 loading。
+  bool _notificationBootstrapPending = false;
   bool _timeoutDeclineLatched = false;
   bool get _pastNegotiationDeadline {
     final e = _negotiationDeadlineMs;
@@ -166,6 +168,7 @@ class _JuryPartyConsentActionScreenState extends State<JuryPartyConsentActionScr
     final n = widget.systemNotification;
     final le = widget._list;
     if (n != null) {
+      _notificationBootstrapPending = true;
       final ad = n.actionData;
       if (ad != null) {
         final pr = ad['party_request_id'];
@@ -189,6 +192,9 @@ class _JuryPartyConsentActionScreenState extends State<JuryPartyConsentActionScr
           _mysteryOrderId = mo;
         } else if (mo != null) {
           _mysteryOrderId = int.tryParse('$mo');
+        }
+        if (_mysteryOrderId != null && (_dealId == null || _dealId! < 1)) {
+          _kind = 'mystery';
         }
         final ot = ad['order_title'] ?? ad['deal_title'];
         if (ot != null) {
@@ -237,12 +243,16 @@ class _JuryPartyConsentActionScreenState extends State<JuryPartyConsentActionScr
         }
       } else {
         await Future.wait<void>([
-          if (_declineIncompleteOutcome == null) _ensureDeclineIncompleteOutcome(),
           _refreshPartyRequestFromServer(),
+          if (_declineIncompleteOutcome == null) _ensureDeclineIncompleteOutcome(),
         ]);
       }
     } catch (_) {
       // 保持已有本地快照展示
+    } finally {
+      if (mounted && _notificationBootstrapPending) {
+        setState(() => _notificationBootstrapPending = false);
+      }
     }
   }
 
@@ -606,7 +616,9 @@ class _JuryPartyConsentActionScreenState extends State<JuryPartyConsentActionScr
         title: Text(l.juryPartyConsentActionTitle, style: const TextStyle(color: Colors.white, fontSize: 18)),
         centerTitle: true,
       ),
-      body: Column(
+      body: _notificationBootstrapPending
+          ? const Center(child: CircularProgressIndicator())
+          : Column(
         children: [
           Expanded(
             child: ScrollConfiguration(
@@ -616,9 +628,7 @@ class _JuryPartyConsentActionScreenState extends State<JuryPartyConsentActionScr
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.stretch,
                   children: [
-                    if (_kind != 'mystery' &&
-                        _orderTitle != null &&
-                        _orderTitle!.isNotEmpty) ...[
+                    if (_orderTitle != null && _orderTitle!.isNotEmpty) ...[
                       Container(
                         width: double.infinity,
                         padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 12),
