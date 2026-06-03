@@ -46,7 +46,8 @@ class MysteryOrder {
         this.serviceName,
         required this.imageUrls,
         required this.thumbUrls,
-        this.reviewedByMe = false});
+        this.reviewedByMe = false,
+      this.orderNo});
 
   final int id;
   final int mysteryId;
@@ -75,6 +76,7 @@ class MysteryOrder {
   final List<Uri?> thumbUrls;
   final String? statusName;
   final String? serviceName;
+  final String? orderNo;
 
   final bool reviewedByMe;
   final MysteryPayment? payment;
@@ -126,7 +128,8 @@ class MysteryOrder {
         reviewedByMe: json['reviewed_by_me'] == true,
         payment:json['completed_payment'] == null ? null :  MysteryPayment.fromJson(json['completed_payment']),
     statusName:   json['status'] == null ? null : Translation.fromFieldName('name', json['status']).get(AppLocalization.currentLocale ?? SupportedLocale.en),
-      serviceName:   json['service'] == null ? null : Translation.fromFieldName('name', json['service']).get(AppLocalization.currentLocale ?? SupportedLocale.en),);
+      serviceName:   json['service'] == null ? null : Translation.fromFieldName('name', json['service']).get(AppLocalization.currentLocale ?? SupportedLocale.en),
+    orderNo: json['mystery_order_id'],);
   }
 
   MysteryOrder fillMissingFrom(MysteryOrder other) {

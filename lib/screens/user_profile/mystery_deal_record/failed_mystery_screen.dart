@@ -250,7 +250,7 @@ class FailedMysteryScreen extends StatelessWidget {
                                     ),
                                   ),
                                   Text(
-                                    payment?.orderId ?? '',
+                                    order?.orderNo ?? payment?.orderId ?? '',
                                     style: TextStyle(
                                       color: AppColor.paragraph,
                                       fontSize: 14,
