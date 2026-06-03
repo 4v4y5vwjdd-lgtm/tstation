@@ -22,6 +22,7 @@ import '../../../utils/dialog.dart';
 import '../../../utils/misc.dart';
 import '../../../utils/toast.dart';
 import '../../../widgets/composes/doer_completion_info_box.dart';
+import '../../../widgets/composes/mystery_expandable_info.dart';
 import '../../../widgets/layout_box.dart';
 import '../../../widgets/reply_negotiation_timeline.dart';
 import '../../order/widgets/form_fields/photo_form_field.dart';
@@ -179,6 +180,32 @@ class _MysteryReplyScreenState extends State<MysteryReplyScreen> {
     );
   }
 
+  Widget _expandableInfoRow(String label, String? value) {
+    return Padding(
+      padding: const EdgeInsets.only(top: 5),
+      child: Row(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Text('$label: ', style: TextStyle(color: AppColor.title, fontSize: 14)),
+          Expanded(
+            child: Text(
+              value ?? '',
+              style: TextStyle(color: AppColor.paragraph, fontSize: 14, height: 1.4),
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+
+  List<Widget> _disputeOrderExpandableTrailing(L10n l) {
+    return [
+      if (widget.order.completedAt != null)
+        _expandableInfoRow(l.finishTime, localTimezone(widget.order.completedAt)),
+      _expandableInfoRow(l.proposeTime, replyTime),
+    ];
+  }
+
   void _exitToDisputeRecordsTab() {
     if (!mounted) return;
     Navigator.of(context).pushAndRemoveUntil(
@@ -220,110 +247,13 @@ class _MysteryReplyScreenState extends State<MysteryReplyScreen> {
             padding: const EdgeInsets.all(8.0),
             child: Column(
               children: [
-                LayoutBox(
-                  title: L10n.of(context)!.notComplete,
-                  child: Padding(
-                    padding: const EdgeInsets.fromLTRB(8, 5, 8, 8),
-                    child: Row(
-                      children: [
-                        Column(
-                          crossAxisAlignment: CrossAxisAlignment.start,
-                          children: [
-                            Row(
-                              children: [
-                                Text(
-                                  '${L10n.of(context)!.orderNumber}: ',
-                                  style: TextStyle(
-                                    color: AppColor.title,
-                                    fontSize: 14,
-                                  ),
-                                ),
-                                Text(
-                                  '${widget.payment.orderId}',
-                                  style: TextStyle(
-                                    color: AppColor.paragraph,
-                                    fontSize: 14,
-                                    height: 1.4,
-                                  ),
-                                ),
-                              ],
-                            ),
-                            const SizedBox(
-                              height: 5,
-                            ),
-                            Row(
-                              children: [
-                                Text(
-                                  '${L10n.of(context)!.startTime}: ',
-                                  style: TextStyle(
-                                    color: AppColor.title,
-                                    fontSize: 14,
-                                  ),
-                                ),
-                                Text(
-
-                                  localTimezone(widget.order.createdAt) ?? '',
-                                  style: TextStyle(
-                                    color: AppColor.paragraph,
-                                    fontSize: 14,
-                                    height: 1.4,
-                                  ),
-                                ),
-                              ],
-                            ),
-                            //  完成时间
-                            if (widget.order.completedAt != null) ...[
-                              const SizedBox(
-                                height: 5,
-                              ),
-                              Row(
-                                children: [
-                                  Text(
-                                    '${L10n.of(context)!.finishTime}: ',
-                                    style: TextStyle(
-                                      color: AppColor.title,
-                                      fontSize: 14,
-                                    ),
-                                  ),
-                                  Text(
-                                    //  完成时间
-                                    localTimezone(widget.order.completedAt) ?? '',
-                                    style: TextStyle(
-                                      color: AppColor.paragraph,
-                                      fontSize: 14,
-                                      height: 1.4,
-                                    ),
-                                  ),
-                                ],
-                              ),
-                            ],
-                            const SizedBox(
-                              height: 5,
-                            ),
-                            Row(
-                              children: [
-                                Text(
-                                  '${L10n.of(context)!.proposeTime}: ',
-                                  style: TextStyle(
-                                    color: AppColor.title,
-                                    fontSize: 14,
-                                  ),
-                                ),
-                                Text(
-                                  replyTime ?? '',
-                                  style: TextStyle(
-                                    color: AppColor.paragraph,
-                                    fontSize: 14,
-                                    height: 1.4,
-                                  ),
-                                ),
-                              ],
-                            ),
-                          ],
-                        ),
-                      ],
-                    ),
-                  ),
+                MysteryExpandableInfo(
+                  order: widget.order,
+                  isApplicant: !widget.isOwner,
+                  payment: widget.payment,
+                  statusText: L10n.of(context)!.notComplete,
+                  expandedTrailingChildren:
+                  _disputeOrderExpandableTrailing(L10n.of(context)!),
                 ),
                 const SizedBox(
                   height: 10,

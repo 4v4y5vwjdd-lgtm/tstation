@@ -105,6 +105,7 @@ class ReplyNegotiationTimeline extends StatelessWidget {
             height: 88,
             borderRadius: 6,
             needZoom: false,
+            protectScreenOnPreview: false,
           ),
         )
             .toList(),

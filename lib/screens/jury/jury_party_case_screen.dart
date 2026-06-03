@@ -742,6 +742,7 @@ class _PartyTimelineImageGridState extends State<_PartyTimelineImageGrid> {
         width: 88,
         borderRadius: 6,
         needZoom: false,
+        protectScreenOnPreview: false,
       );
     }).toList();
     return Column(

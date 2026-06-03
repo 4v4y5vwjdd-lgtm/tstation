@@ -290,7 +290,7 @@ abstract final class JuryDisputeEntry {
         mysteryOrderId: mysteryOrderId,
         partyRequest: pr,
         orderTitle: order.mysteryTitle,
-        declineIncompleteOutcome: uid == order.owner?.id,
+        declineIncompleteOutcome: uid != null && uid != order.applicantId,
       );
     }
 
@@ -376,7 +376,7 @@ abstract final class JuryDisputeEntry {
           mysteryOrderId: mysteryOrderId,
           partyRequest: pr,
           orderTitle: order.mysteryTitle,
-          declineIncompleteOutcome: uid == order.owner?.id,
+          declineIncompleteOutcome: uid != null && uid != order.applicantId,
         );
       }
       return JuryPartyCaseScreen.mystery(mysteryOrderId: mysteryOrderId, initialPartyRequest: pr);
