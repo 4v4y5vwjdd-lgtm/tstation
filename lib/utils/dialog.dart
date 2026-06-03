@@ -2304,8 +2304,18 @@ Future<void> mysteryDisputeProceedAfterConfirm(
                 reasonId: '[]',
               );
               if (!context.mounted) return;
-              final pay = await MysteryPayment.fetchPaymentDetails(orderId: updated.id);
-              final notCompleteDebate = await MysteryDebateApi.getDebate(orderId: updated.id);
+              final res = await Future.wait([
+                MysteryPayment.fetchPaymentDetails(orderId: updated.id),
+                MysteryDebateApi.getDebate(orderId: updated.id)
+              ]);
+              final pay = res[0] as MysteryPayment;
+              final notCompleteDebate = res[1] as MysteryNotComplete;
+              if(pay.refundedId == null){
+                if (!context.mounted) return;
+                AppToast.warn(L10n.of(context)!.noResult);
+                return;
+              }
+              final refund = await Refund.fetchRefund(id: pay.refundedId!);
               if (!context.mounted) return;
               final orderForFailed = updated.fillMissingFrom(newOrder).fillMissingFrom(order);
               Navigator.of(context).pushReplacement(
@@ -2315,6 +2325,7 @@ Future<void> mysteryDisputeProceedAfterConfirm(
                     isOwner: true,
                     payment: pay,
                     notCompleted: notCompleteDebate,
+                    refund: refund!,
                   ),
                 ),
               );

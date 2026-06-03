@@ -830,7 +830,7 @@ class User {
     };
     final res = await Api().get(path: '/api/user/least/tab', queries: queries);
     if(res?.success ?? false){
-      _logger.d(res!.data!['least_tab']);
+      _logger.d(res!.data);
       return res!.data!['least_tab'];
     }
     return 1;

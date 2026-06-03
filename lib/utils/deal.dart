@@ -13,6 +13,7 @@ import '../models/not_completed.dart';
 import '../models/order.dart';
 import '../models/partner.dart';
 import '../models/payment.dart';
+import '../models/refund.dart';
 import '../models/review.dart';
 import '../models/translation.dart';
 import '../models/user.dart';
@@ -341,7 +342,9 @@ Future<Widget> pagePresetByStatus({
       if (context.mounted) {
         context.loaderOverlay.show();
       }
-      NotCompleted? notCompleted = await Order.fetchNotCompleted(id: order.id);
+      final res = await Future.wait([Order.fetchNotCompleted(id: order.id), Refund.fetchRefund(id: order.payment!.refundedId!)]);
+      NotCompleted? notCompleted = res[0] as NotCompleted?;
+      Refund? refund = res[1] as Refund?;
       if (notCompleted != null) {
         if (context.mounted) {
           context.loaderOverlay.hide();
@@ -351,6 +354,7 @@ Future<Widget> pagePresetByStatus({
           payment: order.payment,
           isOwner: true,
           notCompleted: notCompleted,
+          refund: refund,
         );
       }
 

@@ -345,6 +345,11 @@ class OrderRouteHelper {
       bool isOwner = order.owner?.id == user.id;
       MysteryPayment? payment = res[0] as MysteryPayment?;
       MysteryNotComplete notComplete = res[1] as MysteryNotComplete;
+      if(payment?.refundedId == null){
+        if(context.mounted) AppToast.warn(L10n.of(context)!.noResult);
+        return null;
+      }
+      final refund = await Refund.fetchRefund(id: payment!.refundedId!);
       if (!context.mounted) return null;
       context.loaderOverlay.hide();
       return Navigator.of(context).push(
@@ -354,6 +359,7 @@ class OrderRouteHelper {
                   payment: payment,
                   notCompleted: notComplete,
                   order: newOrder,
+                  refund: refund!,
                 )),
       );
     } else if (status == MysteryOrderStatus.applying) {

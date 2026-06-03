@@ -95,7 +95,8 @@ class _MineScreenState extends State<MineScreen>
                 ),
 
                 // 🚀 第二部分：分离出去的 TabBar 控制夹片
-                SliverPersistentHeader(
+                SliverOverlapAbsorber(handle: NestedScrollView.sliverOverlapAbsorberHandleFor(context),
+                sliver: SliverPersistentHeader(
                   pinned: true,
                   delegate: _TabBarDelegate(
                     TabBar(
@@ -114,7 +115,7 @@ class _MineScreenState extends State<MineScreen>
                       ],
                     ),
                   ),
-                ),
+                ),)
               ];
             },
             // 🚀 下方联动的主内容区

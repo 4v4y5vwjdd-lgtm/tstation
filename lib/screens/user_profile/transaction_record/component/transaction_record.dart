@@ -37,7 +37,6 @@ class TransactionRecord extends StatelessWidget {
   Widget build(BuildContext context) {
     return GestureDetector(
       onTap: () async {
-        GetIt.instance.get<Logger>().d('transaction record: ${tran.category}');
         if(tran.category == BizTypeID.transDeal ){
           context.loaderOverlay.show();
           Order? order = await Order.getDealById(

@@ -25,25 +25,23 @@ class ProductListTunnel extends StatefulWidget {
 }
 
 class _ProductListTunnelState extends State<ProductListTunnel> {
-  final ScrollController _scrollController = ScrollController();
 
   @override
   void initState() {
     super.initState();
-    _scrollController.addListener(_onScroll);
+
   }
 
   @override
   void dispose() {
-    _scrollController.dispose();
     super.dispose();
   }
 
-  void _onScroll() {
+ /* void _onScroll() {
     if (_scrollController.position.pixels >= _scrollController.position.maxScrollExtent - 100) {
       context.read<MineProvider>().loadPage(widget.status);
     }
-  }
+  }*/
 
   /// ✨ 提取统一的刷新逻辑，确保列表和顶部数量看板同时更新
   Future<void> _handleRefresh(MineProvider provider) async {
@@ -59,6 +57,9 @@ class _ProductListTunnelState extends State<ProductListTunnel> {
     final items = provider.getItems(widget.status);
     final isLoading = provider.isLoading(widget.status);
     final hasMore = provider.hasMore(widget.status);
+
+    // 🟢 核心：获取外层 NestedScrollView 的公共滚动控制器
+    final scrollController = PrimaryScrollController.of(context);
 
     if (isLoading && items.isEmpty) {
       return const Center(child: CircularProgressIndicator());
@@ -79,19 +80,42 @@ class _ProductListTunnelState extends State<ProductListTunnel> {
     }
 
     // 正常列表状态
+    // 正常列表状态
     return RefreshIndicator(
       onRefresh: () => _handleRefresh(provider),
-      child: ListView.builder(
-        controller: _scrollController,
-        physics: const AlwaysScrollableScrollPhysics(),
-        padding: const EdgeInsets.only(top: 14, bottom: 30),
-        itemCount: items.length + 1,
-        itemBuilder: (context, index) {
-          if (index == items.length) {
-            return _buildFooter(isLoading, hasMore);
+      child: NotificationListener<ScrollNotification>(
+        onNotification: (ScrollNotification notification) {
+          if (notification.metrics.pixels >= notification.metrics.maxScrollExtent - 100) {
+            context.read<MineProvider>().loadPage(widget.status);
           }
-          return _buildProductItem(context, items[index], widget.status);
+          return false;
         },
+        // 🟢 核心改动：改用 CustomScrollView 以便插入 Injector
+        child: CustomScrollView(
+          physics: const AlwaysScrollableScrollPhysics(),
+          slivers: [
+            // 🟢 核心核心：这就是那个把内容往下顶、防止被 Bar 挡住的“注射器”
+            SliverOverlapInjector(
+              handle: NestedScrollView.sliverOverlapAbsorberHandleFor(context),
+            ),
+
+            // 将原先的 ListView.builder 换成 SliverPadding + SliverList
+            SliverPadding(
+              padding: const EdgeInsets.only(top: 14, bottom: 30),
+              sliver: SliverList(
+                delegate: SliverChildBuilderDelegate(
+                      (context, index) {
+                    if (index == items.length) {
+                      return _buildFooter(isLoading, hasMore);
+                    }
+                    return _buildProductItem(context, items[index], widget.status);
+                  },
+                  childCount: items.length + 1,
+                ),
+              ),
+            ),
+          ],
+        ),
       ),
     );
   }

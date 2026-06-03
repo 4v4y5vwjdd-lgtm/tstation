@@ -238,7 +238,7 @@ class FailedDealScreen extends StatelessWidget {
                                     ),
                                   ),
                                   Text(
-                                    payment?.orderId ?? '${order?.id ?? ''}',
+                                    order?.dealId ?? payment?.orderId ?? '',
                                     style: TextStyle(
                                       color: AppColor.paragraph,
                                       fontSize: 14,

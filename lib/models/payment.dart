@@ -14,9 +14,6 @@ class Payment {
   final int doerId;
   final String? paymentMethod;
   final String? paymentTime;
-  final DateTime? refundTime;
-  final double? refundAmount;
-  final String? refundTxid;
   final String? paymentId;
   final String? orderId;
   final DateTime? paidAt;
@@ -32,9 +29,6 @@ class Payment {
     required this.orderId,
     required this.paymentId,
     required this.paidAt,
-    this.refundTime,
-    this.refundAmount,
-    this.refundTxid,
     this.refundedId,
   });
 
@@ -48,9 +42,6 @@ class Payment {
           doerId: json['doer_id'],
           paymentMethod: Translation.fromFieldName('name', json['payment_method']).get(AppLocalization.currentLocale!),
           paymentTime: localTimezone(DateTime.tryParse(json['created_at'] ?? '')),
-          refundTime: json['refunded_at'] != null ? toUtc(json['refunded_at']) : null,
-          refundAmount: json['refund_amount'] != null ? double.tryParse(json['refund_amount'].toString()) : null,
-          refundTxid: json['refund_txid'],
           paidAt: json['paid_at']!=null ? toUtc(json['paid_at']): null,
           paymentId: json['payment_id'],
           refundedId: json['refunded_id'],
@@ -69,7 +60,7 @@ class Payment {
       path: '/api/payment/record/$dealId/$doerId',
     );
     if (res?.success ?? false) {
-      GetIt.instance.get<Logger>().d(res!.data);
+      // GetIt.instance.get<Logger>().d(res!.data);
       return fromJson(res!.data!['payment']);
     } else {
       AppToast.alert(res?.message ?? '');

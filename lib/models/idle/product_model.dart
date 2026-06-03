@@ -77,7 +77,7 @@ class ProductModel {
         ?.map((e) => ProductImageModel.fromJson(e))
         .toList() ??
         [],
-      verify: VerifyStatus.fromFieldName(json['verify']),
+      verify: VerifyStatus.fromFieldName(parseVerifyStatus(json['verify'])),
       userId: json['user_id'],
       publishedAt: json['published_at'] != null ? DateTime.parse(json['published_at']) : null,
       productId: json['product_id'],
@@ -87,6 +87,12 @@ class ProductModel {
       deliveryMethod: json['delivery_method'] ?? '',
       rejectionReason: json['reject_reason'],
     );
+  }
+  static String parseVerifyStatus(String verify){
+    if(verify == 'decline'){
+      return 'declined';
+    }
+    return verify;
   }
 
   Map<String, dynamic> toJson() {
