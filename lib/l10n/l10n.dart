@@ -5229,7 +5229,7 @@ abstract class L10n {
   /// No description provided for @meetingTip.
   ///
   /// In en, this message translates to:
-  /// **'If you ask the buyer to set a meeting time for face-to-face delivery, the platform ensures the safety of both parties. At the agreed meeting time, the system will automatically display the other party\'s recent photos and verification code for both parties to verify their identities. '**
+  /// **'If you ask the buyer to set a meeting time for face-to-face delivery. At the agreed meeting time, the system will automatically display the other party\'s recent photos and verification code for both parties to verify their identities. '**
   String get meetingTip;
 
   /// No description provided for @setMeetingTime.
@@ -6143,6 +6143,18 @@ abstract class L10n {
   /// In en, this message translates to:
   /// **'All cleared'**
   String get listingBlindBoxAllCleared;
+
+  /// No description provided for @escortReservationFunction.
+  ///
+  /// In en, this message translates to:
+  /// **'Escort Reservation Function'**
+  String get escortReservationFunction;
+
+  /// No description provided for @refundFailed.
+  ///
+  /// In en, this message translates to:
+  /// **'Refund failed'**
+  String get refundFailed;
 }
 
 class _L10nDelegate extends LocalizationsDelegate<L10n> {

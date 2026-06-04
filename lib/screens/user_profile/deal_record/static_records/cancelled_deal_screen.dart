@@ -253,7 +253,7 @@ class CancelledDealScreen extends StatelessWidget {
                                   ),
                                 ),
                                 Text(
-                                  payment?.orderId ?? '',
+                                 order?.dealId ?? payment?.orderId ?? '',
                                   style: TextStyle(
                                     color: AppColor.paragraph,
                                     fontSize: 14,
@@ -273,7 +273,7 @@ class CancelledDealScreen extends StatelessWidget {
                                     style: TextStyle(color: AppColor.title, fontSize: 14),
                                   ),
                                   TextSpan(
-                                    text: payment?.paymentId ?? '',
+                                    text: payment?.orderId ?? '',
                                     style: TextStyle(
                                         color: AppColor.paragraph,
                                         fontSize: 14,

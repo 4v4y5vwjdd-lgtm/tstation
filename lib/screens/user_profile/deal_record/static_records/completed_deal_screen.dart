@@ -370,7 +370,7 @@ class _CompletedDealScreenState extends State<CompletedDealScreen> {
                                     ),
                                   ),
                                   Text(
-                                    widget.order.payment?.orderId ?? '${widget.order.id}',
+                                    widget.order.dealId,
                                     style: TextStyle(
                                       color: AppColor.paragraph,
                                       fontSize: 14,

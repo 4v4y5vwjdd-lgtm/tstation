@@ -74,7 +74,7 @@ class RefundFailedScreen extends StatelessWidget {
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
                       Text(
-                        '退款失败', // 你需要在 l10n 里加一个字段
+                        L10n.of(context)!.refundFailed,
                         style: TextStyle(
                             color: Colors.red,
                             fontWeight: FontWeight.bold,
@@ -97,9 +97,9 @@ class RefundFailedScreen extends StatelessWidget {
                   child: Column(
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
-                      _buildRow(L10n.of(context)!.orderNumber, payment?.orderId),
+                      _buildRow(L10n.of(context)!.orderNumber, (dealOrder is MysteryOrder) ? dealOrder.orderNo : dealOrder.dealId),
                       const SizedBox(height: 5),
-                      _buildRow(L10n.of(context)!.paymentNumber, payment?.paymentId),
+                      _buildRow(L10n.of(context)!.paymentNumber, payment?.orderId),
                       const SizedBox(height: 5),
                       _buildRow(L10n.of(context)!.paymentMethod, payment?.paymentMethod),
                       const SizedBox(height: 5),

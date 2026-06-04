@@ -307,7 +307,7 @@ class _MysteryListTabState extends State<MysteryListTab> with AutomaticKeepAlive
             textStyle: const TextStyle(
                 fontSize: 14,
                 fontWeight: FontWeight.w600),
-            sideColor: AppColor.primary.withValues(alpha: 0.45),
+            sideColor: AppColor.primary,
           ),
           CustomDealButton(text: L10n.of(context)!.cancelApply, onPressed: ()async{
             showConfirmDialog(context: context, title: L10n.of(context)!.cancelApply, msg: L10n.of(context)!.sureCancelApply2,
@@ -326,7 +326,7 @@ class _MysteryListTabState extends State<MysteryListTab> with AutomaticKeepAlive
             textStyle: const TextStyle(
                 fontSize: 14,
                 fontWeight: FontWeight.w600),
-            sideColor: AppColor.primary.withValues(alpha: 0.45),
+            sideColor: AppColor.primary,
           ),
           CustomDealButton(
             text: L10n.of(context)!.proposeCancelDeal,

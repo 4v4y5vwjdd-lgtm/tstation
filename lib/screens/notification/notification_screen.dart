@@ -42,12 +42,31 @@ class _NotificationScreenState extends State<NotificationScreen> with SingleTick
     }
   }
   void _dispatchRefresh() {
-    // 无论当前处于哪个 index，只要收到计数器变化，就尝试触发所有已经挂载的 Tab 自动刷新
+    final counts = Global.unreadCountsNotifier.value;
+    final hasOrder = counts.order > 0;
+    final hasChat = counts.chat > 0;
+    final hasSystem = counts.system > 0;
+
+    // 2. 计算当前有未读的 Tab 总数
+    int unreadTabCount = 0;
+    int targetIndex = -1;
+
+    if (hasOrder) { unreadTabCount++; targetIndex = 0; }
+    if (hasChat) { unreadTabCount++; targetIndex = 1; }
+    if (hasSystem) { unreadTabCount++; targetIndex = 2; }
+
+    //只有当“恰好只有一个 Tab 有未读”，且“当前停留的 Tab 并没有未读”时，才帮用户自动跳转
+    if (unreadTabCount == 1 && targetIndex != _tabController.index) {
+      _tabController.animateTo(targetIndex);
+      // animateTo 会触发 TabController 的监听器，从而调用 _handleTabChanged
+    }
+
+
+    // 无论是否跳转，都尝试触发所有已经挂载的 Tab 自动刷新数据
     orderKey.currentState?.initIfNeeded();
     chatKey.currentState?.initIfNeeded();
     systemKey.currentState?.initIfNeeded();
   }
-
 
   @override
   void initState() {
@@ -60,7 +79,10 @@ class _NotificationScreenState extends State<NotificationScreen> with SingleTick
     });
     Global.unreadCountsNotifier.addListener(_dispatchRefresh);
     WidgetsBinding.instance.addPostFrameCallback((_) async {
-      _handleTabChanged(0);
+      _dispatchRefresh();
+      if(_tabController.index == 0){
+        _handleTabChanged(0);
+      }
     });
   }
 
