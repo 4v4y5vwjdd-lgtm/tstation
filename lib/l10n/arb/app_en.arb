@@ -691,6 +691,7 @@
   "emptyChatTip": "No chat history yet, go say hello",
   "contact": "Contact",
   "timeTran": "Time Transaction",
+  "returnIdleGoods": "Back to Idle Goods",
   "playMystery": "Play Mystery",
   "publishDealZoneLabel": "Zone",
   "searchDealCategoryFilter": "Zone filter",
@@ -874,6 +875,7 @@
   "juryVoteDealer": "Buyer should win",
   "juryVoteApplicant": "Seller should win",
   "juryVoteSubmit": "Submit vote",
+  "juryVoteCvHint": "Please vote carefully. You earn contribution points when your vote matches the winning side.",
   "juryVoted": "You have voted",
   "juryWaitingVoteResult": "Waiting for voting results",
   "juryTaskTitleLabel": "Order title:",
@@ -1250,5 +1252,20 @@
   "deleteItemTitle": "Are you sure you want to delete this item?",
   "deleteItemWarning": "This action cannot be undone once confirmed!",
   "orderHasBeenCanceled": "This order has been canceled",
-  "loginToView": "Log in to view"
+  "loginToView": "Log in to view",
+  "listingBlindBoxTitle": "Listing Blind Box Grand Prize",
+  "listingBlindBoxProgressLink": "Challenge rules / progress",
+  "listingBlindBoxApprovedCount": "Approved listings",
+  "listingBlindBoxPassedLevels": "Passed {passed}/{total} levels",
+  "@listingBlindBoxPassedLevels": {
+    "placeholders": {
+      "passed": {"type": "int"},
+      "total": {"type": "int"}
+    }
+  },
+  "listingBlindBoxPassedPrefix": "Passed",
+  "listingBlindBoxPassedSuffix": "levels",
+  "listingBlindBoxGoDraw": "Open blind box",
+  "listingBlindBoxInProgress": "In progress",
+  "listingBlindBoxAllCleared": "All cleared"
 }

@@ -692,6 +692,7 @@
   "emptyChatTip": "暂无聊天记录, 快去打个招呼吧",
   "contact": "联络对方",
   "timeTran": "返回时间交易",
+  "returnIdleGoods": "返回闲置物品",
   "playMystery": "玩盲盒",
   "publishDealZoneLabel": "选择专区",
   "searchDealCategoryFilter": "专区",
@@ -869,6 +870,7 @@
   "juryVoteDealer": "裁定买家胜",
   "juryVoteApplicant": "裁定卖家胜",
   "juryVoteSubmit": "提交投票",
+  "juryVoteCvHint": "请审慎投票，投票结果与胜方一致即可获取贡献值。",
   "juryVoted": "您已投票",
   "juryWaitingVoteResult": "等待投票结果中",
   "juryTaskTitleLabel": "订单标题：",
@@ -1195,5 +1197,20 @@
   "deleteItemTitle": "确定删除此物品吗？",
   "deleteItemWarning": "该操作确认后无法撤回！",
   "orderHasBeenCanceled": "该订单已被取消",
-  "loginToView": "登录查看"
+  "loginToView": "登录查看",
+  "listingBlindBoxTitle": "物品刊登盲盒大奖",
+  "listingBlindBoxProgressLink": "挑战玩法/进度",
+  "listingBlindBoxApprovedCount": "累计刊登中(审批通过)",
+  "listingBlindBoxPassedLevels": "已通过 {passed}/{total} 关",
+  "@listingBlindBoxPassedLevels": {
+    "placeholders": {
+      "passed": {"type": "int"},
+      "total": {"type": "int"}
+    }
+  },
+  "listingBlindBoxPassedPrefix": "已通",
+  "listingBlindBoxPassedSuffix": "关",
+  "listingBlindBoxGoDraw": "去开盲盒",
+  "listingBlindBoxInProgress": "通关中",
+  "listingBlindBoxAllCleared": "已全部通关"
 }

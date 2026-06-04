@@ -3,10 +3,12 @@ import 'package:provider/provider.dart';
 
 import '../../../l10n/l10n.dart';
 import '../../../models/idle/product_model.dart';
+import '../../../models/listing_blind_box_summary.dart';
 import '../../../models/user.dart';
 import '../../../styles/color.dart';
 import '../../authentication/authentication_screen.dart';
 import '../widget/product_screen.dart';
+import 'listing_blind_box_banner.dart';
 import 'mine_provider.dart';
 import 'product_list_tunnel.dart';
 import 'user_info_card.dart';
@@ -31,6 +33,7 @@ class _MineScreenState extends State<MineScreen>
     _provider = getIt.get<MineProvider>();
     if(_user.isLoggedIn){
       _provider.loadCounts();
+      _provider.loadBlindBoxSummary();
       _provider.loadPage(ProductStatus.selling);
     }
     _tabController.addListener(() {
@@ -51,7 +54,9 @@ class _MineScreenState extends State<MineScreen>
     // 使用 ChangeNotifierProvider 包裹，使子组件共享状态
     return ChangeNotifierProvider.value(
       value: _provider,
-      child: Scaffold(
+      child: Consumer<MineProvider>(
+        builder: (context, provider, _) {
+          return Scaffold(
         backgroundColor: const Color(0xfff5f5f5),
         body: SafeArea(
           child: NestedScrollView(
@@ -62,7 +67,11 @@ class _MineScreenState extends State<MineScreen>
                   child: Column(
                     children: [
                       UserInfoCard(),
-                      SizedBox(height: 10),
+                      if (_user.isLoggedIn)
+                        ListingBlindBoxBanner(
+                          summary: provider.blindBoxSummary ?? ListingBlindBoxSummary.empty,
+                          onReturned: provider.loadBlindBoxSummary,
+                        ),
                       Container(
                         margin:
                         const EdgeInsets.symmetric(horizontal: 16),
@@ -129,6 +138,8 @@ class _MineScreenState extends State<MineScreen>
             ),
           ),
         ),
+          );
+        },
       ),
     );
   }

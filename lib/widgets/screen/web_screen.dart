@@ -125,15 +125,15 @@ WebViewController createAppIntroWebViewController(
     if (platform is AndroidWebViewController) {
       platform.setOnPlatformPermissionRequest(
               (PlatformWebViewPermissionRequest request) async {
-                final statuses = await [
-                  Permission.camera,
-                  Permission.photos, // 针对相册
-                ].request();
-                if (statuses[Permission.camera]!.isGranted || statuses[Permission.photos]!.isGranted) {
-                  request.grant();
-                } else {
-                  request.deny();
-                }
+            final statuses = await [
+              Permission.camera,
+              Permission.photos, // 针对相册
+            ].request();
+            if (statuses[Permission.camera]!.isGranted || statuses[Permission.photos]!.isGranted) {
+              request.grant();
+            } else {
+              request.deny();
+            }
           });
       platform.setOnShowFileSelector((params) async {
         final acceptTypes = params.acceptTypes.join(',').toLowerCase();
@@ -190,7 +190,16 @@ void _handleAppShare(BuildContext context, String jsonString) {
 class WebScreen extends StatefulWidget {
   final String approvalUrl;
   final String title;
-  const WebScreen({super.key, required this.approvalUrl, required this.title});
+  final String? returnActionLabel;
+  final VoidCallback? onReturnAction;
+
+  const WebScreen({
+    super.key,
+    required this.approvalUrl,
+    required this.title,
+    this.returnActionLabel,
+    this.onReturnAction,
+  });
 
   @override
   State<WebScreen> createState() => _PayPalPaymentScreenState();
@@ -205,6 +214,16 @@ class _PayPalPaymentScreenState extends State<WebScreen> {
     _controller = createAppIntroWebViewController(context, widget.approvalUrl);
   }
 
+
+  void _handleReturn(BuildContext context) {
+    if (widget.onReturnAction != null) {
+      widget.onReturnAction!();
+      return;
+    }
+    Navigator.of(context).pushReplacement(
+      MaterialPageRoute(builder: (_) => DealAppLayout(index: 4)),
+    );
+  }
 
   @override
   Widget build(BuildContext context) {
@@ -223,9 +242,7 @@ class _PayPalPaymentScreenState extends State<WebScreen> {
           await controller.goBack();
         } else {
           if (context.mounted) {
-            Navigator.of(context).pushReplacement(
-              MaterialPageRoute(builder: (_) => DealAppLayout(index: 4)),
-            );
+            _handleReturn(context);
           }
         }
       },
@@ -241,13 +258,7 @@ class _PayPalPaymentScreenState extends State<WebScreen> {
                 Padding(
                   padding: const EdgeInsets.only(right: 10.0),
                   child: InkWell(
-                    onTap: () {
-                      Navigator.of(context).pushReplacement(
-                        MaterialPageRoute(
-                          builder: (_) => DealAppLayout(index: 4),
-                        ),
-                      );
-                    },
+                    onTap: () => _handleReturn(context),
                     child: Column(
                       mainAxisAlignment: MainAxisAlignment.center,
                       children: [
@@ -257,7 +268,7 @@ class _PayPalPaymentScreenState extends State<WebScreen> {
                           size: 22.0,
                         ),
                         Text(
-                          L10n.of(context)!.timeTran,
+                          widget.returnActionLabel ?? L10n.of(context)!.timeTran,
                           style: const TextStyle(
                             color: Colors.white,
                             fontSize: 10.0,

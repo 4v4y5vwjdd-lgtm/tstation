@@ -6,6 +6,7 @@ import 'package:logger/logger.dart';
 import '../../../l10n/l10n.dart';
 import '../../../main.dart';
 import '../../../models/idle/product_model.dart';
+import '../../../models/listing_blind_box_summary.dart';
 import '../../../utils/dialog.dart';
 import '../../../utils/product_repository.dart';
 
@@ -32,6 +33,12 @@ class MineProvider with ChangeNotifier {
   bool _isCountLoading = false;
   bool get isCountLoading => _isCountLoading;
 
+  ListingBlindBoxSummary? _blindBoxSummary;
+  ListingBlindBoxSummary? get blindBoxSummary => _blindBoxSummary;
+
+  bool _isBlindBoxLoading = false;
+  bool get isBlindBoxLoading => _isBlindBoxLoading;
+
   // 2. 统一管理三个 Tab 的分页状态
   final Map<ProductStatus, TabPageState> _tabStates = {
     ProductStatus.selling: TabPageState(),
@@ -57,6 +64,20 @@ class MineProvider with ChangeNotifier {
       debugPrint('加载数量失败: $e');
     } finally {
       _isCountLoading = false;
+      notifyListeners();
+    }
+  }
+
+  Future<void> loadBlindBoxSummary() async {
+    _isBlindBoxLoading = true;
+    notifyListeners();
+
+    try {
+      _blindBoxSummary = await ListingBlindBoxSummary.fetch();
+    } catch (e) {
+      debugPrint('加载盲盒进度失败: $e');
+    } finally {
+      _isBlindBoxLoading = false;
       notifyListeners();
     }
   }
@@ -111,6 +132,7 @@ class MineProvider with ChangeNotifier {
     // 同时发起计数刷新和当前激活列表的刷新
     await Future.wait([
       loadCounts(),
+      loadBlindBoxSummary(),
       loadPage(currentStatus, isRefresh: true),
     ]);
 

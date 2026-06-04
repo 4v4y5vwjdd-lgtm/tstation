@@ -1945,6 +1945,9 @@ class L10nEn extends L10n {
   String get timeTran => 'Time Transaction';
 
   @override
+  String get returnIdleGoods => 'Back to Idle Goods';
+
+  @override
   String get playMystery => 'Play Mystery';
 
   @override
@@ -2449,6 +2452,9 @@ class L10nEn extends L10n {
 
   @override
   String get juryVoteSubmit => 'Submit vote';
+
+  @override
+  String get juryVoteCvHint => 'Please vote carefully. You earn contribution points when your vote matches the winning side.';
 
   @override
   String get juryVoted => 'You have voted';
@@ -3156,4 +3162,33 @@ class L10nEn extends L10n {
 
   @override
   String get loginToView => 'Log in to view';
+
+  @override
+  String get listingBlindBoxTitle => 'Listing Blind Box Grand Prize';
+
+  @override
+  String get listingBlindBoxProgressLink => 'Challenge rules / progress';
+
+  @override
+  String get listingBlindBoxApprovedCount => 'Approved listings';
+
+  @override
+  String listingBlindBoxPassedLevels(int passed, int total) {
+    return 'Passed $passed/$total levels';
+  }
+
+  @override
+  String get listingBlindBoxPassedPrefix => 'Passed';
+
+  @override
+  String get listingBlindBoxPassedSuffix => 'levels';
+
+  @override
+  String get listingBlindBoxGoDraw => 'Open blind box';
+
+  @override
+  String get listingBlindBoxInProgress => 'In progress';
+
+  @override
+  String get listingBlindBoxAllCleared => 'All cleared';
 }

@@ -836,6 +836,15 @@ class _JuryJurorCaseScreenState extends State<JuryJurorCaseScreen> {
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
           _sectionHeading(l, title: l.juryVoteSubmit),
+          const SizedBox(height: 6),
+          Text(
+            l.juryVoteCvHint,
+            style: TextStyle(
+              fontSize: 13,
+              height: 1.4,
+              color: AppColor.secondary,
+            ),
+          ),
           const SizedBox(height: 8),
           RadioListTile<String>(
             contentPadding: EdgeInsets.zero,

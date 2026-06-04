@@ -3804,6 +3804,12 @@ abstract class L10n {
   /// **'Time Transaction'**
   String get timeTran;
 
+  /// No description provided for @returnIdleGoods.
+  ///
+  /// In en, this message translates to:
+  /// **'Back to Idle Goods'**
+  String get returnIdleGoods;
+
   /// No description provided for @playMystery.
   ///
   /// In en, this message translates to:
@@ -4787,6 +4793,12 @@ abstract class L10n {
   /// In en, this message translates to:
   /// **'Submit vote'**
   String get juryVoteSubmit;
+
+  /// No description provided for @juryVoteCvHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Please vote carefully. You earn contribution points when your vote matches the winning side.'**
+  String get juryVoteCvHint;
 
   /// No description provided for @juryVoted.
   ///
@@ -6077,6 +6089,60 @@ abstract class L10n {
   /// In en, this message translates to:
   /// **'Log in to view'**
   String get loginToView;
+
+  /// No description provided for @listingBlindBoxTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Listing Blind Box Grand Prize'**
+  String get listingBlindBoxTitle;
+
+  /// No description provided for @listingBlindBoxProgressLink.
+  ///
+  /// In en, this message translates to:
+  /// **'Challenge rules / progress'**
+  String get listingBlindBoxProgressLink;
+
+  /// No description provided for @listingBlindBoxApprovedCount.
+  ///
+  /// In en, this message translates to:
+  /// **'Approved listings'**
+  String get listingBlindBoxApprovedCount;
+
+  /// No description provided for @listingBlindBoxPassedLevels.
+  ///
+  /// In en, this message translates to:
+  /// **'Passed {passed}/{total} levels'**
+  String listingBlindBoxPassedLevels(int passed, int total);
+
+  /// No description provided for @listingBlindBoxPassedPrefix.
+  ///
+  /// In en, this message translates to:
+  /// **'Passed'**
+  String get listingBlindBoxPassedPrefix;
+
+  /// No description provided for @listingBlindBoxPassedSuffix.
+  ///
+  /// In en, this message translates to:
+  /// **'levels'**
+  String get listingBlindBoxPassedSuffix;
+
+  /// No description provided for @listingBlindBoxGoDraw.
+  ///
+  /// In en, this message translates to:
+  /// **'Open blind box'**
+  String get listingBlindBoxGoDraw;
+
+  /// No description provided for @listingBlindBoxInProgress.
+  ///
+  /// In en, this message translates to:
+  /// **'In progress'**
+  String get listingBlindBoxInProgress;
+
+  /// No description provided for @listingBlindBoxAllCleared.
+  ///
+  /// In en, this message translates to:
+  /// **'All cleared'**
+  String get listingBlindBoxAllCleared;
 }
 
 class _L10nDelegate extends LocalizationsDelegate<L10n> {

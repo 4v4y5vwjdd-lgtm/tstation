@@ -1933,6 +1933,9 @@ class L10nZh extends L10n {
   String get timeTran => '返回时间交易';
 
   @override
+  String get returnIdleGoods => '返回闲置物品';
+
+  @override
   String get playMystery => '玩盲盒';
 
   @override
@@ -2437,6 +2440,9 @@ class L10nZh extends L10n {
 
   @override
   String get juryVoteSubmit => '提交投票';
+
+  @override
+  String get juryVoteCvHint => '请审慎投票，投票结果与胜方一致即可获取贡献值。';
 
   @override
   String get juryVoted => '您已投票';
@@ -3132,6 +3138,35 @@ class L10nZh extends L10n {
 
   @override
   String get loginToView => '登录查看';
+
+  @override
+  String get listingBlindBoxTitle => '物品刊登盲盒大奖';
+
+  @override
+  String get listingBlindBoxProgressLink => '挑战玩法/进度';
+
+  @override
+  String get listingBlindBoxApprovedCount => '累计刊登中(审批通过)';
+
+  @override
+  String listingBlindBoxPassedLevels(int passed, int total) {
+    return '已通过 $passed/$total 关';
+  }
+
+  @override
+  String get listingBlindBoxPassedPrefix => '已通';
+
+  @override
+  String get listingBlindBoxPassedSuffix => '关';
+
+  @override
+  String get listingBlindBoxGoDraw => '去开盲盒';
+
+  @override
+  String get listingBlindBoxInProgress => '通关中';
+
+  @override
+  String get listingBlindBoxAllCleared => '已全部通关';
 }
 
 /// The translations for Chinese, as used in Hong Kong (`zh_HK`).
@@ -5063,6 +5098,9 @@ class L10nZhHk extends L10nZh {
   String get timeTran => '返回時間交易';
 
   @override
+  String get returnIdleGoods => '返回閒置物品';
+
+  @override
   String get playMystery => '玩盲盒';
 
   @override
@@ -5567,6 +5605,9 @@ class L10nZhHk extends L10nZh {
 
   @override
   String get juryVoteSubmit => '提交投票';
+
+  @override
+  String get juryVoteCvHint => '請審慎投票，投票結果與勝方一致即可獲取貢獻值。';
 
   @override
   String get juryVoted => '您已投票';
@@ -6259,4 +6300,33 @@ class L10nZhHk extends L10nZh {
 
   @override
   String get loginToView => '登入查看';
+
+  @override
+  String get listingBlindBoxTitle => '物品刊登盲盒大獎';
+
+  @override
+  String get listingBlindBoxProgressLink => '挑戰玩法/進度';
+
+  @override
+  String get listingBlindBoxApprovedCount => '累計刊登中(審批通過)';
+
+  @override
+  String listingBlindBoxPassedLevels(int passed, int total) {
+    return '已通 $passed/$total 關';
+  }
+
+  @override
+  String get listingBlindBoxPassedPrefix => '已通';
+
+  @override
+  String get listingBlindBoxPassedSuffix => '關';
+
+  @override
+  String get listingBlindBoxGoDraw => '去開盲盒';
+
+  @override
+  String get listingBlindBoxInProgress => '通關中';
+
+  @override
+  String get listingBlindBoxAllCleared => '已全通關';
 }
