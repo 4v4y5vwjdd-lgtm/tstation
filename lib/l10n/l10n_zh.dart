@@ -6306,4 +6306,39 @@ class L10nZhHk extends L10nZh {
 
   @override
   String get loginToView => '登入查看';
+
+  @override
+  String get listingBlindBoxTitle => '物品刊登盲盒大獎';
+
+  @override
+  String get listingBlindBoxProgressLink => '挑戰玩法/進度';
+
+  @override
+  String get listingBlindBoxApprovedCount => '累計刊登中(審批通過)';
+
+  @override
+  String listingBlindBoxPassedLevels(int passed, int total) {
+    return '已通 $passed/$total 關';
+  }
+
+  @override
+  String get listingBlindBoxPassedPrefix => '已通';
+
+  @override
+  String get listingBlindBoxPassedSuffix => '關';
+
+  @override
+  String get listingBlindBoxGoDraw => '去開盲盒';
+
+  @override
+  String get listingBlindBoxInProgress => '通關中';
+
+  @override
+  String get listingBlindBoxAllCleared => '已全通關';
+
+  @override
+  String get escortReservationFunction => '護航預約功能';
+
+  @override
+  String get refundFailed => '退款失敗';
 }

@@ -9,6 +9,18 @@ import '../../../utils/common.dart';
 import '../../../widgets/screen/web_screen.dart';
 import '../idle_goods_main_screen.dart';
 
+bool _isListingBlindBoxListUrl(String url) {
+  try {
+    var path = Uri.parse(url).path;
+    if (path.endsWith('/')) {
+      path = path.substring(0, path.length - 1);
+    }
+    return path.endsWith('/app/blindbox');
+  } catch (_) {
+    return false;
+  }
+}
+
 class ListingBlindBoxBanner extends StatelessWidget {
   const ListingBlindBoxBanner({
     super.key,
@@ -59,6 +71,7 @@ class ListingBlindBoxBanner extends StatelessWidget {
             ),
           );
         },
+        shouldExitOnBack: _isListingBlindBoxListUrl,
       ),
     );
     onReturned?.call();

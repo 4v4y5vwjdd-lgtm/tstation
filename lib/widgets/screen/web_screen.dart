@@ -193,12 +193,16 @@ class WebScreen extends StatefulWidget {
   final String? returnActionLabel;
   final VoidCallback? onReturnAction;
 
+  /// 当前 URL 满足此条件时，系统返回直接走 [onReturnAction]（不消耗 WebView 历史）。
+  final bool Function(String url)? shouldExitOnBack;
+
   const WebScreen({
     super.key,
     required this.approvalUrl,
     required this.title,
     this.returnActionLabel,
     this.onReturnAction,
+    this.shouldExitOnBack,
   });
 
   @override
@@ -225,6 +229,18 @@ class _PayPalPaymentScreenState extends State<WebScreen> {
     );
   }
 
+  Future<bool> _shouldExitInsteadOfWebBack() async {
+    final checker = widget.shouldExitOnBack;
+    if (checker == null) {
+      return false;
+    }
+    final currentUrl = await _controller.currentUrl();
+    if (currentUrl == null || currentUrl.isEmpty) {
+      return false;
+    }
+    return checker(currentUrl);
+  }
+
   @override
   Widget build(BuildContext context) {
     final controller = _controller;
@@ -238,12 +254,16 @@ class _PayPalPaymentScreenState extends State<WebScreen> {
       canPop: false,
       onPopInvokedWithResult: (didPop, result) async {
         if (didPop) return;
-        if (await controller.canGoBack()) {
-          await controller.goBack();
-        } else {
+        if (await _shouldExitInsteadOfWebBack()) {
           if (context.mounted) {
             _handleReturn(context);
           }
+          return;
+        }
+        if (await controller.canGoBack()) {
+          await controller.goBack();
+        } else if (context.mounted) {
+          _handleReturn(context);
         }
       },
       child: SafeArea(
