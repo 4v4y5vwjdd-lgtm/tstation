@@ -93,9 +93,9 @@ class _OrderExpandableInfoState extends State<OrderExpandableInfo> {
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
-              _buildRow(L10n.of(context)!.orderNumber, widget.payment?.orderId),
+              _buildRow(L10n.of(context)!.orderNumber, widget.order.dealId),
               if (widget.isOwner) ...[
-                _buildRow(L10n.of(context)!.paymentNumber, widget.payment?.paymentId),
+                _buildRow(L10n.of(context)!.paymentNumber, widget.payment?.orderId),
                 _buildRow(L10n.of(context)!.paymentMethod, widget.payment?.paymentMethod),
                 _buildRow(
                   L10n.of(context)!.paymentTime,

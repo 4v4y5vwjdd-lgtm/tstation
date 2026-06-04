@@ -2686,7 +2686,7 @@ class L10nEn extends L10n {
   String get juryEvidenceNoCompletionExtras => 'No completion photos or remarks on file.';
 
   @override
-  String get meetingTip => 'If you ask the buyer to set a meeting time for face-to-face delivery, the platform ensures the safety of both parties. At the agreed meeting time, the system will automatically display the other party\'s recent photos and verification code for both parties to verify their identities. ';
+  String get meetingTip => 'If you ask the buyer to set a meeting time for face-to-face delivery. At the agreed meeting time, the system will automatically display the other party\'s recent photos and verification code for both parties to verify their identities. ';
 
   @override
   String get setMeetingTime => 'Set meeting time';
@@ -3156,4 +3156,10 @@ class L10nEn extends L10n {
 
   @override
   String get loginToView => 'Log in to view';
+
+  @override
+  String get escortReservationFunction => 'Escort Reservation Function';
+
+  @override
+  String get refundFailed => 'Refund failed';
 }

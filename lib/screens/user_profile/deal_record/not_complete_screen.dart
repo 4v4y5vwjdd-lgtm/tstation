@@ -125,7 +125,7 @@ class _NotCompleteScreenState extends State<NotCompleteScreen> {
                                   ),
                                 ),
                                 Text(
-                                  widget.payment?.orderId ?? '',
+                                  widget.order.dealId,
                                   style: TextStyle(
                                     color: AppColor.paragraph,
                                     fontSize: 14,

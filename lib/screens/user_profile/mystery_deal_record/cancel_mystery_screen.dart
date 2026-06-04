@@ -135,7 +135,7 @@ class _CancelMysteryScreenState extends State<CancelMysteryScreen> {
                                   ),
                                 ),
                                 Text(
-                                  widget.payment?.orderId ?? widget.order.id.toString(),
+                                  widget.order.orderNo ?? widget.payment?.orderId ?? widget.order.id.toString(),
                                   style: TextStyle(
                                     color: AppColor.paragraph,
                                     fontSize: 14,

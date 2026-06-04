@@ -93,9 +93,9 @@ class _MysteryExpandableInfoState extends State<MysteryExpandableInfo> {
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
-              _buildRow(L10n.of(context)!.orderNumber, widget.payment?.orderId),
+              _buildRow(L10n.of(context)!.orderNumber, widget.order.orderNo),
               if (widget.isApplicant) ...[
-                _buildRow(L10n.of(context)!.paymentNumber, widget.payment?.paymentId),
+                _buildRow(L10n.of(context)!.paymentNumber, widget.payment?.orderId),
                 _buildRow(L10n.of(context)!.paymentMethod, widget.payment?.paymentMethod),
                 _buildRow(
                   L10n.of(context)!.paymentTime,

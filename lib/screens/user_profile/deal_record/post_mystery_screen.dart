@@ -736,7 +736,7 @@ class _PostMysteryRecordsScreenState extends State<PostMysteryScreen>
         CustomDealButton(
           text: L10n.of(context)!.contact,
           onPressed: ()async =>onContact(context, order),
-          color: AppColor.paragraph,
+          color: AppColor.primary,
           isOutlined: true,
           fontSize: 13,
           height: 30,
@@ -773,7 +773,7 @@ class _PostMysteryRecordsScreenState extends State<PostMysteryScreen>
                       onPressed:()async => onContact(context, order) ,
                       color: AppColor.primary,
                       isOutlined: true,
-                      sideColor: AppColor.primary.withValues(alpha: 0.45),
+                      sideColor: AppColor.primary,
                       textStyle: const TextStyle(
                           fontSize: 14,
                           fontWeight: FontWeight.w600),

@@ -523,7 +523,7 @@ class L10nZh extends L10n {
   String get userTitle => '称谓';
 
   @override
-  String get unpublish => '取消刊登';
+  String get unpublish => '取消发布';
 
   @override
   String get extraFee => '任务费加码';
@@ -928,7 +928,7 @@ class L10nZh extends L10n {
   String get selectAll => '全选';
 
   @override
-  String get unpublished => '已取消刊登';
+  String get unpublished => '已取消发布';
 
   @override
   String get published => '已刊登';
@@ -1790,7 +1790,7 @@ class L10nZh extends L10n {
 
   @override
   String maxParticipantsTip(Object count) {
-    return '至多$count人参与';
+    return '最多$count人参与';
   }
 
   @override
@@ -2674,7 +2674,7 @@ class L10nZh extends L10n {
   String get juryEvidenceNoCompletionExtras => '暂无完成图片或说明。';
 
   @override
-  String get meetingTip => '若为面交请买家设定见面时间，平台保障双方安全。到约定见面时间，系统会自动显示对方近照及验证码，供双方核对身份。';
+  String get meetingTip => '若为面交请买家设定见面时间，到约定见面时间，系统会自动显示对方近照及验证码，供双方核对身份。';
 
   @override
   String get setMeetingTime => '预约时间';
@@ -3132,6 +3132,12 @@ class L10nZh extends L10n {
 
   @override
   String get loginToView => '登录查看';
+
+  @override
+  String get escortReservationFunction => '护航预约功能';
+
+  @override
+  String get refundFailed => '退款失败';
 }
 
 /// The translations for Chinese, as used in Hong Kong (`zh_HK`).
@@ -3653,7 +3659,7 @@ class L10nZhHk extends L10nZh {
   String get userTitle => '稱謂';
 
   @override
-  String get unpublish => '取消刊登';
+  String get unpublish => '取消發佈';
 
   @override
   String get extraFee => '任務費加碼';
@@ -4058,7 +4064,7 @@ class L10nZhHk extends L10nZh {
   String get selectAll => '全選';
 
   @override
-  String get unpublished => '已取消刊登';
+  String get unpublished => '已取消發佈';
 
   @override
   String get published => '已刊登';
@@ -4915,12 +4921,12 @@ class L10nZhHk extends L10nZh {
 
   @override
   String minParticipantsTip(Object count) {
-    return '至少$count人蔘與';
+    return '至少$count人參與';
   }
 
   @override
   String maxParticipantsTip(Object count) {
-    return '至多$count人蔘與';
+    return '最多$count人參與';
   }
 
   @override
@@ -5804,7 +5810,7 @@ class L10nZhHk extends L10nZh {
   String get juryEvidenceNoCompletionExtras => '暫無完成圖片或說明。';
 
   @override
-  String get meetingTip => '若為面交請買家設定見面時間，平台保障雙方安全。到約定見面時間，系統會自動顯示對方近照及驗證碼，供雙方核對身份。';
+  String get meetingTip => '若為面交請買家設定見面時間，到約定見面時間，系統會自動顯示對方近照及驗證碼，供雙方核對身份。';
 
   @override
   String get setMeetingTime => '預約時間';
@@ -6259,4 +6265,10 @@ class L10nZhHk extends L10nZh {
 
   @override
   String get loginToView => '登入查看';
+
+  @override
+  String get escortReservationFunction => '護航預約功能';
+
+  @override
+  String get refundFailed => '退款失敗';
 }

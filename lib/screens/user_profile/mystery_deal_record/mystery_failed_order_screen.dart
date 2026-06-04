@@ -238,7 +238,7 @@ class MysteryFailedOrderScreen extends StatelessWidget {
                                     ),
                                   ),
                                   Text(
-                                    '${order?.id ?? ''}',
+                                    order?.orderNo ?? '',
                                     style: TextStyle(
                                       color: AppColor.paragraph,
                                       fontSize: 14,
@@ -260,7 +260,7 @@ class MysteryFailedOrderScreen extends StatelessWidget {
                                     ),
                                   ),
                                   Text(
-                                    '${payment?.id ?? ''}',
+                                    payment?.orderId ?? '',
                                     style: TextStyle(
                                       color: AppColor.paragraph,
                                       fontSize: 14,

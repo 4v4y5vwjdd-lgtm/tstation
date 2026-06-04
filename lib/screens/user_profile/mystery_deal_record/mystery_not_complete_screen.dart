@@ -128,7 +128,7 @@ class _MysteryNotCompleteScreenState extends State<MysteryNotCompleteScreen> {
                                   ),
                                 ),
                                 Text(
-                                  '${widget.payment?.orderId}',
+                                  widget.order.orderNo ?? '${widget.payment?.orderId}',
                                   style: TextStyle(
                                     color: AppColor.paragraph,
                                     fontSize: 14,

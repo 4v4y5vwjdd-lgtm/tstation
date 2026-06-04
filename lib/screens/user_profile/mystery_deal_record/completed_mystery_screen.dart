@@ -396,7 +396,7 @@ class _CompletedMysteryScreenState extends State<CompletedMysteryScreen> {
                                     ),
                                   ),
                                   Text(
-                                    widget.payment?.orderId ?? '${widget.order.id}',
+                                    widget.order.orderNo ?? widget.payment?.orderId ?? '${widget.order.id}',
                                     style: TextStyle(
                                       color: AppColor.paragraph,
                                       fontSize: 14,
