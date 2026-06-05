@@ -5,9 +5,10 @@ import 'package:flutter/material.dart';
 import 'package:keyboard_detection/keyboard_detection.dart';
 
 import '../../utils/dialog.dart';
+import '../../utils/misc.dart';
 import '../../l10n/l10n.dart';
 import '../../styles/color.dart';
-import '../../styles/scroll_behavior.dart';
+import '../../widgets/keyboard_aware_form_scaffold.dart';
 import '../order/widgets/form_fields/photo_form_field.dart';
 
 /// 陪審申請／接受確認前的最終補充資料（文字 + 圖片）。
@@ -66,6 +67,7 @@ class _JurySupplementSubmitScreenState extends State<JurySupplementSubmitScreen>
   }
 
   Future<void> _onConfirm() async {
+    closeKeyboard();
     final l = L10n.of(context)!;
     final confirmed = await showMaterialConfirmDialog(
       context,
@@ -93,7 +95,7 @@ class _JurySupplementSubmitScreenState extends State<JurySupplementSubmitScreen>
   Widget build(BuildContext context) {
     final l = L10n.of(context)!;
 
-    return Scaffold(
+    return KeyboardAwareFormScaffold(
       backgroundColor: const Color(0xFFF0F2F5),
       appBar: AppBar(
         backgroundColor: AppColor.primary,
@@ -108,94 +110,88 @@ class _JurySupplementSubmitScreenState extends State<JurySupplementSubmitScreen>
         ),
         centerTitle: true,
       ),
-      body: ScrollConfiguration(
-        behavior: DisableScrollGlow(),
-        child: SingleChildScrollView(
-          padding: const EdgeInsets.fromLTRB(16, 16, 16, 100),
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.stretch,
-            children: [
-              if (widget.message != null) ...[
-                Text(
-                  widget.message!,
-                  style: TextStyle(fontSize: 14, color: AppColor.paragraph, height: 1.45),
-                ),
-                const SizedBox(height: 16),
-              ],
-              TextField(
-                controller: _controller,
-                maxLength: 500,
-                maxLines: 5,
-                keyboardType: TextInputType.multiline,
-                decoration: InputDecoration(
-                  filled: true,
-                  fillColor: Colors.white,
-                  hintText: widget.hintText,
-                  hintStyle: TextStyle(
-                    fontSize: 14,
-                    color: AppColor.paragraph.withOpacity(0.85),
-                  ),
-                  counterStyle: TextStyle(color: AppColor.paragraph, fontSize: 12),
-                  border: OutlineInputBorder(borderRadius: BorderRadius.circular(8)),
-                  contentPadding: const EdgeInsets.symmetric(horizontal: 12, vertical: 12),
-                ),
-                style: const TextStyle(fontSize: 14),
+      body: Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          if (widget.message != null) ...[
+            Text(
+              widget.message!,
+              style: TextStyle(fontSize: 14, color: AppColor.paragraph, height: 1.45),
+            ),
+            const SizedBox(height: 16),
+          ],
+          TextField(
+            controller: _controller,
+            maxLength: 500,
+            maxLines: 5,
+            keyboardType: TextInputType.multiline,
+            textInputAction: TextInputAction.done,
+            onEditingComplete: closeKeyboard,
+            decoration: InputDecoration(
+              filled: true,
+              fillColor: Colors.white,
+              hintText: widget.hintText,
+              hintStyle: TextStyle(
+                fontSize: 14,
+                color: AppColor.paragraph.withOpacity(0.85),
               ),
-              const SizedBox(height: 16),
-              Text(
-                l.jurySupplementPhotosCaption,
-                style: TextStyle(fontSize: 13, color: AppColor.paragraph.withOpacity(0.9)),
-              ),
-              const SizedBox(height: 8),
-              PhotoFormField(
-                keyboardController: _photoKeyboard,
-                boxWidth: 100,
-                boxHeight: 100,
-                capacity: 2,
-                thumbnails: null,
-                initialValues: null,
-                onChanged: (images) => setState(() {
-                  _photos = images ?? [];
-                }),
-                onLoaded: (_) {},
-              ),
-            ],
+              counterStyle: TextStyle(color: AppColor.paragraph, fontSize: 12),
+              border: OutlineInputBorder(borderRadius: BorderRadius.circular(8)),
+              contentPadding: const EdgeInsets.symmetric(horizontal: 12, vertical: 12),
+            ),
+            style: const TextStyle(fontSize: 14),
           ),
-        ),
+          const SizedBox(height: 16),
+          Text(
+            l.jurySupplementPhotosCaption,
+            style: TextStyle(fontSize: 13, color: AppColor.paragraph.withOpacity(0.9)),
+          ),
+          const SizedBox(height: 8),
+          PhotoFormField(
+            keyboardController: _photoKeyboard,
+            boxWidth: 100,
+            boxHeight: 100,
+            capacity: 2,
+            thumbnails: null,
+            initialValues: null,
+            onChanged: (images) => setState(() {
+              _photos = images ?? [];
+            }),
+            onLoaded: (_) {},
+          ),
+        ],
       ),
-      bottomNavigationBar: SafeArea(
-        child: Padding(
-          padding: const EdgeInsets.fromLTRB(16, 8, 16, 12),
-          child: Row(
-            children: [
-              Expanded(
-                child: OutlinedButton(
-                  style: OutlinedButton.styleFrom(
-                    minimumSize: const Size.fromHeight(44),
-                    foregroundColor: AppColor.paragraph,
-                  ),
-                  onPressed: () => Navigator.of(context).pop(),
-                  child: Text(l.cancel, style: const TextStyle(fontSize: 15)),
-                ),
+      footer: Row(
+        children: [
+          Expanded(
+            child: OutlinedButton(
+              style: OutlinedButton.styleFrom(
+                minimumSize: const Size.fromHeight(44),
+                foregroundColor: AppColor.paragraph,
               ),
-              const SizedBox(width: 12),
-              Expanded(
-                child: ElevatedButton(
-                  style: ElevatedButton.styleFrom(
-                    minimumSize: const Size.fromHeight(44),
-                    elevation: 0,
-                    backgroundColor: AppColor.primary,
-                  ),
-                  onPressed: _onConfirm,
-                  child: Text(
-                    l.confirm,
-                    style: const TextStyle(color: Colors.white, fontSize: 15),
-                  ),
-                ),
-              ),
-            ],
+              onPressed: () {
+                closeKeyboard();
+                Navigator.of(context).pop();
+              },
+              child: Text(l.cancel, style: const TextStyle(fontSize: 15)),
+            ),
           ),
-        ),
+          const SizedBox(width: 12),
+          Expanded(
+            child: ElevatedButton(
+              style: ElevatedButton.styleFrom(
+                minimumSize: const Size.fromHeight(44),
+                elevation: 0,
+                backgroundColor: AppColor.primary,
+              ),
+              onPressed: _onConfirm,
+              child: Text(
+                l.confirm,
+                style: const TextStyle(color: Colors.white, fontSize: 15),
+              ),
+            ),
+          ),
+        ],
       ),
     );
   }

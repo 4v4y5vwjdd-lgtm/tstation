@@ -14,9 +14,9 @@ import '../../../models/payment.dart';
 import '../../../models/translation.dart';
 import '../../../styles/color.dart';
 import '../../../styles/input_decorations.dart';
-import '../../../styles/scroll_behavior.dart';
 import '../../../utils/dialog.dart';
 import '../../../utils/misc.dart';
+import '../../../widgets/keyboard_aware_form_scaffold.dart';
 import '../../../widgets/layout_box.dart';
 import '../widgets/deal_record.dart';
 
@@ -79,19 +79,114 @@ class _NotCompleteScreenState extends State<NotCompleteScreen> {
     super.initState();
   }
 
+  Future<void> _onSubmit() async {
+    closeKeyboard();
+    if (!_formKey.currentState!.validate()) return;
+    setState(() {
+      validateReason = selectedReason.contains(true);
+    });
+    if (!validateReason) {
+      return;
+    }
+    int? originalStatus = widget.order.acceptStatusId;
+    context.loaderOverlay.show();
+    await Order.getDealById(context: context, ids: widget.order.id).then((deal) async {
+      if ((deal as Order).acceptStatusId == 22 && deal.acceptStatusId != originalStatus) {
+        context.loaderOverlay.hide();
+        genericDialog(
+          context: context,
+          title: L10n.of(context)!.cannotNotComplete,
+          msg: L10n.of(context)!.doerFinished,
+          buttonText: L10n.of(context)!.checkNow,
+          onDismissed: () async {
+            Navigator.of(context).pushReplacement(
+              MaterialPageRoute(
+                builder: (context) => WaitingDealScreen(
+                  order: deal,
+                  payment: deal.payment,
+                  partner: deal.finalApplicant!,
+                  isOwner: true,
+                ),
+              ),
+            );
+          },
+        );
+      } else if (deal.statusId == 12) {
+        Cancellation? cancellation =
+        await Cancellation.fetchById(id: deal.cancelRecord!.last['id']);
+        if (!context.mounted) return;
+        context.loaderOverlay.hide();
+        genericDialog(
+          context: context,
+          title: L10n.of(context)!.cannotNotComplete,
+          msg: L10n.of(context)!.doerCancelled,
+          buttonText: L10n.of(context)!.checkNow,
+          onDismissed: () async {
+            Payment? payment = await Payment.fetchPaymentDetails(
+              dealId: deal.id,
+              doerId: cancellation!.cancelUser.id,
+            );
+            if (!context.mounted) return;
+            Navigator.of(context).pushReplacement(
+              MaterialPageRoute(
+                builder: (context) => CancelledDealScreen(
+                  order: deal,
+                  payment: payment,
+                  cancellation: cancellation,
+                  userId: deal.owner!.id,
+                ),
+              ),
+            );
+          },
+        );
+      } else {
+        await Order.notCompletedDeal(
+          id: widget.order.id,
+          comment: _controller.text == '' ? null : _controller.text,
+          reasonIds: selectedReasonIds,
+        ).then((notCompleted) async {
+          context.loaderOverlay.hide();
+          if (!context.mounted) {
+            return;
+          }
+          if (notCompleted == null) {
+            return;
+          }
+          if (!context.mounted) {
+            return;
+          }
+          final page = await JuryDisputeEntry.buildDealReplyOrJuryProgress(
+            order: deal,
+            partner: deal.finalApplicant!,
+            payment: deal.payment,
+            notCompleted: notCompleted,
+            isOwner: true,
+            exitToDisputeRecordsTabOnBack: true,
+          );
+          if (!context.mounted) {
+            return;
+          }
+          await Navigator.of(context).pushAndRemoveUntil(
+            MaterialPageRoute<void>(builder: (_) => page),
+                (route) => route.isFirst,
+          );
+        });
+      }
+    });
+  }
+
   @override
   Widget build(BuildContext context) {
     final User user = GetIt.instance.get<User>();
     final bool isOwner = widget.order.owner?.id == user.id;
-    return Scaffold(
+    return KeyboardAwareFormScaffold(
+      bodyPadding: const EdgeInsets.all(8),
       appBar: AppBar(
         backgroundColor: AppColor.primary,
         elevation: 0.0,
         leading: IconButton(
           icon: const Icon(Icons.arrow_back_ios, color: Colors.white),
-          onPressed: () {
-            Navigator.of(context).pop();
-          },
+          onPressed: () => Navigator.of(context).pop(),
         ),
         title: Text(
           L10n.of(context)!.orderContent,
@@ -99,358 +194,251 @@ class _NotCompleteScreenState extends State<NotCompleteScreen> {
         ),
         centerTitle: true,
       ),
-      body: ScrollConfiguration(
-        behavior: DisableScrollGlow(),
-        child: SingleChildScrollView(
-          child: Padding(
-            padding: const EdgeInsets.all(8.0),
-            child: Column(
-              children: [
-                LayoutBox(
-                  title: '${L10n.of(context)!.propose}${L10n.of(context)!.notComplete}',
-                  child: Padding(
-                    padding: const EdgeInsets.fromLTRB(8, 5, 8, 8),
-                    child: Row(
-                      children: [
-                        Column(
-                          crossAxisAlignment: CrossAxisAlignment.start,
-                          children: [
-                            Row(
-                              children: [
-                                Text(
-                                  '${L10n.of(context)!.orderNumber}: ',
-                                  style: TextStyle(
-                                    color: AppColor.title,
-                                    fontSize: 14,
-                                  ),
-                                ),
-                                Text(
-                                  widget.order.dealId,
-                                  style: TextStyle(
-                                    color: AppColor.paragraph,
-                                    fontSize: 14,
-                                    height: 1.4,
-                                  ),
-                                ),
-                              ],
-                            ),
-                            const SizedBox(
-                              height: 5,
-                            ),
-                            Row(
-                              children: [
-                                Text(
-                                  '${L10n.of(context)!.startTime}: ',
-                                  style: TextStyle(
-                                    color: AppColor.title,
-                                    fontSize: 14,
-                                  ),
-                                ),
-                                Text(
-                                  localTimezone(widget.order.startTime) ?? '',
-                                  style: TextStyle(
-                                    color: AppColor.paragraph,
-                                    fontSize: 14,
-                                    height: 1.4,
-                                  ),
-                                ),
-                              ],
-                            ),
-                            if (widget.order.completeTime != null) ...[
-                              const SizedBox(
-                                height: 5,
-                              ),
-                              Row(
-                                children: [
-                                  Text(
-                                    '${L10n.of(context)!.finishTime}: ',
-                                    style: TextStyle(
-                                      color: AppColor.title,
-                                      fontSize: 14,
-                                    ),
-                                  ),
-                                  Text(
-                                    localTimezone(widget.order.completeTime) ?? '',
-                                    style: TextStyle(
-                                      color: AppColor.paragraph,
-                                      fontSize: 14,
-                                      height: 1.4,
-                                    ),
-                                  ),
-                                ],
-                              ),
-                            ]
-                          ],
-                        )
-                      ],
-                    ),
-                  ),
-                ),
-                const SizedBox(
-                  height: 10,
-                ),
-                LayoutBox(
-                  title: L10n.of(context)!.dealDetail,
-                  child: DealRecord(
-                    order: widget.order,
-                    disableDate: true,
-                  ),
-                ),
-                const SizedBox(
-                  height: 10,
-                ),
-                LayoutBox(
-                  title: L10n.of(context)!.notCompleteReason,
-                  child: Padding(
-                    padding: const EdgeInsets.fromLTRB(8, 5, 8, 8),
-                    child: Column(
-                      crossAxisAlignment: CrossAxisAlignment.start,
-                      children: [
-                        Container(
-                          padding: const EdgeInsets.all(8),
-                          decoration: BoxDecoration(
-                            border: Border.all(
-                              color: validateReason ? Colors.transparent : const Color.fromARGB(255, 212, 58, 47),
-                            ),
-                            borderRadius: BorderRadius.circular(5),
-                          ),
-                          height: 120,
-
-                          /// Fix when loading is required,
-                          /// but the time is too quick for the animation of CircularProgressIndicator to be played out
-                          child: FutureBuilder(
-                              future: future,
-                              builder: (context, snapshot) {
-                                if (snapshot.connectionState == ConnectionState.done) {
-                                  return GridView.count(
-                                    primary: false,
-                                    crossAxisCount: 3,
-                                    mainAxisSpacing: 10,
-                                    crossAxisSpacing: 10,
-                                    childAspectRatio: (MediaQuery.of(context).size.width * 0.3) /
-                                        (AppLocalization.currentLocale == SupportedLocale.en ? 53 : 40),
-                                    padding: EdgeInsets.zero,
-                                    children: reasonText.map((text) {
-                                      int index = reasonText.indexOf(text);
-                                      return Container(
-                                        decoration: BoxDecoration(
-                                          color: selectedReason[index] ? AppColor.primary : Colors.white,
-                                          border: Border.all(color: AppColor.primary),
-                                          borderRadius: BorderRadius.circular(5),
-                                        ),
-                                        child: TextButton(
-                                          onPressed: () {
-                                            setState(() {
-                                              if (selectedReason[index]) {
-                                                selectedReasonIds.remove(reasonId[index]);
-                                              } else {
-                                                selectedReasonIds.add(reasonId[index]);
-                                              }
-                                              selectedReason[index] = !selectedReason[index];
-                                            });
-                                          },
-                                          child: Text(
-                                            text,
-                                            style: TextStyle(
-                                              color: selectedReason[index] ? Colors.white : AppColor.primary,
-                                              fontSize: 13,
-                                            ),
-                                            textAlign: TextAlign.center,
-                                          ),
-                                        ),
-                                      );
-                                    }).toList(),
-                                  );
-                                } else {
-                                  return const Center(
-                                    child: CircularProgressIndicator(),
-                                  );
-                                }
-                              }),
-                        ),
-                        validateReason
-                            ? Container()
-                            : Padding(
-                          padding: const EdgeInsets.only(bottom: 8.0),
-                          child: Text(
-                            L10n.of(context)!.selectReasonException,
-                            style: const TextStyle(
-                              color: Color.fromARGB(255, 212, 58, 47),
-                              fontSize: 13,
+      body: Column(
+        children: [
+          LayoutBox(
+            title: '${L10n.of(context)!.propose}${L10n.of(context)!.notComplete}',
+            child: Padding(
+              padding: const EdgeInsets.fromLTRB(8, 5, 8, 8),
+              child: Row(
+                children: [
+                  Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      Row(
+                        children: [
+                          Text(
+                            '${L10n.of(context)!.orderNumber}: ',
+                            style: TextStyle(
+                              color: AppColor.title,
+                              fontSize: 14,
                             ),
                           ),
-                        ),
-                        Form(
-                          key: _formKey,
-                          child: TextFormField(
-                            maxLength: 500,
-                            controller: _controller,
-                            onChanged: (_) => setState(() {
-                              // to update the counterText
-                            }),
-                            maxLines: 5,
-                            keyboardType: TextInputType.multiline,
-                            decoration: OlDealInputDecoration(
-                              counterText: '${_controller.text.length} / 500',
-                              counterStyle: TextStyle(
-                                color: AppColor.paragraph,
-                              ),
-                              contentPadding: const EdgeInsets.symmetric(
-                                vertical: 10.0,
-                                horizontal: 10.0,
-                              ),
-                              hintText: L10n.of(context)!.comment,
-                              hintStyle: const TextStyle(
-                                fontSize: 15,
-                              ),
+                          Text(
+                            widget.order.dealId,
+                            style: TextStyle(
+                              color: AppColor.paragraph,
+                              fontSize: 14,
+                              height: 1.4,
                             ),
-                            style: const TextStyle(
-                              fontSize: 15,
-                            ),
-                            minLines: 5,
-                            validator: (value) {
-                              if (value == null || value.isEmpty || value.length < 10) {
-                                return L10n.of(context)!.commentLimit;
-                              }
-                              return null;
-                            },
                           ),
-                        ),
-                      ],
-                    ),
-                  ),
-                ),
-                const SizedBox(
-                  height: 16,
-                ),
-                Text(
-                  '*${L10n.of(context)!.notCompleteSubmitTip}',
-                  style: TextStyle(
-                    color: AppColor.paragraph,
-                    fontSize: 12,
-                    fontStyle: FontStyle.italic,
-                  ),
-                ),
-                const SizedBox(
-                  height: 10,
-                ),
-                SizedBox(
-                  width: 300,
-                  child: Padding(
-                    padding: const EdgeInsets.only(bottom: 20),
-                    child: FloatingActionButton.extended(
-                      // Disable scaling animation
-                      heroTag: null,
-                      elevation: 0,
-                      highlightElevation: 0,
-                      backgroundColor: AppColor.primary,
-                      shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(5)),
-                      label: Text(
-                        L10n.of(context)!.submit,
-                        style: const TextStyle(
-                          color: Colors.white,
-                        ),
+                        ],
                       ),
-                      onPressed: () async {
-                        closeKeyboard();
-                        if (!_formKey.currentState!.validate()) return;
-                        setState(() {
-                          validateReason = selectedReason.contains(true);
-                        });
-                        if (!validateReason) {
-                          return;
-                        }
-                        int? originalStatus = widget.order.acceptStatusId;
-                        context.loaderOverlay.show();
-                        await Order.getDealById(context: context, ids: widget.order.id).then((deal) async {
-                          if ((deal as Order).acceptStatusId == 22 && deal.acceptStatusId != originalStatus) {
-                            context.loaderOverlay.hide();
-                            genericDialog(
-                              context: context,
-                              title: L10n.of(context)!.cannotNotComplete,
-                              msg: L10n.of(context)!.doerFinished,
-                              buttonText: L10n.of(context)!.checkNow,
-                              onDismissed: () async {
-                                Navigator.of(context).pushReplacement(
-                                  MaterialPageRoute(
-                                    builder: (context) => WaitingDealScreen(
-                                      order: deal,
-                                      payment: deal.payment,
-                                      partner: deal.finalApplicant!,
-                                      isOwner: true,
+                      const SizedBox(
+                        height: 5,
+                      ),
+                      Row(
+                        children: [
+                          Text(
+                            '${L10n.of(context)!.startTime}: ',
+                            style: TextStyle(
+                              color: AppColor.title,
+                              fontSize: 14,
+                            ),
+                          ),
+                          Text(
+                            localTimezone(widget.order.startTime) ?? '',
+                            style: TextStyle(
+                              color: AppColor.paragraph,
+                              fontSize: 14,
+                              height: 1.4,
+                            ),
+                          ),
+                        ],
+                      ),
+                      if (widget.order.completeTime != null) ...[
+                        const SizedBox(
+                          height: 5,
+                        ),
+                        Row(
+                          children: [
+                            Text(
+                              '${L10n.of(context)!.finishTime}: ',
+                              style: TextStyle(
+                                color: AppColor.title,
+                                fontSize: 14,
+                              ),
+                            ),
+                            Text(
+                              localTimezone(widget.order.completeTime) ?? '',
+                              style: TextStyle(
+                                color: AppColor.paragraph,
+                                fontSize: 14,
+                                height: 1.4,
+                              ),
+                            ),
+                          ],
+                        ),
+                      ]
+                    ],
+                  )
+                ],
+              ),
+            ),
+          ),
+          const SizedBox(
+            height: 10,
+          ),
+          LayoutBox(
+            title: L10n.of(context)!.dealDetail,
+            child: DealRecord(
+              order: widget.order,
+              disableDate: true,
+            ),
+          ),
+          const SizedBox(
+            height: 10,
+          ),
+          LayoutBox(
+            title: L10n.of(context)!.notCompleteReason,
+            child: Padding(
+              padding: const EdgeInsets.fromLTRB(8, 5, 8, 8),
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Container(
+                    padding: const EdgeInsets.all(8),
+                    decoration: BoxDecoration(
+                      border: Border.all(
+                        color: validateReason ? Colors.transparent : const Color.fromARGB(255, 212, 58, 47),
+                      ),
+                      borderRadius: BorderRadius.circular(5),
+                    ),
+                    height: 120,
+
+                    /// Fix when loading is required,
+                    /// but the time is too quick for the animation of CircularProgressIndicator to be played out
+                    child: FutureBuilder(
+                        future: future,
+                        builder: (context, snapshot) {
+                          if (snapshot.connectionState == ConnectionState.done) {
+                            return GridView.count(
+                              primary: false,
+                              crossAxisCount: 3,
+                              mainAxisSpacing: 10,
+                              crossAxisSpacing: 10,
+                              childAspectRatio: (MediaQuery.of(context).size.width * 0.3) /
+                                  (AppLocalization.currentLocale == SupportedLocale.en ? 53 : 40),
+                              padding: EdgeInsets.zero,
+                              children: reasonText.map((text) {
+                                int index = reasonText.indexOf(text);
+                                return Container(
+                                  decoration: BoxDecoration(
+                                    color: selectedReason[index] ? AppColor.primary : Colors.white,
+                                    border: Border.all(color: AppColor.primary),
+                                    borderRadius: BorderRadius.circular(5),
+                                  ),
+                                  child: TextButton(
+                                    onPressed: () {
+                                      setState(() {
+                                        if (selectedReason[index]) {
+                                          selectedReasonIds.remove(reasonId[index]);
+                                        } else {
+                                          selectedReasonIds.add(reasonId[index]);
+                                        }
+                                        selectedReason[index] = !selectedReason[index];
+                                      });
+                                    },
+                                    child: Text(
+                                      text,
+                                      style: TextStyle(
+                                        color: selectedReason[index] ? Colors.white : AppColor.primary,
+                                        fontSize: 13,
+                                      ),
+                                      textAlign: TextAlign.center,
                                     ),
                                   ),
                                 );
-                              },
-                            );
-                          } else if (deal.statusId == 12) {
-                            Cancellation? cancellation =
-                            await Cancellation.fetchById(id: deal.cancelRecord!.last['id']);
-                            if (!context.mounted) return;
-                            context.loaderOverlay.hide();
-                            genericDialog(
-                              context: context,
-                              title: L10n.of(context)!.cannotNotComplete,
-                              msg: L10n.of(context)!.doerCancelled,
-                              buttonText: L10n.of(context)!.checkNow,
-                              onDismissed: () async {
-                                Payment? payment = await Payment.fetchPaymentDetails(
-                                  dealId: deal.id,
-                                  doerId: cancellation!.cancelUser.id,
-                                );
-                                if (!context.mounted) return;
-                                Navigator.of(context).pushReplacement(
-                                  MaterialPageRoute(
-                                    builder: (context) => CancelledDealScreen(
-                                      order: deal,
-                                      payment: payment,
-                                      cancellation: cancellation,
-                                      userId: deal.owner!.id,
-                                    ),
-                                  ),
-                                );
-                              },
+                              }).toList(),
                             );
                           } else {
-                            await Order.notCompletedDeal(
-                              id: widget.order.id,
-                              comment: _controller.text == '' ? null : _controller.text,
-                              reasonIds: selectedReasonIds,
-                            ).then((notCompleted) async {
-                              context.loaderOverlay.hide();
-                              if (!context.mounted) {
-                                return;
-                              }
-                              if (notCompleted == null) {
-                                return;
-                              }
-                              if (!context.mounted) {
-                                return;
-                              }
-                              final page = await JuryDisputeEntry.buildDealReplyOrJuryProgress(
-                                order: deal,
-                                partner: deal.finalApplicant!,
-                                payment: deal.payment,
-                                notCompleted: notCompleted,
-                                isOwner: true,
-                                exitToDisputeRecordsTabOnBack: true,
-                              );
-                              if (!context.mounted) {
-                                return;
-                              }
-                              await Navigator.of(context).pushAndRemoveUntil(
-                                MaterialPageRoute<void>(builder: (_) => page),
-                                    (route) => route.isFirst,
-                              );
-                            });
+                            return const Center(
+                              child: CircularProgressIndicator(),
+                            );
                           }
-                        });
+                        }),
+                  ),
+                  validateReason
+                      ? Container()
+                      : Padding(
+                    padding: const EdgeInsets.only(bottom: 8.0),
+                    child: Text(
+                      L10n.of(context)!.selectReasonException,
+                      style: const TextStyle(
+                        color: Color.fromARGB(255, 212, 58, 47),
+                        fontSize: 13,
+                      ),
+                    ),
+                  ),
+                  Form(
+                    key: _formKey,
+                    child: TextFormField(
+                      maxLength: 500,
+                      controller: _controller,
+                      onChanged: (_) => setState(() {
+                        // to update the counterText
+                      }),
+                      maxLines: 5,
+                      minLines: 5,
+                      keyboardType: TextInputType.multiline,
+                      textInputAction: TextInputAction.done,
+                      onEditingComplete: closeKeyboard,
+                      decoration: OlDealInputDecoration(
+                        counterText: '${_controller.text.length} / 500',
+                        counterStyle: TextStyle(
+                          color: AppColor.paragraph,
+                        ),
+                        contentPadding: const EdgeInsets.symmetric(
+                          vertical: 10.0,
+                          horizontal: 10.0,
+                        ),
+                        hintText: L10n.of(context)!.comment,
+                        hintStyle: const TextStyle(
+                          fontSize: 15,
+                        ),
+                      ),
+                      style: const TextStyle(
+                        fontSize: 15,
+                      ),
+                      validator: (value) {
+                        if (value == null || value.isEmpty || value.length < 10) {
+                          return L10n.of(context)!.commentLimit;
+                        }
+                        return null;
                       },
                     ),
                   ),
-                ),
-              ],
+                ],
+              ),
             ),
+          ),
+          const SizedBox(
+            height: 16,
+          ),
+          Text(
+            '*${L10n.of(context)!.notCompleteSubmitTip}',
+            style: TextStyle(
+              color: AppColor.paragraph,
+              fontSize: 12,
+              fontStyle: FontStyle.italic,
+            ),
+          ),
+          const SizedBox(height: 10),
+        ],
+      ),
+      footer: SizedBox(
+        width: double.infinity,
+        child: ElevatedButton(
+          style: ElevatedButton.styleFrom(
+            minimumSize: const Size.fromHeight(48),
+            elevation: 0,
+            backgroundColor: AppColor.primary,
+            shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(5)),
+          ),
+          onPressed: _onSubmit,
+          child: Text(
+            L10n.of(context)!.submit,
+            style: const TextStyle(color: Colors.white),
           ),
         ),
       ),
