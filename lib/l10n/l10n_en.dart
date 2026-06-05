@@ -3200,4 +3200,7 @@ class L10nEn extends L10n {
 
   @override
   String get refundFailed => 'Refund failed';
+
+  @override
+  String get totalEarned => 'Total Earned';
 }

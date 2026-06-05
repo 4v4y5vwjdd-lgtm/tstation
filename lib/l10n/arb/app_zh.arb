@@ -464,7 +464,7 @@
   "currentSelection": "当前选择",
   "useCurrentLocation": "使用当前定位",
   "outOfCountry": "您目前不在{country}境内",
-  "balance": "总余额",
+  "balance": "可用余额",
   "withdraw": "提现",
   "topUp": "增值",
   "all": "全部",
@@ -1215,5 +1215,6 @@
   "listingBlindBoxInProgress": "通关中",
   "listingBlindBoxAllCleared": "已全部通关",
   "escortReservationFunction": "护航预约功能",
-  "refundFailed": "退款失败"
+  "refundFailed": "退款失败",
+  "totalEarned": "累计变现"
 }

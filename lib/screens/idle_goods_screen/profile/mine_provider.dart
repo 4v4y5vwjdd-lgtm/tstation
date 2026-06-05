@@ -50,6 +50,22 @@ class MineProvider with ChangeNotifier {
   bool isLoading(ProductStatus status) => _tabStates[status]!.isLoading;
   bool hasMore(ProductStatus status) => _tabStates[status]!.hasMore;
 
+  void reset() {
+    _sellingCount = 0;
+    _soldCount = 0;
+    _offShelfCount = 0;
+
+    _tabStates.clear();
+
+    _tabStates.addAll({
+      ProductStatus.selling: TabPageState(),
+      ProductStatus.sold: TabPageState(),
+      ProductStatus.off: TabPageState(),
+    });
+
+    notifyListeners();
+  }
+
   /// 📥 核心方法 1：获取顶部数量看板
   Future<void> loadCounts() async {
     _isCountLoading = true;

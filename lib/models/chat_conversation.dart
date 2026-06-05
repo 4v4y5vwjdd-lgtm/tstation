@@ -123,7 +123,7 @@ class ChatConversation{
       queries:request,
     );
     if (res?.success ?? false) {
-      _logger.d(res!.data!['conversations']);
+      // _logger.d(res!.data!['conversations']);
       return PaginatedData.fromDealResponse(res!.data!['conversations'], [
         for (var conversation in res.data!['conversations']['data'])
           ChatConversation.fromJson(conversation)!

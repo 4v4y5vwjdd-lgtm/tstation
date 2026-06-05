@@ -72,6 +72,7 @@ class FailedMysteryScreen extends StatelessWidget {
                         Row(
                           mainAxisAlignment: MainAxisAlignment.start,
                           children: [
+
                             Text(
                               '${L10n.of(context)!.dealer}:',
                               style: TextStyle(
@@ -129,6 +130,28 @@ class FailedMysteryScreen extends StatelessWidget {
                                   ),
                                 ),
                               ),
+                          ],
+                        ),
+                        const SizedBox(
+                          height: 5,
+                        ),
+                        Row(
+                          children: [
+                            Text(
+                              '${L10n.of(context)!.orderNumber}: ',
+                              style: TextStyle(
+                                color: AppColor.title,
+                                fontSize: 14,
+                              ),
+                            ),
+                            Text(
+                              order?.orderNo ?? payment?.orderId ?? '',
+                              style: TextStyle(
+                                color: AppColor.paragraph,
+                                fontSize: 14,
+                                height: 1.4,
+                              ),
+                            ),
                           ],
                         ),
                         const SizedBox(
@@ -240,28 +263,7 @@ class FailedMysteryScreen extends StatelessWidget {
                           Column(
                             crossAxisAlignment: CrossAxisAlignment.start,
                             children: [
-                              Row(
-                                children: [
-                                  Text(
-                                    '${L10n.of(context)!.orderNumber}: ',
-                                    style: TextStyle(
-                                      color: AppColor.title,
-                                      fontSize: 14,
-                                    ),
-                                  ),
-                                  Text(
-                                    order?.orderNo ?? payment?.orderId ?? '',
-                                    style: TextStyle(
-                                      color: AppColor.paragraph,
-                                      fontSize: 14,
-                                      height: 1.4,
-                                    ),
-                                  ),
-                                ],
-                              ),
-                              const SizedBox(
-                                height: 5,
-                              ),
+
                               Row(
                                 children: [
                                   Text(

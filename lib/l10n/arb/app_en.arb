@@ -1270,5 +1270,6 @@
   "listingBlindBoxInProgress": "In progress",
   "listingBlindBoxAllCleared": "All cleared",
   "escortReservationFunction": "Escort Reservation Function",
-  "refundFailed": "Refund failed"
+  "refundFailed": "Refund failed",
+  "totalEarned": "Total Earned"
 }
