@@ -571,8 +571,7 @@ class UserProfileScreenState extends State<UserProfileScreen>
                                       children: [
                                         if ((_user.title?.id == 1 ||
                                             _user.title?.id == 2) ||
-                                            _user.dob != null ||
-                                            _user.isBasicMember)
+                                            _user.dob != null)
                                           Wrap(
                                             crossAxisAlignment:
                                             WrapCrossAlignment.center,
@@ -639,129 +638,6 @@ class UserProfileScreenState extends State<UserProfileScreen>
                                                     ],
                                                   ],
                                                 ),
-                                              if (_user.dob != null &&
-                                                  _user.isBasicMember)
-                                                const SizedBox(width: 1),
-                                              if (_user.isBasicMember)
-                                                Row(
-                                                  mainAxisSize: MainAxisSize.min,
-                                                  crossAxisAlignment:
-                                                  CrossAxisAlignment.center,
-                                                  children: [
-                                                    Container(
-                                                      padding: const EdgeInsets
-                                                          .symmetric(
-                                                        horizontal: 6,
-                                                        vertical: 3,
-                                                      ),
-                                                      decoration: BoxDecoration(
-                                                        color: Colors
-                                                            .grey.shade200,
-                                                        borderRadius:
-                                                        BorderRadius.circular(
-                                                            10),
-                                                      ),
-                                                      child: Text(
-                                                        L10n.of(context)!
-                                                            .profileMemberBasicUser,
-                                                        style: TextStyle(
-                                                          color: AppColor
-                                                              .paragraph,
-                                                          fontSize: 12,
-                                                        ),
-                                                        strutStyle: AppLocalization
-                                                            .currentLocale ==
-                                                            SupportedLocale.en
-                                                            ? const StrutStyle(
-                                                          height: 1.4,
-                                                        )
-                                                            : null,
-                                                        maxLines: 1,
-                                                        overflow:
-                                                        TextOverflow.ellipsis,
-                                                      ),
-                                                    ),
-                                                    const SizedBox(width: 2),
-                                                    Material(
-                                                      color: Colors.transparent,
-                                                      child: InkWell(
-                                                        onTap: () {
-                                                          final iso =
-                                                              AppLocalization
-                                                                  .currentCountryCode ??
-                                                                  AppLocalization
-                                                                      .defaultCountry
-                                                                      .code;
-                                                          final rawIsd = _user
-                                                              .phoneCountryCode
-                                                              .replaceAll(
-                                                              RegExp(r'\D'),
-                                                              '');
-                                                          final dial = rawIsd
-                                                              .isEmpty
-                                                              ? AppLocalization
-                                                              .defaultCountry
-                                                              .dialCode
-                                                              : rawIsd;
-                                                          Navigator.of(context)
-                                                              .push(
-                                                            MaterialPageRoute(
-                                                              builder: (ctx) =>
-                                                                  MembershipUpgradePage(
-                                                                    phone:
-                                                                    PhoneNumber(
-                                                                      countryISOCode:
-                                                                      iso,
-                                                                      countryCode:
-                                                                      '+$dial',
-                                                                      number: _user
-                                                                          .phoneNumber,
-                                                                    ),
-                                                                  ),
-                                                            ),
-                                                          );
-                                                        },
-                                                        borderRadius:
-                                                        BorderRadius.circular(
-                                                            8),
-                                                        child: Padding(
-                                                          padding:
-                                                          const EdgeInsets
-                                                              .symmetric(
-                                                            horizontal: 0,
-                                                            vertical: 2,
-                                                          ),
-                                                          child: Row(
-                                                            mainAxisSize:
-                                                            MainAxisSize.min,
-                                                            children: [
-                                                              Text(
-                                                                L10n.of(context)!
-                                                                    .profileMemberUpgradeChevron,
-                                                                style: TextStyle(
-                                                                  fontSize: 11,
-                                                                  height: 1.15,
-                                                                  color: AppColor
-                                                                      .error,
-                                                                  fontWeight:
-                                                                  FontWeight
-                                                                      .w600,
-                                                                ),
-                                                              ),
-                                                              Icon(
-                                                                Icons
-                                                                    .chevron_right,
-                                                                size: 14,
-                                                                color: AppColor
-                                                                    .error,
-                                                              ),
-                                                            ],
-                                                          ),
-                                                        ),
-                                                      ),
-                                                    ),
-                                                  ],
-                                                ),
                                             ],
                                           ),
                                         Row(
@@ -801,6 +677,107 @@ class UserProfileScreenState extends State<UserProfileScreen>
                                                 height: 1.4,
                                               ),
                                             ),
+                                            if (_user.isBasicMember) ...[
+                                              const SizedBox(width: 8),
+                                              Container(
+                                                padding: const EdgeInsets
+                                                    .symmetric(
+                                                  horizontal: 6,
+                                                  vertical: 3,
+                                                ),
+                                                decoration: BoxDecoration(
+                                                  color: Colors.grey.shade200,
+                                                  borderRadius:
+                                                  BorderRadius.circular(10),
+                                                ),
+                                                child: Text(
+                                                  L10n.of(context)!
+                                                      .profileMemberBasicUser,
+                                                  style: TextStyle(
+                                                    color: AppColor.paragraph,
+                                                    fontSize: 12,
+                                                  ),
+                                                  strutStyle: AppLocalization
+                                                      .currentLocale ==
+                                                      SupportedLocale.en
+                                                      ? const StrutStyle(
+                                                    height: 1.4,
+                                                  )
+                                                      : null,
+                                                  maxLines: 1,
+                                                  overflow:
+                                                  TextOverflow.ellipsis,
+                                                ),
+                                              ),
+                                              const SizedBox(width: 2),
+                                              Material(
+                                                color: Colors.transparent,
+                                                child: InkWell(
+                                                  onTap: () {
+                                                    final iso = AppLocalization
+                                                        .currentCountryCode ??
+                                                        AppLocalization
+                                                            .defaultCountry
+                                                            .code;
+                                                    final rawIsd = _user
+                                                        .phoneCountryCode
+                                                        .replaceAll(
+                                                        RegExp(r'\D'), '');
+                                                    final dial = rawIsd.isEmpty
+                                                        ? AppLocalization
+                                                        .defaultCountry
+                                                        .dialCode
+                                                        : rawIsd;
+                                                    Navigator.of(context).push(
+                                                      MaterialPageRoute(
+                                                        builder: (ctx) =>
+                                                            MembershipUpgradePage(
+                                                              phone: PhoneNumber(
+                                                                countryISOCode: iso,
+                                                                countryCode:
+                                                                '+$dial',
+                                                                number: _user
+                                                                    .phoneNumber,
+                                                              ),
+                                                            ),
+                                                      ),
+                                                    );
+                                                  },
+                                                  borderRadius:
+                                                  BorderRadius.circular(8),
+                                                  child: Padding(
+                                                    padding: const EdgeInsets
+                                                        .symmetric(
+                                                      horizontal: 0,
+                                                      vertical: 2,
+                                                    ),
+                                                    child: Row(
+                                                      mainAxisSize:
+                                                      MainAxisSize.min,
+                                                      children: [
+                                                        Text(
+                                                          L10n.of(context)!
+                                                              .profileMemberUpgradeChevron,
+                                                          style: TextStyle(
+                                                            fontSize: 11,
+                                                            height: 1.15,
+                                                            color:
+                                                            AppColor.error,
+                                                            fontWeight:
+                                                            FontWeight.w600,
+                                                          ),
+                                                        ),
+                                                        Icon(
+                                                          Icons.chevron_right,
+                                                          size: 14,
+                                                          color: AppColor.error,
+                                                        ),
+                                                      ],
+                                                    ),
+                                                  ),
+                                                ),
+                                              ),
+                                            ],
                                           ],
                                         ),
                                         _user.description == null ||

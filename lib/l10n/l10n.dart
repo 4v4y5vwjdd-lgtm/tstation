@@ -6096,6 +6096,12 @@ abstract class L10n {
   /// **'Listing Blind Box Grand Prize'**
   String get listingBlindBoxTitle;
 
+  /// No description provided for @listingBlindBoxWebTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Draw blind box'**
+  String get listingBlindBoxWebTitle;
+
   /// No description provided for @listingBlindBoxProgressLink.
   ///
   /// In en, this message translates to:

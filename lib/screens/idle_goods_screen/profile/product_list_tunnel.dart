@@ -37,7 +37,7 @@ class _ProductListTunnelState extends State<ProductListTunnel> {
     super.dispose();
   }
 
- /* void _onScroll() {
+  /* void _onScroll() {
     if (_scrollController.position.pixels >= _scrollController.position.maxScrollExtent - 100) {
       context.read<MineProvider>().loadPage(widget.status);
     }
@@ -47,6 +47,7 @@ class _ProductListTunnelState extends State<ProductListTunnel> {
   Future<void> _handleRefresh(MineProvider provider) async {
     await Future.wait([
       provider.loadCounts(),
+      provider.loadBlindBoxSummary(),
       provider.loadPage(widget.status, isRefresh: true),
     ]);
   }

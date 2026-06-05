@@ -3167,6 +3167,9 @@ class L10nEn extends L10n {
   String get listingBlindBoxTitle => 'Listing Blind Box Grand Prize';
 
   @override
+  String get listingBlindBoxWebTitle => 'Draw blind box';
+
+  @override
   String get listingBlindBoxProgressLink => 'Challenge rules / progress';
 
   @override

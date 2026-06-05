@@ -7,7 +7,6 @@ import '../../../models/listing_blind_box_summary.dart';
 import '../../../styles/color.dart';
 import '../../../utils/common.dart';
 import '../../../widgets/screen/web_screen.dart';
-import '../idle_goods_main_screen.dart';
 
 bool _isListingBlindBoxListUrl(String url) {
   try {
@@ -62,14 +61,10 @@ class ListingBlindBoxBanner extends StatelessWidget {
       context,
       WebScreen(
         approvalUrl: url,
-        title: L10n.of(context)!.listingBlindBoxTitle,
+        title: L10n.of(context)!.listingBlindBoxWebTitle,
         returnActionLabel: L10n.of(context)!.returnIdleGoods,
         onReturnAction: () {
-          Navigator.of(context).pushReplacement(
-            MaterialPageRoute(
-              builder: (_) => const IdleGoodsMainScreen(initTab: MainTab.profile),
-            ),
-          );
+          Navigator.of(context).pop();
         },
         shouldExitOnBack: _isListingBlindBoxListUrl,
       ),
@@ -128,26 +123,36 @@ class ListingBlindBoxBanner extends StatelessWidget {
                           ),
                         ),
                       ),
-                      Row(
-                        mainAxisSize: MainAxisSize.min,
-                        children: [
-                          Text(
-                            t.listingBlindBoxProgressLink,
-                            style: const TextStyle(
-                              fontSize: 13,
-                              fontWeight: FontWeight.w600,
-                              color: Color(0xFF111111),
+                      Container(
+                        padding: const EdgeInsets.symmetric(
+                          horizontal: 10,
+                          vertical: 5,
+                        ),
+                        decoration: BoxDecoration(
+                          color: AppColor.primary,
+                          borderRadius: BorderRadius.circular(8),
+                        ),
+                        child: Row(
+                          mainAxisSize: MainAxisSize.min,
+                          children: [
+                            Text(
+                              t.listingBlindBoxProgressLink,
+                              style: const TextStyle(
+                                fontSize: 12,
+                                fontWeight: FontWeight.w600,
+                                color: Colors.white,
+                              ),
                             ),
-                          ),
-                          Transform.translate(
-                            offset: const Offset(-4, 0),
-                            child: const Icon(
-                              Icons.chevron_right,
-                              size: 16,
-                              color: Color(0xFF111111),
+                            Transform.translate(
+                              offset: const Offset(-2, 0),
+                              child: const Icon(
+                                Icons.chevron_right,
+                                size: 16,
+                                color: Colors.white,
+                              ),
                             ),
-                          ),
-                        ],
+                          ],
+                        ),
                       ),
                     ],
                   ),
@@ -269,12 +274,12 @@ class _BannerAction extends StatelessWidget {
       case ListingBlindBoxBannerAction.inProgress:
         return _StatusLabel(
           label: inProgressLabel,
-          color: const Color(0xFFF97316),
+          color: const Color(0xFF14A44D),
         );
       case ListingBlindBoxBannerAction.allCleared:
         return _StatusLabel(
           label: allClearedLabel,
-          color: const Color(0xFF14A44D),
+          color: const Color(0xFFF97316),
         );
     }
   }

@@ -1254,6 +1254,7 @@
   "orderHasBeenCanceled": "This order has been canceled",
   "loginToView": "Log in to view",
   "listingBlindBoxTitle": "Listing Blind Box Grand Prize",
+  "listingBlindBoxWebTitle": "Draw blind box",
   "listingBlindBoxProgressLink": "Challenge rules / progress",
   "listingBlindBoxApprovedCount": "Approved listings",
   "listingBlindBoxPassedLevels": "Passed {passed}/{total} levels",

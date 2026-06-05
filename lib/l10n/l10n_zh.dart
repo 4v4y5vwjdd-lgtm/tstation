@@ -3143,6 +3143,9 @@ class L10nZh extends L10n {
   String get listingBlindBoxTitle => '物品刊登盲盒大奖';
 
   @override
+  String get listingBlindBoxWebTitle => '抽盲盒';
+
+  @override
   String get listingBlindBoxProgressLink => '挑战玩法/进度';
 
   @override
@@ -6309,6 +6312,9 @@ class L10nZhHk extends L10nZh {
 
   @override
   String get listingBlindBoxTitle => '物品刊登盲盒大獎';
+
+  @override
+  String get listingBlindBoxWebTitle => '抽盲盒';
 
   @override
   String get listingBlindBoxProgressLink => '挑戰玩法/進度';

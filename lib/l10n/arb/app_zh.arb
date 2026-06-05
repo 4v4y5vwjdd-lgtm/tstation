@@ -1199,6 +1199,7 @@
   "orderHasBeenCanceled": "该订单已被取消",
   "loginToView": "登录查看",
   "listingBlindBoxTitle": "物品刊登盲盒大奖",
+  "listingBlindBoxWebTitle": "抽盲盒",
   "listingBlindBoxProgressLink": "挑战玩法/进度",
   "listingBlindBoxApprovedCount": "累计刊登中(审批通过)",
   "listingBlindBoxPassedLevels": "已通过 {passed}/{total} 关",
