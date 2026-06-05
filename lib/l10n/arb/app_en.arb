@@ -1252,5 +1252,6 @@
   "orderHasBeenCanceled": "This order has been canceled",
   "loginToView": "Log in to view",
   "escortReservationFunction": "Escort Reservation Function",
-  "refundFailed": "Refund failed"
+  "refundFailed": "Refund failed",
+  "totalEarned": "Total Earned"
 }

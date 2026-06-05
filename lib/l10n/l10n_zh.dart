@@ -1300,7 +1300,7 @@ class L10nZh extends L10n {
   }
 
   @override
-  String get balance => '总余额';
+  String get balance => '可用余额';
 
   @override
   String get withdraw => '提现';
@@ -3138,6 +3138,9 @@ class L10nZh extends L10n {
 
   @override
   String get refundFailed => '退款失败';
+
+  @override
+  String get totalEarned => '累计变现';
 }
 
 /// The translations for Chinese, as used in Hong Kong (`zh_HK`).
@@ -4436,7 +4439,7 @@ class L10nZhHk extends L10nZh {
   }
 
   @override
-  String get balance => '總餘額';
+  String get balance => '可用餘額';
 
   @override
   String get withdraw => '提現';
@@ -6271,4 +6274,7 @@ class L10nZhHk extends L10nZh {
 
   @override
   String get refundFailed => '退款失敗';
+
+  @override
+  String get totalEarned => '累計變現';
 }

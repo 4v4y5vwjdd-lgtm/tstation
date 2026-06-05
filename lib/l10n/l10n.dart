@@ -6089,6 +6089,12 @@ abstract class L10n {
   /// In en, this message translates to:
   /// **'Refund failed'**
   String get refundFailed;
+
+  /// No description provided for @totalEarned.
+  ///
+  /// In en, this message translates to:
+  /// **'Total Earned'**
+  String get totalEarned;
 }
 
 class _L10nDelegate extends LocalizationsDelegate<L10n> {

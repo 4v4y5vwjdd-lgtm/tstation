@@ -458,7 +458,7 @@
   "currentSelection": "當前選擇",
   "useCurrentLocation": "使用當前定位",
   "outOfCountry": "您目前不在{country}境内",
-  "balance": "總餘額",
+  "balance": "可用餘額",
   "withdraw": "提現",
   "topUp": "增值",
   "all": "全部",
@@ -1198,5 +1198,6 @@
   "orderHasBeenCanceled": "該訂單已被取消",
   "loginToView": "登入查看",
   "escortReservationFunction": "護航預約功能",
-  "refundFailed": "退款失敗"
+  "refundFailed": "退款失敗",
+  "totalEarned": "累計變現"
 }
