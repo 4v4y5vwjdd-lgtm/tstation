@@ -210,38 +210,41 @@ class _DoerFinishScreenState extends State<DoerFinishScreen> {
               const SizedBox(height: 5),
               Form(
                 key: _formKey,
-                child: TextFormField(
-                  maxLength: 500,
-                  controller: _controller,
-                  autovalidateMode: AutovalidateMode.onUserInteraction,
-                  onChanged: (_) => setState(() {}),
-                  maxLines: 5,
-                  minLines: 5,
-                  keyboardType: TextInputType.multiline,
-                  textInputAction: TextInputAction.done,
-                  onEditingComplete: closeKeyboard,
-                  decoration: OlDealInputDecoration(
-                    counterText: '${_controller.text.length} / 500',
-                    counterStyle: TextStyle(
-                      color: AppColor.paragraph,
+                child: KeyboardAwareFormField(
+                  builder: (focusNode) => TextFormField(
+                    focusNode: focusNode,
+                    maxLength: 500,
+                    controller: _controller,
+                    autovalidateMode: AutovalidateMode.onUserInteraction,
+                    onChanged: (_) => setState(() {}),
+                    maxLines: 5,
+                    minLines: 5,
+                    keyboardType: TextInputType.multiline,
+                    textInputAction: TextInputAction.done,
+                    onEditingComplete: closeKeyboard,
+                    decoration: OlDealInputDecoration(
+                      counterText: '${_controller.text.length} / 500',
+                      counterStyle: TextStyle(
+                        color: AppColor.paragraph,
+                      ),
+                      contentPadding: const EdgeInsets.symmetric(
+                        vertical: 10.0,
+                        horizontal: 10.0,
+                      ),
+                      hintText: L10n.of(context)!.comment,
+                      hintStyle: TextStyle(
+                        fontSize: 14,
+                        color: AppColor.paragraph.withOpacity(0.8),
+                      ),
                     ),
-                    contentPadding: const EdgeInsets.symmetric(
-                      vertical: 10.0,
-                      horizontal: 10.0,
-                    ),
-                    hintText: L10n.of(context)!.comment,
-                    hintStyle: TextStyle(
-                      fontSize: 14,
-                      color: AppColor.paragraph.withOpacity(0.8),
-                    ),
+                    style: const TextStyle(fontSize: 14),
+                    validator: (String? value) {
+                      if (value == null || value.isEmpty) {
+                        return L10n.of(context)!.noCommentException;
+                      }
+                      return null;
+                    },
                   ),
-                  style: const TextStyle(fontSize: 14),
-                  validator: (String? value) {
-                    if (value == null || value.isEmpty) {
-                      return L10n.of(context)!.noCommentException;
-                    }
-                    return null;
-                  },
                 ),
               ),
             ],

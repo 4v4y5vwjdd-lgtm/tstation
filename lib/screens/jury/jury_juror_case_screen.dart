@@ -11,7 +11,9 @@ import '../../styles/color.dart';
 import '../../styles/scroll_behavior.dart';
 import '../../utils/dialog.dart';
 import '../../utils/jury_date_format.dart';
+import '../../utils/misc.dart';
 import '../../utils/toast.dart';
+import '../../widgets/keyboard_aware_form_scaffold.dart';
 import '../../widgets/expandable_plain_text.dart';
 import '../../widgets/composes/doer_completion_info_box.dart';
 import '../../widgets/composes/zoomable_preview_image.dart';
@@ -53,7 +55,6 @@ class _JuryJurorCaseScreenState extends State<JuryJurorCaseScreen> {
   static const int _reasonMin = 20;
   static const int _reasonMax = 100;
   static const double _listContentBottomGap = 28;
-  static const double _pinnedDeadlineBarHeight = 56;
 
   ({Color accent, Color background}) _partyColors(String role) {
     switch (role) {
@@ -268,13 +269,8 @@ class _JuryJurorCaseScreenState extends State<JuryJurorCaseScreen> {
   bool get _shouldShowCaseEvidenceBundles =>
       _case != null && !_awaitingResultsAfterVote && _case!['status'] != 'closed';
 
-  bool get _pinVoteDeadlinePassedBar =>
-      _case != null &&
-          _case!['status'] == 'voting' &&
-          !_jurorHasVoted &&
-          _isPastVoteDeadline;
-
   Future<void> _onSubmitVotePressed(L10n l) async {
+    closeKeyboard();
     if (_isPastVoteDeadline) {
       return;
     }
@@ -369,9 +365,10 @@ class _JuryJurorCaseScreenState extends State<JuryJurorCaseScreen> {
   @override
   Widget build(BuildContext context) {
     final l = _l10n(context);
-    final listBottomPadding =
-        _listContentBottomGap + (_pinVoteDeadlinePassedBar ? _pinnedDeadlineBarHeight : 0);
+    final keyboardInset = MediaQuery.viewInsetsOf(context).bottom;
+    final listBottomPadding = _listContentBottomGap + keyboardInset;
     return Scaffold(
+      resizeToAvoidBottomInset: false,
       backgroundColor: _pageBg,
       appBar: AppBar(
         backgroundColor: AppColor.primary,
@@ -386,93 +383,88 @@ class _JuryJurorCaseScreenState extends State<JuryJurorCaseScreen> {
         ),
         centerTitle: true,
       ),
-      bottomNavigationBar: _pinVoteDeadlinePassedBar
-          ? SafeArea(
-        top: false,
-        child: Padding(
-          padding: const EdgeInsets.fromLTRB(16, 8, 16, 8),
-          child: _buildVoteCountdownBanner(l),
-        ),
-      )
-          : null,
       body: SafeArea(
         top: false,
-        child: ScrollConfiguration(
-          behavior: DisableScrollGlow(),
-          child: SelectionContainer.disabled(
-            child: RefreshIndicator(
-              onRefresh: _load,
-              child: _loading
-                  ? ListView(
-                physics: const AlwaysScrollableScrollPhysics(),
-                padding: const EdgeInsets.fromLTRB(16, 16, 16, _listContentBottomGap),
-                children: const [
-                  SizedBox(height: 120),
-                  Center(child: CircularProgressIndicator()),
-                ],
-              )
-                  : ListView(
-                physics: const AlwaysScrollableScrollPhysics(),
-                padding: EdgeInsets.fromLTRB(16, 16, 16, listBottomPadding),
-                children: [
-                  if (_case == null)
-                    Text(l.noResult, style: TextStyle(color: AppColor.paragraph))
-                  else ...[
-                    _buildCaseNoCard(l),
-                    const SizedBox(height: 12),
-                    if (_awaitingResultsAfterVote) ...[
-                      _buildWaitingVoteResultCard(l),
-                    ],
-                    if (_shouldShowCaseEvidenceBundles) ...[
-                      _buildTaskSection(context, l),
+        child: KeyboardAwareFormBinder(
+          child: ScrollConfiguration(
+            behavior: DisableScrollGlow(),
+            child: SelectionContainer.disabled(
+              child: RefreshIndicator(
+                onRefresh: _load,
+                child: _loading
+                    ? ListView(
+                  keyboardDismissBehavior: ScrollViewKeyboardDismissBehavior.onDrag,
+                  physics: const AlwaysScrollableScrollPhysics(),
+                  padding: const EdgeInsets.fromLTRB(16, 16, 16, _listContentBottomGap),
+                  children: const [
+                    SizedBox(height: 120),
+                    Center(child: CircularProgressIndicator()),
+                  ],
+                )
+                    : ListView(
+                  keyboardDismissBehavior: ScrollViewKeyboardDismissBehavior.onDrag,
+                  physics: const AlwaysScrollableScrollPhysics(),
+                  padding: EdgeInsets.fromLTRB(16, 16, 16, listBottomPadding),
+                  children: [
+                    if (_case == null)
+                      Text(l.noResult, style: TextStyle(color: AppColor.paragraph))
+                    else ...[
+                      _buildCaseNoCard(l),
                       const SizedBox(height: 12),
-                      _buildCompletionCard(context, l),
-                      const SizedBox(height: 12),
-                      _buildTimelineCard(context, l),
-                      if (_shouldShowVoteCountdown && !_pinVoteDeadlinePassedBar) ...[
-                        const SizedBox(height: 12),
-                        _buildVoteCountdownBanner(l),
+                      if (_awaitingResultsAfterVote) ...[
+                        _buildWaitingVoteResultCard(l),
                       ],
-                    ],
-                    if (_case!['status'] == 'closed' && _case!['result'] != null) ...[
-                      const SizedBox(height: 12),
-                      _buildVerdictCard(l),
-                    ],
-                    if (_case!['status'] == 'voting' && !_jurorHasVoted && !_isPastVoteDeadline) ...[
-                      const SizedBox(height: 16),
-                      _buildVoteCard(l),
-                    ],
-                    if (_case!['status'] == 'recruiting')
-                      Padding(
-                        padding: const EdgeInsets.only(top: 20),
-                        child: Container(
-                          width: double.infinity,
-                          padding: const EdgeInsets.all(14),
-                          decoration: BoxDecoration(
-                            color: const Color(0xFFE3F2FD),
-                            borderRadius: BorderRadius.circular(12),
-                            border: Border.all(color: const Color(0xFF1565C0).withOpacity(0.2)),
-                          ),
-                          child: Row(
-                            children: [
-                              const Icon(Icons.hourglass_empty, size: 22, color: Color(0xFF1565C0)),
-                              const SizedBox(width: 10),
-                              Expanded(
-                                child: Text(
-                                  l.juryStatusRecruiting,
-                                  style: TextStyle(
-                                    color: AppColor.paragraph,
-                                    fontSize: 14,
-                                    height: 1.4,
+                      if (_shouldShowCaseEvidenceBundles) ...[
+                        _buildTaskSection(context, l),
+                        const SizedBox(height: 12),
+                        _buildCompletionCard(context, l),
+                        const SizedBox(height: 12),
+                        _buildTimelineCard(context, l),
+                        if (_shouldShowVoteCountdown) ...[
+                          const SizedBox(height: 12),
+                          _buildVoteCountdownBanner(l),
+                        ],
+                      ],
+                      if (_case!['status'] == 'closed' && _case!['result'] != null) ...[
+                        const SizedBox(height: 12),
+                        _buildVerdictCard(l),
+                      ],
+                      if (_case!['status'] == 'voting' && !_jurorHasVoted && !_isPastVoteDeadline) ...[
+                        const SizedBox(height: 16),
+                        _buildVoteCard(l),
+                      ],
+                      if (_case!['status'] == 'recruiting')
+                        Padding(
+                          padding: const EdgeInsets.only(top: 20),
+                          child: Container(
+                            width: double.infinity,
+                            padding: const EdgeInsets.all(14),
+                            decoration: BoxDecoration(
+                              color: const Color(0xFFE3F2FD),
+                              borderRadius: BorderRadius.circular(12),
+                              border: Border.all(color: const Color(0xFF1565C0).withOpacity(0.2)),
+                            ),
+                            child: Row(
+                              children: [
+                                const Icon(Icons.hourglass_empty, size: 22, color: Color(0xFF1565C0)),
+                                const SizedBox(width: 10),
+                                Expanded(
+                                  child: Text(
+                                    l.juryStatusRecruiting,
+                                    style: TextStyle(
+                                      color: AppColor.paragraph,
+                                      fontSize: 14,
+                                      height: 1.4,
+                                    ),
                                   ),
                                 ),
-                              ),
-                            ],
+                              ],
+                            ),
                           ),
                         ),
-                      ),
+                    ],
                   ],
-                ],
+                ),
               ),
             ),
           ),
@@ -865,37 +857,43 @@ class _JuryJurorCaseScreenState extends State<JuryJurorCaseScreen> {
           const SizedBox(height: 8),
           Text(l.juryVoteReasonLabel, style: TextStyle(fontSize: 13, fontWeight: FontWeight.w600, color: AppColor.title)),
           const SizedBox(height: 6),
-          TextField(
-            controller: _voteReasonController,
-            maxLines: 4,
-            maxLength: _reasonMax,
-            decoration: InputDecoration(
-              hintText: l.juryVoteReasonHint,
-              filled: true,
-              fillColor: _pageBg,
-              border: OutlineInputBorder(
-                borderRadius: BorderRadius.circular(8),
-                borderSide: BorderSide(color: AppColor.paragraph.withOpacity(0.2)),
-              ),
-              enabledBorder: OutlineInputBorder(
-                borderRadius: BorderRadius.circular(8),
-                borderSide: BorderSide(color: AppColor.paragraph.withOpacity(0.2)),
-              ),
-            ),
-            buildCounter: (context, {required currentLength, required isFocused, maxLength}) {
-              final len = _voteReasonController.text.trim().length;
-              final ok = len >= _reasonMin && len <= _reasonMax;
-              return Padding(
-                padding: const EdgeInsets.only(top: 4),
-                child: Text(
-                  '$currentLength/$_reasonMax',
-                  style: TextStyle(
-                    fontSize: 12,
-                    color: ok ? AppColor.paragraph : Colors.orange.shade800,
-                  ),
+          KeyboardAwareFormField(
+            builder: (focusNode) => TextField(
+              focusNode: focusNode,
+              controller: _voteReasonController,
+              maxLines: 4,
+              maxLength: _reasonMax,
+              keyboardType: TextInputType.multiline,
+              textInputAction: TextInputAction.done,
+              onEditingComplete: closeKeyboard,
+              decoration: InputDecoration(
+                hintText: l.juryVoteReasonHint,
+                filled: true,
+                fillColor: _pageBg,
+                border: OutlineInputBorder(
+                  borderRadius: BorderRadius.circular(8),
+                  borderSide: BorderSide(color: AppColor.paragraph.withOpacity(0.2)),
                 ),
-              );
-            },
+                enabledBorder: OutlineInputBorder(
+                  borderRadius: BorderRadius.circular(8),
+                  borderSide: BorderSide(color: AppColor.paragraph.withOpacity(0.2)),
+                ),
+              ),
+              buildCounter: (context, {required currentLength, required isFocused, maxLength}) {
+                final len = _voteReasonController.text.trim().length;
+                final ok = len >= _reasonMin && len <= _reasonMax;
+                return Padding(
+                  padding: const EdgeInsets.only(top: 4),
+                  child: Text(
+                    '$currentLength/$_reasonMax',
+                    style: TextStyle(
+                      fontSize: 12,
+                      color: ok ? AppColor.paragraph : Colors.orange.shade800,
+                    ),
+                  ),
+                );
+              },
+            ),
           ),
           const SizedBox(height: 12),
           SizedBox(

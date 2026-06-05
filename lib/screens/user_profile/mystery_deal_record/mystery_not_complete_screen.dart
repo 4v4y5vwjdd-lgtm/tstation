@@ -328,40 +328,43 @@ class _MysteryNotCompleteScreenState extends State<MysteryNotCompleteScreen> {
                   ),
                   Form(
                     key: _formKey,
-                    child: TextFormField(
-                      maxLength: 500,
-                      controller: _controller,
-                      onChanged: (_) => setState(() {
-                        // to update the counterText
-                      }),
-                      maxLines: 5,
-                      minLines: 5,
-                      keyboardType: TextInputType.multiline,
-                      textInputAction: TextInputAction.done,
-                      onEditingComplete: closeKeyboard,
-                      decoration: OlDealInputDecoration(
-                        counterText: '${_controller.text.length} / 500',
-                        counterStyle: TextStyle(
-                          color: AppColor.paragraph,
+                    child: KeyboardAwareFormField(
+                      builder: (focusNode) => TextFormField(
+                        focusNode: focusNode,
+                        maxLength: 500,
+                        controller: _controller,
+                        onChanged: (_) => setState(() {
+                          // to update the counterText
+                        }),
+                        maxLines: 5,
+                        minLines: 5,
+                        keyboardType: TextInputType.multiline,
+                        textInputAction: TextInputAction.done,
+                        onEditingComplete: closeKeyboard,
+                        decoration: OlDealInputDecoration(
+                          counterText: '${_controller.text.length} / 500',
+                          counterStyle: TextStyle(
+                            color: AppColor.paragraph,
+                          ),
+                          contentPadding: const EdgeInsets.symmetric(
+                            vertical: 10.0,
+                            horizontal: 10.0,
+                          ),
+                          hintText: L10n.of(context)!.comment,
+                          hintStyle: const TextStyle(
+                            fontSize: 15,
+                          ),
                         ),
-                        contentPadding: const EdgeInsets.symmetric(
-                          vertical: 10.0,
-                          horizontal: 10.0,
-                        ),
-                        hintText: L10n.of(context)!.comment,
-                        hintStyle: const TextStyle(
+                        style: const TextStyle(
                           fontSize: 15,
                         ),
+                        validator: (value) {
+                          if (value == null || value.isEmpty || value.length < 10) {
+                            return L10n.of(context)!.commentLimit;
+                          }
+                          return null;
+                        },
                       ),
-                      style: const TextStyle(
-                        fontSize: 15,
-                      ),
-                      validator: (value) {
-                        if (value == null || value.isEmpty || value.length < 10) {
-                          return L10n.of(context)!.commentLimit;
-                        }
-                        return null;
-                      },
                     ),
                   ),
                 ],

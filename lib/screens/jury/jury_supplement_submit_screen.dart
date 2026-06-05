@@ -120,26 +120,29 @@ class _JurySupplementSubmitScreenState extends State<JurySupplementSubmitScreen>
             ),
             const SizedBox(height: 16),
           ],
-          TextField(
-            controller: _controller,
-            maxLength: 500,
-            maxLines: 5,
-            keyboardType: TextInputType.multiline,
-            textInputAction: TextInputAction.done,
-            onEditingComplete: closeKeyboard,
-            decoration: InputDecoration(
-              filled: true,
-              fillColor: Colors.white,
-              hintText: widget.hintText,
-              hintStyle: TextStyle(
-                fontSize: 14,
-                color: AppColor.paragraph.withOpacity(0.85),
+          KeyboardAwareFormField(
+            builder: (focusNode) => TextField(
+              focusNode: focusNode,
+              controller: _controller,
+              maxLength: 500,
+              maxLines: 5,
+              keyboardType: TextInputType.multiline,
+              textInputAction: TextInputAction.done,
+              onEditingComplete: closeKeyboard,
+              decoration: InputDecoration(
+                filled: true,
+                fillColor: Colors.white,
+                hintText: widget.hintText,
+                hintStyle: TextStyle(
+                  fontSize: 14,
+                  color: AppColor.paragraph.withOpacity(0.85),
+                ),
+                counterStyle: TextStyle(color: AppColor.paragraph, fontSize: 12),
+                border: OutlineInputBorder(borderRadius: BorderRadius.circular(8)),
+                contentPadding: const EdgeInsets.symmetric(horizontal: 12, vertical: 12),
               ),
-              counterStyle: TextStyle(color: AppColor.paragraph, fontSize: 12),
-              border: OutlineInputBorder(borderRadius: BorderRadius.circular(8)),
-              contentPadding: const EdgeInsets.symmetric(horizontal: 12, vertical: 12),
+              style: const TextStyle(fontSize: 14),
             ),
-            style: const TextStyle(fontSize: 14),
           ),
           const SizedBox(height: 16),
           Text(
