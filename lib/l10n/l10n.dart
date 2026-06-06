@@ -165,7 +165,7 @@ abstract class L10n {
   /// No description provided for @payment.
   ///
   /// In en, this message translates to:
-  /// **'Payment'**
+  /// **'Transaction'**
   String get payment;
 
   /// No description provided for @create.
@@ -5955,7 +5955,7 @@ abstract class L10n {
   /// No description provided for @activateTimeTradingAccount.
   ///
   /// In en, this message translates to:
-  /// **'Activate Time Trading Account'**
+  /// **'Activate Time Trading'**
   String get activateTimeTradingAccount;
 
   /// No description provided for @myTimeTrading.

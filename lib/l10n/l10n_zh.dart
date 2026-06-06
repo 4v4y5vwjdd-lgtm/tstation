@@ -42,7 +42,7 @@ class L10nZh extends L10n {
   String get setting => '设定';
 
   @override
-  String get payment => '款项';
+  String get payment => '账目';
 
   @override
   String get create => '创建';
@@ -3071,7 +3071,7 @@ class L10nZh extends L10n {
   String get timeTrading => '时间买卖';
 
   @override
-  String get activateTimeTradingAccount => '开通时间买卖账号';
+  String get activateTimeTradingAccount => '开通时间买卖';
 
   @override
   String get myTimeTrading => '我的时间买卖';
@@ -3219,7 +3219,7 @@ class L10nZhHk extends L10nZh {
   String get setting => '設定';
 
   @override
-  String get payment => '款項';
+  String get payment => '賬目';
 
   @override
   String get create => '建立';
@@ -6245,7 +6245,7 @@ class L10nZhHk extends L10nZh {
   String get timeTrading => '時間買賣';
 
   @override
-  String get activateTimeTradingAccount => '開通時間買賣賬號';
+  String get activateTimeTradingAccount => '開通時間買賣';
 
   @override
   String get myTimeTrading => '我的時間買賣';
