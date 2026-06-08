@@ -125,6 +125,28 @@ class FailedDealScreen extends StatelessWidget {
                         Row(
                           children: [
                             Text(
+                              '${L10n.of(context)!.orderNumber}: ',
+                              style: TextStyle(
+                                color: AppColor.title,
+                                fontSize: 14,
+                              ),
+                            ),
+                            Text(
+                              order?.dealId ?? payment?.orderId ?? '',
+                              style: TextStyle(
+                                color: AppColor.paragraph,
+                                fontSize: 14,
+                                height: 1.4,
+                              ),
+                            ),
+                          ],
+                        ),
+                        const SizedBox(
+                          height: 5,
+                        ),
+                        Row(
+                          children: [
+                            Text(
                               '${L10n.of(context)!.startTime}: ',
                               style: TextStyle(
                                 fontSize: 14,
@@ -228,28 +250,7 @@ class FailedDealScreen extends StatelessWidget {
                           Column(
                             crossAxisAlignment: CrossAxisAlignment.start,
                             children: [
-                              Row(
-                                children: [
-                                  Text(
-                                    '${L10n.of(context)!.orderNumber}: ',
-                                    style: TextStyle(
-                                      color: AppColor.title,
-                                      fontSize: 14,
-                                    ),
-                                  ),
-                                  Text(
-                                    order?.dealId ?? payment?.orderId ?? '',
-                                    style: TextStyle(
-                                      color: AppColor.paragraph,
-                                      fontSize: 14,
-                                      height: 1.4,
-                                    ),
-                                  ),
-                                ],
-                              ),
-                              const SizedBox(
-                                height: 5,
-                              ),
+
                               Row(
                                 children: [
                                   Text(

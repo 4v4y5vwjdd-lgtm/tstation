@@ -203,9 +203,6 @@ class _DealAppState extends State<DealApp> with WidgetsBindingObserver {
 
 
       await Future.wait([
-        // 版本检查
-        SimpleVersionChecker.checkUpdate(),
-
         // 加载locationMap
         lstorage.read(key: 'location').then((res) {
           if (res != null) {
@@ -219,6 +216,8 @@ class _DealAppState extends State<DealApp> with WidgetsBindingObserver {
             // Generic app settings that are managed via CMS
             __processAppSettings(res);
           });
+          // 版本检查
+          await SimpleVersionChecker.checkUpdate();
         }),
 
 

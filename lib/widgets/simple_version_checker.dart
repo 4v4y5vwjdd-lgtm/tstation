@@ -1,12 +1,14 @@
 import 'dart:io';
 
 import 'package:flutter_dotenv/flutter_dotenv.dart';
+import 'package:logger/logger.dart';
 import 'package:package_info_plus/package_info_plus.dart';
 import 'package:flutter/material.dart';
 import 'package:url_launcher/url_launcher.dart';
 
 import '../config/definition.dart';
 import '../l10n/l10n.dart';
+import '../screens/authentication/authentication_screen.dart';
 import '../services/api.dart';
 
 class SimpleVersionChecker {
@@ -95,20 +97,13 @@ class SimpleVersionChecker {
   static Future<void> checkUpdate() async {
     try {
       final res = await Future.wait([
-        _getForceUpdate(),
+        // _getForceUpdate(),
         SimpleVersionChecker.isUpdateAvailable()
       ]);
-      Global.isForceUpdate = res[0] ?? true;
-      Global.needsUpdate = res[1] as bool;
+      Global.isForceUpdate = Global.settings['app_force_update'] == '1';
+      Global.needsUpdate = res[0];
     } catch (e) {
       debugPrint('版本检查失败: $e');
     }
-  }
-  static Future<bool?> _getForceUpdate() async{
-    final res = await Api().get(path: 'api/settings/key', queries: {'key': 'app_force_update'});
-    if(res?.success ?? false){
-      return  res?.data!['data'] == '1';
-    }
-    return null;
   }
 }
