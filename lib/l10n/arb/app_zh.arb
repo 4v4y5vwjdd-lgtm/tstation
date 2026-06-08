@@ -1201,7 +1201,7 @@
   "listingBlindBoxTitle": "物品刊登盲盒大奖",
   "listingBlindBoxWebTitle": "抽盲盒",
   "listingBlindBoxProgressLink": "挑战玩法/进度",
-  "listingBlindBoxApprovedCount": "累计刊登中(审批通过)",
+  "listingBlindBoxApprovedCount": "累计刊登中(审核通过)",
   "listingBlindBoxPassedLevels": "已通过 {passed}/{total} 关",
   "@listingBlindBoxPassedLevels": {
     "placeholders": {

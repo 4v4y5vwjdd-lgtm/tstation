@@ -33,7 +33,7 @@ class _JuryInvitationActionScreenState extends State<JuryInvitationActionScreen>
   String? _serverInvitationStatus;
   /// 後台同步邀請詳情中；不阻塞整頁，僅影響按鈕是否可點。
   bool _invitationSyncing = false;
-  /// 進頁時查詢是否已是陪審員（例如已按接受後退出），避免再顯示過期「接受」並觸發 invitation_not_pending。
+  /// 邀請已接受／已豁免投票，正在載入案件並跳轉陪審員案件頁。
   bool _checkingJuror = false;
   /// 後端依會員倍率計算的可獲貢獻值；未返回時介面暫用 100。
   int? _jurorCvRewardAmount;
@@ -53,12 +53,6 @@ class _JuryInvitationActionScreenState extends State<JuryInvitationActionScreen>
 
   Future<void> _refreshInvitationFromServer() async {
     if (_parseError != null || _invitationId == null || _kind == null) {
-      if (!mounted) {
-        return;
-      }
-      if (_parseError == null) {
-        await _bootstrapIfAlreadyJuror();
-      }
       return;
     }
 
@@ -99,36 +93,6 @@ class _JuryInvitationActionScreenState extends State<JuryInvitationActionScreen>
         }
         final navigated = await _openJurorCaseScreen(
           caseId: cid,
-          knownRole: 'juror',
-          initialCase: initialCase,
-        );
-        if (!mounted) {
-          return;
-        }
-        if (navigated) {
-          unawaited(SystemNotification.read(id: widget.systemNotification.id));
-        } else {
-          setState(() => _checkingJuror = false);
-        }
-        return;
-      }
-    }
-
-    // invitation 拉取失敗時，兜底查 role（例如已接受後再點通知）。
-    if (inv == null && caseId != null && caseId > 0) {
-      final role = await JuryDisputeApi.getCaseDetailRole(caseId, kind: kind);
-      if (!mounted) {
-        return;
-      }
-      if (role == 'juror') {
-        setState(() => _checkingJuror = true);
-        final initialCase = await JuryDisputeApi.getCaseDetail(caseId, kind: kind);
-        if (!mounted) {
-          return;
-        }
-        final navigated = await _openJurorCaseScreen(
-          caseId: caseId,
-          knownRole: role,
           initialCase: initialCase,
         );
         if (!mounted) {
@@ -293,40 +257,13 @@ class _JuryInvitationActionScreenState extends State<JuryInvitationActionScreen>
     });
   }
 
-  Future<void> _bootstrapIfAlreadyJuror() async {
-    if (_parseError != null || _caseIdHint == null || _caseIdHint! < 1 || _kind == null) {
-      return;
-    }
-    if (!mounted) {
-      return;
-    }
-    setState(() => _checkingJuror = true);
-    final navigated = await _openJurorCaseScreen();
-    if (!mounted) {
-      return;
-    }
-    if (!navigated) {
-      setState(() => _checkingJuror = false);
-    }
-    _syncCountdownTimer();
-  }
-
-  /// 進入陪審員案件頁；[knownRole] 為 `juror` 時跳過 role GET。
   Future<bool> _openJurorCaseScreen({
     int? caseId,
-    String? knownRole,
     Map<String, dynamic>? initialCase,
   }) async {
     final cid = caseId ?? _caseIdHint;
     if (cid == null || cid < 1 || _kind == null || !mounted) {
       return false;
-    }
-    var role = knownRole;
-    if (role != 'juror') {
-      role = await JuryDisputeApi.getCaseDetailRole(cid, kind: _kind!);
-      if (!mounted || role != 'juror') {
-        return false;
-      }
     }
     await Navigator.of(context).pushReplacement(
       MaterialPageRoute<void>(
@@ -478,10 +415,6 @@ class _JuryInvitationActionScreenState extends State<JuryInvitationActionScreen>
       return;
     }
 
-    // 例如已接受後退出再進：改嘗試進案件頁
-    if (await _openJurorCaseScreen()) {
-      return;
-    }
     if (fail.isNotEmpty && mounted) {
       AppToast.alert(fail);
     }

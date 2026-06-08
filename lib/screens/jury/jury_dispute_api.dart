@@ -432,15 +432,6 @@ class JuryDisputeApi {
     return Map<String, dynamic>.from(raw as Map);
   }
 
-  static Future<String?> getCaseDetailRole(int caseId, {String kind = 'mystery'}) async {
-    final base = _baseForKind(kind);
-    final res = await Api().get(path: '$base/cases/$caseId/role');
-    if (res == null || !res.success) {
-      return null;
-    }
-    return res.data!['role'] as String?;
-  }
-
   /// 當前用戶單條邀請詳情（含 [status]），用於通知再次進入時刷新；失敗不彈 Toast。
   static Future<Map<String, dynamic>?> getInvitation(int invitationId, {String kind = 'mystery'}) async {
     final base = _baseForKind(kind);

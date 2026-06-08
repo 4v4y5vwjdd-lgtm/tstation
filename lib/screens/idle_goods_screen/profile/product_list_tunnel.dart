@@ -235,6 +235,16 @@ class _ProductListTunnelState extends State<ProductListTunnel> {
                           color: Colors.grey.shade500,
                         ),
                       ),
+                      if (product.verify == VerifyStatus.pending) ...[
+                        const SizedBox(width: 4),
+                        Text(
+                          '（${L10n.of(context)!.underReview}）',
+                          style: TextStyle(
+                            fontSize: 12,
+                            color: Colors.grey.shade500,
+                          ),
+                        ),
+                      ],
                       const Spacer(),
                       if (currentStatus == ProductStatus.selling) ...[
                         CustomDealButton(
