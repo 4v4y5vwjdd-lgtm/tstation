@@ -586,6 +586,12 @@ class _JuryJurorCaseScreenState extends State<JuryJurorCaseScreen> {
               style: bodyStyle,
             ),
           ],
+          if (showOrderTitle && listing.isNotEmpty) ...[
+            const SizedBox(height: 14),
+            Text(l.orderContent, style: captionStyle),
+            const SizedBox(height: 6),
+            ExpandablePlainText(text: listing, style: bodyStyle, l: l),
+          ],
           if (ac.isNotEmpty) ...[
             const SizedBox(height: 14),
             Text(l.juryPartyCaseApplicationContentCaption, style: captionStyle),

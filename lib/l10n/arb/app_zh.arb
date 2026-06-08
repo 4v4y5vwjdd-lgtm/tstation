@@ -1190,7 +1190,7 @@
   "selectCondition": "请选择物品状况",
   "forFree": "免费",
   "deliveryMethod": "交收方式(选填)",
-  "deliveryHint": "例如：旺角地鐵站面交 / 順豐到付",
+  "deliveryHint": "地区/地铁站/邮寄",
   "forSaleCapsule": "出售",
   "forFreeCapsule": "免费赠送",
   "deliveryMethod2": "交收方式",

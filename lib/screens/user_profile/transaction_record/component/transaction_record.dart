@@ -97,7 +97,7 @@ class TransactionRecord extends StatelessWidget {
         else if(tran.category == BizTypeID.transWithdraw || tran.category == BizTypeID.transReturn){
           pushScreen(context, WithdrawDetailScreen(transactionId: tran.dealId!,));
         }
-        
+
       },
       child: Container(
         color: Colors.transparent,
@@ -199,7 +199,10 @@ class TransactionRecord extends StatelessWidget {
     final c = tran.category;
     return c == BizTypeID.transDeal ||
         c == BizTypeID.transService ||
-        c == BizTypeID.transMystery;
+        c == BizTypeID.transMystery ||
+        c == BizTypeID.transRefund ||
+        c == BizTypeID.transServiceRefund ||
+        c == BizTypeID.transMysteryRefund;
   }
 
   bool _hasOrderListingSubtitle(Transaction tran) {

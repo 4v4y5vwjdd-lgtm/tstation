@@ -36,6 +36,7 @@ class _DoerFinishScreenState extends State<DoerFinishScreen> {
   final TextEditingController _controller = TextEditingController();
   final GlobalKey _formKey = GlobalKey<FormState>();
   bool _isImageLoading = true;
+  bool _isSubmitting = false;
   final _keyboardController = KeyboardDetectionController();
   List<File>? _selectedFiles; // 用来接收 PhotoFormField 选中的文件
 
@@ -46,14 +47,19 @@ class _DoerFinishScreenState extends State<DoerFinishScreen> {
   }
   Future<void> _onSubmit() async {
     closeKeyboard();
+    if (_isSubmitting) return;
     if (!(_formKey.currentState as FormState).validate()) return;
-    await Order.getDealById(
-      context: context,
-      ids: widget.id,
-    ).then((deal) async {
+    setState(() => _isSubmitting = true);
+    try {
+      final deal = await Order.getDealById(
+        context: context,
+        ids: widget.id,
+      );
+      if (!context.mounted) return;
       if ((deal as Order).acceptStatusId == 32) {
         NotCompleted? notCompleted = await Order.fetchNotCompleted(id: deal.id);
         if (!context.mounted) return;
+        setState(() => _isSubmitting = false);
         genericDialog(
           context: context,
           title: L10n.of(context)!.cannotFinishDeal,
@@ -77,6 +83,7 @@ class _DoerFinishScreenState extends State<DoerFinishScreen> {
         Cancellation? cancellation =
         await Cancellation.fetchById(id: deal.cancelRecord!.last['id']);
         if (!context.mounted) return;
+        setState(() => _isSubmitting = false);
         genericDialog(
           context: context,
           title: L10n.of(context)!.cannotFinishDeal,
@@ -102,6 +109,7 @@ class _DoerFinishScreenState extends State<DoerFinishScreen> {
           },
         );
       } else if (deal.statusId == 15) {
+        setState(() => _isSubmitting = false);
         genericDialog(
           context: context,
           title: L10n.of(context)!.cannotFinishDeal,
@@ -133,19 +141,19 @@ class _DoerFinishScreenState extends State<DoerFinishScreen> {
           id: widget.id,
           image: image != null ? base64Encode(image.readAsBytesSync()) : null,
           remarks: _controller.text,
-        ).then((value) {
-          if (!context.mounted) return;
-          // 清掉详情等中间页，只保留根路由再打开接任务列表，返回不进旧详情。
-          Navigator.of(context).pushAndRemoveUntil(
-            MaterialPageRoute(
-              builder: (context) =>
-              const DoDealRecordsScreen(tabIndex: 2),
-            ),
-                (route) => route.isFirst,
-          );
-        });
+        );
+        if (!context.mounted) return;
+        Navigator.of(context).pushAndRemoveUntil(
+          MaterialPageRoute(
+            builder: (context) =>
+            const DoDealRecordsScreen(tabIndex: 2),
+          ),
+              (route) => route.isFirst,
+        );
       }
-    });
+    } catch (_) {
+      if (mounted) setState(() => _isSubmitting = false);
+    }
   }
 
   @override
@@ -260,8 +268,17 @@ class _DoerFinishScreenState extends State<DoerFinishScreen> {
             backgroundColor: AppColor.primary.withOpacity(0.9),
             shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(5)),
           ),
-          onPressed: _onSubmit,
-          child: Text(
+          onPressed: _isSubmitting ? null : _onSubmit,
+          child: _isSubmitting
+              ? const SizedBox(
+            width: 22,
+            height: 22,
+            child: CircularProgressIndicator(
+              strokeWidth: 2,
+              color: Colors.white,
+            ),
+          )
+              : Text(
             L10n.of(context)!.confirmSubmit,
             style: const TextStyle(color: Colors.white),
           ),

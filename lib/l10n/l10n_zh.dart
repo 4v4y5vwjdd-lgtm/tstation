@@ -3116,7 +3116,7 @@ class L10nZh extends L10n {
   String get deliveryMethod => '交收方式(选填)';
 
   @override
-  String get deliveryHint => '例如：旺角地鐵站面交 / 順豐到付';
+  String get deliveryHint => '地区/地铁站/邮寄';
 
   @override
   String get forSaleCapsule => '出售';
@@ -6290,7 +6290,7 @@ class L10nZhHk extends L10nZh {
   String get deliveryMethod => '交收方式(選填)';
 
   @override
-  String get deliveryHint => '例如：旺角地鐵站面交 / 順豐到付';
+  String get deliveryHint => '地區/地鐵站/郵寄';
 
   @override
   String get forSaleCapsule => '出售';

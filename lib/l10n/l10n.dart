@@ -6045,7 +6045,7 @@ abstract class L10n {
   /// No description provided for @deliveryHint.
   ///
   /// In en, this message translates to:
-  /// **'e.g., Meet-up at Mong Kok / SF Express'**
+  /// **'District / MTR Station / Mail'**
   String get deliveryHint;
 
   /// No description provided for @forSaleCapsule.

@@ -61,6 +61,10 @@ class _DealGridViewState extends State<DealGridView> with AutomaticKeepAliveClie
   /// 未選中時與 Nested 協調器斷開，避免兩 Tab 共用一條滾動；選中時 [primary]=true 專區才隨手勢收起。
   ScrollController? _inactiveHomeTabScrollController;
 
+  bool get _controlsLoaderOverlay =>
+      !widget.useHomeNestedScroll ||
+          widget.homeMarketTabController!.index == widget.homeMarketTabIndex;
+
   Future<void> _onRefresh() async {
     setState(() {
       _isFetching = false;
@@ -115,7 +119,7 @@ class _DealGridViewState extends State<DealGridView> with AutomaticKeepAliveClie
       }
       return false;
     } finally {
-      if (mounted) {
+      if (mounted && _controlsLoaderOverlay) {
         context.loaderOverlay.hide();
       }
     }
@@ -167,7 +171,7 @@ class _DealGridViewState extends State<DealGridView> with AutomaticKeepAliveClie
         setState(() => _isFetching = false);
       }
     } finally {
-      if (mounted) {
+      if (mounted && _controlsLoaderOverlay) {
         context.loaderOverlay.hide();
       }
     }
@@ -220,6 +224,12 @@ class _DealGridViewState extends State<DealGridView> with AutomaticKeepAliveClie
     }
     WidgetsBinding.instance.addPostFrameCallback((_) async {
       if (!mounted) return;
+      final showOverlay = !widget.useHomeNestedScroll ||
+          widget.homeMarketTabController!.index == widget.homeMarketTabIndex;
+      if (!showOverlay) {
+        await _onRefresh();
+        return;
+      }
       context.loaderOverlay.show();
       await _onRefresh();
     });

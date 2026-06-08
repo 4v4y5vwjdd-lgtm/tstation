@@ -3140,7 +3140,7 @@ class L10nEn extends L10n {
   String get deliveryMethod => 'Delivery Method (Optional)';
 
   @override
-  String get deliveryHint => 'e.g., Meet-up at Mong Kok / SF Express';
+  String get deliveryHint => 'District / MTR Station / Mail';
 
   @override
   String get forSaleCapsule => 'For Sale';

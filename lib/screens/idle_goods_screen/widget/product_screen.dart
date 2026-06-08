@@ -480,6 +480,7 @@ class _ProductScreenState extends State<ProductScreen> {
                         controller: _deliveryController,
                         textInputAction: TextInputAction.done,
                         decoration: OlDealInputDecoration(
+                          label: Text(l10n.deliveryHint),
                           isDense: true,
                           contentPadding: const EdgeInsets.symmetric(
                             vertical: 10.0,

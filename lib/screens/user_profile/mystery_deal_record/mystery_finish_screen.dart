@@ -36,6 +36,7 @@ class _MysteryFinishScreenState extends State<MysteryFinishScreen> {
   List<File>? _selectedFiles; // 用来接收 PhotoFormField 选中的文件
   final TextEditingController _controller = TextEditingController();
   bool _isImageLoading = true;
+  bool _isSubmitting = false;
   final GlobalKey _formKey = GlobalKey<FormState>();
   @override
   void dispose() {
@@ -44,68 +45,77 @@ class _MysteryFinishScreenState extends State<MysteryFinishScreen> {
   }
   Future<void> _onSubmit() async {
     closeKeyboard();
+    if (_isSubmitting) return;
     final image = _selectedFiles?.firstOrNull;
     if (!(_formKey.currentState as FormState).validate()) return;
-    final order = await MysteryOrderApi.getOrderById(orderId: widget.id);
-    if(order.orderStatus == MysteryOrderStatus.executing.id){
-      final updated = await MysteryOrderApi.finished(
-          orderId: widget.id,
-          completedRemark: _controller.text,
-          image: image != null ? base64Encode(image.readAsBytesSync()) : null
-      );
+    setState(() => _isSubmitting = true);
+    try {
+      final order = await MysteryOrderApi.getOrderById(orderId: widget.id);
       if (!context.mounted) return;
-      final orderAfter = updated ?? await MysteryOrderApi.getOrderById(orderId: widget.id);
-      if (!context.mounted) return;
-      if (orderAfter.orderStatus == MysteryOrderStatus.rate.id) {
-        final MysteryPayment? payment =
-        await MysteryPayment.fetchPaymentDetails(orderId: orderAfter.id);
+      if (order.orderStatus == MysteryOrderStatus.executing.id) {
+        final updated = await MysteryOrderApi.finished(
+            orderId: widget.id,
+            completedRemark: _controller.text,
+            image: image != null ? base64Encode(image.readAsBytesSync()) : null
+        );
         if (!context.mounted) return;
-        Navigator.of(context).pushAndRemoveUntil(
-          MaterialPageRoute(
-            builder: (context) => MysteryReviewScreen(
-              order: orderAfter,
-              partner: orderAfter.applicant!,
-              payment: payment,
-              isOwner: true,
-            ),
-          ),
-              (route) => route.isFirst,
-        );
-      } else {
-        Navigator.of(context).pushAndRemoveUntil(
-          MaterialPageRoute(
-            builder: (context) =>
-            const PostMysteryScreen(tabIndex: 2),
-          ),
-              (route) => route.isFirst,
-        );
-      }
-    }else if(order.orderStatus == MysteryOrderStatus.rate.id){
-      if(!context.mounted)return ;
-      genericDialog(
-        context: context,
-        title: L10n.of(context)!.cannotFinishDeal,
-        msg: L10n.of(context)!.doerFinished,
-        buttonText: L10n.of(context)!.confirm,
-        onDismissed: () async {
-          if (!context.mounted) return;
-          final fresh = await MysteryOrderApi.getOrderById(orderId: widget.id);
+        final orderAfter = updated ?? await MysteryOrderApi.getOrderById(orderId: widget.id);
+        if (!context.mounted) return;
+        if (orderAfter.orderStatus == MysteryOrderStatus.rate.id) {
           final MysteryPayment? payment =
-          await MysteryPayment.fetchPaymentDetails(orderId: fresh.id);
+          await MysteryPayment.fetchPaymentDetails(orderId: orderAfter.id);
           if (!context.mounted) return;
           Navigator.of(context).pushAndRemoveUntil(
             MaterialPageRoute(
               builder: (context) => MysteryReviewScreen(
-                order: fresh,
-                partner: fresh.applicant!,
+                order: orderAfter,
+                partner: orderAfter.applicant!,
                 payment: payment,
                 isOwner: true,
               ),
             ),
                 (route) => route.isFirst,
           );
-        },
-      );
+        } else {
+          Navigator.of(context).pushAndRemoveUntil(
+            MaterialPageRoute(
+              builder: (context) =>
+              const PostMysteryScreen(tabIndex: 2),
+            ),
+                (route) => route.isFirst,
+          );
+        }
+      } else if (order.orderStatus == MysteryOrderStatus.rate.id) {
+        setState(() => _isSubmitting = false);
+        genericDialog(
+          context: context,
+          title: L10n.of(context)!.cannotFinishDeal,
+          msg: L10n.of(context)!.doerFinished,
+          buttonText: L10n.of(context)!.confirm,
+          onDismissed: () async {
+            if (!context.mounted) return;
+            final fresh = await MysteryOrderApi.getOrderById(orderId: widget.id);
+            final MysteryPayment? payment =
+            await MysteryPayment.fetchPaymentDetails(orderId: fresh.id);
+            if (!context.mounted) return;
+            Navigator.of(context).pushAndRemoveUntil(
+              MaterialPageRoute(
+                builder: (context) => MysteryReviewScreen(
+                  order: fresh,
+                  partner: fresh.applicant!,
+                  payment: payment,
+                  isOwner: true,
+                ),
+              ),
+                  (route) => route.isFirst,
+            );
+          },
+        );
+      } else {
+        if (mounted) setState(() => _isSubmitting = false);
+      }
+    } catch (_) {
+      if (mounted) setState(() => _isSubmitting = false);
     }
   }
 
@@ -221,8 +231,17 @@ class _MysteryFinishScreenState extends State<MysteryFinishScreen> {
             backgroundColor: AppColor.primary.withOpacity(0.9),
             shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(5)),
           ),
-          onPressed: _onSubmit,
-          child: Text(
+          onPressed: _isSubmitting ? null : _onSubmit,
+          child: _isSubmitting
+              ? const SizedBox(
+            width: 22,
+            height: 22,
+            child: CircularProgressIndicator(
+              strokeWidth: 2,
+              color: Colors.white,
+            ),
+          )
+              : Text(
             L10n.of(context)!.confirmSubmit,
             style: const TextStyle(color: Colors.white),
           ),
