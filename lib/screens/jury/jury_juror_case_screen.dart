@@ -153,6 +153,29 @@ class _JuryJurorCaseScreenState extends State<JuryJurorCaseScreen> {
     return raw != null && raw.toString().isNotEmpty;
   }
 
+  int? _jurorCvExpectedAmount() {
+    final c = _case;
+    if (c == null) {
+      return null;
+    }
+    final v = c['juror_cv_expected_amount'] ?? c['juror_cv_reward_amount'];
+    if (v == null) {
+      return null;
+    }
+    if (v is int) {
+      return v > 0 ? v : null;
+    }
+    if (v is num) {
+      final n = v.toInt();
+      return n > 0 ? n : null;
+    }
+    final n = int.tryParse(v.toString());
+    if (n == null || n <= 0) {
+      return null;
+    }
+    return n;
+  }
+
   int? _jurorCvRewardAmount() {
     final c = _case;
     if (c == null) {
@@ -478,7 +501,7 @@ class _JuryJurorCaseScreenState extends State<JuryJurorCaseScreen> {
     if (raw == null || raw.isEmpty) {
       return const SizedBox.shrink();
     }
-    final points = _jurorCvRewardAmount() ?? 100;
+    final points = _jurorCvExpectedAmount();
     return Container(
       width: double.infinity,
       padding: const EdgeInsets.all(16),
@@ -495,15 +518,17 @@ class _JuryJurorCaseScreenState extends State<JuryJurorCaseScreen> {
               height: 1.35,
             ),
           ),
-          const SizedBox(height: 10),
-          Text(
-            l.juryJurorCaseIntro(points),
-            style: TextStyle(
-              fontSize: 14,
-              color: AppColor.paragraph,
-              height: 1.45,
+          if (points != null && points > 0) ...[
+            const SizedBox(height: 10),
+            Text(
+              l.juryJurorCaseIntro(points),
+              style: TextStyle(
+                fontSize: 14,
+                color: AppColor.paragraph,
+                height: 1.45,
+              ),
             ),
-          ),
+          ],
         ],
       ),
     );
