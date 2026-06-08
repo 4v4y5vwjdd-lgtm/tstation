@@ -1245,7 +1245,7 @@
   "selectCondition": "Select Condition",
   "forFree": "For Free",
   "deliveryMethod": "Delivery Method (Optional)",
-  "deliveryHint": "e.g., Meet-up at Mong Kok / SF Express",
+  "deliveryHint": "District / MTR Station / Mail",
   "forSaleCapsule": "For Sale",
   "forFreeCapsule": "For Free",
   "deliveryMethod2": "Delivery Method",

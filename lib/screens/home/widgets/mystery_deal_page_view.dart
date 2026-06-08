@@ -49,6 +49,10 @@ class _MysteryDealPageViewState extends State<MysteryDealPageView> with Automati
   /// 未選中時與 Nested 協調器斷開；選中時 [primary]=true 專區隨手勢收起。
   ScrollController? _inactiveHomeTabScrollController;
 
+  bool get _controlsLoaderOverlay =>
+      !widget.useHomeNestedScroll ||
+          widget.homeMarketTabController!.index == widget.homeMarketTabIndex;
+
   @override
   bool get wantKeepAlive => true;
 
@@ -124,7 +128,7 @@ class _MysteryDealPageViewState extends State<MysteryDealPageView> with Automati
       _logger.e(e.toString());
       _logger.e(s.toString());
     }finally{
-      if (mounted) {
+      if (mounted && _controlsLoaderOverlay) {
         context.loaderOverlay.hide();
       }
     }
@@ -143,11 +147,17 @@ class _MysteryDealPageViewState extends State<MysteryDealPageView> with Automati
     }
     WidgetsBinding.instance.addPostFrameCallback((_) async {
       if (!mounted) return;
+      final showOverlay = !widget.useHomeNestedScroll ||
+          widget.homeMarketTabController!.index == widget.homeMarketTabIndex;
+      if (!showOverlay) {
+        await _onRefresh();
+        return;
+      }
       context.loaderOverlay.show();
       try {
         await _onRefresh();
       } finally {
-        if (mounted) {
+        if (mounted && _controlsLoaderOverlay) {
           context.loaderOverlay.hide();
         }
       }

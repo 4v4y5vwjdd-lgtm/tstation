@@ -1190,7 +1190,7 @@
   "selectCondition": "请选择物品状况",
   "forFree": "免费",
   "deliveryMethod": "交收方式(选填)",
-  "deliveryHint": "例如：旺角地鐵站面交 / 順豐到付",
+  "deliveryHint": "地区/地铁站/邮寄",
   "forSaleCapsule": "出售",
   "forFreeCapsule": "免费赠送",
   "deliveryMethod2": "交收方式",
@@ -1201,7 +1201,7 @@
   "listingBlindBoxTitle": "物品刊登盲盒大奖",
   "listingBlindBoxWebTitle": "抽盲盒",
   "listingBlindBoxProgressLink": "挑战玩法/进度",
-  "listingBlindBoxApprovedCount": "累计刊登中(审批通过)",
+  "listingBlindBoxApprovedCount": "累计刊登中(审核通过)",
   "listingBlindBoxPassedLevels": "已通过 {passed}/{total} 关",
   "@listingBlindBoxPassedLevels": {
     "placeholders": {

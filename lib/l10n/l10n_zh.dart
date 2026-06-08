@@ -3116,7 +3116,7 @@ class L10nZh extends L10n {
   String get deliveryMethod => '交收方式(选填)';
 
   @override
-  String get deliveryHint => '例如：旺角地鐵站面交 / 順豐到付';
+  String get deliveryHint => '地区/地铁站/邮寄';
 
   @override
   String get forSaleCapsule => '出售';
@@ -3149,7 +3149,7 @@ class L10nZh extends L10n {
   String get listingBlindBoxProgressLink => '挑战玩法/进度';
 
   @override
-  String get listingBlindBoxApprovedCount => '累计刊登中(审批通过)';
+  String get listingBlindBoxApprovedCount => '累计刊登中(审核通过)';
 
   @override
   String listingBlindBoxPassedLevels(int passed, int total) {
@@ -6293,7 +6293,7 @@ class L10nZhHk extends L10nZh {
   String get deliveryMethod => '交收方式(選填)';
 
   @override
-  String get deliveryHint => '例如：旺角地鐵站面交 / 順豐到付';
+  String get deliveryHint => '地區/地鐵站/郵寄';
 
   @override
   String get forSaleCapsule => '出售';
@@ -6326,7 +6326,7 @@ class L10nZhHk extends L10nZh {
   String get listingBlindBoxProgressLink => '挑戰玩法/進度';
 
   @override
-  String get listingBlindBoxApprovedCount => '累計刊登中(審批通過)';
+  String get listingBlindBoxApprovedCount => '累計刊登中（審核通過）';
 
   @override
   String listingBlindBoxPassedLevels(int passed, int total) {
