@@ -42,7 +42,7 @@ class L10nEn extends L10n {
   String get setting => 'Settings';
 
   @override
-  String get payment => 'Payment';
+  String get payment => 'Transaction';
 
   @override
   String get create => 'Create';
@@ -3095,7 +3095,7 @@ class L10nEn extends L10n {
   String get timeTrading => 'Time Trading';
 
   @override
-  String get activateTimeTradingAccount => 'Activate Time Trading Account';
+  String get activateTimeTradingAccount => 'Activate Time Trading';
 
   @override
   String get myTimeTrading => 'My Time Trading';

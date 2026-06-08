@@ -124,12 +124,9 @@ class ListingBlindBoxBanner extends StatelessWidget {
                         ),
                       ),
                       Container(
-                        padding: const EdgeInsets.symmetric(
-                          horizontal: 10,
-                          vertical: 5,
-                        ),
+                        padding: const EdgeInsets.fromLTRB(8, 6, 4, 6),
                         decoration: BoxDecoration(
-                          color: AppColor.primary,
+                          color: const Color(0xFFDDDDDD),
                           borderRadius: BorderRadius.circular(8),
                         ),
                         child: Row(
@@ -140,20 +137,17 @@ class ListingBlindBoxBanner extends StatelessWidget {
                               style: const TextStyle(
                                 fontSize: 12,
                                 fontWeight: FontWeight.w600,
-                                color: Colors.white,
+                                color: Colors.black,
                               ),
                             ),
-                            Transform.translate(
-                              offset: const Offset(-2, 0),
-                              child: const Icon(
-                                Icons.chevron_right,
-                                size: 16,
-                                color: Colors.white,
-                              ),
+                            const Icon(
+                              Icons.chevron_right,
+                              size: 14,
+                              color: Colors.black,
                             ),
                           ],
                         ),
-                      ),
+                      )
                     ],
                   ),
                   const SizedBox(height: 12),
