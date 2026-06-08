@@ -489,6 +489,7 @@ class _DealAppState extends State<DealApp> with WidgetsBindingObserver {
           scrollBehavior: const CustomScrollBehavior(),
           routes: {
             '/profile': (context) => const DealAppLayout(index: 4,),
+            '/platform_guide': (context) => const DealAppLayout(index: 1,),
           },
         ),
       ),

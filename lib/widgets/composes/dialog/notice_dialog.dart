@@ -131,7 +131,7 @@ class NoticeManager {
 
     if (result == 'look') {
       await notice.confirmNotice();
-      await NoticeActionHandler.handle(notice.payload);
+      NoticeActionHandler.handle(notice.payload);
       if (remainingNotices.isNotEmpty) {
         await Future.delayed(const Duration(milliseconds: 100));
         if (!context.mounted) return;

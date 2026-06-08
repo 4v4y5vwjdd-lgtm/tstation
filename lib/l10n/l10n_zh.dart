@@ -3179,6 +3179,9 @@ class L10nZh extends L10n {
 
   @override
   String get totalEarned => '累计变现';
+
+  @override
+  String get checkPayment => '查看账目';
 }
 
 /// The translations for Chinese, as used in Hong Kong (`zh_HK`).
@@ -6353,4 +6356,7 @@ class L10nZhHk extends L10nZh {
 
   @override
   String get totalEarned => '累計變現';
+
+  @override
+  String get checkPayment => '查看帳目';
 }

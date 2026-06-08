@@ -10,6 +10,7 @@ class NoticeModel{
   final String content;
   final DateTime startAt;
   final int template;
+  final String? actionName;
   final Map<String, dynamic>? payload;
 
   NoticeModel(
@@ -18,7 +19,8 @@ class NoticeModel{
       required this.content,
       required this.startAt,
       required this.template,
-      this.payload});
+      this.payload,
+      this.actionName});
 
   factory NoticeModel.fromJson({required Map<String, dynamic> json}){
     return NoticeModel(
@@ -27,7 +29,8 @@ class NoticeModel{
       content: json['content'],
       startAt: toUtc(json['start_at']),
       payload: json['payload'],
-      template: json['template']
+      template: json['template'],
+      actionName: json['action_name'],
     );
   }
   

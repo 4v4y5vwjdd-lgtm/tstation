@@ -1216,5 +1216,6 @@
   "listingBlindBoxAllCleared": "已全部通关",
   "escortReservationFunction": "护航预约功能",
   "refundFailed": "退款失败",
-  "totalEarned": "累计变现"
+  "totalEarned": "累计变现",
+  "checkPayment": "查看账目"
 }

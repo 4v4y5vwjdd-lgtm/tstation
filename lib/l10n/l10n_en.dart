@@ -3203,4 +3203,7 @@ class L10nEn extends L10n {
 
   @override
   String get totalEarned => 'Total Earned';
+
+  @override
+  String get checkPayment => 'Check Payment';
 }

@@ -6167,6 +6167,12 @@ abstract class L10n {
   /// In en, this message translates to:
   /// **'Total Earned'**
   String get totalEarned;
+
+  /// No description provided for @checkPayment.
+  ///
+  /// In en, this message translates to:
+  /// **'Check Payment'**
+  String get checkPayment;
 }
 
 class _L10nDelegate extends LocalizationsDelegate<L10n> {
