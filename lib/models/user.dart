@@ -610,6 +610,7 @@ class User {
         return null;
       }
     } catch (e) {
+      _logger.e(e.toString(), error: e);
       return null;
     }
   }

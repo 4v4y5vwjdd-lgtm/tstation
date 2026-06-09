@@ -154,7 +154,6 @@ Future<void> main() async {
 
   Locale locale = localeFromLocal(savedLang) ??
       AppLocalization.defaultLocale.locale;
-  _getIt.get<Logger>().e(locale.toString());
   runApp(
     DealApp(
       locale: locale,

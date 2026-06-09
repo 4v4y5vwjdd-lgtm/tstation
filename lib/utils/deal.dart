@@ -473,15 +473,34 @@ bool applied(List<Map<String, num>>? applicantsId, int? userId) {
     return false;
   }
 
-  return applicantsId.any((applicantId) => applicantId.containsValue(userId));
+  // return applicantsId.any((applicantId) => applicantId.containsValue(userId));
+  return applicantsId.any((applicant) => applicant['id'] == userId);
 }
 
 /// Check if user can apply
 bool cannotApply(List<Map<String, dynamic>>? cancelRecord, List<Map<String, num>>? cancelapplicantsId, int? userId) {
-  int count =
-      (cancelapplicantsId ?? []).where((cancelapplicantId) => cancelapplicantId.containsKey('id') && cancelapplicantId['id'] == userId).length;
-  bool cancelled = cancelledBefore(cancelRecord, userId);
-  return count >= 2 || cancelled;
+  // int count =
+  //     (cancelapplicantsId ?? []).where((cancelapplicantId) => cancelapplicantId.containsKey('id') && cancelapplicantId['id'] == userId).length;
+  // bool cancelled = cancelledBefore(cancelRecord, userId);
+  // return count >= 2 || cancelled;
+  if (userId == null) return false;
+
+  // 如果之前取消过，直接返回 true，后面复杂的循环数数直接省掉！
+  if (cancelledBefore(cancelRecord, userId)) return true;
+
+  if (cancelapplicantsId == null || cancelapplicantsId.isEmpty) return false;
+
+  int count = 0;
+  for (final cancelapplicant in cancelapplicantsId) {
+    // 假设 key 是 'id'
+    if (cancelapplicant['id'] == userId) {
+      count++;
+      //  核心优化：一旦数到 2 已经满足条件了
+      if (count >= 2) return true;
+    }
+  }
+
+  return false;
 }
 
 /// Check if user cancelled or got cancelled before
