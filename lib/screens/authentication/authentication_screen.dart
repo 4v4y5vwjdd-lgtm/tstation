@@ -149,14 +149,15 @@ class _AuthenticationScreenState extends State<AuthenticationScreen> {
             color: Colors.black,
           ),
           onPressed: () {
-            Navigator.of(context).pushAndRemoveUntil(
+            Navigator.of(context).pop();
+            /*Navigator.of(context).pushAndRemoveUntil(
               MaterialPageRoute(
                 builder: (context) {
                   return const DealAppLayout(index: 0);
                 },
               ),
               (route) => false,
-            );
+            );*/
           },
         ),
         actions: [

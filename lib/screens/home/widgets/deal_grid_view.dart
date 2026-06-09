@@ -9,6 +9,7 @@ import 'package:pull_to_refresh_flutter3/pull_to_refresh_flutter3.dart';
 import '../../../config/definition.dart';
 import '../../../exceptions/no_internet_exception.dart';
 import '../../../l10n/l10n.dart';
+import '../../../main.dart';
 import '../../../models/order.dart';
 import '../../../models/paginated_data.dart';
 import '../../../models/user.dart';
@@ -16,9 +17,7 @@ import '../../../styles/color.dart';
 import '../../../utils/action_guard_mixin.dart';
 import '../../../utils/deal.dart';
 import '../../../utils/dialog.dart';
-import '../../../utils/location.dart';
 import '../../../utils/package.dart';
-import '../../../utils/toast.dart';
 import '../../../widgets/screen/view_order_screen.dart';
 import '../../search/enums/sorting_option.dart';
 import 'component/deal_grid.dart';
@@ -61,156 +60,8 @@ class _DealGridViewState extends State<DealGridView> with AutomaticKeepAliveClie
   /// 未選中時與 Nested 協調器斷開，避免兩 Tab 共用一條滾動；選中時 [primary]=true 專區才隨手勢收起。
   ScrollController? _inactiveHomeTabScrollController;
 
-  bool get _controlsLoaderOverlay =>
-      !widget.useHomeNestedScroll ||
-          widget.homeMarketTabController!.index == widget.homeMarketTabIndex;
-
-  Future<void> _onRefresh() async {
-    setState(() {
-      _isFetching = false;
-      _page = 1;
-    });
-    Global.globalDealSeed = DateTime.now().millisecondsSinceEpoch;
-    final ok = await _fetchNewData();
-    if (!mounted) return;
-    if (ok) {
-      _refreshController.refreshCompleted(resetFooterState: true);
-    } else {
-      _refreshController.refreshFailed();
-    }
-  }
-
-  Future<bool> _fetchNewData() async {
-    if (_isFetching) return false;
-    _isFetching = true;
-    try {
-      final query = await _buildSearchQuery(1);
-      if (!mounted) return false;
-      if (query == null) {
-        setState(() => _isFetching = false);
-        return false;
-      }
-      final response = await Order.allPublished(1);
-      if (!mounted) {
-        _isFetching = false;
-        return false;
-      }
-      setState(() {
-        _orders.clear();
-        if (response != null) {
-          _orders.addAll(response.data);
-        }
-        _page = 2;
-        _isFetching = false;
-      });
-      _response = response;
-      await Future.delayed(const Duration(milliseconds: 50));
-      return true;
-    } on InternetConnectionException catch (_) {
-      if (mounted) {
-        setState(() => _isFetching = false);
-      }
-      return false;
-    } catch (e, s) {
-      GetIt.instance.get<Logger>().e(e.toString());
-      GetIt.instance.get<Logger>().e(s.toString());
-      if (mounted) {
-        setState(() => _isFetching = false);
-      }
-      return false;
-    } finally {
-      if (mounted && _controlsLoaderOverlay) {
-        context.loaderOverlay.hide();
-      }
-    }
-  }
-
-  /// 上拉加载下一页：与 MysteryDealPageView._onLoading 对应
-  Future<void> _onLoading() async {
-    if (_isFetching) return;
-    _isFetching = true;
-    try {
-      final query = await _buildSearchQuery(_page);
-      if (!mounted) return;
-      if (query == null) {
-        setState(() => _isFetching = false);
-        _refreshController.loadFailed();
-        return;
-      }
-      final response = await Order.allPublished(_page);
-      _response = response;
-      if (!mounted) {
-        _isFetching = false;
-        return;
-      }
-      if (response != null) {
-        setState(() {
-          _orders.addAll(response.data);
-          _page++;
-          _isFetching = false;
-        });
-      } else {
-        setState(() => _isFetching = false);
-      }
-      if (response == null || !response.hasNextPage()) {
-        _refreshController.loadNoData();
-      } else {
-        _refreshController.loadComplete();
-      }
-      await Future.delayed(const Duration(milliseconds: 50));
-    } on InternetConnectionException catch (_) {
-      if (mounted) {
-        _refreshController.loadFailed();
-        setState(() => _isFetching = false);
-      }
-    } catch (e, s) {
-      GetIt.instance.get<Logger>().e(e.toString());
-      GetIt.instance.get<Logger>().e(s.toString());
-      if (mounted) {
-        _refreshController.loadFailed();
-        setState(() => _isFetching = false);
-      }
-    } finally {
-      if (mounted && _controlsLoaderOverlay) {
-        context.loaderOverlay.hide();
-      }
-    }
-  }
-
-  Future<Map<String, String>?> _buildSearchQuery(int page) async {
-    final Map<String, String> query = {
-      'page': page.toString(),
-      'country_code': AppLocalization.currentCountryCode!,
-      'filter_post': '0',
-      'show_any': '1',
-    };
-    if (_user.isLoggedIn) {
-      query['user_id'] = _user.id.toString();
-    }
-    if (widget.option == SortingOption.distance) {
-      query['sort_distance'] = 'ASC';
-      try {
-        final Position? currentPosition = await getCurrentPosition();
-        if (currentPosition == null) {
-          if (mounted) {
-            context.loaderOverlay.hide();
-          }
-          return null;
-        }
-        query['pos_lat'] = currentPosition.latitude.toString();
-        query['pos_lng'] = currentPosition.longitude.toString();
-      } catch (e) {
-        if (mounted) {
-          context.loaderOverlay.hide();
-          AppToast.info(e.toString());
-        }
-        return null;
-      }
-    } else if (widget.option == SortingOption.time) {
-      query['sort_time'] = 'DESC';
-    }
-    return query;
-  }
+  // 用一个局部状态记录当前 Tab 是否被激活，避免滑动中频繁 Build 整个列表
+  bool _isTabLinked = false;
 
   @override
   void initState() {
@@ -219,80 +70,177 @@ class _DealGridViewState extends State<DealGridView> with AutomaticKeepAliveClie
     !widget.useHomeNestedScroll ||
         (widget.homeMarketTabController != null && widget.homeMarketTabIndex != null),
     );
+
     if (widget.useHomeNestedScroll) {
       _inactiveHomeTabScrollController = ScrollController();
+      // 初始化 Tab 激活状态
+      _isTabLinked = widget.homeMarketTabController!.index == widget.homeMarketTabIndex;
+      // 监听 Tab 切换事件
+      widget.homeMarketTabController!.addListener(_handleTabChange);
     }
+
     WidgetsBinding.instance.addPostFrameCallback((_) async {
       if (!mounted) return;
-      final showOverlay = !widget.useHomeNestedScroll ||
-          widget.homeMarketTabController!.index == widget.homeMarketTabIndex;
-      if (!showOverlay) {
-        await _onRefresh();
-        return;
-      }
       context.loaderOverlay.show();
       await _onRefresh();
     });
   }
 
+  /// 核心性能优化：精准拦截滑动中的高频更新，仅在 Tab 状态真正改变时 setState 刷新一次
+  void _handleTabChange() {
+    if (!mounted) return;
+    final currentLinked = widget.homeMarketTabController!.index == widget.homeMarketTabIndex;
+    if (_isTabLinked != currentLinked) {
+      setState(() {
+        _isTabLinked = currentLinked;
+      });
+    }
+  }
+
   @override
   void dispose() {
+    widget.homeMarketTabController?.removeListener(_handleTabChange);
     _refreshController.dispose();
     _scrollController.dispose();
     _inactiveHomeTabScrollController?.dispose();
     super.dispose();
   }
 
+  Future<void> _onRefresh() async {
+    if (_isFetching) return;
+    setState(() {
+      _page = 1;
+    });
+    Global.globalDealSeed = DateTime.now().millisecondsSinceEpoch;
+    final ok = await _fetchNewData(isRefresh: true);
+    if (!mounted) return;
+    if (ok) {
+      _refreshController.refreshCompleted(resetFooterState: true);
+    } else {
+      _refreshController.refreshFailed();
+    }
+  }
+
+  /// 规范化数据请求方法，支持刷新与加载
+  Future<bool> _fetchNewData({required bool isRefresh}) async {
+    _isFetching = true;
+    try {
+      final targetPage = isRefresh ? 1 : _page;
+      final response = await Order.allPublished(targetPage);
+      if (!mounted) return false;
+      setState(() {
+        if (isRefresh) {
+          _orders.clear();
+        }
+        if (response != null) {
+          _orders.addAll(response.data);
+        }
+        _response = response;
+
+        if (isRefresh) {
+          _page = 2;
+        } else {
+          _page++;
+        }
+      });
+      // 在此处统一判断是否还有下一页
+      if (response == null || !response.hasNextPage()) {
+        _refreshController.loadNoData();
+      } else {
+        _refreshController.loadComplete();
+      }
+
+      return true;
+    } on InternetConnectionException catch (_) {
+      return false;
+    } catch (e, s) {
+      GetIt.instance.get<Logger>().e('Fetch Error: ${e.toString()}\n$s');
+      return false;
+    } finally {
+      _isFetching = false;
+      if (mounted) {
+        context.loaderOverlay.hide();
+      }
+    }
+  }
+
+  /// 上拉加载下一页（支持预加载与常规上拉）
+  Future<void> _onLoading() async {
+    // 如果正在请求，或者已经没有更多数据了，直接拦截
+    if (_isFetching || _response?.hasNextPage() == false) return;
+
+    final ok = await _fetchNewData(isRefresh: false);
+    if (!mounted) return;
+    if (!ok) {
+      _refreshController.loadFailed();
+    }
+  }
+
   @override
   Widget build(BuildContext context) {
     super.build(context);
     final slivers = _buildSlivers(context);
-    // SmartRefresher 仅当 child 是 ScrollView 时才会合并 slivers 成单一 CustomScrollView；
-    // 若用 ListenableBuilder 包在外面，会变成「外层一套滚动 + 内层再一套」，Nested 的 primary 联不上，专区也不随列表收。
-    final Widget scrollChild = widget.useHomeNestedScroll
-        ? ListenableBuilder(
-      listenable: widget.homeMarketTabController!,
-      builder: (context, _) {
-        final linked =
-            widget.homeMarketTabController!.index == widget.homeMarketTabIndex;
-        return homeNestedRefreshConfig(
-          child: SmartRefresher(
-            controller: _refreshController,
-            enablePullDown: true,
-            enablePullUp: true,
-            onRefresh: _onRefresh,
-            onLoading: _onLoading,
-            header: customHeaderHomeNested(),
-            footer: customFooter(),
-            child: CustomScrollView(
-              key: const PageStorageKey<String>('home_market_deal_grid'),
-              primary: linked,
-              controller: linked ? null : _inactiveHomeTabScrollController,
-              physics: linked
-                  ? const BouncingScrollPhysics(parent: AlwaysScrollableScrollPhysics())
-                  : const NeverScrollableScrollPhysics(),
-              slivers: slivers,
-            ),
+
+
+    if (!widget.useHomeNestedScroll) {
+      return SmartRefresher(
+        controller: _refreshController,
+        enablePullDown: true,
+        enablePullUp: true,
+        onRefresh: _onRefresh,
+        onLoading: _onLoading,
+        footer: customPreloadFooter(),
+        child: CustomScrollView(
+          controller: _scrollController,
+          primary: false,
+          physics: const BouncingScrollPhysics(parent: AlwaysScrollableScrollPhysics()),
+          slivers: slivers,
+        ),
+      );
+    }
+
+    return homeNestedRefreshConfig(
+      child: RefreshConfiguration(
+
+        footerTriggerDistance: 800.0,
+        maxOverScrollExtent: 100.0,   // 限制最大越界距离
+        maxUnderScrollExtent: 80.0, // 限制底部越界的弹性
+        enableScrollWhenRefreshCompleted: true,
+        enableLoadingWhenFailed: false,
+        child: SmartRefresher(
+          controller: _refreshController,
+          enablePullDown: true,
+          enablePullUp: true,
+          onRefresh: _onRefresh,
+          onLoading: _onLoading,
+          header: customHeaderHomeNested(),
+          footer: customPreloadFooter(),
+          child: CustomScrollView(
+            key: const PageStorageKey<String>('home_market_deal_grid'),
+            primary: _isTabLinked,
+            controller: _isTabLinked ? null : _inactiveHomeTabScrollController,
+            physics: _isTabLinked
+                ? const BouncingScrollPhysics(parent: AlwaysScrollableScrollPhysics())
+                : const NeverScrollableScrollPhysics(),
+            slivers: slivers,
           ),
-        );
-      },
-    )
-        : SmartRefresher(
-      controller: _refreshController,
-      enablePullDown: true,
-      enablePullUp: true,
-      onRefresh: _onRefresh,
-      onLoading: _onLoading,
-      footer: customFooter(),
-      child: CustomScrollView(
-        controller: _scrollController,
-        primary: false,
-        physics: const BouncingScrollPhysics(parent: AlwaysScrollableScrollPhysics()),
-        slivers: slivers,
+        ),
       ),
     );
+  }
 
-    return scrollChild;
+  Widget customPreloadFooter({bool hide = false}) {
+    return ClassicFooter(
+      loadStyle: LoadStyle.ShowWhenLoading,
+      canLoadingText: L10n.of(navigatorKey.currentContext!)!.pullToLoadMore,
+      noDataText: hide ? '' : L10n.of(navigatorKey.currentContext!)!.noMore,
+      loadingText: L10n.of(navigatorKey.currentContext!)!.loading,
+      idleText: L10n.of(navigatorKey.currentContext!)!.pullToLoadMore,
+      noMoreIcon: Icon(
+        Icons.clear,
+        color: hide ? Colors.transparent : AppColor.paragraph,
+      ),
+    );
   }
 
   List<Widget> _buildSlivers(BuildContext context) {
