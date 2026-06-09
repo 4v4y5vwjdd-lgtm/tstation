@@ -35,7 +35,7 @@ class _JuryInvitationActionScreenState extends State<JuryInvitationActionScreen>
   bool _invitationSyncing = false;
   /// 邀請已接受／已豁免投票，正在載入案件並跳轉陪審員案件頁。
   bool _checkingJuror = false;
-  /// 後端依會員倍率計算的可獲貢獻值；未返回時介面暫用 100。
+  /// 可獲貢獻值：進頁從 actionData 讀取；getInvitation 僅在缺值時補全。
   int? _jurorCvRewardAmount;
   /// 已送出接受/拒絕，避免連點或成功後仍重複請求。
   bool _locked = false;
@@ -77,7 +77,7 @@ class _JuryInvitationActionScreenState extends State<JuryInvitationActionScreen>
       if (dl != null && dl.isNotEmpty) {
         _deadlineStr = dl;
       }
-      _jurorCvRewardAmount = _parseJurorCvRewardAmount(inv['juror_cv_reward_amount']);
+      _jurorCvRewardAmount ??= _parseJurorCvRewardAmount(inv['juror_cv_reward_amount']);
     }
 
     if (status == 'accepted' || status == 'vote_waived') {
@@ -141,7 +141,7 @@ class _JuryInvitationActionScreenState extends State<JuryInvitationActionScreen>
     return n;
   }
 
-  int get _inviteCvRewardPoints => _jurorCvRewardAmount ?? 100;
+  int? get _inviteCvRewardPoints => _jurorCvRewardAmount;
 
   static String _formatHms(Duration d) {
     if (d.isNegative) {
@@ -301,6 +301,7 @@ class _JuryInvitationActionScreenState extends State<JuryInvitationActionScreen>
         _deadlineStr = dl;
         _caseNo = (cno != null && cno.isNotEmpty) ? cno : null;
         _caseIdHint = caseId;
+        _jurorCvRewardAmount = _parseJurorCvRewardAmount(map['juror_cv_reward_amount']);
         _parseError = invId == null ? 'bad' : null;
       });
     } catch (_) {
@@ -619,11 +620,12 @@ class _JuryInvitationActionScreenState extends State<JuryInvitationActionScreen>
             style: TextStyle(fontSize: 15, fontWeight: FontWeight.w600, color: AppColor.title, height: 1.4),
           ),
           const SizedBox(height: 16),
-          Text(
-            l.juryInviteBodyLine1(_inviteCvRewardPoints),
-            style: TextStyle(fontSize: 15, color: AppColor.title, height: 1.4),
-          ),
-          const SizedBox(height: 16),
+          if (_inviteCvRewardPoints != null)
+            Text(
+              l.juryInviteBodyLine1(_inviteCvRewardPoints!),
+              style: TextStyle(fontSize: 15, color: AppColor.title, height: 1.4),
+            ),
+          if (_inviteCvRewardPoints != null) const SizedBox(height: 16),
           Text(
             l.juryInviteRewardRulesTitle,
             style: TextStyle(
