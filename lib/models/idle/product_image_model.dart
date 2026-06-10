@@ -3,12 +3,14 @@ class ProductImageModel {
   final String path;
   final String thumbnailUrl;
   final String thumbnailPath;
+  final int sort;
 
   const ProductImageModel({
     required this.url,
     required this.path,
     required this.thumbnailUrl,
     required this.thumbnailPath,
+    required this.sort,
   });
 
   factory ProductImageModel.fromJson(Map<String, dynamic> json) {
@@ -24,6 +26,7 @@ class ProductImageModel {
           ? json['thumbnail_path']
           : path,
 
+      sort: json['sort']
     );
   }
 

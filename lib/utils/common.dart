@@ -98,7 +98,7 @@ Widget appImage(String url, {
     headers: getImageHeaders(),
     errorBuilder: (context, error, stackTrace){
       getIt.get<Logger>().e(error, stackTrace: stackTrace);
-      return errorImage ?? Icon(Icons.broken_image);
+      return errorImage ?? Icon(Icons.broken_image, size: height,);
     },
     loadingBuilder: loadingBuilder,
     fit: fit,

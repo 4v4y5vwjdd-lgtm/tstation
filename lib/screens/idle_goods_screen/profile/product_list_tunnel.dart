@@ -1,5 +1,7 @@
 import 'package:flutter/material.dart';
+import 'package:get_it/get_it.dart';
 import 'package:intl/intl.dart';
+import 'package:logger/logger.dart';
 import 'package:provider/provider.dart';
 
 import '../../../enums/verify_status.dart';
@@ -174,17 +176,11 @@ class _ProductListTunnelState extends State<ProductListTunnel> {
           children: [
             ClipRRect(
               borderRadius: BorderRadius.circular(14),
-              child: Image.network(
+              child: appImage(
                 imageUrl,
                 width: 95,
                 height: 95,
                 fit: BoxFit.cover,
-                errorBuilder: (c, e, s) => Container(
-                  color: Colors.grey.shade300,
-                  width: 95,
-                  height: 95,
-                  child: const Icon(Icons.image_not_supported),
-                ),
               ),
             ),
             const SizedBox(width: 14),

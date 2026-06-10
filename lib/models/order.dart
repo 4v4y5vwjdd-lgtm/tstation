@@ -916,10 +916,12 @@ class Order {
       'page': page.toString(),
       'country_code': AppLocalization.currentCountryCode,
     };
+   final start = DateTime.now().millisecondsSinceEpoch;
     var res = await Api().get(
         path: '/api/order/all',
         queries: queries
     );
+    GetIt.instance.get<Logger>().d('all published deals took ${DateTime.now().millisecondsSinceEpoch - start} ms');
     if (res == null) return null;
     return PaginatedData.fromDealResponse(
       res.data!['deals'],

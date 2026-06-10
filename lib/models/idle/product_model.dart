@@ -73,10 +73,10 @@ class ProductModel {
       updatedAt: DateTime.parse(
         json['updated_at'],
       ),
-      images:  (json['images'] as List<dynamic>?)
-        ?.map((e) => ProductImageModel.fromJson(e))
-        .toList() ??
-        [],
+      images:(json['images'] as List<dynamic>)
+        .map((e) => ProductImageModel.fromJson(e))
+        .toList()
+      ..sort((a, b) => a.sort.compareTo(b.sort)),
       verify: VerifyStatus.fromFieldName(parseVerifyStatus(json['verify'])),
       userId: json['user_id'],
       publishedAt: json['published_at'] != null ? DateTime.parse(json['published_at']) : null,

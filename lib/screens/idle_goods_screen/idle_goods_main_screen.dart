@@ -196,7 +196,7 @@ class _IdleGoodsMainScreenState extends State<IdleGoodsMainScreen> {
     }
     if (!mounted) return;
     if (clickTab == MainTab.timeTrade) {
-      Navigator.of(context).pushReplacement(
+      Navigator.of(context).push(
           MaterialPageRoute(builder: (_) => DealAppLayout(index: 0)));
       return;
     }
