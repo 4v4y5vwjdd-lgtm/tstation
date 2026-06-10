@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:flutter/material.dart';
 import 'package:flutter_staggered_grid_view/flutter_staggered_grid_view.dart';
 import 'package:pull_to_refresh_flutter3/pull_to_refresh_flutter3.dart';
@@ -7,7 +9,6 @@ import '../../../l10n/l10n.dart';
 import '../../../models/paginated_data.dart';
 import '../../../styles/color.dart';
 import '../../../styles/scroll_behavior.dart';
-import '../../../utils/package.dart';
 import '../../../utils/product_repository.dart';
 import 'idle_item_card.dart';
 import 'idle_item_list_tile.dart';
@@ -41,6 +42,9 @@ class IdleItemGridView extends StatefulWidget {
 }
 
 class _IdleItemGridViewState extends State<IdleItemGridView> {
+  /// 距列表底部多少像素时自动预加载下一页（与主搜索页一致）。
+  static const double _bottomPreloadThreshold = 800;
+
   final RefreshController _refreshController = RefreshController(initialRefresh: false);
   final ScrollController _scrollController = ScrollController();
   late List<IdleMarketItem> _items;
@@ -48,10 +52,10 @@ class _IdleItemGridViewState extends State<IdleItemGridView> {
   int _nextPage = 1;
   bool _hasMore = true;
   bool _ready = false;
-  bool canScroll = true;
 
   bool get _paged => widget.fetchPage != null;
   bool get _showListLoading => _paged && !_ready;
+  bool get _isLoadingMore => _isFetching && _ready;
 
   @override
   void initState() {
@@ -60,14 +64,24 @@ class _IdleItemGridViewState extends State<IdleItemGridView> {
     if (_paged) {
       WidgetsBinding.instance.addPostFrameCallback((_) => _loadFirstPage());
     }
-    _scrollController.addListener(_scrollListener);
+    _scrollController.addListener(_handleScrollUpdate);
   }
 
-  void _scrollListener() {
-    if (_scrollController.hasClients && _scrollController.position.maxScrollExtent > 0) {
-      canScroll = true;
-    } else {
-      canScroll = false;
+  void _handleScrollUpdate() {
+    _tryPreloadNextPage();
+  }
+
+  void _tryPreloadNextPage() {
+    if (!_paged || _isFetching || !_hasMore) return;
+    if (!_scrollController.hasClients) return;
+    final position = _scrollController.position;
+    if (position.maxScrollExtent <= 0) {
+      unawaited(_loadNextPage());
+      return;
+    }
+    if (position.pixels >=
+        position.maxScrollExtent - _bottomPreloadThreshold) {
+      unawaited(_loadNextPage());
     }
   }
 
@@ -100,9 +114,9 @@ class _IdleItemGridViewState extends State<IdleItemGridView> {
         _ready = true;
       });
       await Future.delayed(const Duration(milliseconds: 50));
-      _scrollListener();
+      _handleScrollUpdate();
     } finally {
-      _isFetching = false;
+      if (mounted) setState(() => _isFetching = false);
     }
   }
 
@@ -119,18 +133,12 @@ class _IdleItemGridViewState extends State<IdleItemGridView> {
     _refreshController.refreshCompleted(resetFooterState: true);
   }
 
-  Future<void> _onLoading() async {
+  Future<void> _loadNextPage() async {
     final fetch = widget.fetchPage;
-    if (fetch == null) {
-      _refreshController.loadNoData();
-      return;
-    }
-    if (_isFetching || !_hasMore) {
-      _refreshController.loadNoData();
-      return;
-    }
+    if (fetch == null || _isFetching || !_hasMore) return;
 
     _isFetching = true;
+    if (_ready && mounted) setState(() {});
     try {
       final response = await fetch(_nextPage);
       if (!mounted) return;
@@ -140,19 +148,25 @@ class _IdleItemGridViewState extends State<IdleItemGridView> {
           _nextPage++;
           _hasMore = response.hasNextPage();
         });
-        if (_hasMore) {
-          _refreshController.loadComplete();
-        } else {
-          _refreshController.loadNoData();
-        }
         await Future.delayed(const Duration(milliseconds: 50));
-        _scrollListener();
-      } else {
-        _refreshController.loadFailed();
+        _handleScrollUpdate();
       }
     } finally {
-      _isFetching = false;
+      if (mounted) setState(() => _isFetching = false);
     }
+  }
+
+  Widget _buildBottomLoadingIndicator() {
+    return const Padding(
+      padding: EdgeInsets.symmetric(vertical: 24),
+      child: Center(
+        child: SizedBox(
+          width: 22,
+          height: 22,
+          child: CircularProgressIndicator(strokeWidth: 2),
+        ),
+      ),
+    );
   }
 
   List<Widget> _buildSlivers(String emptyText) {
@@ -183,13 +197,16 @@ class _IdleItemGridViewState extends State<IdleItemGridView> {
           sliver: SliverList(
             delegate: SliverChildBuilderDelegate(
                   (context, index) {
+                if (index >= _items.length) {
+                  return _buildBottomLoadingIndicator();
+                }
                 final row = _items[index];
                 return IdleItemListTile.fromItem(
                   row,
                   onTap: () => widget.onItemTap?.call(row),
                 );
               },
-              childCount: _items.length,
+              childCount: _items.length + (_isLoadingMore ? 1 : 0),
             ),
           ),
         ),
@@ -215,6 +232,8 @@ class _IdleItemGridViewState extends State<IdleItemGridView> {
           },
         ),
       ),
+      if (_isLoadingMore)
+        SliverToBoxAdapter(child: _buildBottomLoadingIndicator()),
     ];
   }
 
@@ -242,10 +261,8 @@ class _IdleItemGridViewState extends State<IdleItemGridView> {
       child: SmartRefresher(
         controller: _refreshController,
         enablePullDown: true,
-        enablePullUp: _paged && _items.isNotEmpty && _hasMore,
+        enablePullUp: false,
         onRefresh: _onRefresh,
-        onLoading: _onLoading,
-        footer: customFooter(hide: !canScroll || _isFetching),
         child: CustomScrollView(
           controller: _scrollController,
           physics: const BouncingScrollPhysics(
