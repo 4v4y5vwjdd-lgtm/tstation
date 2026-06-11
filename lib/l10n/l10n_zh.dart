@@ -3182,6 +3182,9 @@ class L10nZh extends L10n {
 
   @override
   String get checkPayment => '查看账目';
+
+  @override
+  String get dragTip => '长按图片可左右拖拽调整顺序';
 }
 
 /// The translations for Chinese, as used in Hong Kong (`zh_HK`).
@@ -6359,4 +6362,7 @@ class L10nZhHk extends L10nZh {
 
   @override
   String get checkPayment => '查看帳目';
+
+  @override
+  String get dragTip => '長按圖片可左右拖拽調整順序';
 }

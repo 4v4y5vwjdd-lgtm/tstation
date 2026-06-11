@@ -387,12 +387,26 @@ class _ReportScreenState extends State<ReportScreen> {
                           const SizedBox(
                             height: 5,
                           ),
-                          Text(
-                            L10n.of(context)!.reportEvident,
-                            style: TextStyle(
-                              color: AppColor.title,
-                              fontSize: 14,
-                            ),
+                          Row(
+                            children: [
+                              Text(
+                                L10n.of(context)!.reportEvident,
+                                style: TextStyle(
+                                  color: AppColor.title,
+                                  fontSize: 14,
+                                ),
+                              ),
+                              const SizedBox(
+                                width: 5,
+                              ),
+                              Text(
+                                L10n.of(context)!.dragTip,
+                                style: TextStyle(
+                                  color: AppColor.paragraph,
+                                  fontSize: 12,
+                                ),
+                              ),
+                            ],
                           ),
                           const SizedBox(
                             height: 5,

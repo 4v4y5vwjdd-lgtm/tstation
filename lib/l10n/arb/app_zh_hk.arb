@@ -1218,5 +1218,6 @@
   "escortReservationFunction": "護航預約功能",
   "refundFailed": "退款失敗",
   "totalEarned": "累計變現",
-  "checkPayment": "查看帳目"
+  "checkPayment": "查看帳目",
+  "dragTip": "長按圖片可左右拖拽調整順序"
 }

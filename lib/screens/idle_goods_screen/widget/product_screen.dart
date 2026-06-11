@@ -527,12 +527,24 @@ class _ProductScreenState extends State<ProductScreen> {
 
                     // 图片
                     TitledTextFormField(
-                      title: Text(
-                        L10n.of(context)!.photoWithNumber(3),
-                        style: TextStyle(
-                          fontSize: 15,
-                          color: AppColor.title,
-                        ),
+                      title: Row(
+                        children: [
+                          Text(
+                            L10n.of(context)!.photoWithNumber(3),
+                            style: TextStyle(
+                              fontSize: 15,
+                              color: AppColor.title,
+                            ),
+                          ),
+                          SizedBox(width: 4,),
+                          Text(
+                            L10n.of(context)!.dragTip,
+                            style: TextStyle(
+                              fontSize: 12,
+                              color: AppColor.paragraph,
+                            ),
+                          ),
+                        ],
                       ),
                       field: PhotoFormField(
                         keyboardController: _keyboardController,

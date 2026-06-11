@@ -1272,5 +1272,6 @@
   "escortReservationFunction": "Escort Reservation Function",
   "refundFailed": "Refund failed",
   "totalEarned": "Total Earned",
-  "checkPayment": "Check Payment"
+  "checkPayment": "Check Payment",
+  "dragTip": "Long-press the image to drag left or right to adjust the order"
 }

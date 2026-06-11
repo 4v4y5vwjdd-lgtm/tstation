@@ -6173,6 +6173,12 @@ abstract class L10n {
   /// In en, this message translates to:
   /// **'Check Payment'**
   String get checkPayment;
+
+  /// No description provided for @dragTip.
+  ///
+  /// In en, this message translates to:
+  /// **'Long-press the image to drag left or right to adjust the order'**
+  String get dragTip;
 }
 
 class _L10nDelegate extends LocalizationsDelegate<L10n> {

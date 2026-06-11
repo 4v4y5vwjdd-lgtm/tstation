@@ -3206,4 +3206,7 @@ class L10nEn extends L10n {
 
   @override
   String get checkPayment => 'Check Payment';
+
+  @override
+  String get dragTip => 'Long-press the image to drag left or right to adjust the order';
 }
