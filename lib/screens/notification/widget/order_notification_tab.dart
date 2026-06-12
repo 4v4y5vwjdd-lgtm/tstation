@@ -50,7 +50,7 @@ class OrderNotificationTab extends StatefulWidget{
 class OrderNotificationTabState extends State<OrderNotificationTab> with AutomaticKeepAliveClientMixin{
   final RefreshController _refreshController = RefreshController(initialRefresh: false);
   bool _isFetching = false; // to avoid duplicate attemps at fetching from api
-
+  bool _isHandlingNotification = false;
   int _page = 1;
   final List<DealNotification> _notifs = [];
   PaginatedData<List<DealNotification>>? _response;
@@ -199,9 +199,11 @@ class OrderNotificationTabState extends State<OrderNotificationTab> with Automat
     );
   }
   Future<void> handleMystery(BuildContext context, DealNotification notification) async {
+    context.loaderOverlay.show();
     final noticeId = notification.noticeId;
     final order = notification.order as MysteryOrder;
-    GetIt.instance.get<Logger>().d('handleMystery: $noticeId}');
+    if(_isHandlingNotification)return;
+    _isHandlingNotification = true;
     switch(noticeId){
       case 7:
       case 8:
@@ -261,6 +263,8 @@ class OrderNotificationTabState extends State<OrderNotificationTab> with Automat
         OrderRouteHelper.navigatorByStatus(orderId: order.id);
         break;
     }
+    if(!context.mounted)return;
+    context.loaderOverlay.hide();
     widget.onRead?.call(
       order != null
           ? await DealNotification.read(
@@ -273,11 +277,18 @@ class OrderNotificationTabState extends State<OrderNotificationTab> with Automat
           mystery: true
       ),
     );
+
     notification.readAt = DateTime.now();
-    setState(() {});
+
+    setState(() {
+      _isHandlingNotification = false;
+    });
   }
 
   Future<void> handleDeal(BuildContext context, DealNotification notification, User user) async{
+
+    if(_isHandlingNotification) return;
+    _isHandlingNotification = true;
     // TODO update to identify with noticeId instead, current logic is difficult to read
     if (!(notification.noticeId == 9 || notification.noticeId == 13)) {
       if (notification.order != null) {
@@ -367,7 +378,7 @@ class OrderNotificationTabState extends State<OrderNotificationTab> with Automat
             (route) => false,
       );
     }
-
+    _isHandlingNotification = false;
     /// To pass the updated number of notifications to bottom nav and app bar
     widget.onRead?.call(
       notification.order != null

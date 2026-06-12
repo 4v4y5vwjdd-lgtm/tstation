@@ -509,7 +509,7 @@ class _WaitingMysteryScreenState extends State<WaitingMysteryScreen> {
 
     return Column(mainAxisSize: MainAxisSize.min,
       children: [
-        if(_isTimeArrived && _meetingSchedule?.confirmAt == null)
+        if(_isTimeArrived && _meetingSchedule?.confirmAt == null && !_isTimeout)
           Container(
             width: double.infinity,
             color: Colors.white,
