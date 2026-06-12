@@ -1715,6 +1715,9 @@ class L10nEn extends L10n {
   String get toBePaidPrepay => 'Awaiting buyer prepayment';
 
   @override
+  String get waitBuyerConfirm => 'Awaiting buyer confirmation';
+
+  @override
   String get form => 'From';
 
   @override
@@ -2383,7 +2386,7 @@ class L10nEn extends L10n {
   String get juryPartyConsentDeclinedDone => 'Confirmed';
 
   @override
-  String get juryPartyConsentOrderTitleLabel => 'Order title';
+  String get juryPartyConsentOrderTitleLabel => 'Order details';
 
   @override
   String get juryPartyConsentScreenBody => 'The other party has requested that the platform jury resolve this order dispute. If you accept, the jury process will begin; jurors will vote on the dispute, and once a result is issued it is final and may not be appealed or withdrawn.';

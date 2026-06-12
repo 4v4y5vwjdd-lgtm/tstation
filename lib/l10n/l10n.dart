@@ -3384,6 +3384,12 @@ abstract class L10n {
   /// **'Awaiting buyer prepayment'**
   String get toBePaidPrepay;
 
+  /// No description provided for @waitBuyerConfirm.
+  ///
+  /// In en, this message translates to:
+  /// **'Awaiting buyer confirmation'**
+  String get waitBuyerConfirm;
+
   /// No description provided for @form.
   ///
   /// In en, this message translates to:
@@ -4659,7 +4665,7 @@ abstract class L10n {
   /// No description provided for @juryPartyConsentOrderTitleLabel.
   ///
   /// In en, this message translates to:
-  /// **'Order title'**
+  /// **'Order details'**
   String get juryPartyConsentOrderTitleLabel;
 
   /// Jury party consent screen body (long);

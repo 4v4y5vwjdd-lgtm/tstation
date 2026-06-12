@@ -223,12 +223,12 @@ class OrderNotificationTabState extends State<OrderNotificationTab> with Automat
         break;
       case 9:
       case 13:
-      Navigator.of(context).pushAndRemoveUntil(
-        MaterialPageRoute(
-          builder: (context) => const DealAppLayout(index: 0),
-        ),
-            (route) => false,
-      );
+        Navigator.of(context).pushAndRemoveUntil(
+          MaterialPageRoute(
+            builder: (context) => const DealAppLayout(index: 0),
+          ),
+              (route) => false,
+        );
         break;
     //未完成待回应
       case 10:
@@ -244,11 +244,12 @@ class OrderNotificationTabState extends State<OrderNotificationTab> with Automat
         final deal = res[1] as MysteryDeal;
         final payment = res[2] as MysteryPayment?;
         if (payment == null) break;
+        final isOwner = order.owner!.id == user.id;
         final replyPage = await JuryDisputeEntry.buildMysteryReplyOrJuryProgress(
           order: order,
-          partner: order.applicant!,
+          partner: isOwner ? order.applicant! : order.owner!,
           notCompleted: notCompleted,
-          isOwner: true,
+          isOwner: isOwner,
           deal: deal,
           payment: payment,
         );
