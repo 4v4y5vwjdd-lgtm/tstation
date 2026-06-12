@@ -146,11 +146,17 @@ class _KeywordBoxState extends State<KeywordBox> with WidgetsBindingObserver {
   }
 
   /// RawAutocomplete 僅在輸入變化時觸發 optionsBuilder；文字未變時需人為觸發一次。
+  ///
+  /// IME 組字期間（筆畫、手寫等）不可改寫 controller.value，否則 composing
+  /// 範圍被清掉，筆畫符號會直接落入輸入框。
   void _forceRefreshAutocompleteOptions() {
     final c = _autocompleteController;
     if (c == null) return;
-    final text = c.text;
-    final selection = c.selection;
+    final current = c.value;
+    if (current.composing.isValid) return;
+
+    final text = current.text;
+    final selection = current.selection;
     if (text.isEmpty) {
       c.value = const TextEditingValue(text: '\u200b');
       c.value = const TextEditingValue(text: '');
