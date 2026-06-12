@@ -541,7 +541,7 @@ class _WaitingDealScreenState extends State<WaitingDealScreen>
     return Column(
       mainAxisSize: MainAxisSize.min,
       children: [
-        if (_isTimeArrived && _meetingSchedule?.confirmAt == null)
+        if (_isTimeArrived && _meetingSchedule?.confirmAt == null && !_isTimeout)
           Container(
             width: double.infinity,
             color: Colors.white,
