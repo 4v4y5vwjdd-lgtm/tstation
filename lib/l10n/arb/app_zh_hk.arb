@@ -1219,5 +1219,13 @@
   "refundFailed": "退款失敗",
   "totalEarned": "累計變現",
   "checkPayment": "查看帳目",
-  "dragTip": "長按圖片可左右拖拽調整順序"
+  "dragTip": "長按圖片可左右拖拽調整順序",
+  "notificationSettings": "通知設定",
+  "receivePushNotifications": "接收推送通知",
+  "receivePushDesc": "關閉後您將不會收到任何設備的Push提醒",
+  "quietMode": "免打擾模式",
+  "enableQuietMode": "開啟免打擾時段",
+  "quietModeActiveDesc": "在設定時段內將不會收到推送",
+  "quietModeInactiveDesc": "未設定，全天接收通知",
+  "endTime": "結束時間"
 }
