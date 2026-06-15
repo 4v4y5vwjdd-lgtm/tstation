@@ -1,5 +1,4 @@
 import 'dart:async';
-import 'dart:io' show Platform;
 
 import 'package:custom_will_pop_scope/custom_will_pop_scope.dart';
 import 'package:flutter/material.dart';
@@ -8,7 +7,6 @@ import 'package:flutter_countdown_timer/flutter_countdown_timer.dart';
 import 'package:get_it/get_it.dart';
 import 'package:loader_overlay/loader_overlay.dart';
 import 'package:logger/logger.dart';
-import 'package:photo_view/photo_view.dart';
 
 import '../../../config/definition.dart';
 import '../../../enums/meeting_status.dart';
@@ -24,7 +22,6 @@ import '../../../models/payment.dart';
 import '../../../models/user.dart';
 import '../../../styles/color.dart';
 import '../../../styles/scroll_behavior.dart';
-import '../../../utils/common.dart';
 import '../../../utils/dialog.dart';
 import '../../../utils/misc.dart';
 import '../../../utils/security_guard.dart';
@@ -398,10 +395,14 @@ class _WaitingDealScreenState extends State<WaitingDealScreen>
                         ],
                         LayoutBox(
                           title: L10n.of(context)!.dealDetail,
+                          titleTrailing: DealCounterpartyHeader(
+                            partner: widget.partner,
+                            order: widget.order,
+                            isOwner: widget.isOwner,
+                          ),
                           child: DealRecord(
                             order: widget.order,
                             disableDate: true,
-                            priceColor: AppColor.primary,
                             onTap: () {
                               Navigator.of(context).push(
                                 MaterialPageRoute(

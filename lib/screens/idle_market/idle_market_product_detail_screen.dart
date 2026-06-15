@@ -159,7 +159,7 @@ class _IdleMarketProductDetailScreenState
                   Expanded(
                     child: Align(
                       alignment: Alignment.bottomLeft,
-                      child: _DetailPrice(price: detail.price),
+                      child: detail.isFree ? Text(L10n.of(context)!.forFree, style: TextStyle(color: AppColor.secondary, fontSize: 22),) : _DetailPrice(price: detail.price),
                     ),
                   ),
                   const SizedBox(width: 8),

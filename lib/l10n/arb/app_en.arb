@@ -1,6 +1,7 @@
 {
   "@@locale": "en",
   "price": "Price",
+  "rewardAmount": "Reward amount",
   "orderAmount": "Order amount",
   "withinCircle": "You must be within the circle on the map to apply for this deal",
   "location": "Location",
@@ -1274,5 +1275,8 @@
   "refundFailed": "Refund failed",
   "totalEarned": "Total Earned",
   "checkPayment": "Check Payment",
-  "dragTip": "Long-press the image to drag left or right to adjust the order"
+  "dragTip": "Long-press the image to drag left or right to adjust the order",
+  "orderFinished": "Order continues to be issued",
+  "orderFinishedTip": "If you need to continue posting this task, the system will retain existing applicants.",
+  "notNeed": "Not Need"
 }

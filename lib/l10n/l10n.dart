@@ -102,6 +102,12 @@ abstract class L10n {
   /// **'Price'**
   String get price;
 
+  /// No description provided for @rewardAmount.
+  ///
+  /// In en, this message translates to:
+  /// **'Reward amount'**
+  String get rewardAmount;
+
   /// No description provided for @orderAmount.
   ///
   /// In en, this message translates to:
@@ -6185,6 +6191,24 @@ abstract class L10n {
   /// In en, this message translates to:
   /// **'Long-press the image to drag left or right to adjust the order'**
   String get dragTip;
+
+  /// No description provided for @orderFinished.
+  ///
+  /// In en, this message translates to:
+  /// **'Order continues to be issued'**
+  String get orderFinished;
+
+  /// No description provided for @orderFinishedTip.
+  ///
+  /// In en, this message translates to:
+  /// **'If you need to continue posting this task, the system will retain existing applicants.'**
+  String get orderFinishedTip;
+
+  /// No description provided for @notNeed.
+  ///
+  /// In en, this message translates to:
+  /// **'Not Need'**
+  String get notNeed;
 }
 
 class _L10nDelegate extends LocalizationsDelegate<L10n> {

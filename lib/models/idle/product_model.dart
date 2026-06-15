@@ -74,9 +74,9 @@ class ProductModel {
         json['updated_at'],
       ),
       images:(json['images'] as List<dynamic>)
-        .map((e) => ProductImageModel.fromJson(e))
-        .toList()
-      ..sort((a, b) => a.sort.compareTo(b.sort)),
+          .map((e) => ProductImageModel.fromJson(e))
+          .toList()
+        ..sort((a, b) => a.sort.compareTo(b.sort)),
       verify: VerifyStatus.fromFieldName(parseVerifyStatus(json['verify'])),
       userId: json['user_id'],
       publishedAt: json['published_at'] != null ? DateTime.parse(json['published_at']) : null,
@@ -88,11 +88,15 @@ class ProductModel {
       rejectionReason: json['reject_reason'],
     );
   }
-  static String parseVerifyStatus(String verify){
-    if(verify == 'decline'){
+  static String parseVerifyStatus(dynamic verify) {
+    final v = verify?.toString() ?? 'pending';
+    if (v == 'decline') {
       return 'declined';
     }
-    return verify;
+    if (v == 'verify') {
+      return 'verified';
+    }
+    return v;
   }
 
   Map<String, dynamic> toJson() {

@@ -9,6 +9,7 @@ import '../../../models/partner.dart';
 import '../../../styles/color.dart';
 import '../../../styles/text.dart';
 import '../../../utils/common.dart';
+import '../../../utils/deal.dart';
 import '../../../utils/misc.dart';
 import '../../../utils/package.dart';
 import '../../../widgets/colored_corner.dart';
@@ -80,7 +81,7 @@ class UniversalOrderDetailPage extends StatelessWidget {
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
               // 1. 头部用户信息
-              _buildUserInfoHeader(targetUser),
+              _buildUserInfoHeader(context, targetUser),
               const SizedBox(height: 12),
 
               // 2. 盲盒关联信息
@@ -269,28 +270,47 @@ class UniversalOrderDetailPage extends StatelessWidget {
   }
 
   // 构建用户信息头部
-  Widget _buildUserInfoHeader(Partner? user) {
+  Widget _buildUserInfoHeader(BuildContext context, Partner? user) {
+    final bool chatEnabled = canOpenMysteryChat(order, user, isPublisher: isPublisher);
+
+    Widget identityRow = Row(
+      mainAxisSize: MainAxisSize.min,
+      children: [
+        CircleAvatar(
+          radius: 16,
+          backgroundImage: appNetworkImage(user?.avatar ?? ''),
+          onBackgroundImageError: (_, __) {},
+          backgroundColor: Colors.grey.shade200,
+        ),
+        const SizedBox(width: 8),
+        Flexible(
+          child: Text(
+            user?.username ?? 'Unknown',
+            style: const TextStyle(fontSize: 14, fontWeight: FontWeight.bold),
+            maxLines: 1,
+            overflow: TextOverflow.ellipsis,
+          ),
+        ),
+      ],
+    );
+
+    if (chatEnabled && user != null) {
+      identityRow = GestureDetector(
+        onTap: () => openMysteryChat(
+          context,
+          order: order,
+          partner: user,
+          isPublisher: isPublisher,
+        ),
+        behavior: HitTestBehavior.opaque,
+        child: identityRow,
+      );
+    }
+
     return Row(
       mainAxisAlignment: MainAxisAlignment.spaceBetween,
       children: [
-
-        Row(
-          mainAxisSize: MainAxisSize.min,
-          children: [
-            CircleAvatar(
-              radius: 16,
-              backgroundImage: appNetworkImage(user?.avatar ?? ''),
-              onBackgroundImageError: (_, __) {},
-              backgroundColor: Colors.grey.shade200,
-            ),
-            const SizedBox(width: 8),
-            Text(
-              user?.username ?? 'Unknown',
-              style: const TextStyle(fontSize: 14, fontWeight: FontWeight.bold),
-            ),
-          ],
-        ),
-
+        Flexible(child: identityRow),
         Padding(
           padding: const EdgeInsets.only(left: 8.0),
           child: Column(

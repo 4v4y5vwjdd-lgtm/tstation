@@ -1,8 +1,5 @@
 import 'package:flutter/material.dart';
 
-import 'package:flutter_rating_bar/flutter_rating_bar.dart';
-import 'package:material_symbols_icons/symbols.dart';
-
 import '../../../config/definition.dart';
 import '../../../enums/supported_locale.dart';
 import '../../../styles/color.dart';
@@ -12,6 +9,7 @@ class TextRatingBar extends StatefulWidget {
   final String? appendText;
   final String? initialValue;
   final Function(double? value)? onChanged;
+
   const TextRatingBar({
     super.key,
     this.text,
@@ -51,39 +49,125 @@ class _TextRatingBarState extends State<TextRatingBar> {
                 ),
               ),
             ),
-            Padding(
-              padding: const EdgeInsets.only(right: 8.0, left: 3),
-              child: RatingBar.builder(
-                initialRating: rating ?? 0.0,
-                ignoreGestures: widget.initialValue != null,
-                itemSize: 25,
-                itemPadding: const EdgeInsets.only(right: 6),
-                glowColor: Colors.transparent,
-                itemBuilder: (context, index) => Icon(
-                  Symbols.kid_star_rounded,
-                  fill: 1,
-                  color: AppColor.secondary,
+            Expanded(
+              child: Padding(
+                padding: const EdgeInsets.only(right: 8.0, left: 3),
+                child: Row(
+                  mainAxisSize: MainAxisSize.min,
+                  children: [
+                    _StarRatingRow(
+                      value: rating,
+                      readOnly: widget.initialValue != null,
+                      onChanged: (value) {
+                        setState(() {
+                          rating = value;
+                        });
+                        widget.onChanged?.call(value);
+                      },
+                    ),
+                    if (rating != null) ...[
+                      const SizedBox(width: 6),
+                      Text(
+                        rating!.toStringAsFixed(0),
+                        style: TextStyle(
+                          color: AppColor.secondary,
+                          fontWeight: FontWeight.w600,
+                          fontSize: 14,
+                        ),
+                      ),
+                    ],
+                  ],
                 ),
-                onRatingUpdate: (value) {
-                  setState(() {
-                    rating = value;
-                  });
-                  widget.onChanged?.call(value);
-                },
               ),
             ),
-            if (rating != null)
-              Text(
-                rating!.toStringAsFixed(0),
-                style: TextStyle(
-                  color: AppColor.secondary,
-                  fontWeight: FontWeight.w600,
-                  fontSize: 14,
-                ),
-              ),
           ],
         );
       },
+    );
+  }
+}
+
+/// 圆角星星 PNG；实心星用 [AppColor.secondary] 着色。
+class _StarRatingRow extends StatelessWidget {
+  static const int _starCount = 5;
+  static const double _starSize = 25;
+  static const String _starFilledAsset = 'assets/images/star_filled.png';
+  static const String _starEmptyAsset = 'assets/images/star_empty.png';
+
+  final double? value;
+  final bool readOnly;
+  final ValueChanged<double?> onChanged;
+
+  const _StarRatingRow({
+    required this.value,
+    required this.readOnly,
+    required this.onChanged,
+  });
+
+  Widget _buildStar(bool selected) {
+    if (selected) {
+      return Image.asset(
+        _starFilledAsset,
+        width: _starSize,
+        height: _starSize,
+        fit: BoxFit.contain,
+        color: AppColor.secondary,
+        colorBlendMode: BlendMode.srcIn,
+        errorBuilder: (_, __, ___) => Icon(
+          Icons.star,
+          size: _starSize,
+          color: AppColor.secondary,
+        ),
+      );
+    }
+
+    return Image.asset(
+      _starEmptyAsset,
+      width: _starSize,
+      height: _starSize,
+      fit: BoxFit.contain,
+      errorBuilder: (_, __, ___) => Icon(
+        Icons.star_border,
+        size: _starSize,
+        color: Colors.grey.shade400,
+      ),
+    );
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    return Row(
+      mainAxisSize: MainAxisSize.min,
+      children: List.generate(_starCount, (index) {
+        final starValue = index + 1;
+        final selected = value != null && starValue <= value!;
+        final star = _buildStar(selected);
+
+        if (readOnly) {
+          return Padding(
+            padding: EdgeInsets.only(right: index < _starCount - 1 ? 6 : 0),
+            child: star,
+          );
+        }
+
+        return Padding(
+          padding: EdgeInsets.only(right: index < _starCount - 1 ? 6 : 0),
+          child: Material(
+            color: Colors.transparent,
+            child: InkWell(
+              onTap: () {
+                if (value != null && starValue == value!.round()) {
+                  onChanged(null);
+                } else {
+                  onChanged(starValue.toDouble());
+                }
+              },
+              borderRadius: BorderRadius.circular(4),
+              child: star,
+            ),
+          ),
+        );
+      }),
     );
   }
 }

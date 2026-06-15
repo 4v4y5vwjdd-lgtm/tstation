@@ -12,6 +12,9 @@ class L10nZh extends L10n {
   String get price => '价格';
 
   @override
+  String get rewardAmount => '报酬金额';
+
+  @override
   String get orderAmount => '订单金额';
 
   @override
@@ -1209,7 +1212,7 @@ class L10nZh extends L10n {
   String get cannotNotComplete => '无法提出没有完成';
 
   @override
-  String get proposedReasons2 => '提出原因';
+  String get proposedReasons2 => '提出与协商';
 
   @override
   String get responseLimit => '回应长度不得少于10个字符';
@@ -3188,6 +3191,15 @@ class L10nZh extends L10n {
 
   @override
   String get dragTip => '长按图片可左右拖拽调整顺序';
+
+  @override
+  String get orderFinished => '任务继续发布';
+
+  @override
+  String get orderFinishedTip => '需要继续发布此任务，系统会保留已有的申请者。';
+
+  @override
+  String get notNeed => '不需要';
 }
 
 /// The translations for Chinese, as used in Hong Kong (`zh_HK`).
@@ -3196,6 +3208,9 @@ class L10nZhHk extends L10nZh {
 
   @override
   String get price => '價格';
+
+  @override
+  String get rewardAmount => '報酬金額';
 
   @override
   String get orderAmount => '訂單金額';
@@ -4395,7 +4410,7 @@ class L10nZhHk extends L10nZh {
   String get cannotNotComplete => '無法提出沒有完成';
 
   @override
-  String get proposedReasons2 => '提出原因';
+  String get proposedReasons2 => '提出與協商';
 
   @override
   String get responseLimit => '回應長度不得少於10個字符';
@@ -6371,4 +6386,13 @@ class L10nZhHk extends L10nZh {
 
   @override
   String get dragTip => '長按圖片可左右拖拽調整順序';
+
+  @override
+  String get orderFinished => '任務繼續發佈';
+
+  @override
+  String get orderFinishedTip => '需要繼續發佈此任務，系統會保留已有的申請者。';
+
+  @override
+  String get notNeed => '不需要';
 }

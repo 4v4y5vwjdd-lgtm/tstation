@@ -125,9 +125,10 @@ class ShareUtil{
     ).toString();
 
     // 2. 格式化价格
-    final String priceText = formatPrice(product.price);
-
-
+    String priceText = formatPrice(product.price);
+    if(product.isFree){
+      priceText = L10n.of(context)!.forFree;
+    }
 
     final String titleStr = product.title;
     final String labelStr =  L10n.of(context)!.forSale;

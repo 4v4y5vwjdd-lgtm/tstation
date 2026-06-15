@@ -1,6 +1,7 @@
 {
   "@@locale": "zh_HK",
   "price": "價格",
+  "rewardAmount": "報酬金額",
   "orderAmount": "訂單金額",
   "withinCircle": "此任務必須在地圖圈内才可申請",
   "location": "任務起點",
@@ -429,7 +430,7 @@
   "contPublishOrClose": "請選擇繼續發佈任務或關閉任務",
   "contPublish": "繼續發佈",
   "cannotNotComplete": "無法提出沒有完成",
-  "proposedReasons2": "提出原因",
+  "proposedReasons2": "提出與協商",
   "responseLimit": "回應長度不得少於10個字符",
   "disputeReplyHint": "請詳述說明內容 (若啟用此為陪審團裁決依據)",
   "rejectNotCompleteConfirmMsg": "確認不接受和提交的資料無誤。",
@@ -1220,5 +1221,8 @@
   "refundFailed": "退款失敗",
   "totalEarned": "累計變現",
   "checkPayment": "查看帳目",
-  "dragTip": "長按圖片可左右拖拽調整順序"
+  "dragTip": "長按圖片可左右拖拽調整順序",
+  "orderFinished": "任務繼續發佈",
+  "orderFinishedTip": "需要繼續發佈此任務，系統會保留已有的申請者。",
+  "notNeed": "不需要"
 }

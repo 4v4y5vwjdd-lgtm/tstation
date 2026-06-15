@@ -57,7 +57,7 @@ class _MysteryPaymentScreenState extends State<MysteryPaymentScreen> {
   final ScrollController _scrollController = ScrollController();
   List<PaymentMethod> methods = [];
   final _user = getIt.get<User>();
-   bool _isPaying = false;
+  bool _isPaying = false;
   @override
   void initState() {
     WidgetsBinding.instance.addPostFrameCallback((_) async {
@@ -131,6 +131,7 @@ class _MysteryPaymentScreenState extends State<MysteryPaymentScreen> {
                       counterparty: widget.partner,
                       showContent: !widget.order.isMystery,
                       showBackground: false,
+                      showOrderTitle: false,
                     )),
                 const SizedBox(
                   height: 10,

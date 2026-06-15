@@ -12,6 +12,9 @@ class L10nEn extends L10n {
   String get price => 'Price';
 
   @override
+  String get rewardAmount => 'Reward amount';
+
+  @override
   String get orderAmount => 'Order amount';
 
   @override
@@ -3212,4 +3215,13 @@ class L10nEn extends L10n {
 
   @override
   String get dragTip => 'Long-press the image to drag left or right to adjust the order';
+
+  @override
+  String get orderFinished => 'Order continues to be issued';
+
+  @override
+  String get orderFinishedTip => 'If you need to continue posting this task, the system will retain existing applicants.';
+
+  @override
+  String get notNeed => 'Not Need';
 }
