@@ -502,6 +502,10 @@ class OrderRouteHelper {
       );
       return;
     }
+    if(path == '/time_profile'){
+      await pushScreen(context, DealAppLayout(index: 4));
+      return;
+    }
     await Navigator.of(context).pushNamed(path);
   }
   static bool _isListingBlindBoxListUrl(String url) {
