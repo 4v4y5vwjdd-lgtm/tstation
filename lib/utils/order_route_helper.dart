@@ -5,12 +5,14 @@ import 'package:logger/logger.dart';
 
 import '../enums/mystery_order_status.dart';
 import '../enums/order_type.dart';
+import '../enums/user_member_status.dart';
 import '../enums/user_verify_status.dart';
 import '../l10n/l10n.dart';
 import '../main.dart';
 import '../models/bank_verify_model.dart';
 import '../models/cancellation.dart';
 import '../models/identity_verify_model.dart';
+import '../models/listing_blind_box_summary.dart';
 import '../models/mystery_deal.dart';
 import '../models/mystery_not_complete.dart';
 import '../models/mystery_order.dart';
@@ -20,6 +22,7 @@ import '../models/refund.dart';
 import '../models/review.dart';
 import '../models/user.dart';
 import '../screens/authentication/authentication_screen.dart';
+import '../screens/idle_goods_screen/idle_goods_main_screen.dart';
 import '../screens/jury/jury_dispute_entry.dart';
 import '../screens/order/apis/mystery_api.dart';
 import '../screens/order/apis/mystery_debate_api.dart';
@@ -39,6 +42,7 @@ import '../screens/user_profile/transaction_record/withdraw_screen.dart';
 import '../widgets/navigation.dart';
 import '../widgets/screen/plan_select_page.dart';
 import '../widgets/screen/view_mystery_screen.dart';
+import '../widgets/screen/web_screen.dart';
 import 'common.dart';
 import 'deal.dart';
 import 'dialog.dart';
@@ -199,13 +203,14 @@ class OrderRouteHelper {
       context.loaderOverlay.hide();
       return Navigator.of(context).push(
         MaterialPageRoute(
-          builder: (context) => CancelledMysteryScreen(
-            order: order,
-            payment: payment,
-            cancellation: cancellation!,
-            userId: user.id!,
-            refund: refund,
-          ),
+          builder: (context) =>
+              CancelledMysteryScreen(
+                order: order,
+                payment: payment,
+                cancellation: cancellation!,
+                userId: user.id!,
+                refund: refund,
+              ),
         ),
       );
     } else if (status == MysteryOrderStatus.executing ||
@@ -252,12 +257,13 @@ class OrderRouteHelper {
       context.loaderOverlay.hide();
       Navigator.of(context).push(
         MaterialPageRoute(
-          builder: (context) => CompletedMysteryScreen(
-            order: order,
-            review: review,
-            doRecord: isOwner,
-            payment: payment,
-          ),
+          builder: (context) =>
+              CompletedMysteryScreen(
+                order: order,
+                review: review,
+                doRecord: isOwner,
+                payment: payment,
+              ),
         ),
       );
     } else if (status == MysteryOrderStatus.rate) {
@@ -345,8 +351,8 @@ class OrderRouteHelper {
       bool isOwner = order.owner?.id == user.id;
       MysteryPayment? payment = res[0] as MysteryPayment?;
       MysteryNotComplete notComplete = res[1] as MysteryNotComplete;
-      if(payment?.refundedId == null){
-        if(context.mounted) AppToast.warn(L10n.of(context)!.noResult);
+      if (payment?.refundedId == null) {
+        if (context.mounted) AppToast.warn(L10n.of(context)!.noResult);
         return null;
       }
       final refund = await Refund.fetchRefund(id: payment!.refundedId!);
@@ -354,7 +360,8 @@ class OrderRouteHelper {
       context.loaderOverlay.hide();
       return Navigator.of(context).push(
         MaterialPageRoute(
-            builder: (context) => FailedMysteryScreen(
+            builder: (context) =>
+                FailedMysteryScreen(
                   isOwner: isOwner,
                   payment: payment,
                   notCompleted: notComplete,
@@ -370,7 +377,7 @@ class OrderRouteHelper {
       } else {
         final newDealFuture = MysteryApi.getMysteryDetails(id: order.mysteryId);
         final favoriteFuture =
-            MysteryFavoritesApi.checkFavorites(mysteryId: order.mysteryId);
+        MysteryFavoritesApi.checkFavorites(mysteryId: order.mysteryId);
         final favorite = await favoriteFuture;
         final deal = await newDealFuture;
         if (deal == null) return null;
@@ -379,7 +386,8 @@ class OrderRouteHelper {
         if (context.mounted) {
           context.loaderOverlay.hide();
           return Navigator.of(context).push(MaterialPageRoute(
-              builder: (context) => ViewMysteryScreen(
+              builder: (context) =>
+                  ViewMysteryScreen(
                     deal: deal,
                     initFavorite: favorite,
                     customButtonText: hasApplied
@@ -388,16 +396,16 @@ class OrderRouteHelper {
                     customButtonColor: Colors.red,
                     customOnPressed: hasApplied
                         ? () {
-                            Navigator.of(context).push(MaterialPageRoute(
-                                builder: (context) =>
-                                    MysteryApplicationSelectionScreen(
-                                      deal: deal,
-                                    )));
-                          }
+                      Navigator.of(context).push(MaterialPageRoute(
+                          builder: (context) =>
+                              MysteryApplicationSelectionScreen(
+                                deal: deal,
+                              )));
+                    }
                         : () {
-                            showUnpublishDealDialog(
-                                deal: deal, context: context);
-                          },
+                      showUnpublishDealDialog(
+                          deal: deal, context: context);
+                    },
                   )));
         }
       }
@@ -412,7 +420,7 @@ class OrderRouteHelper {
         context.loaderOverlay.hide();
         return pushScreen(context, PostMysteryScreen(tabIndex: 2));
       }
-    }else if(status == MysteryOrderStatus.withdraw){
+    } else if (status == MysteryOrderStatus.withdraw) {
       // 取消申请
       /*bool isOwner = order.owner?.id == user.id;
       if (!isOwner) {
@@ -425,21 +433,23 @@ class OrderRouteHelper {
       context.loaderOverlay.hide();
       AppToast.warn(L10n.of(context)!.orderHasBeenCanceled);
     }
-    else{
+    else {
       context.loaderOverlay.hide();
     }
     return null;
   }
-  static Future<void> navigateToTimeTradingRegistration(BuildContext context) async {
+
+  static Future<void> navigateToTimeTradingRegistration(
+      BuildContext context) async {
     final user = getIt.get<User>();
 
     if (user.hasMembership) {
-       await Navigator.of(context).push(
+      await Navigator.of(context).push(
         MaterialPageRoute(
           builder: (context) => DealAppLayout(index: 4),
         ),
       );
-       return ;
+      return;
     }
 
     final phone = createPhoneNumber(
@@ -449,8 +459,60 @@ class OrderRouteHelper {
 
     await Navigator.of(context).push(
       MaterialPageRoute(
-        builder: (context) => PlanSelectionPage(phone: phone, isRegister: false,),
+        builder: (context) =>
+            PlanSelectionPage(phone: phone, isRegister: false,),
       ),
     );
+  }
+
+  // 导航到APP内部的某个页面
+  static Future<void> navigateToInternalPage(String path) async {
+    final user = GetIt.instance.get<User>();
+    final context = navigatorKey.currentContext;
+    if (context == null || !context.mounted) return;
+    if (path == '/profile') {
+      if (user.hasMembership) {
+        await Navigator.of(context).pushNamed(path);
+        return;
+      } else {
+        await pushScreen(
+            context, IdleGoodsMainScreen(initTab: MainTab.profile,));
+        return;
+      }
+    }
+    if (path == '/draw_mystery') {
+      context.loaderOverlay.show();
+      final url = await ListingBlindBoxSummary.launchUrl();
+      if (!context.mounted) return;
+      context.loaderOverlay.hide();
+
+      if (url == null) return;
+
+      await pushScreen(
+        context,
+        WebScreen(
+          approvalUrl: url,
+          title: L10n.of(context)!.listingBlindBoxWebTitle,
+          returnActionLabel: L10n.of(context)!.returnIdleGoods,
+          onReturnAction: () {
+            Navigator.of(context).pop();
+          },
+          shouldExitOnBack: _isListingBlindBoxListUrl,
+        ),
+      );
+      return;
+    }
+    await Navigator.of(context).pushNamed(path);
+  }
+  static bool _isListingBlindBoxListUrl(String url) {
+    try {
+      var path = Uri.parse(url).path;
+      if (path.endsWith('/')) {
+        path = path.substring(0, path.length - 1);
+      }
+      return path.endsWith('/app/blindbox');
+    } catch (_) {
+      return false;
+    }
   }
 }

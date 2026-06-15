@@ -743,8 +743,11 @@ class _PostMysteryRecordsScreenState extends State<PostMysteryScreen>
         ),
       ],)
           : null,
-      priceStatusLabel:
-      isPending ? L10n.of(context)!.toBePaidPrepay : null,
+      priceStatusLabel: isPending
+          ? L10n.of(context)!.toBePaidPrepay
+          : isConfirm
+          ? L10n.of(context)!.waitBuyerConfirm
+          : null,
       onTap: () async {
         //  跳转订单详情
         if(isPending){

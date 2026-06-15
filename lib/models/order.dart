@@ -928,6 +928,15 @@ class Order {
       [for (var order in res.data!['deals']['data']) Order.fromJson(order)],
     );
   }
+  static Future<Order?> continuePublished(int dealId)async{
+    final res = await Api().post(path: 'api/order/continue/published', payload: {'id': dealId});
+    if(res?.success ?? false){
+      return Order.fromJson(res!.data!['deal']);
+    }else{
+      getIt.get<Logger>().d(res?.message);
+    }
+    return null;
+  }
 
   @override
   String toString() {

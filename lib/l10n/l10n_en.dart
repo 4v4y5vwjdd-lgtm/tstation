@@ -1715,6 +1715,9 @@ class L10nEn extends L10n {
   String get toBePaidPrepay => 'Awaiting buyer prepayment';
 
   @override
+  String get waitBuyerConfirm => 'Awaiting buyer confirmation';
+
+  @override
   String get form => 'From';
 
   @override
@@ -2383,7 +2386,7 @@ class L10nEn extends L10n {
   String get juryPartyConsentDeclinedDone => 'Confirmed';
 
   @override
-  String get juryPartyConsentOrderTitleLabel => 'Order title';
+  String get juryPartyConsentOrderTitleLabel => 'Order details';
 
   @override
   String get juryPartyConsentScreenBody => 'The other party has requested that the platform jury resolve this order dispute. If you accept, the jury process will begin; jurors will vote on the dispute, and once a result is issued it is final and may not be appealed or withdrawn.';
@@ -3211,26 +3214,11 @@ class L10nEn extends L10n {
   String get dragTip => 'Long-press the image to drag left or right to adjust the order';
 
   @override
-  String get notificationSettings => '通知設定';
+  String get orderFinished => 'Order continues to be issued';
 
   @override
-  String get receivePushNotifications => '接收推送通知';
+  String get orderFinishedTip => 'If you need to continue posting this task, the system will retain existing applicants.';
 
   @override
-  String get receivePushDesc => '關閉後您將不會收到任何設備的Push提醒';
-
-  @override
-  String get quietMode => '免打擾模式';
-
-  @override
-  String get enableQuietMode => '開啟免打擾時段';
-
-  @override
-  String get quietModeActiveDesc => '在設定時段內將不會收到推送';
-
-  @override
-  String get quietModeInactiveDesc => '未設定，全天接收通知';
-
-  @override
-  String get endTime => '結束時間';
+  String get notNeed => 'Not Need';
 }

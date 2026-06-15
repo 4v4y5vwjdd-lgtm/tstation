@@ -22,14 +22,13 @@ class MysteryOrderDetailCard extends StatelessWidget {
   final bool isPublisher; // true, 表示用户是发布者,显示申请者的个人信息
   final Partner? counterparty;
   final Function()? onTap;
-  final String? statusName;
   final bool showContent;
   final bool showBackground;
 
   /// 他人资料页列表：仅发布标题、发布者、时间、价格，不展示申请/要求等。
   final bool visitorSummaryMode;
 
-  /// 争议等页：不显示用户名/头像，标题与价格在同一行对齐。
+  /// 爭議等頁：不顯示用戶名／頭像；人限／時長／形式／價格一行在上，內容與要求在下。
   final bool titleAlignedWithPrice;
 
   /// 列表页左右留白；0 表示不额外留白（嵌在 [LayoutBox] 等容器内时用默认）。
@@ -41,7 +40,6 @@ class MysteryOrderDetailCard extends StatelessWidget {
     this.isPublisher = true,
     this.counterparty,
     this.onTap,
-    this.statusName,
     this.showContent = true,
     this.showBackground = true,
     this.visitorSummaryMode = false,
@@ -101,35 +99,52 @@ class MysteryOrderDetailCard extends StatelessWidget {
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
               if (titleAlignedWithPrice) ...[
-                _buildTitlePriceHeader(context),
+                if (!order.isMystery) ...[
+                  _buildSpecsWithPriceRow(context),
+                  const SizedBox(height: 4),
+                ] else ...[
+                  Align(
+                    alignment: Alignment.centerRight,
+                    child: Text(
+                      formatPrice2(price: order.price),
+                      style: TextStyle(
+                        fontSize: 16,
+                        fontWeight: FontWeight.w600,
+                        color: AppColor.secondary,
+                      ),
+                    ),
+                  ),
+                  const SizedBox(height: 4),
+                ],
+                OrderTextPreview(order: order),
               ] else ...[
                 _buildUserInfoHeader(context, targetUser),
                 const SizedBox(height: 4),
                 _buildMysteryContext(context),
-              ],
-              const SizedBox(height: 4),
-              if(!order.isMystery)...[
-                Row(
-                  mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                  children: [
-                    _buildInfoItem(
-                      L10n.of(context)!.servicePeoples,
-                      L10n.of(context)!.personUnit(order.applicantCount),
-                    ),
-                    _buildInfoItem(
-                      L10n.of(context)!.serviceDuration,
-                      L10n.of(context)!.hourUnit(order.applicantTime),
-                    ),
-                    _buildInfoItem(
-                      L10n.of(context)!.serviceForm,
-                      order.serviceName ?? ServiceType.fromId(order.serviceType).getLocalizedLabel(context),
-                    ),
-                  ],
-                ),
                 const SizedBox(height: 4),
+                if (!order.isMystery) ...[
+                  Row(
+                    mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                    children: [
+                      _buildInfoItem(
+                        L10n.of(context)!.servicePeoples,
+                        L10n.of(context)!.personUnit(order.applicantCount),
+                      ),
+                      _buildInfoItem(
+                        L10n.of(context)!.serviceDuration,
+                        L10n.of(context)!.hourUnit(order.applicantTime),
+                      ),
+                      _buildInfoItem(
+                        L10n.of(context)!.serviceForm,
+                        order.serviceName ??
+                            ServiceType.fromId(order.serviceType).getLocalizedLabel(context),
+                      ),
+                    ],
+                  ),
+                  const SizedBox(height: 4),
+                ],
+                if (showContent) OrderTextPreview(order: order),
               ],
-              if(showContent)
-                OrderTextPreview(order: order),
             ],
           ),
         ),
@@ -234,49 +249,32 @@ class MysteryOrderDetailCard extends StatelessWidget {
     );
   }
 
-  Widget _buildTitlePriceHeader(BuildContext context) {
+  /// 人限／時長／形式與價格同一行（爭議等 [titleAlignedWithPrice] 頁用）。
+  Widget _buildSpecsWithPriceRow(BuildContext context) {
     return Row(
-      crossAxisAlignment: CrossAxisAlignment.start,
+      mainAxisAlignment: MainAxisAlignment.spaceBetween,
+      crossAxisAlignment: CrossAxisAlignment.center,
       children: [
-        Expanded(
-          child: Text(
-            order.mysteryTitle ?? '',
-            maxLines: 2,
-            overflow: TextOverflow.ellipsis,
-            style: TextStyle(
-              fontSize: 16,
-              fontWeight: FontWeight.w600,
-              color: AppColor.title,
-            ),
-          ),
+        _buildInfoItem(
+          L10n.of(context)!.servicePeoples,
+          L10n.of(context)!.personUnit(order.applicantCount),
         ),
-        const SizedBox(width: 8),
-        Column(
-          crossAxisAlignment: CrossAxisAlignment.end,
-          mainAxisSize: MainAxisSize.min,
-          children: [
-            Text(
-              formatPrice2(price: order.price),
-              style: TextStyle(
-                fontSize: 16,
-                fontWeight: FontWeight.w600,
-                color: AppColor.secondary,
-              ),
-            ),
-            if (statusName != null) ...[
-              const SizedBox(height: 2),
-              Text(
-                statusName!,
-                style: TextStyle(
-                  fontSize: 12,
-                  color: AppColor.title,
-                  decoration: TextDecoration.underline,
-                  decorationColor: Colors.red,
-                  decorationThickness: 1.2,
-                ),
-              ),
-            ],
-          ],
+        _buildInfoItem(
+          L10n.of(context)!.serviceDuration,
+          L10n.of(context)!.hourUnit(order.applicantTime),
+        ),
+        _buildInfoItem(
+          L10n.of(context)!.serviceForm,
+          order.serviceName ??
+              ServiceType.fromId(order.serviceType).getLocalizedLabel(context),
+        ),
+        Text(
+          formatPrice2(price: order.price),
+          style: TextStyle(
+            fontSize: 16,
+            fontWeight: FontWeight.w600,
+            color: AppColor.secondary,
+          ),
         ),
       ],
     );
@@ -302,32 +300,13 @@ class MysteryOrderDetailCard extends StatelessWidget {
           ),
         ),
         const SizedBox(width: 8),
-        Column(
-          crossAxisAlignment: CrossAxisAlignment.end,
-          mainAxisSize: MainAxisSize.min,
-          children: [
-            Text(
-              formatPrice2(price: order.price),
-              style: TextStyle(
-                fontSize: 16,
-                fontWeight: FontWeight.w600,
-                color: AppColor.secondary,
-              ),
-            ),
-            if (statusName != null) ...[
-              const SizedBox(height: 2),
-              Text(
-                statusName!,
-                style: TextStyle(
-                  fontSize: 12,
-                  color: AppColor.title,
-                  decoration: TextDecoration.underline,
-                  decorationColor: Colors.red,
-                  decorationThickness: 1.2,
-                ),
-              ),
-            ],
-          ],
+        Text(
+          formatPrice2(price: order.price),
+          style: TextStyle(
+            fontSize: 16,
+            fontWeight: FontWeight.w600,
+            color: AppColor.secondary,
+          ),
         ),
       ],
     );

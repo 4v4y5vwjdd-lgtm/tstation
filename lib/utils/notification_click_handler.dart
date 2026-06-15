@@ -1,5 +1,6 @@
 
 import 'package:flutter/material.dart';
+import 'package:get_it/get_it.dart';
 import 'package:loader_overlay/loader_overlay.dart';
 import 'package:logger/logger.dart';
 import 'package:provider/provider.dart';
@@ -8,6 +9,7 @@ import '../enums/user_member_status.dart';
 import '../l10n/l10n.dart';
 import '../main.dart';
 import '../models/deal_report.dart';
+import '../models/listing_blind_box_summary.dart';
 import '../models/mystery_report.dart';
 import '../models/order.dart';
 import '../models/refund_detail.dart';
@@ -52,6 +54,7 @@ class NotificationClickHandler{
     NOTIFIABLE_TYPE_MEETING_SCHEDULE: _handleMeeting,
     NOTIFIABLE_TYPE_TASK_REMINDER: _handleTaskReminder,
     NOTIFIABLE_TYPE_SYSTEM: _handleWebview, // 产品
+    NOTIFIABLE_TYPE_MANUAL_PUSH: _handleManualPush,
     // 以后新增直接加这里
   };
 
@@ -256,6 +259,24 @@ class NotificationClickHandler{
         pushReplaceScreen(context, IdleGoodsMainScreen(initTab: MainTab.profile,));
       }
     }
+  }
+
+  Future<void> _handleManualPush(SystemNotification notification)async{
+    final context = navigatorKey.currentContext;
+    if(context == null || !context.mounted)return;
+
+    final path = notification.actionData?['path'];
+    if(path == null) {
+
+      return;
+    }
+    if(path.startsWith('http') || path.startsWith('https')) {
+
+      pushScreen(navigatorKey.currentContext!, WebScreen(approvalUrl: path,
+          title: L10n.of(navigatorKey.currentContext!)!.timeTrading));
+      return;
+    }
+    await OrderRouteHelper.navigateToInternalPage(path);
   }
 
   void _pushPage(Widget page){

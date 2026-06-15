@@ -110,7 +110,8 @@ class _JuryPartyConsentActionScreenState extends State<JuryPartyConsentActionScr
   bool _locked = false;
   /// 後端已無 pending 陪審確認（例如已接受／不接受後再從通知進入）
   bool _alreadyResolvedOnServer = false;
-  String? _orderTitle;
+  String? _orderNo;
+  String? _orderContent;
   late final TapGestureRecognizer _juryFaqLinkTap;
   /// 拒絕陪審後是否走「未完成」後果（做單／發布方）；`false` 為買單／接單方「已完成＋付款」後果。
   bool? _declineIncompleteOutcome;
@@ -196,13 +197,6 @@ class _JuryPartyConsentActionScreenState extends State<JuryPartyConsentActionScr
         if (_mysteryOrderId != null && (_dealId == null || _dealId! < 1)) {
           _kind = 'mystery';
         }
-        final ot = ad['order_title'] ?? ad['deal_title'];
-        if (ot != null) {
-          final s = '$ot'.trim();
-          if (s.isNotEmpty) {
-            _orderTitle = s;
-          }
-        }
         _parseDeclineIncompleteFromAction(ad);
       }
     } else if (le != null) {
@@ -219,10 +213,6 @@ class _JuryPartyConsentActionScreenState extends State<JuryPartyConsentActionScr
       } else if (prid != null) {
         _partyRequestId = int.tryParse('$prid');
       }
-      final ots = le.orderTitle?.trim() ?? '';
-      if (ots.isNotEmpty) {
-        _orderTitle = ots;
-      }
       if (le.declineIncompleteOutcome != null) {
         _declineIncompleteOutcome = le.declineIncompleteOutcome;
       }
@@ -236,23 +226,51 @@ class _JuryPartyConsentActionScreenState extends State<JuryPartyConsentActionScr
       return;
     }
     try {
-      if (widget._list != null) {
-        unawaited(_refreshPartyRequestFromServer());
-        if (_declineIncompleteOutcome == null) {
-          await _ensureDeclineIncompleteOutcome();
-        }
-      } else {
-        await Future.wait<void>([
-          _refreshPartyRequestFromServer(),
-          if (_declineIncompleteOutcome == null) _ensureDeclineIncompleteOutcome(),
-        ]);
-      }
+      await Future.wait<void>([
+        _refreshPartyRequestFromServer(),
+        _loadOrderSummary(),
+        if (_declineIncompleteOutcome == null) _ensureDeclineIncompleteOutcome(),
+      ]);
     } catch (_) {
       // 保持已有本地快照展示
     } finally {
       if (mounted && _notificationBootstrapPending) {
         setState(() => _notificationBootstrapPending = false);
       }
+    }
+  }
+
+  /// 從後端拉取訂單編號與內容（通知 action_data 僅含標題快照）。
+  Future<void> _loadOrderSummary() async {
+    if (!mounted) {
+      return;
+    }
+    try {
+      if (_kind == 'deal' && _dealId != null && _dealId! > 0) {
+        final d = await Order.getDealById(context: context, ids: _dealId!);
+        if (!mounted || d is! Order) {
+          return;
+        }
+        final details = d.details?.trim();
+        setState(() {
+          _orderNo = d.dealId;
+          _orderContent = (details != null && details.isNotEmpty)
+              ? details
+              : (d.title.trim().isNotEmpty ? d.title : null);
+        });
+      } else if (_kind != 'deal' && _mysteryOrderId != null && _mysteryOrderId! > 0) {
+        final o = await MysteryOrderApi.getOrderById(orderId: _mysteryOrderId!);
+        if (!mounted) {
+          return;
+        }
+        final content = o.applicantContent?.trim();
+        setState(() {
+          _orderNo = o.orderNo;
+          _orderContent = (content != null && content.isNotEmpty) ? content : null;
+        });
+      }
+    } catch (_) {
+      // 拉取失敗時不展示訂單內容
     }
   }
 
@@ -604,6 +622,63 @@ class _JuryPartyConsentActionScreenState extends State<JuryPartyConsentActionScr
     await _resetNavigatorToProfileOnly();
   }
 
+  Widget _buildSummaryLine(String label, String value, TextStyle labelStyle, TextStyle valueStyle) {
+    return Padding(
+      padding: const EdgeInsets.only(top: 10),
+      child: Text.rich(
+        TextSpan(
+          children: [
+            TextSpan(text: '$label：', style: labelStyle),
+            TextSpan(text: value, style: valueStyle),
+          ],
+        ),
+        maxLines: 1,
+        overflow: TextOverflow.ellipsis,
+      ),
+    );
+  }
+
+  Widget _buildOrderSummaryCard(L10n l) {
+    final lineLabelStyle = TextStyle(
+      fontSize: 14,
+      fontWeight: FontWeight.w600,
+      color: AppColor.title,
+    );
+    final lineValueStyle = TextStyle(fontSize: 14, height: 1.35, color: AppColor.title);
+    final sectionTitleStyle = TextStyle(
+      fontSize: 16,
+      fontWeight: FontWeight.w700,
+      color: AppColor.title,
+      height: 1.3,
+    );
+
+    return Container(
+      width: double.infinity,
+      padding: const EdgeInsets.all(14),
+      decoration: BoxDecoration(
+        color: const Color(0xFFF7F8FA),
+        borderRadius: BorderRadius.circular(10),
+        border: Border.all(color: Colors.grey.shade200),
+      ),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Text(l.juryPartyConsentOrderTitleLabel, style: sectionTitleStyle),
+          if (_orderNo != null && _orderNo!.isNotEmpty)
+            _buildSummaryLine(l.orderNumber, _orderNo!, lineLabelStyle, lineValueStyle),
+          if (_orderContent != null && _orderContent!.isNotEmpty)
+            _buildSummaryLine(l.dealDetail, _orderContent!, lineLabelStyle, lineValueStyle),
+        ],
+      ),
+    );
+  }
+
+  bool get _hasOrderSummaryCard {
+    final no = _orderNo?.trim() ?? '';
+    final content = _orderContent?.trim() ?? '';
+    return no.isNotEmpty || content.isNotEmpty;
+  }
+
   @override
   Widget build(BuildContext context) {
     final l = L10n.of(context)!;
@@ -628,36 +703,8 @@ class _JuryPartyConsentActionScreenState extends State<JuryPartyConsentActionScr
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.stretch,
                   children: [
-                    if (_orderTitle != null && _orderTitle!.isNotEmpty) ...[
-                      Container(
-                        width: double.infinity,
-                        padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 12),
-                        decoration: BoxDecoration(
-                          color: const Color(0xFFF7F8FA),
-                          borderRadius: BorderRadius.circular(10),
-                          border: Border.all(color: Colors.grey.shade200),
-                        ),
-                        child: Column(
-                          crossAxisAlignment: CrossAxisAlignment.start,
-                          children: [
-                            Text(
-                              l.juryPartyConsentOrderTitleLabel,
-                              style: TextStyle(fontSize: 12, height: 1.3, color: AppColor.paragraph),
-                            ),
-                            const SizedBox(height: 6),
-                            Text(
-                              _orderTitle!,
-                              maxLines: 4,
-                              overflow: TextOverflow.ellipsis,
-                              style: TextStyle(
-                                fontSize: 15,
-                                height: 1.35,
-                                color: AppColor.title,
-                              ),
-                            ),
-                          ],
-                        ),
-                      ),
+                    if (_hasOrderSummaryCard) ...[
+                      _buildOrderSummaryCard(l),
                       const SizedBox(height: 20),
                     ],
                     Text.rich(

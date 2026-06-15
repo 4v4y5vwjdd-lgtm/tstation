@@ -95,7 +95,7 @@
   "edit": "更改资料",
   "cancelDeal": "任务取消",
   "done": "确定完成",
-  "dealDetail": "订单资料",
+  "dealDetail": "订单内容",
   "doer": "卖家",
   "name": "姓氏称谓",
   "phoneNumber": "电话号码",
@@ -104,7 +104,7 @@
   "paymentMethod": "付款方式",
   "paymentTime": "付款时间",
   "finishTimeLimit": "{mins}分钟后<完成任务>按钮才显示，如{mins}分钟内已完成任务可联络买家确认。",
-  "proposeCancelDeal": "提出取消",
+  "proposeCancelDeal": "取消订单",
   "mysterySellerUnableToComplete": "未能完成",
   "@mysterySellerUnableToComplete": {
     "description": "盲盒订单接单方（卖家）提出取消/终止类按钮或区块标题，替代「提出取消」。"
@@ -629,6 +629,7 @@
   "acceptCooperation": "接收合作",
   "confirmCooperation": "确认合作开始",
   "toBePaidPrepay": "待买家预付",
+  "waitBuyerConfirm": "待买家确认",
   "form": "形式",
   "orderNumber": "订单编号",
   "serviceDuration": "时长",
@@ -834,7 +835,7 @@
   "juryPartyConsentRequestedToast": "已向对方发起确认",
   "juryPartyConsentAcceptedNavigateHint": "陪审已开始",
   "juryPartyConsentDeclinedDone": "已确认",
-  "juryPartyConsentOrderTitleLabel": "订单标题",
+  "juryPartyConsentOrderTitleLabel": "订单资料",
   "juryPartyConsentScreenBody": "对方已申请由平台陪审团介入本订单争议之裁决，若接受将进入陪审裁决程序，本争议将交由陪审员投票判定，结果一经产生即为最终裁定，不得异议或撤销。",
   "@juryPartyConsentScreenBody": {
     "description": "陪审介入确认页内文"
@@ -1119,7 +1120,7 @@
   "selfiePrivacyTipHighlight": "睇一次",
   "selfiePrivacyTipPart2": "。用以核实订单本人身份，保障交易安全。",
   "toViewSelfie": "去看近照",
-  "orderContent": "订单内容",
+  "orderContent": "订单资料",
   "mysterySellerVoluntaryFailConfirm": "未能完成盲盒任务将视作任务失败，将记入评级档案，请输入密码确认。",
   "acceptFailed": "此交易因未經審核而不能接受任何申請",
   "cannotWechat": "無法打開微信",
@@ -1226,5 +1227,8 @@
   "enableQuietMode": "开启免打扰时段",
   "quietModeActiveDesc": "在设置时段内将不会收到推送",
   "quietModeInactiveDesc": "未设置，全天接收通知",
-  "endTime": "结束时间"
+  "endTime": "结束时间",
+  "orderFinished": "任务继续发布",
+  "orderFinishedTip": "需要继续发布此任务，系统会保留已有的申请者。",
+  "notNeed": "不需要"
 }

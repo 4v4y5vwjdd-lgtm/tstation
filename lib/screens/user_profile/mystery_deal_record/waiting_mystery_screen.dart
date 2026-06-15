@@ -891,15 +891,11 @@ class _WaitingMysteryScreenState extends State<WaitingMysteryScreen> {
             try {
               final updated =
               await MysteryOrderApi.settled(orderId: widget.order.id);
-              if (!mounted) return;
               if (updated == null) return;
               final payment =
               await MysteryPayment.fetchPaymentDetails(orderId: updated.id);
               if (!mounted) return;
-
-              if (context.mounted) context.loaderOverlay.hide();
-
-              if (!mounted) return;
+              context.loaderOverlay.hide();
               if (updated.orderStatus == MysteryOrderStatus.rate.id) {
                 final partner = updated.owner ?? widget.partner;
                 Navigator.of(context).pushReplacement(

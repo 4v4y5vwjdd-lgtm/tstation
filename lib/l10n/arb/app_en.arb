@@ -621,6 +621,7 @@
   "acceptCooperation": "Accept cooperation",
   "confirmCooperation": "Confirm Cooperation",
   "toBePaidPrepay": "Awaiting buyer prepayment",
+  "waitBuyerConfirm": "Awaiting buyer confirmation",
   "form": "From",
   "orderNumber": "Order Number",
   "serviceDuration": "Service Duration",
@@ -833,7 +834,7 @@
   "juryPartyConsentRequestedToast": "The other party will be asked to confirm whether they accept jury involvement. ",
   "juryPartyConsentAcceptedNavigateHint": "The jury process has started. ",
   "juryPartyConsentDeclinedDone": "Confirmed",
-  "juryPartyConsentOrderTitleLabel": "Order title",
+  "juryPartyConsentOrderTitleLabel": "Order details",
   "juryPartyConsentScreenBody": "The other party has requested that the platform jury resolve this order dispute. If you accept, the jury process will begin; jurors will vote on the dispute, and once a result is issued it is final and may not be appealed or withdrawn.",
   "@juryPartyConsentScreenBody": {
     "description": "Jury party consent screen body (long); "
@@ -1281,5 +1282,8 @@
   "enableQuietMode": "開啟免打擾時段",
   "quietModeActiveDesc": "在設定時段內將不會收到推送",
   "quietModeInactiveDesc": "未設定，全天接收通知",
-  "endTime": "結束時間"
+  "endTime": "結束時間",
+  "orderFinished": "Order continues to be issued",
+  "orderFinishedTip": "If you need to continue posting this task, the system will retain existing applicants.",
+  "notNeed": "Not Need"
 }

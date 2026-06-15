@@ -263,7 +263,7 @@ class L10nZh extends L10n {
   String get done => '确定完成';
 
   @override
-  String get dealDetail => '订单资料';
+  String get dealDetail => '订单内容';
 
   @override
   String get doer => '卖家';
@@ -292,7 +292,7 @@ class L10nZh extends L10n {
   }
 
   @override
-  String get proposeCancelDeal => '提出取消';
+  String get proposeCancelDeal => '取消订单';
 
   @override
   String get mysterySellerUnableToComplete => '未能完成';
@@ -1703,6 +1703,9 @@ class L10nZh extends L10n {
   String get toBePaidPrepay => '待买家预付';
 
   @override
+  String get waitBuyerConfirm => '待买家确认';
+
+  @override
   String get form => '形式';
 
   @override
@@ -2371,7 +2374,7 @@ class L10nZh extends L10n {
   String get juryPartyConsentDeclinedDone => '已确认';
 
   @override
-  String get juryPartyConsentOrderTitleLabel => '订单标题';
+  String get juryPartyConsentOrderTitleLabel => '订单资料';
 
   @override
   String get juryPartyConsentScreenBody => '对方已申请由平台陪审团介入本订单争议之裁决，若接受将进入陪审裁决程序，本争议将交由陪审员投票判定，结果一经产生即为最终裁定，不得异议或撤销。';
@@ -2920,7 +2923,7 @@ class L10nZh extends L10n {
   String get toViewSelfie => '去看近照';
 
   @override
-  String get orderContent => '订单内容';
+  String get orderContent => '订单资料';
 
   @override
   String get mysterySellerVoluntaryFailConfirm => '未能完成盲盒任务将视作任务失败，将记入评级档案，请输入密码确认。';
@@ -3187,28 +3190,13 @@ class L10nZh extends L10n {
   String get dragTip => '长按图片可左右拖拽调整顺序';
 
   @override
-  String get notificationSettings => '通知设置';
+  String get orderFinished => '任务继续发布';
 
   @override
-  String get receivePushNotifications => '接收推送通知';
+  String get orderFinishedTip => '需要继续发布此任务，系统会保留已有的申请者。';
 
   @override
-  String get receivePushDesc => '关闭后您将不会收到任何设备的Push提醒';
-
-  @override
-  String get quietMode => '免打扰模式';
-
-  @override
-  String get enableQuietMode => '开启免打扰时段';
-
-  @override
-  String get quietModeActiveDesc => '在设置时段内将不会收到推送';
-
-  @override
-  String get quietModeInactiveDesc => '未设置，全天接收通知';
-
-  @override
-  String get endTime => '结束时间';
+  String get notNeed => '不需要';
 }
 
 /// The translations for Chinese, as used in Hong Kong (`zh_HK`).
@@ -3470,7 +3458,7 @@ class L10nZhHk extends L10nZh {
   String get done => '確定完成';
 
   @override
-  String get dealDetail => '訂單資料';
+  String get dealDetail => '訂單內容';
 
   @override
   String get doer => '賣家';
@@ -3499,7 +3487,7 @@ class L10nZhHk extends L10nZh {
   }
 
   @override
-  String get proposeCancelDeal => '提出取消';
+  String get proposeCancelDeal => '取消訂單';
 
   @override
   String get mysterySellerUnableToComplete => '未能完成';
@@ -4910,6 +4898,9 @@ class L10nZhHk extends L10nZh {
   String get toBePaidPrepay => '待買家預付';
 
   @override
+  String get waitBuyerConfirm => '待買家確認';
+
+  @override
   String get form => '形式';
 
   @override
@@ -5578,7 +5569,7 @@ class L10nZhHk extends L10nZh {
   String get juryPartyConsentDeclinedDone => '已確認';
 
   @override
-  String get juryPartyConsentOrderTitleLabel => '訂單標題';
+  String get juryPartyConsentOrderTitleLabel => '訂單資料';
 
   @override
   String get juryPartyConsentScreenBody => '對方已申請由平台陪審團介入本訂單爭議之裁決，若接受將進入陪審裁決程序，本爭議將交由陪審員投票判定，結果一經產生即為最終裁定，不得異議或撤銷。';
@@ -6127,7 +6118,7 @@ class L10nZhHk extends L10nZh {
   String get toViewSelfie => '去看近照';
 
   @override
-  String get orderContent => '訂單內容';
+  String get orderContent => '訂單資料';
 
   @override
   String get mysterySellerVoluntaryFailConfirm => '未能完成盲盒任務將視作任務失敗，將記入評級檔案，請輸入密碼確認。';
@@ -6391,26 +6382,11 @@ class L10nZhHk extends L10nZh {
   String get dragTip => '長按圖片可左右拖拽調整順序';
 
   @override
-  String get notificationSettings => '通知設定';
+  String get orderFinished => '任務繼續發佈';
 
   @override
-  String get receivePushNotifications => '接收推送通知';
+  String get orderFinishedTip => '需要繼續發佈此任務，系統會保留已有的申請者。';
 
   @override
-  String get receivePushDesc => '關閉後您將不會收到任何設備的Push提醒';
-
-  @override
-  String get quietMode => '免打擾模式';
-
-  @override
-  String get enableQuietMode => '開啟免打擾時段';
-
-  @override
-  String get quietModeActiveDesc => '在設定時段內將不會收到推送';
-
-  @override
-  String get quietModeInactiveDesc => '未設定，全天接收通知';
-
-  @override
-  String get endTime => '結束時間';
+  String get notNeed => '不需要';
 }
