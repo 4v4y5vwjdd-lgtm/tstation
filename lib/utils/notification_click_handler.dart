@@ -55,6 +55,7 @@ class NotificationClickHandler{
     NOTIFIABLE_TYPE_TASK_REMINDER: _handleTaskReminder,
     NOTIFIABLE_TYPE_SYSTEM: _handleWebview, // 产品
     NOTIFIABLE_TYPE_MANUAL_PUSH: _handleManualPush,
+    NOTIFIABLE_TYPE_ACTIVITY: _handleManualPush, // 活动通知也走这个逻辑
     // 以后新增直接加这里
   };
 
