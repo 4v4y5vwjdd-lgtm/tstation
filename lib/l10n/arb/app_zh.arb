@@ -1219,5 +1219,8 @@
   "refundFailed": "退款失败",
   "totalEarned": "累计变现",
   "checkPayment": "查看账目",
-  "dragTip": "长按图片可左右拖拽调整顺序"
+  "dragTip": "长按图片可左右拖拽调整顺序",
+  "orderFinished": "任务继续发布",
+  "orderFinishedTip": "需要继续发布此任务，系统会保留已有的申请者。",
+  "notNeed": "不需要"
 }

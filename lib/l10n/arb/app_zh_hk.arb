@@ -1220,5 +1220,8 @@
   "refundFailed": "退款失敗",
   "totalEarned": "累計變現",
   "checkPayment": "查看帳目",
-  "dragTip": "長按圖片可左右拖拽調整順序"
+  "dragTip": "長按圖片可左右拖拽調整順序",
+  "orderFinished": "任務繼續發佈",
+  "orderFinishedTip": "需要繼續發佈此任務，系統會保留已有的申請者。",
+  "notNeed": "不需要"
 }

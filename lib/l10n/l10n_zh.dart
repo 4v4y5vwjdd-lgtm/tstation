@@ -3188,6 +3188,15 @@ class L10nZh extends L10n {
 
   @override
   String get dragTip => '长按图片可左右拖拽调整顺序';
+
+  @override
+  String get orderFinished => '任务继续发布';
+
+  @override
+  String get orderFinishedTip => '需要继续发布此任务，系统会保留已有的申请者。';
+
+  @override
+  String get notNeed => '不需要';
 }
 
 /// The translations for Chinese, as used in Hong Kong (`zh_HK`).
@@ -6371,4 +6380,13 @@ class L10nZhHk extends L10nZh {
 
   @override
   String get dragTip => '長按圖片可左右拖拽調整順序';
+
+  @override
+  String get orderFinished => '任務繼續發佈';
+
+  @override
+  String get orderFinishedTip => '需要繼續發佈此任務，系統會保留已有的申請者。';
+
+  @override
+  String get notNeed => '不需要';
 }

@@ -23,12 +23,14 @@ import 'package:timezone/data/latest.dart' as tz;
 import 'config/definition.dart';
 import 'config/package.dart';
 import 'enums/page_component.dart';
+import 'enums/user_member_status.dart';
 import 'firebase_options.dart';
 import 'l10n/l10n.dart';
 import 'models/app_language.dart';
 import 'models/review.dart';
 import 'models/translation.dart';
 import 'models/user.dart';
+import 'screens/idle_goods_screen/idle_goods_main_screen.dart';
 import 'screens/idle_goods_screen/profile/mine_provider.dart';
 import 'services/api.dart';
 import 'services/chat_status_service.dart';
@@ -489,6 +491,8 @@ class _DealAppState extends State<DealApp> with WidgetsBindingObserver {
           routes: {
             '/profile': (context) => const DealAppLayout(index: 4,),
             '/platform_guide': (context) => const DealAppLayout(index: 1,),
+            '/product_profile': (context) => const IdleGoodsMainScreen(initTab: MainTab.profile,),
+            '/product_home': (context) => const IdleGoodsMainScreen(initTab: MainTab.home,),
           },
         ),
       ),
