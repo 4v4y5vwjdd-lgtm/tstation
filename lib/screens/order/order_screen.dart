@@ -9,11 +9,9 @@ import 'package:collection/collection.dart';
 import 'package:get_it/get_it.dart';
 import 'package:keyboard_detection/keyboard_detection.dart';
 import 'package:loader_overlay/loader_overlay.dart';
-import 'package:material_symbols_icons/symbols.dart';
 
 import '../../../utils/toast.dart';
 import '../../config/definition.dart';
-import '../../enums/page_component.dart';
 import '../../enums/verify_status.dart';
 import '../../exceptions/no_internet_exception.dart';
 import '../../l10n/l10n.dart';
@@ -32,7 +30,6 @@ import '../../utils/validation.dart';
 import '../../widgets/tag/component/tag_form_field.dart';
 import '../../widgets/zone_category_picker_sheet.dart';
 import '../user_profile/deal_record/application_selection/application_selection_screen.dart';
-import '../user_profile/deal_record/payment_process_detail_screen.dart';
 import '../user_profile/deal_record/post_deal_records_screen.dart';
 
 import 'apis/mystery_api.dart';
@@ -178,7 +175,7 @@ class _OrderScreenState extends State<OrderScreen> {
                     const SizedBox(height: 12),
                     TitledTextFormField(
                       title: Text(
-                        L10n.of(context)!.price,
+                        L10n.of(context)!.rewardAmount,
                         style: TextStyle(
                           fontSize: 15,
                           color: AppColor.title,
@@ -219,34 +216,7 @@ class _OrderScreenState extends State<OrderScreen> {
                       ),
                       padding: const EdgeInsets.only(bottom: 6),
                     ),
-                    GestureDetector(
-                      onTap: () {
-                        Navigator.of(context).push(
-                          MaterialPageRoute(
-                            builder: (context) => const PaymentProcessDetailScreen(),
-                          ),
-                        );
-                      },
-                      child: Row(
-                        crossAxisAlignment: CrossAxisAlignment.end,
-                        mainAxisAlignment: MainAxisAlignment.end,
-                        children: [
-                          Text(
-                            '*${Global.settings['payment_page'][PageComponent.title]?.get(AppLocalization.currentLocale!) ?? ''}',
-                            style: TextStyle(
-                              color: AppColor.paragraph,
-                              fontSize: 12,
-                            ),
-                          ),
-                          Icon(
-                            Symbols.chevron_right,
-                            color: AppColor.paragraph,
-                            size: 15,
-                          ),
-                        ],
-                      ),
-                    ),
-                    const SizedBox(height: 12),
+                    const SizedBox(height: 32),
                     _buildInstantCashRow(),
                     const SizedBox(height: 36),
                     _buildZoneCategoryRow(),

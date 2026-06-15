@@ -596,6 +596,7 @@ class _DoDealRecordsScreenState extends State<DoDealRecordsScreen> with SingleTi
                               return DealRecord(
                                 order: order,
                                 showBorder: true,
+                                buttonLeadingStatusLabel: L10n.of(context)!.waitBuyerConfirm,
                                 buttonsOnPressed: [
                                       () async {
                                     await Order.getDealById(context: context, ids: order.id).then((deal) async {

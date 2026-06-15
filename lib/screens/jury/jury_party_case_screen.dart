@@ -1,11 +1,14 @@
 import 'package:flutter/material.dart';
+import 'package:flutter_countdown_timer/flutter_countdown_timer.dart';
 import 'package:get_it/get_it.dart';
 
+import '../../config/definition.dart';
 import '../../l10n/l10n.dart';
 import '../../models/user.dart';
 import '../../styles/color.dart';
 import '../../styles/scroll_behavior.dart';
 import '../../utils/jury_date_format.dart';
+import '../../utils/misc.dart';
 import '../../widgets/expandable_plain_text.dart';
 import '../../widgets/composes/doer_completion_info_box.dart';
 import '../../widgets/composes/zoomable_preview_image.dart';
@@ -44,12 +47,14 @@ class _JuryPartyCaseScreenState extends State<JuryPartyCaseScreen> {
   Map<String, dynamic>? _case;
   Map<String, dynamic>? _partyRequest;
   bool _loading = true;
+  int? _negotiationDeadlineMs;
 
   @override
   void initState() {
     super.initState();
     _case = widget.initialCase;
     _partyRequest = widget.initialPartyRequest;
+    _syncNegotiationDeadline();
     _loading = _case == null && _partyRequest == null;
     if (_loading) {
       _load();
@@ -85,7 +90,101 @@ class _JuryPartyCaseScreenState extends State<JuryPartyCaseScreen> {
       _case = c;
       _partyRequest = pr;
       _loading = false;
+      _syncNegotiationDeadline();
     });
+  }
+
+  int _partyConsentMinutes() {
+    return int.tryParse(Global.settings['not_complete_time']?.toString() ?? '') ?? 720;
+  }
+
+  DateTime? _parsePartyRequestCreatedAt(Map<String, dynamic> map) {
+    final v = map['created_at'];
+    if (v is! String || v.isEmpty) {
+      return null;
+    }
+    try {
+      return toUtc(v);
+    } catch (_) {
+      try {
+        return DateTime.parse(v);
+      } catch (_) {
+        return null;
+      }
+    }
+  }
+
+  int? _partyConsentDeadlineMsFromCreatedAt(DateTime partyRequestCreatedAt) {
+    final m = _partyConsentMinutes();
+    if (m <= 0) {
+      return null;
+    }
+    return partyRequestCreatedAt.millisecondsSinceEpoch + m * 60 * 1000;
+  }
+
+  void _syncNegotiationDeadline() {
+    final pr = _partyRequest;
+    if (pr == null || !JuryDisputeApi.isPartyRequestMapPending(pr)) {
+      _negotiationDeadlineMs = null;
+      return;
+    }
+    final created = _parsePartyRequestCreatedAt(pr);
+    _negotiationDeadlineMs =
+    created != null ? _partyConsentDeadlineMsFromCreatedAt(created) : null;
+  }
+
+  Widget _buildPartyConsentCountdown(L10n l) {
+    final end = _negotiationDeadlineMs;
+    if (end == null) {
+      return const SizedBox.shrink();
+    }
+    if (DateTime.now().millisecondsSinceEpoch >= end) {
+      return Text(
+        l.juryPartyConsentTimeoutSettled,
+        style: TextStyle(
+          fontSize: 15,
+          height: 1.4,
+          fontWeight: FontWeight.w600,
+          color: AppColor.error,
+        ),
+      );
+    }
+    return Row(
+      crossAxisAlignment: CrossAxisAlignment.baseline,
+      textBaseline: TextBaseline.alphabetic,
+      children: [
+        Text(
+          l.juryPartyConsentTimeRemaining,
+          style: TextStyle(fontSize: 14, height: 1.4, color: AppColor.paragraph),
+        ),
+        const SizedBox(width: 4),
+        Flexible(
+          child: CountdownTimer(
+            endTime: end,
+            onEnd: () {
+              if (mounted) {
+                _load(silent: true);
+                setState(() {});
+              }
+            },
+            widgetBuilder: (context, time) {
+              final ms = end - DateTime.now().millisecondsSinceEpoch;
+              return Text(
+                durationFormat(
+                  Duration(milliseconds: ms < 0 ? 0 : ms),
+                  TimeFormat.units,
+                ),
+                style: TextStyle(
+                  color: AppColor.title,
+                  fontSize: 16,
+                  fontWeight: FontWeight.w600,
+                ),
+              );
+            },
+          ),
+        ),
+      ],
+    );
   }
 
   String _statusLabel(BuildContext context, String? s) {
@@ -449,6 +548,72 @@ class _JuryPartyCaseScreenState extends State<JuryPartyCaseScreen> {
                       ),
                     ),
                   ),
+                  if (_case!['status'] == 'recruiting' || _case!['status'] == 'voting') ...[
+                    const SizedBox(height: 14),
+                    _metricCard(
+                      caption: l.juryPartyCaseMetricJurorsCaption,
+                      current: _asInt(_case!['accepted_jurors']),
+                      target: _asInt(_case!['target_jurors']),
+                      detailLine: l.juryPartyProgressRecruiting(
+                        _asInt(_case!['accepted_jurors']),
+                        _asInt(_case!['target_jurors']),
+                        _asInt(_case!['pending_invites']),
+                      ),
+                    ),
+                  ],
+                  if (_case!['status'] == 'voting') ...[
+                    const SizedBox(height: 12),
+                    _metricCard(
+                      caption: l.juryPartyCaseMetricVotesCaption,
+                      current: _asInt(_case!['votes_cast']),
+                      target: _asInt(_case!['target_votes']),
+                      detailLine: l.juryPartyProgressVoting(
+                        _asInt(_case!['votes_cast']),
+                        _asInt(_case!['target_votes']),
+                      ),
+                    ),
+                  ],
+                  if (_case!['status'] == 'closed') ...[
+                    const SizedBox(height: 14),
+                    Container(
+                      width: double.infinity,
+                      padding: const EdgeInsets.all(14),
+                      decoration: BoxDecoration(
+                        color: Colors.white,
+                        borderRadius: BorderRadius.circular(12),
+                        border: Border.all(color: AppColor.paragraph.withOpacity(0.1)),
+                      ),
+                      child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: [
+                          Text(
+                            _resultLabel(context, _case!['result'] as String?) ?? '',
+                            style: TextStyle(
+                              color: AppColor.primary,
+                              fontSize: 16,
+                              fontWeight: FontWeight.w600,
+                            ),
+                          ),
+                          if (_case!['votes_dealer'] != null) ...[
+                            const SizedBox(height: 8),
+                            Text(
+                              '${_case!['votes_dealer']} / ${_case!['votes_applicant']}',
+                              style: TextStyle(color: AppColor.paragraph, fontSize: 13),
+                            ),
+                          ],
+                          if (_case!['completed_at'] != null) ...[
+                            const SizedBox(height: 8),
+                            Text(
+                              l.juryCaseCompletedAt(
+                                formatJuryDateTimeForDisplay(_case!['completed_at'].toString()),
+                              ),
+                              style: TextStyle(color: AppColor.paragraph, fontSize: 13),
+                            ),
+                          ],
+                        ],
+                      ),
+                    ),
+                  ],
                   Builder(
                     builder: (context) {
                       final ctxMap = _case!['context'];
@@ -623,72 +788,6 @@ class _JuryPartyCaseScreenState extends State<JuryPartyCaseScreen> {
                       );
                     },
                   ),
-                  if (_case!['status'] == 'recruiting' || _case!['status'] == 'voting') ...[
-                    const SizedBox(height: 14),
-                    _metricCard(
-                      caption: l.juryPartyCaseMetricJurorsCaption,
-                      current: _asInt(_case!['accepted_jurors']),
-                      target: _asInt(_case!['target_jurors']),
-                      detailLine: l.juryPartyProgressRecruiting(
-                        _asInt(_case!['accepted_jurors']),
-                        _asInt(_case!['target_jurors']),
-                        _asInt(_case!['pending_invites']),
-                      ),
-                    ),
-                  ],
-                  if (_case!['status'] == 'voting') ...[
-                    const SizedBox(height: 12),
-                    _metricCard(
-                      caption: l.juryPartyCaseMetricVotesCaption,
-                      current: _asInt(_case!['votes_cast']),
-                      target: _asInt(_case!['target_votes']),
-                      detailLine: l.juryPartyProgressVoting(
-                        _asInt(_case!['votes_cast']),
-                        _asInt(_case!['target_votes']),
-                      ),
-                    ),
-                  ],
-                  if (_case!['status'] == 'closed') ...[
-                    const SizedBox(height: 14),
-                    Container(
-                      width: double.infinity,
-                      padding: const EdgeInsets.all(14),
-                      decoration: BoxDecoration(
-                        color: Colors.white,
-                        borderRadius: BorderRadius.circular(12),
-                        border: Border.all(color: AppColor.paragraph.withOpacity(0.1)),
-                      ),
-                      child: Column(
-                        crossAxisAlignment: CrossAxisAlignment.start,
-                        children: [
-                          Text(
-                            _resultLabel(context, _case!['result'] as String?) ?? '',
-                            style: TextStyle(
-                              color: AppColor.primary,
-                              fontSize: 16,
-                              fontWeight: FontWeight.w600,
-                            ),
-                          ),
-                          if (_case!['votes_dealer'] != null) ...[
-                            const SizedBox(height: 8),
-                            Text(
-                              '${_case!['votes_dealer']} / ${_case!['votes_applicant']}',
-                              style: TextStyle(color: AppColor.paragraph, fontSize: 13),
-                            ),
-                          ],
-                          if (_case!['completed_at'] != null) ...[
-                            const SizedBox(height: 8),
-                            Text(
-                              l.juryCaseCompletedAt(
-                                formatJuryDateTimeForDisplay(_case!['completed_at'].toString()),
-                              ),
-                              style: TextStyle(color: AppColor.paragraph, fontSize: 13),
-                            ),
-                          ],
-                        ],
-                      ),
-                    ),
-                  ],
                 ] else if (partyConsentPending) ...[
                   Text(                  partyConsentIsRequester
                       ? l.juryPartyCasePendingCounterpartyTitle
@@ -706,6 +805,10 @@ class _JuryPartyCaseScreenState extends State<JuryPartyCaseScreen> {
                         : l.juryPartyCasePendingYourConsentBody,
                     style: TextStyle(color: AppColor.paragraph, fontSize: 14, height: 1.45),
                   ),
+                  if (_negotiationDeadlineMs != null) ...[
+                    const SizedBox(height: 20),
+                    _buildPartyConsentCountdown(l),
+                  ],
                 ] else ...[
                   Text(
                     l.juryPartyCaseEmptyProgressBody,

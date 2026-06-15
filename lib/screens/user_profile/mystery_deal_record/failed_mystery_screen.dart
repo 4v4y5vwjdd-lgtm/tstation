@@ -327,58 +327,20 @@ class FailedMysteryScreen extends StatelessWidget {
                                 ],
                               ),
                               ...[
-                              const SizedBox(
-                                height: 5,
-                              ),
-                              Row(
-                                children: [
-                                  Text(
-                                    '${L10n.of(context)!.refundAmount}: ',
-                                    style: TextStyle(
-                                      color: AppColor.title,
-                                      fontSize: 14,
-                                    ),
-                                  ),
-                                  Text(
-                                    formatPrice2(price: refund.refundAmount),
-                                    style: TextStyle(
-                                      color: AppColor.paragraph,
-                                      fontSize: 14,
-                                      height: 1.4,
-                                    ),
-                                  ),
-                                ],
-                              ),
-                              if (refund.refundStatus != 'succeeded') ...[
                                 const SizedBox(
                                   height: 5,
                                 ),
                                 Row(
                                   children: [
                                     Text(
-                                      L10n.of(context)!.refundTip,
-                                      style: TextStyle(
-                                        color: AppColor.paragraph,
-                                        fontSize: 14,
-                                      ),
-                                    ),
-                                  ],
-                                ),
-                              ] else ...[
-                                const SizedBox(
-                                  height: 5,
-                                ),
-                                Row(
-                                  children: [
-                                    Text(
-                                      '${L10n.of(context)!.refundId}: ',
+                                      '${L10n.of(context)!.refundAmount}: ',
                                       style: TextStyle(
                                         color: AppColor.title,
                                         fontSize: 14,
                                       ),
                                     ),
                                     Text(
-                                      refund.refundNo,
+                                      formatPrice2(price: refund.refundAmount),
                                       style: TextStyle(
                                         color: AppColor.paragraph,
                                         fontSize: 14,
@@ -387,30 +349,68 @@ class FailedMysteryScreen extends StatelessWidget {
                                     ),
                                   ],
                                 ),
-                                const SizedBox(
-                                  height: 5,
-                                ),
-                                Row(
-                                  children: [
-                                    Text(
-                                      '${L10n.of(context)!.refundTime}: ',
-                                      style: TextStyle(
-                                        color: AppColor.title,
-                                        fontSize: 14,
+                                if (refund.refundStatus != 'succeeded') ...[
+                                  const SizedBox(
+                                    height: 5,
+                                  ),
+                                  Row(
+                                    children: [
+                                      Text(
+                                        L10n.of(context)!.refundTip,
+                                        style: TextStyle(
+                                          color: AppColor.paragraph,
+                                          fontSize: 14,
+                                        ),
                                       ),
-                                    ),
-                                    Text(
-                                      localTimezone(refund.updatedTime) ?? '',
-                                      style: TextStyle(
-                                        color: AppColor.paragraph,
-                                        fontSize: 14,
-                                        height: 1.4,
+                                    ],
+                                  ),
+                                ] else ...[
+                                  const SizedBox(
+                                    height: 5,
+                                  ),
+                                  Row(
+                                    children: [
+                                      Text(
+                                        '${L10n.of(context)!.refundId}: ',
+                                        style: TextStyle(
+                                          color: AppColor.title,
+                                          fontSize: 14,
+                                        ),
                                       ),
-                                    ),
-                                  ],
-                                ),
-                              ]
-                            ],
+                                      Text(
+                                        refund.refundNo,
+                                        style: TextStyle(
+                                          color: AppColor.paragraph,
+                                          fontSize: 14,
+                                          height: 1.4,
+                                        ),
+                                      ),
+                                    ],
+                                  ),
+                                  const SizedBox(
+                                    height: 5,
+                                  ),
+                                  Row(
+                                    children: [
+                                      Text(
+                                        '${L10n.of(context)!.refundTime}: ',
+                                        style: TextStyle(
+                                          color: AppColor.title,
+                                          fontSize: 14,
+                                        ),
+                                      ),
+                                      Text(
+                                        localTimezone(refund.updatedTime) ?? '',
+                                        style: TextStyle(
+                                          color: AppColor.paragraph,
+                                          fontSize: 14,
+                                          height: 1.4,
+                                        ),
+                                      ),
+                                    ],
+                                  ),
+                                ]
+                              ],
                             ],
                           ),
                         ],
@@ -432,6 +432,7 @@ class FailedMysteryScreen extends StatelessWidget {
                     order: order!,
                     isOwner: isOwner,
                     showBackground: false,
+                    showOrderTitle: false,
                   ),
               ],
             ),

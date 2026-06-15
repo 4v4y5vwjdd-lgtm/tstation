@@ -398,10 +398,14 @@ class _WaitingDealScreenState extends State<WaitingDealScreen>
                         ],
                         LayoutBox(
                           title: L10n.of(context)!.dealDetail,
+                          titleTrailing: DealCounterpartyHeader(
+                            partner: widget.partner,
+                            order: widget.order,
+                            isOwner: widget.isOwner,
+                          ),
                           child: DealRecord(
                             order: widget.order,
                             disableDate: true,
-                            priceColor: AppColor.primary,
                             onTap: () {
                               Navigator.of(context).push(
                                 MaterialPageRoute(

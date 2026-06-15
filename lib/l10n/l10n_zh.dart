@@ -12,6 +12,9 @@ class L10nZh extends L10n {
   String get price => '价格';
 
   @override
+  String get rewardAmount => '报酬金额';
+
+  @override
   String get orderAmount => '订单金额';
 
   @override
@@ -1209,7 +1212,7 @@ class L10nZh extends L10n {
   String get cannotNotComplete => '无法提出没有完成';
 
   @override
-  String get proposedReasons2 => '提出原因';
+  String get proposedReasons2 => '提出与协商';
 
   @override
   String get responseLimit => '回应长度不得少于10个字符';
@@ -3198,6 +3201,9 @@ class L10nZhHk extends L10nZh {
   String get price => '價格';
 
   @override
+  String get rewardAmount => '報酬金額';
+
+  @override
   String get orderAmount => '訂單金額';
 
   @override
@@ -4395,7 +4401,7 @@ class L10nZhHk extends L10nZh {
   String get cannotNotComplete => '無法提出沒有完成';
 
   @override
-  String get proposedReasons2 => '提出原因';
+  String get proposedReasons2 => '提出與協商';
 
   @override
   String get responseLimit => '回應長度不得少於10個字符';

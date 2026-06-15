@@ -411,6 +411,7 @@ class _WaitingMysteryScreenState extends State<WaitingMysteryScreen> {
                         MysteryDetailsBox(
                           order: widget.order, isOwner: !widget.isApplicant,
                           showBackground: false,
+                          showOrderTitle: false,
                         ),
                         const SizedBox(
                           height: 10,
