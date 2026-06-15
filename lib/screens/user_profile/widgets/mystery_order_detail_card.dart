@@ -7,6 +7,7 @@ import '../../../models/mystery_order.dart';
 import '../../../models/partner.dart';
 import '../../../styles/color.dart';
 import '../../../utils/common.dart';
+import '../../../utils/deal.dart';
 import '../../../utils/misc.dart';
 import '../../../utils/package.dart';
 import '../../../widgets/colored_corner.dart';
@@ -34,6 +35,9 @@ class MysteryOrderDetailCard extends StatelessWidget {
   /// 列表页左右留白；0 表示不额外留白（嵌在 [LayoutBox] 等容器内时用默认）。
   final double horizontalListInset;
 
+  /// 是否展示订单标题（付款、进行中、失败等详情页设为 false）。
+  final bool showOrderTitle;
+
   const MysteryOrderDetailCard({
     super.key,
     required this.order,
@@ -45,6 +49,7 @@ class MysteryOrderDetailCard extends StatelessWidget {
     this.visitorSummaryMode = false,
     this.titleAlignedWithPrice = false,
     this.horizontalListInset = 0,
+    this.showOrderTitle = true,
   });
 
   @override
@@ -119,8 +124,10 @@ class MysteryOrderDetailCard extends StatelessWidget {
                 OrderTextPreview(order: order),
               ] else ...[
                 _buildUserInfoHeader(context, targetUser),
-                const SizedBox(height: 4),
-                _buildMysteryContext(context),
+                if (showOrderTitle) ...[
+                  const SizedBox(height: 4),
+                  _buildMysteryContext(context),
+                ],
                 const SizedBox(height: 4),
                 if (!order.isMystery) ...[
                   Row(
@@ -281,8 +288,9 @@ class MysteryOrderDetailCard extends StatelessWidget {
   }
 
   Widget _buildUserInfoHeader(BuildContext context, Partner? user) {
-    return Row(
-      crossAxisAlignment: CrossAxisAlignment.center,
+    final bool chatEnabled = canOpenMysteryChat(order, user, isPublisher: isPublisher);
+
+    Widget identityRow = Row(
       children: [
         CircleAvatar(
           radius: 16,
@@ -299,6 +307,26 @@ class MysteryOrderDetailCard extends StatelessWidget {
             overflow: TextOverflow.ellipsis,
           ),
         ),
+      ],
+    );
+
+    if (chatEnabled && user != null) {
+      identityRow = GestureDetector(
+        onTap: () => openMysteryChat(
+          context,
+          order: order,
+          partner: user,
+          isPublisher: isPublisher,
+        ),
+        behavior: HitTestBehavior.opaque,
+        child: identityRow,
+      );
+    }
+
+    return Row(
+      crossAxisAlignment: CrossAxisAlignment.center,
+      children: [
+        Expanded(child: identityRow),
         const SizedBox(width: 8),
         Text(
           formatPrice2(price: order.price),

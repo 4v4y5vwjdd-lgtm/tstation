@@ -1,6 +1,7 @@
 {
   "@@locale": "en",
   "price": "Price",
+  "rewardAmount": "Reward amount",
   "orderAmount": "Order amount",
   "withinCircle": "You must be within the circle on the map to apply for this deal",
   "location": "Location",

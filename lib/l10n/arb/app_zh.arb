@@ -1,6 +1,7 @@
 {
   "@@locale": "zh",
   "price": "价格",
+  "rewardAmount": "报酬金额",
   "orderAmount": "订单金额",
   "withinCircle": "此任务必须在地图圈内才可申请",
   "location": "任务起点",
@@ -435,7 +436,7 @@
   "contPublishOrClose": "请选择继续发布任务或关闭任务",
   "contPublish": "继续发布",
   "cannotNotComplete": "无法提出没有完成",
-  "proposedReasons2": "提出原因",
+  "proposedReasons2": "提出与协商",
   "responseLimit": "回应长度不得少于10个字符",
   "disputeReplyHint": "请详述说明内容 (若启用此为陪审团裁决依据)",
   "rejectNotCompleteConfirmMsg": "确认不接受和提交的资料无误。",

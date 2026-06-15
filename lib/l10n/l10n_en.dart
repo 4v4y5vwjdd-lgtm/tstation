@@ -12,6 +12,9 @@ class L10nEn extends L10n {
   String get price => 'Price';
 
   @override
+  String get rewardAmount => 'Reward amount';
+
+  @override
   String get orderAmount => 'Order amount';
 
   @override

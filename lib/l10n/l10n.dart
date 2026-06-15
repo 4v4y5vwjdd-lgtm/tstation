@@ -102,6 +102,12 @@ abstract class L10n {
   /// **'Price'**
   String get price;
 
+  /// No description provided for @rewardAmount.
+  ///
+  /// In en, this message translates to:
+  /// **'Reward amount'**
+  String get rewardAmount;
+
   /// No description provided for @orderAmount.
   ///
   /// In en, this message translates to:
