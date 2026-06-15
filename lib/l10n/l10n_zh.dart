@@ -3190,6 +3190,30 @@ class L10nZh extends L10n {
   String get dragTip => '长按图片可左右拖拽调整顺序';
 
   @override
+  String get notificationSettings => '通知设置';
+
+  @override
+  String get receivePushNotifications => '接收推送通知';
+
+  @override
+  String get receivePushDesc => '关闭后您将不会收到任何设备的Push提醒';
+
+  @override
+  String get quietMode => '免打扰模式';
+
+  @override
+  String get enableQuietMode => '开启免打扰时段';
+
+  @override
+  String get quietModeActiveDesc => '在设置时段内将不会收到推送';
+
+  @override
+  String get quietModeInactiveDesc => '未设置，全天接收通知';
+
+  @override
+  String get endTime => '结束时间';
+
+  @override
   String get orderFinished => '任务继续发布';
 
   @override
@@ -6380,6 +6404,30 @@ class L10nZhHk extends L10nZh {
 
   @override
   String get dragTip => '長按圖片可左右拖拽調整順序';
+
+  @override
+  String get notificationSettings => '通知設定';
+
+  @override
+  String get receivePushNotifications => '接收推送通知';
+
+  @override
+  String get receivePushDesc => '關閉後您將不會收到任何設備的Push提醒';
+
+  @override
+  String get quietMode => '免打擾模式';
+
+  @override
+  String get enableQuietMode => '開啟免打擾時段';
+
+  @override
+  String get quietModeActiveDesc => '在設定時段內將不會收到推送';
+
+  @override
+  String get quietModeInactiveDesc => '未設定，全天接收通知';
+
+  @override
+  String get endTime => '結束時間';
 
   @override
   String get orderFinished => '任務繼續發佈';

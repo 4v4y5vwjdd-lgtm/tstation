@@ -6186,6 +6186,54 @@ abstract class L10n {
   /// **'Long-press the image to drag left or right to adjust the order'**
   String get dragTip;
 
+  /// No description provided for @notificationSettings.
+  ///
+  /// In en, this message translates to:
+  /// **'通知設定'**
+  String get notificationSettings;
+
+  /// No description provided for @receivePushNotifications.
+  ///
+  /// In en, this message translates to:
+  /// **'接收推送通知'**
+  String get receivePushNotifications;
+
+  /// No description provided for @receivePushDesc.
+  ///
+  /// In en, this message translates to:
+  /// **'關閉後您將不會收到任何設備的Push提醒'**
+  String get receivePushDesc;
+
+  /// No description provided for @quietMode.
+  ///
+  /// In en, this message translates to:
+  /// **'免打擾模式'**
+  String get quietMode;
+
+  /// No description provided for @enableQuietMode.
+  ///
+  /// In en, this message translates to:
+  /// **'開啟免打擾時段'**
+  String get enableQuietMode;
+
+  /// No description provided for @quietModeActiveDesc.
+  ///
+  /// In en, this message translates to:
+  /// **'在設定時段內將不會收到推送'**
+  String get quietModeActiveDesc;
+
+  /// No description provided for @quietModeInactiveDesc.
+  ///
+  /// In en, this message translates to:
+  /// **'未設定，全天接收通知'**
+  String get quietModeInactiveDesc;
+
+  /// No description provided for @endTime.
+  ///
+  /// In en, this message translates to:
+  /// **'結束時間'**
+  String get endTime;
+
   /// No description provided for @orderFinished.
   ///
   /// In en, this message translates to:

@@ -25,7 +25,6 @@ class NotificationSettingsProvider extends ChangeNotifier {
       final response = await Api().get(path: 'api/notification/settings');
       if (response?.success ?? false) {
         final data = response?.data;
-        GetIt.I.get<Logger>().d(data);
         if (data != null) {
           // 解析全局配置
           final global = data['global'];

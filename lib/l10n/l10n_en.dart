@@ -3214,6 +3214,30 @@ class L10nEn extends L10n {
   String get dragTip => 'Long-press the image to drag left or right to adjust the order';
 
   @override
+  String get notificationSettings => '通知設定';
+
+  @override
+  String get receivePushNotifications => '接收推送通知';
+
+  @override
+  String get receivePushDesc => '關閉後您將不會收到任何設備的Push提醒';
+
+  @override
+  String get quietMode => '免打擾模式';
+
+  @override
+  String get enableQuietMode => '開啟免打擾時段';
+
+  @override
+  String get quietModeActiveDesc => '在設定時段內將不會收到推送';
+
+  @override
+  String get quietModeInactiveDesc => '未設定，全天接收通知';
+
+  @override
+  String get endTime => '結束時間';
+
+  @override
   String get orderFinished => 'Order continues to be issued';
 
   @override

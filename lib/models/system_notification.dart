@@ -23,6 +23,7 @@ const NOTIFIABLE_TYPE_JURY_PARTY_CONSENT = 'jury_party_consent';
 const NOTIFIABLE_TYPE_JURY_CASE_VERDICT = 'jury_case_verdict';
 const NOTIFIABLE_TYPE_MEETING_SCHEDULE = 'meeting_schedule';
 const NOTIFIABLE_TYPE_MANUAL_PUSH = 'ManualPush';
+const NOTIFIABLE_TYPE_ACTIVITY = 'activity';
 const NOTIFIABLE_TYPE_TASK_REMINDER = 'task_reminder';
 const NOTIFIABLE_TYPE_SYSTEM = 'system';
 class SystemNotification {
