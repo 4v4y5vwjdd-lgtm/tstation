@@ -126,6 +126,24 @@ abstract class L10n {
   /// **'Location'**
   String get location;
 
+  /// No description provided for @taskMode.
+  ///
+  /// In en, this message translates to:
+  /// **'Task mode'**
+  String get taskMode;
+
+  /// No description provided for @continuousMode.
+  ///
+  /// In en, this message translates to:
+  /// **'Continuous (can be taken repeatedly)'**
+  String get continuousMode;
+
+  /// No description provided for @singleMode.
+  ///
+  /// In en, this message translates to:
+  /// **'Single (one time)'**
+  String get singleMode;
+
   /// No description provided for @content.
   ///
   /// In en, this message translates to:

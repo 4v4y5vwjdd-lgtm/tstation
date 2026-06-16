@@ -24,6 +24,15 @@ class L10nEn extends L10n {
   String get location => 'Location';
 
   @override
+  String get taskMode => 'Task mode';
+
+  @override
+  String get continuousMode => 'Continuous (can be taken repeatedly)';
+
+  @override
+  String get singleMode => 'Single (one time)';
+
+  @override
   String get content => 'Content';
 
   @override
