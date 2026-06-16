@@ -355,7 +355,6 @@ class _PartnerPostDealScreenState extends State<PartnerPostDealScreen> with Sing
                               DealRecord(
                                 order: order,
                                 showBorder: true,
-                                disableUsername: _canViewOrderDetails,
                                 partnerProfileVisitorMinimal: !_canViewOrderDetails,
                                 hideListingDetails: !_canViewOrderDetails,
                                 customTime: order.reviews.where((e) => e.recipientId == widget.partnerId).firstOrNull?.createTime ??

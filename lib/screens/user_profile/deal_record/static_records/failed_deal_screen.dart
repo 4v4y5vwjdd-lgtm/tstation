@@ -411,6 +411,14 @@ class FailedDealScreen extends StatelessWidget {
                 if (!externalProfileVisit)
                   LayoutBox(
                     title: L10n.of(context)!.dealDetail,
+                    titleTrailing: order?.finalApplicant != null && order?.owner != null
+                        ? DealCounterpartyHeader(
+                      partner: isOwner ? order!.finalApplicant! : order!.owner!,
+                      order: order!,
+                      isOwner: isOwner,
+                      opensProfile: true,
+                    )
+                        : null,
                     child: order != null
                         ? DealRecord(
                       order: order!,

@@ -5,6 +5,7 @@ import 'package:get_it/get_it.dart';
 import 'package:loader_overlay/loader_overlay.dart';
 
 import '../config/definition.dart';
+import '../enums/mystery_order_status.dart';
 import '../enums/order_type.dart';
 import '../enums/supported_locale.dart';
 import '../enums/verify_status.dart';
@@ -22,6 +23,7 @@ import '../models/translation.dart';
 import '../models/user.dart';
 import '../screens/order/order_screen.dart';
 import '../screens/user_profile/deal_record/application_selection/application_selection_screen.dart';
+import '../screens/user_profile/deal_record/partner_details_screen.dart';
 import '../screens/jury/jury_dispute_entry.dart';
 import '../screens/user_profile/deal_record/review_screen.dart';
 import '../screens/user_profile/deal_record/static_records/cancelled_deal_screen.dart';
@@ -573,11 +575,32 @@ Future<void> openDealChat(
   }
 }
 
+bool isMysteryOrderFinished(MysteryOrder order) {
+  final statusId = order.orderStatus;
+  if (statusId == null) return false;
+  switch (MysteryOrderStatus.fromId(statusId)) {
+    case MysteryOrderStatus.complete:
+    case MysteryOrderStatus.failed:
+    case MysteryOrderStatus.cancel:
+      return true;
+    default:
+      return false;
+  }
+}
+
 bool canOpenMysteryChat(MysteryOrder order, Partner? partner, {required bool isPublisher}) {
-  if (partner == null) return false;
+  if (partner == null || isMysteryOrderFinished(order)) return false;
   final ownerId = isPublisher ? order.owner?.id : partner.id;
   final applicantId = isPublisher ? partner.id : order.applicant?.id;
   return ownerId != null && applicantId != null;
+}
+
+void openMysteryPartnerProfile(BuildContext context, Partner partner) {
+  Navigator.of(context).push(
+    MaterialPageRoute(
+      builder: (context) => PartnerDetailsScreen(partner: partner),
+    ),
+  );
 }
 
 Future<void> openMysteryChat(
