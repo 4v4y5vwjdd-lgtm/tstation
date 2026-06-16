@@ -24,6 +24,15 @@ class L10nZh extends L10n {
   String get location => '任务起点';
 
   @override
+  String get taskMode => '任务模式';
+
+  @override
+  String get continuousMode => '持续（可重复接）';
+
+  @override
+  String get singleMode => '单次（一次就完）';
+
+  @override
   String get content => '内容';
 
   @override
@@ -3226,6 +3235,15 @@ class L10nZhHk extends L10nZh {
 
   @override
   String get location => '任務起點';
+
+  @override
+  String get taskMode => '任務模式';
+
+  @override
+  String get continuousMode => '持續（可重複接）';
+
+  @override
+  String get singleMode => '單次（一次就完）';
 
   @override
   String get content => '内容';

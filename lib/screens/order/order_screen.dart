@@ -63,6 +63,7 @@ class _OrderScreenState extends State<OrderScreen> {
   List<ZoneCategory> _zoneCategories = [];
   int? _selectedCategoryId;
   bool _speedEnabled = false;
+  bool _isContinuous = true; // 任务模式: 默认持续
 
   final _keyboardController = KeyboardDetectionController();
   NewOrder _getOrder() {
@@ -75,6 +76,7 @@ class _OrderScreenState extends State<OrderScreen> {
       tags: _selectedTags,
       categoryId: _selectedCategoryId,
       speed: _speedEnabled ? 1 : null,
+      continuous: _isContinuous,
     );
   }
 
@@ -87,6 +89,12 @@ class _OrderScreenState extends State<OrderScreen> {
     _selectedTags = widget.order?.tags;
     _selectedCategoryId = widget.order?.categoryId;
     _speedEnabled = widget.order?.isInstantCash ?? false;
+    // Initialize task mode from existing order if available
+    try {
+      _isContinuous = widget.order?.continuous ?? true;
+    } catch (_) {
+      // ignore
+    }
     MysteryApi.listCategories().then((list) {
       if (!mounted) return;
       setState(() => _zoneCategories = list);
@@ -325,6 +333,75 @@ class _OrderScreenState extends State<OrderScreen> {
                       context: context,
                       order: _getOrder(),
                       onChanged: (order) => _selectedAddress = order.address,
+                    ),
+                    const SizedBox(height: 12),
+                    // 任務模式
+                    Padding(
+                      padding: const EdgeInsets.only(bottom: 0.0),
+                      child: Text(
+                        L10n.of(context)!.taskMode,
+                        style: TextStyle(
+                          fontSize: 15,
+                          color: AppColor.title,
+                        ),
+                      ),
+                    ),
+                    Row(
+                      children: [
+                        Expanded(
+                          child: Padding(
+                            padding: const EdgeInsets.all(2.0),
+                            child: OutlinedButton(
+                              style: OutlinedButton.styleFrom(
+                                backgroundColor: _isContinuous ? AppColor.primary : Colors.transparent,
+                                side: BorderSide(color: AppColor.primary),
+                                splashFactory: NoSplash.splashFactory,
+                              ),
+                              onPressed: () {
+                                setState(() {
+                                  _isContinuous = true;
+                                });
+                              },
+                              child: Text(
+                                L10n.of(context)!.continuousMode,
+                                style: TextStyle(
+                                  color: _isContinuous ? Colors.white : AppColor.primary,
+                                  fontSize: 13.0,
+                                ),
+                                textAlign: TextAlign.center,
+                              ),
+                            ),
+                          ),
+                        ),
+                        Expanded(
+                          child: Padding(
+                            padding: const EdgeInsets.all(2.0),
+                            child: OutlinedButton(
+                              style: OutlinedButton.styleFrom(
+                                backgroundColor: !_isContinuous ? AppColor.primary : Colors.transparent,
+                                side: BorderSide(color: AppColor.primary),
+                                splashFactory: NoSplash.splashFactory,
+                              ),
+                              onPressed: () {
+                                setState(() {
+                                  _isContinuous = false;
+                                });
+                              },
+                              child: Text(
+                                L10n.of(context)!.singleMode,
+                                style: TextStyle(
+                                  color: !_isContinuous ? Colors.white : AppColor.primary,
+                                  fontSize: 13.0,
+                                ),
+                                textAlign: TextAlign.center,
+                              ),
+                            ),
+                          ),
+                        ),
+                      ],
+                    ),
+                    const SizedBox(
+                      height: 25,
                     ),
                     Row(
                       mainAxisAlignment: MainAxisAlignment.spaceBetween,

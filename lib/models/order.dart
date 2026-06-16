@@ -73,6 +73,7 @@ class Order {
     required this.startTime,
     required this.cancelTime,
     required this.completedRemarks,
+    required this.continuous,
     this.categoryId,
     this.warningComment,
     this.speed = 0,
@@ -120,6 +121,7 @@ class Order {
   final String? warningComment;
   final int speed;
   final int? promote;
+  final bool continuous; // 持续性任务
 
   bool get isInstantCash => speed == 1;
 
@@ -199,6 +201,7 @@ class Order {
           ? (json['is_instant_cash'] == true || json['is_instant_cash'] == 1 ? 1 : 0)
           : (json['speed'] as num).toInt(),
       promote: json['promote'] == null ? null : (json['promote'] as num).toInt(),
+      continuous: json['continuous'] == true || json['continuous'] == 1,
     );
 
   }
@@ -928,8 +931,8 @@ class Order {
       [for (var order in res.data!['deals']['data']) Order.fromJson(order)],
     );
   }
-  static Future<Order?> continuePublished(int dealId)async{
-    final res = await Api().post(path: 'api/order/continue/published', payload: {'id': dealId});
+  static Future<Order?> continuePublished(int dealId, bool continuous)async{
+    final res = await Api().post(path: 'api/order/continue/published', payload: {'id': dealId, 'continuous': continuous});
     if(res?.success ?? false){
       return Order.fromJson(res!.data!['deal']);
     }else{
