@@ -1219,6 +1219,8 @@
   "uploadImageRequired": "Please upload at least one product image",
   "idleGoodsNavLine1": "Idle",
   "idleGoodsNavLine2": "items",
+  "timeTradingNavLine1": "Time",
+  "timeTradingNavLine2": "Trade",
   "withdrawMessage": "Withdrawal message",
   "balanceDeductMessage": "The annual renewal fee of {amount} will be automatically deducted from your balance. Please confirm.",
   "@balanceDeductMessage": {

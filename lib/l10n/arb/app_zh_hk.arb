@@ -1144,6 +1144,8 @@
   "postItem2": "發布物品",
   "idleGoodsNavLine1": "閒置",
   "idleGoodsNavLine2": "物品",
+  "timeTradingNavLine1": "時間",
+  "timeTradingNavLine2": "買賣",
   "idleMarketDetailComingSoon": "物品詳情開發中",
   "idleMarketSearchEmpty": "沒有找到相關閒置物品",
   "idleMarketItemDetail": "物品詳情",

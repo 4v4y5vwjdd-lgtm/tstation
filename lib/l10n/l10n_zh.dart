@@ -3057,6 +3057,12 @@ class L10nZh extends L10n {
   String get idleGoodsNavLine2 => '物品';
 
   @override
+  String get timeTradingNavLine1 => '时间';
+
+  @override
+  String get timeTradingNavLine2 => '买卖';
+
+  @override
   String get withdrawMessage => '提现讯息';
 
   @override
@@ -6250,6 +6256,12 @@ class L10nZhHk extends L10nZh {
 
   @override
   String get idleGoodsNavLine2 => '物品';
+
+  @override
+  String get timeTradingNavLine1 => '時間';
+
+  @override
+  String get timeTradingNavLine2 => '買賣';
 
   @override
   String get withdrawMessage => '提現訊息';

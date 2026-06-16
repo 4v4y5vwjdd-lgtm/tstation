@@ -1143,6 +1143,8 @@
 
   "idleGoodsNavLine1": "闲置",
   "idleGoodsNavLine2": "物品",
+  "timeTradingNavLine1": "时间",
+  "timeTradingNavLine2": "买卖",
   "idleMarketDetailComingSoon": "物品详情开发中",
   "idleMarketSearchEmpty": "没有找到相关闲置物品",
   "idleMarketItemDetail": "物品详情",

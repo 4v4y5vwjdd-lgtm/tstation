@@ -5928,6 +5928,18 @@ abstract class L10n {
   /// **'items'**
   String get idleGoodsNavLine2;
 
+  /// No description provided for @timeTradingNavLine1.
+  ///
+  /// In en, this message translates to:
+  /// **'Time'**
+  String get timeTradingNavLine1;
+
+  /// No description provided for @timeTradingNavLine2.
+  ///
+  /// In en, this message translates to:
+  /// **'Trade'**
+  String get timeTradingNavLine2;
+
   /// No description provided for @withdrawMessage.
   ///
   /// In en, this message translates to:
