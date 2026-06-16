@@ -23,8 +23,8 @@ import '../../../widgets/horizontal_icon_text_button.dart';
 import '../../../widgets/composes/mystery_expandable_info.dart';
 import '../../../widgets/layout_box.dart';
 import '../../../widgets/mystery_details_box.dart';
+import '../widgets/deal_record.dart';
 import '../deal_record/do_mystery_screen.dart';
-import '../deal_record/partner_details_screen.dart';
 import '../deal_record/post_mystery_screen.dart';
 import '../widgets/rating_bar.dart';
 
@@ -210,47 +210,12 @@ class _ReviewScreenState extends State<MysteryReviewScreen> {
                     ),
                     LayoutBox(
                       title: '${L10n.of(context)!.rate}${widget.isOwner ? L10n.of(context)!.dealer : L10n.of(context)!.doer}',
+                      titleTrailing: DealCounterpartyHeader.profile(partner: widget.partner),
                       child: Padding(
                         padding: const EdgeInsets.fromLTRB(0, 5, 0, 8),
                         child: Column(
                           crossAxisAlignment: CrossAxisAlignment.center,
                           children: [
-                            Padding(
-                              padding: const EdgeInsets.fromLTRB(8, 8, 8, 3),
-                              child: TextButton(
-                                style: TextButton.styleFrom(
-                                  padding: EdgeInsets.zero,
-                                  tapTargetSize: MaterialTapTargetSize.shrinkWrap,
-                                  minimumSize: Size.zero,
-                                ),
-                                onPressed: () {
-                                  Navigator.of(context).push(
-                                    MaterialPageRoute(
-                                      builder: (context) => PartnerDetailsScreen(partner: widget.partner),
-                                    ),
-                                  );
-                                },
-                                child: Row(
-                                  children: [
-                                    const Icon(
-                                      Icons.person_sharp,
-                                      color: Colors.black,
-                                      size: 20,
-                                    ),
-                                    const SizedBox(
-                                      width: 2,
-                                    ),
-                                    Text(
-                                      widget.partner.username,
-                                      style: TextStyle(
-                                        color: AppColor.primary,
-                                        fontSize: 14,
-                                      ),
-                                    )
-                                  ],
-                                ),
-                              ),
-                            ),
                             Form(
                               key: _formKey,
                               child: Container(

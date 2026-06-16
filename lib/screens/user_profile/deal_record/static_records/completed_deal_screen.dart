@@ -341,7 +341,17 @@ class _CompletedDealScreenState extends State<CompletedDealScreen> {
                                 overflow: TextOverflow.ellipsis,
                               ),
                             ),
-                            if (widget.review?.rating == null ||
+                            if (widget.order.finalApplicant != null &&
+                                widget.order.owner != null)
+                              DealCounterpartyHeader(
+                                partner: widget.doRecord
+                                    ? widget.order.owner!
+                                    : widget.order.finalApplicant!,
+                                order: widget.order,
+                                isOwner: !widget.doRecord,
+                                opensProfile: true,
+                              )
+                            else if (widget.review?.rating == null ||
                                 !(widget.review?.published ?? false))
                               Text(
                                 '${L10n.of(context)!.price} ${formatPrice2(price: widget.order.price)}',

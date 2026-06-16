@@ -13,6 +13,7 @@ import '../../../utils/common.dart';
 import '../../../utils/deal.dart';
 import '../../../utils/misc.dart';
 import '../../../utils/package.dart';
+import '../deal_record/partner_details_screen.dart';
 import '../../../widgets/composes/expand_info_text.dart';
 
 GetIt _getIt = GetIt.instance;
@@ -21,7 +22,6 @@ class DealRecord extends StatelessWidget {
   final Order order;
   final bool enableApplicantCount;
   final bool disableDate;
-  final bool disableUsername;
   final bool enableReminder;
   final String? displayStatus;
   final Color? priceColor;
@@ -47,7 +47,6 @@ class DealRecord extends StatelessWidget {
     required this.order,
     this.enableApplicantCount = false,
     this.disableDate = false,
-    this.disableUsername = false,
     this.enableReminder = false,
     this.displayStatus,
     this.onTap,
@@ -283,27 +282,6 @@ class DealRecord extends StatelessWidget {
                                 height: 5,
                               ),
                             ],
-                            if (!disableUsername)
-                              Row(
-                                mainAxisAlignment: MainAxisAlignment.start,
-                                children: [
-                                  Icon(
-                                    Icons.person_sharp,
-                                    color: AppColor.paragraph,
-                                    size: 20,
-                                  ),
-                                  Flexible(
-                                    child: Text(
-                                      order.owner?.username ?? '',
-                                      style: TextStyle(
-                                        fontSize: 12,
-                                        color: AppColor.paragraph,
-                                      ),
-                                      overflow: TextOverflow.ellipsis,
-                                    ),
-                                  ),
-                                ],
-                              ),
                             const SizedBox(
                               height: 5,
                             ),
@@ -589,28 +567,52 @@ class DealRecord extends StatelessWidget {
   }
 }
 
-/// 订单详情「訂單內容」标题行右侧：合作者头像 + 用户名（点击进入聊天）。
+/// 标题行右侧：合作者头像 + 用户名。
+/// - [DealCounterpartyHeader.profile]：评价页等，点击进个人档案
+/// - 传入 [order]：进行中点击进聊天；[opensProfile] 为 true 时进个人档案
 class DealCounterpartyHeader extends StatelessWidget {
   final Partner partner;
-  final Order order;
-  final bool isOwner;
+  final Order? order;
+  final bool? isOwner;
+  final bool opensProfile;
 
   const DealCounterpartyHeader({
     super.key,
     required this.partner,
     required this.order,
     required this.isOwner,
+    this.opensProfile = false,
   });
+
+  /// 仅展示并跳转个人档案（评价页等，无订单聊天上下文）。
+  const DealCounterpartyHeader.profile({
+    super.key,
+    required this.partner,
+  })  : order = null,
+        isOwner = null,
+        opensProfile = true;
+
+  void _onTap(BuildContext context) {
+    if (opensProfile || order == null) {
+      Navigator.of(context).push(
+        MaterialPageRoute(
+          builder: (context) => PartnerDetailsScreen(partner: partner),
+        ),
+      );
+      return;
+    }
+    openDealChat(
+      context,
+      order: order!,
+      partner: partner,
+      isOwner: isOwner!,
+    );
+  }
 
   @override
   Widget build(BuildContext context) {
     return GestureDetector(
-      onTap: () => openDealChat(
-        context,
-        order: order,
-        partner: partner,
-        isOwner: isOwner,
-      ),
+      onTap: () => _onTap(context),
       behavior: HitTestBehavior.opaque,
       child: Row(
         mainAxisSize: MainAxisSize.min,
