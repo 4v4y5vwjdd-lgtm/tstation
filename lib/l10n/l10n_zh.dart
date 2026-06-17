@@ -3208,10 +3208,10 @@ class L10nZh extends L10n {
   String get dragTip => '长按图片可左右拖拽调整顺序';
 
   @override
-  String get orderFinished => '任务继续发布';
+  String get orderFinished => '订单完成，要重新发布需求？';
 
   @override
-  String get orderFinishedTip => '需要继续发布此任务，系统会保留已有的申请者。';
+  String get orderFinishedTip => '系统将复制本订单内容建立全新需求，原有申请者会为您保留。';
 
   @override
   String get notNeed => '不需要';
@@ -6418,10 +6418,10 @@ class L10nZhHk extends L10nZh {
   String get dragTip => '長按圖片可左右拖拽調整順序';
 
   @override
-  String get orderFinished => '任務繼續發佈';
+  String get orderFinished => '訂單完成，要重新發布需求？';
 
   @override
-  String get orderFinishedTip => '需要繼續發佈此任務，系統會保留已有的申請者。';
+  String get orderFinishedTip => '系統將複製本訂單內容建立全新需求，原有申請者會為您保留。';
 
   @override
   String get notNeed => '不需要';

@@ -1227,7 +1227,7 @@
   "totalEarned": "累計變現",
   "checkPayment": "查看帳目",
   "dragTip": "長按圖片可左右拖拽調整順序",
-  "orderFinished": "任務繼續發佈",
-  "orderFinishedTip": "需要繼續發佈此任務，系統會保留已有的申請者。",
+  "orderFinished": "訂單完成，要重新發布需求？",
+  "orderFinishedTip": "系統將複製本訂單內容建立全新需求，原有申請者會為您保留。",
   "notNeed": "不需要"
 }
