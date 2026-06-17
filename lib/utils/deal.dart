@@ -5,10 +5,14 @@ import 'package:get_it/get_it.dart';
 import 'package:loader_overlay/loader_overlay.dart';
 
 import '../config/definition.dart';
+import '../enums/mystery_order_status.dart';
+import '../enums/order_type.dart';
 import '../enums/supported_locale.dart';
 import '../enums/verify_status.dart';
 import '../l10n/l10n.dart';
 import '../models/cancellation.dart';
+import '../models/chat_conversation.dart';
+import '../models/mystery_order.dart';
 import '../models/not_completed.dart';
 import '../models/order.dart';
 import '../models/partner.dart';
@@ -19,6 +23,7 @@ import '../models/translation.dart';
 import '../models/user.dart';
 import '../screens/order/order_screen.dart';
 import '../screens/user_profile/deal_record/application_selection/application_selection_screen.dart';
+import '../screens/user_profile/deal_record/partner_details_screen.dart';
 import '../screens/jury/jury_dispute_entry.dart';
 import '../screens/user_profile/deal_record/review_screen.dart';
 import '../screens/user_profile/deal_record/static_records/cancelled_deal_screen.dart';
@@ -27,10 +32,12 @@ import '../screens/user_profile/deal_record/static_records/completed_deal_screen
 import '../screens/user_profile/deal_record/static_records/failed_deal_screen.dart';
 import '../screens/user_profile/deal_record/waiting_deal_screen.dart';
 import '../styles/color.dart';
+import '../widgets/screen/order_chat_screen.dart';
 import '../widgets/screen/view_order_screen.dart';
 
 import 'action_guard_mixin.dart';
 import 'dialog.dart';
+import 'security_guard.dart';
 
 /// Get corresponding page according to the deal's status
 Future<Widget> pagePresetByStatus({
@@ -536,4 +543,98 @@ String locationName(Map<String, dynamic> json) {
     name = name.substring(0, 2);
   }
   return name;
+}
+
+Future<void> openDealChat(
+    BuildContext context, {
+      required Order order,
+      required Partner partner,
+      required bool isOwner,
+    }) async {
+  context.loaderOverlay.show();
+  final conversation = await ChatConversation.getChatConversation(
+    ownerId: order.owner!.id,
+    applicantId: order.finalApplicant!.id,
+    dealId: order.id,
+    type: OrderType.deal.name,
+  );
+  if (context.mounted) {
+    context.loaderOverlay.hide();
+    SecurityGuard.push(
+      context,
+      MaterialPageRoute(
+        builder: (_) => OrderChatScreen(
+          conversationUuid: conversation?.uuid,
+          type: OrderType.deal,
+          dealId: order.id,
+          partner: partner,
+          isOwner: isOwner,
+        ),
+      ),
+    );
+  }
+}
+
+bool isMysteryOrderFinished(MysteryOrder order) {
+  final statusId = order.orderStatus;
+  if (statusId == null) return false;
+  switch (MysteryOrderStatus.fromId(statusId)) {
+    case MysteryOrderStatus.complete:
+    case MysteryOrderStatus.failed:
+    case MysteryOrderStatus.cancel:
+      return true;
+    default:
+      return false;
+  }
+}
+
+bool canOpenMysteryChat(MysteryOrder order, Partner? partner, {required bool isPublisher}) {
+  if (partner == null || isMysteryOrderFinished(order)) return false;
+  final ownerId = isPublisher ? order.owner?.id : partner.id;
+  final applicantId = isPublisher ? partner.id : order.applicant?.id;
+  return ownerId != null && applicantId != null;
+}
+
+void openMysteryPartnerProfile(BuildContext context, Partner partner) {
+  Navigator.of(context).push(
+    MaterialPageRoute(
+      builder: (context) => PartnerDetailsScreen(partner: partner),
+    ),
+  );
+}
+
+Future<void> openMysteryChat(
+    BuildContext context, {
+      required MysteryOrder order,
+      required Partner partner,
+      required bool isPublisher,
+      bool canSend = true,
+    }) async {
+  final ownerId = isPublisher ? order.owner?.id : partner.id;
+  final applicantId = isPublisher ? partner.id : order.applicant?.id;
+  if (ownerId == null || applicantId == null) return;
+
+  context.loaderOverlay.show();
+  final conversation = await ChatConversation.getChatConversation(
+    ownerId: ownerId,
+    applicantId: applicantId,
+    dealId: order.mysteryId,
+    type: OrderType.mystery.name,
+  );
+  if (context.mounted) {
+    context.loaderOverlay.hide();
+    SecurityGuard.push(
+      context,
+      MaterialPageRoute(
+        builder: (_) => OrderChatScreen(
+          conversationUuid: conversation?.uuid,
+          type: OrderType.mystery,
+          dealId: order.mysteryId,
+          partner: partner,
+          isOwner: isPublisher,
+          canSend: canSend,
+        ),
+      ),
+    );
+  }
 }

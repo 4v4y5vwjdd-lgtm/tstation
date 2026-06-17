@@ -562,8 +562,8 @@ class _OrderChatScreenState extends State<OrderChatScreen> with ActionGuardMixin
         await OrderRouteHelper.navByStatus( widget.type.name, orderId);
 
       }
-    }catch(e){
-      getIt.get<Logger>().e(e);
+    }catch(e, s){
+      getIt.get<Logger>().e(e, stackTrace: s);
       if(mounted)AppToast.alert(L10n.of(context)!.unknownError);
     }
   }

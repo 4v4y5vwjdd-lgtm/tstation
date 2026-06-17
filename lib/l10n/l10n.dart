@@ -102,6 +102,12 @@ abstract class L10n {
   /// **'Price'**
   String get price;
 
+  /// No description provided for @rewardAmount.
+  ///
+  /// In en, this message translates to:
+  /// **'Reward amount'**
+  String get rewardAmount;
+
   /// No description provided for @orderAmount.
   ///
   /// In en, this message translates to:
@@ -119,6 +125,24 @@ abstract class L10n {
   /// In en, this message translates to:
   /// **'Location'**
   String get location;
+
+  /// No description provided for @taskMode.
+  ///
+  /// In en, this message translates to:
+  /// **'Task mode'**
+  String get taskMode;
+
+  /// No description provided for @continuousMode.
+  ///
+  /// In en, this message translates to:
+  /// **'Continuous (can be taken repeatedly)'**
+  String get continuousMode;
+
+  /// No description provided for @singleMode.
+  ///
+  /// In en, this message translates to:
+  /// **'Single (one time)'**
+  String get singleMode;
 
   /// No description provided for @content.
   ///
@@ -5921,6 +5945,18 @@ abstract class L10n {
   /// In en, this message translates to:
   /// **'items'**
   String get idleGoodsNavLine2;
+
+  /// No description provided for @timeTradingNavLine1.
+  ///
+  /// In en, this message translates to:
+  /// **'Time'**
+  String get timeTradingNavLine1;
+
+  /// No description provided for @timeTradingNavLine2.
+  ///
+  /// In en, this message translates to:
+  /// **'Trade'**
+  String get timeTradingNavLine2;
 
   /// No description provided for @withdrawMessage.
   ///

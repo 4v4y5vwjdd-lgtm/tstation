@@ -12,6 +12,9 @@ class L10nEn extends L10n {
   String get price => 'Price';
 
   @override
+  String get rewardAmount => 'Reward amount';
+
+  @override
   String get orderAmount => 'Order amount';
 
   @override
@@ -19,6 +22,15 @@ class L10nEn extends L10n {
 
   @override
   String get location => 'Location';
+
+  @override
+  String get taskMode => 'Task mode';
+
+  @override
+  String get continuousMode => 'Continuous (can be taken repeatedly)';
+
+  @override
+  String get singleMode => 'Single (one time)';
 
   @override
   String get content => 'Content';
@@ -3076,6 +3088,12 @@ class L10nEn extends L10n {
 
   @override
   String get idleGoodsNavLine2 => 'items';
+
+  @override
+  String get timeTradingNavLine1 => 'Time';
+
+  @override
+  String get timeTradingNavLine2 => 'Trade';
 
   @override
   String get withdrawMessage => 'Withdrawal message';

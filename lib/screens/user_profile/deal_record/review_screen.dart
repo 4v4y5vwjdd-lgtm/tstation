@@ -27,7 +27,6 @@ import '../widgets/deal_record.dart';
 import '../widgets/rating_bar.dart';
 
 import 'do_deal_records_screen.dart';
-import 'partner_details_screen.dart';
 import 'post_deal_records_screen.dart';
 
 GetIt _getIt = GetIt.instance;
@@ -203,47 +202,12 @@ class _ReviewScreenState extends State<ReviewScreen> {
                     ),
                     LayoutBox(
                       title: '${L10n.of(context)!.rate}${widget.isOwner ? L10n.of(context)!.doer : L10n.of(context)!.dealer}',
+                      titleTrailing: DealCounterpartyHeader.profile(partner: widget.partner),
                       child: Padding(
                         padding: const EdgeInsets.fromLTRB(0, 5, 0, 8),
                         child: Column(
                           crossAxisAlignment: CrossAxisAlignment.center,
                           children: [
-                            Padding(
-                              padding: const EdgeInsets.fromLTRB(8, 8, 8, 3),
-                              child: TextButton(
-                                style: TextButton.styleFrom(
-                                  padding: EdgeInsets.zero,
-                                  tapTargetSize: MaterialTapTargetSize.shrinkWrap,
-                                  minimumSize: Size.zero,
-                                ),
-                                onPressed: () {
-                                  Navigator.of(context).push(
-                                    MaterialPageRoute(
-                                      builder: (context) => PartnerDetailsScreen(partner: widget.partner),
-                                    ),
-                                  );
-                                },
-                                child: Row(
-                                  children: [
-                                    const Icon(
-                                      Icons.person_sharp,
-                                      color: Colors.black,
-                                      size: 20,
-                                    ),
-                                    const SizedBox(
-                                      width: 2,
-                                    ),
-                                    Text(
-                                      widget.partner.username,
-                                      style: TextStyle(
-                                        color: AppColor.primary,
-                                        fontSize: 14,
-                                      ),
-                                    )
-                                  ],
-                                ),
-                              ),
-                            ),
                             Form(
                               key: _formKey,
                               child: Container(

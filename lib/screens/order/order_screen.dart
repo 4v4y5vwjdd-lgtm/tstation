@@ -9,11 +9,9 @@ import 'package:collection/collection.dart';
 import 'package:get_it/get_it.dart';
 import 'package:keyboard_detection/keyboard_detection.dart';
 import 'package:loader_overlay/loader_overlay.dart';
-import 'package:material_symbols_icons/symbols.dart';
 
 import '../../../utils/toast.dart';
 import '../../config/definition.dart';
-import '../../enums/page_component.dart';
 import '../../enums/verify_status.dart';
 import '../../exceptions/no_internet_exception.dart';
 import '../../l10n/l10n.dart';
@@ -32,7 +30,6 @@ import '../../utils/validation.dart';
 import '../../widgets/tag/component/tag_form_field.dart';
 import '../../widgets/zone_category_picker_sheet.dart';
 import '../user_profile/deal_record/application_selection/application_selection_screen.dart';
-import '../user_profile/deal_record/payment_process_detail_screen.dart';
 import '../user_profile/deal_record/post_deal_records_screen.dart';
 
 import 'apis/mystery_api.dart';
@@ -66,6 +63,7 @@ class _OrderScreenState extends State<OrderScreen> {
   List<ZoneCategory> _zoneCategories = [];
   int? _selectedCategoryId;
   bool _speedEnabled = false;
+  bool _isContinuous = true; // 任务模式: 默认持续
 
   final _keyboardController = KeyboardDetectionController();
   NewOrder _getOrder() {
@@ -78,6 +76,7 @@ class _OrderScreenState extends State<OrderScreen> {
       tags: _selectedTags,
       categoryId: _selectedCategoryId,
       speed: _speedEnabled ? 1 : null,
+      continuous: _isContinuous,
     );
   }
 
@@ -90,6 +89,12 @@ class _OrderScreenState extends State<OrderScreen> {
     _selectedTags = widget.order?.tags;
     _selectedCategoryId = widget.order?.categoryId;
     _speedEnabled = widget.order?.isInstantCash ?? false;
+    // Initialize task mode from existing order if available
+    try {
+      _isContinuous = widget.order?.continuous ?? true;
+    } catch (_) {
+      // ignore
+    }
     MysteryApi.listCategories().then((list) {
       if (!mounted) return;
       setState(() => _zoneCategories = list);
@@ -178,7 +183,7 @@ class _OrderScreenState extends State<OrderScreen> {
                     const SizedBox(height: 12),
                     TitledTextFormField(
                       title: Text(
-                        L10n.of(context)!.price,
+                        L10n.of(context)!.rewardAmount,
                         style: TextStyle(
                           fontSize: 15,
                           color: AppColor.title,
@@ -219,34 +224,7 @@ class _OrderScreenState extends State<OrderScreen> {
                       ),
                       padding: const EdgeInsets.only(bottom: 6),
                     ),
-                    GestureDetector(
-                      onTap: () {
-                        Navigator.of(context).push(
-                          MaterialPageRoute(
-                            builder: (context) => const PaymentProcessDetailScreen(),
-                          ),
-                        );
-                      },
-                      child: Row(
-                        crossAxisAlignment: CrossAxisAlignment.end,
-                        mainAxisAlignment: MainAxisAlignment.end,
-                        children: [
-                          Text(
-                            '*${Global.settings['payment_page'][PageComponent.title]?.get(AppLocalization.currentLocale!) ?? ''}',
-                            style: TextStyle(
-                              color: AppColor.paragraph,
-                              fontSize: 12,
-                            ),
-                          ),
-                          Icon(
-                            Symbols.chevron_right,
-                            color: AppColor.paragraph,
-                            size: 15,
-                          ),
-                        ],
-                      ),
-                    ),
-                    const SizedBox(height: 12),
+                    const SizedBox(height: 32),
                     _buildInstantCashRow(),
                     const SizedBox(height: 36),
                     _buildZoneCategoryRow(),
@@ -355,6 +333,75 @@ class _OrderScreenState extends State<OrderScreen> {
                       context: context,
                       order: _getOrder(),
                       onChanged: (order) => _selectedAddress = order.address,
+                    ),
+                    const SizedBox(height: 12),
+                    // 任務模式
+                    Padding(
+                      padding: const EdgeInsets.only(bottom: 0.0),
+                      child: Text(
+                        L10n.of(context)!.taskMode,
+                        style: TextStyle(
+                          fontSize: 15,
+                          color: AppColor.title,
+                        ),
+                      ),
+                    ),
+                    Row(
+                      children: [
+                        Expanded(
+                          child: Padding(
+                            padding: const EdgeInsets.all(2.0),
+                            child: OutlinedButton(
+                              style: OutlinedButton.styleFrom(
+                                backgroundColor: _isContinuous ? AppColor.primary : Colors.transparent,
+                                side: BorderSide(color: AppColor.primary),
+                                splashFactory: NoSplash.splashFactory,
+                              ),
+                              onPressed: () {
+                                setState(() {
+                                  _isContinuous = true;
+                                });
+                              },
+                              child: Text(
+                                L10n.of(context)!.continuousMode,
+                                style: TextStyle(
+                                  color: _isContinuous ? Colors.white : AppColor.primary,
+                                  fontSize: 13.0,
+                                ),
+                                textAlign: TextAlign.center,
+                              ),
+                            ),
+                          ),
+                        ),
+                        Expanded(
+                          child: Padding(
+                            padding: const EdgeInsets.all(2.0),
+                            child: OutlinedButton(
+                              style: OutlinedButton.styleFrom(
+                                backgroundColor: !_isContinuous ? AppColor.primary : Colors.transparent,
+                                side: BorderSide(color: AppColor.primary),
+                                splashFactory: NoSplash.splashFactory,
+                              ),
+                              onPressed: () {
+                                setState(() {
+                                  _isContinuous = false;
+                                });
+                              },
+                              child: Text(
+                                L10n.of(context)!.singleMode,
+                                style: TextStyle(
+                                  color: !_isContinuous ? Colors.white : AppColor.primary,
+                                  fontSize: 13.0,
+                                ),
+                                textAlign: TextAlign.center,
+                              ),
+                            ),
+                          ),
+                        ),
+                      ],
+                    ),
+                    const SizedBox(
+                      height: 25,
                     ),
                     Row(
                       mainAxisAlignment: MainAxisAlignment.spaceBetween,

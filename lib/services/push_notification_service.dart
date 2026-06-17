@@ -3,6 +3,7 @@ import 'dart:io';
 
 import 'package:firebase_messaging/firebase_messaging.dart';
 import 'package:flutter/foundation.dart';
+import 'package:flutter/material.dart' show Color;
 import 'package:flutter_dotenv/flutter_dotenv.dart';
 import 'package:flutter_local_notifications/flutter_local_notifications.dart';
 import 'package:get_it/get_it.dart';
@@ -16,13 +17,17 @@ import 'chat_status_service.dart';
 import 'notification_handler.dart';
 
 final _logger = GetIt.instance.get<Logger>();
+
+/// Monochrome notification icon + brand tint (matches @color/notification_color).
+const _androidNotificationIcon = 'ic_notification';
+
 class PushNotificationService {
   static FirebaseMessaging get _fcm => FirebaseMessaging.instance;
 
   // 1. 初始化入口
   static Future<void> initialize() async {
     const AndroidInitializationSettings initializationSettingsAndroid =
-    AndroidInitializationSettings('@mipmap/ic_launcher');
+    AndroidInitializationSettings(_androidNotificationIcon);
 
     const InitializationSettings initializationSettings = InitializationSettings(
       android: initializationSettingsAndroid,
@@ -135,13 +140,13 @@ class PushNotificationService {
       flutterLocalNotificationsPlugin.show(
         notification.hashCode,
         message.data['title']?? notification.title,
-         message.data['content'] ?? notification.body,
+        message.data['content'] ?? notification.body,
         NotificationDetails(
           android: AndroidNotificationDetails(
             channel.id,
             channel.name,
             channelDescription: channel.description,
-            icon: '@mipmap/ic_launcher',
+            icon: _androidNotificationIcon,
             importance: Importance.max,
             priority: Priority.high,
             fullScreenIntent: true, // 可选：增加提醒强度
@@ -160,7 +165,7 @@ class PushNotificationService {
 
 
   static Future<void> deleteToken()async{
-   await _fcm.deleteToken();
+    await _fcm.deleteToken();
   }
 
 

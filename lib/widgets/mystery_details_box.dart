@@ -14,6 +14,7 @@ class MysteryDetailsBox extends StatelessWidget {
   final bool showBackground;
   final bool showContent;
   final bool titleAlignedWithPrice;
+  final bool showOrderTitle;
   final Widget? childWidget;
 
   const MysteryDetailsBox({
@@ -25,6 +26,7 @@ class MysteryDetailsBox extends StatelessWidget {
     this.showBackground = true,
     this.showContent = true,
     this.titleAlignedWithPrice = false,
+    this.showOrderTitle = true,
   });
 
   @override
@@ -39,6 +41,7 @@ class MysteryDetailsBox extends StatelessWidget {
             showBackground: showBackground,
             showContent: showContent,
             titleAlignedWithPrice: titleAlignedWithPrice,
+            showOrderTitle: showOrderTitle,
           ),
     );
   }

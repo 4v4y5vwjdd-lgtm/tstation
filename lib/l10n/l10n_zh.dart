@@ -12,6 +12,9 @@ class L10nZh extends L10n {
   String get price => '价格';
 
   @override
+  String get rewardAmount => '报酬金额';
+
+  @override
   String get orderAmount => '订单金额';
 
   @override
@@ -19,6 +22,15 @@ class L10nZh extends L10n {
 
   @override
   String get location => '任务起点';
+
+  @override
+  String get taskMode => '任务模式';
+
+  @override
+  String get continuousMode => '持续（可重复接）';
+
+  @override
+  String get singleMode => '单次（一次就完）';
 
   @override
   String get content => '内容';
@@ -117,7 +129,7 @@ class L10nZh extends L10n {
   String get publish => '确定发布';
 
   @override
-  String get pReply => '回应/失败';
+  String get pReply => '回应/协商';
 
   @override
   String get pComplete => '待完成';
@@ -1209,7 +1221,7 @@ class L10nZh extends L10n {
   String get cannotNotComplete => '无法提出没有完成';
 
   @override
-  String get proposedReasons2 => '提出原因';
+  String get proposedReasons2 => '提出与协商';
 
   @override
   String get responseLimit => '回应长度不得少于10个字符';
@@ -3054,6 +3066,12 @@ class L10nZh extends L10n {
   String get idleGoodsNavLine2 => '物品';
 
   @override
+  String get timeTradingNavLine1 => '时间';
+
+  @override
+  String get timeTradingNavLine2 => '买卖';
+
+  @override
   String get withdrawMessage => '提现讯息';
 
   @override
@@ -3231,6 +3249,9 @@ class L10nZhHk extends L10nZh {
   String get price => '價格';
 
   @override
+  String get rewardAmount => '報酬金額';
+
+  @override
   String get orderAmount => '訂單金額';
 
   @override
@@ -3238,6 +3259,15 @@ class L10nZhHk extends L10nZh {
 
   @override
   String get location => '任務起點';
+
+  @override
+  String get taskMode => '任務模式';
+
+  @override
+  String get continuousMode => '持續（可重複接）';
+
+  @override
+  String get singleMode => '單次（一次就完）';
 
   @override
   String get content => '内容';
@@ -3336,7 +3366,7 @@ class L10nZhHk extends L10nZh {
   String get publish => '確定發佈';
 
   @override
-  String get pReply => '回應/失敗';
+  String get pReply => '回應/協商';
 
   @override
   String get pComplete => '待完成';
@@ -4428,7 +4458,7 @@ class L10nZhHk extends L10nZh {
   String get cannotNotComplete => '無法提出沒有完成';
 
   @override
-  String get proposedReasons2 => '提出原因';
+  String get proposedReasons2 => '提出與協商';
 
   @override
   String get responseLimit => '回應長度不得少於10個字符';
@@ -6268,6 +6298,12 @@ class L10nZhHk extends L10nZh {
 
   @override
   String get idleGoodsNavLine2 => '物品';
+
+  @override
+  String get timeTradingNavLine1 => '時間';
+
+  @override
+  String get timeTradingNavLine2 => '買賣';
 
   @override
   String get withdrawMessage => '提現訊息';

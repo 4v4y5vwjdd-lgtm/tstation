@@ -116,8 +116,7 @@ class _JuryPartyConsentActionScreenState extends State<JuryPartyConsentActionScr
   /// 拒絕陪審後是否走「未完成」後果（做單／發布方）；`false` 為買單／接單方「已完成＋付款」後果。
   bool? _declineIncompleteOutcome;
 
-  /// 陪審確認專用截止：`party_request.created_at` + `jury_party_consent_minutes`（缺省用 `not_complete_time`），
-  /// 與未完成爭議「回應頁」的 `deal_not_completed.updated_at` 倒計時分開計算。
+  /// 陪審確認截止：`party_request.created_at` + `not_complete_time`（分鐘），與後端一致。
   int? _negotiationDeadlineMs;
   /// 通知入口：首屏拉取 party_request / 倒計時完成前顯示頁內 loading。
   bool _notificationBootstrapPending = false;
@@ -131,11 +130,7 @@ class _JuryPartyConsentActionScreenState extends State<JuryPartyConsentActionScr
   }
 
   int _partyConsentMinutes() {
-    final dedicated = int.tryParse(Global.settings['jury_party_consent_minutes']?.toString() ?? '');
-    if (dedicated != null && dedicated > 0) {
-      return dedicated;
-    }
-    return int.tryParse(Global.settings['not_complete_time']?.toString() ?? '') ?? 0;
+    return int.tryParse(Global.settings['not_complete_time']?.toString() ?? '') ?? 720;
   }
 
   int? _partyConsentDeadlineMsFromCreatedAt(DateTime partyRequestCreatedAt) {

@@ -5,6 +5,7 @@ import 'package:get_it/get_it.dart';
 import '../../../enums/verify_status.dart';
 import '../../../l10n/l10n.dart';
 import '../../../models/order.dart';
+import '../../../models/partner.dart';
 import '../../../models/user.dart';
 import '../../../styles/color.dart';
 import '../../../styles/text.dart';
@@ -12,6 +13,7 @@ import '../../../utils/common.dart';
 import '../../../utils/deal.dart';
 import '../../../utils/misc.dart';
 import '../../../utils/package.dart';
+import '../deal_record/partner_details_screen.dart';
 import '../../../widgets/composes/expand_info_text.dart';
 
 GetIt _getIt = GetIt.instance;
@@ -20,7 +22,6 @@ class DealRecord extends StatelessWidget {
   final Order order;
   final bool enableApplicantCount;
   final bool disableDate;
-  final bool disableUsername;
   final bool enableReminder;
   final String? displayStatus;
   final Color? priceColor;
@@ -29,6 +30,7 @@ class DealRecord extends StatelessWidget {
   final List<Color>? buttonsColors;
   final List<String>? buttonsTexts;
   final List<bool>? buttonOutlined;
+  final String? buttonLeadingStatusLabel;
   final bool showBorder;
   final bool inactive;
   final DateTime? customTime;
@@ -39,12 +41,12 @@ class DealRecord extends StatelessWidget {
 
   /// 他人资料页访客：仅展示发布标题、发布者用户名、日期、成交价（无地点/图/申请人信息等）。
   final bool partnerProfileVisitorMinimal;
+
   const DealRecord({
     super.key,
     required this.order,
     this.enableApplicantCount = false,
     this.disableDate = false,
-    this.disableUsername = false,
     this.enableReminder = false,
     this.displayStatus,
     this.onTap,
@@ -52,6 +54,7 @@ class DealRecord extends StatelessWidget {
     this.buttonsColors,
     this.buttonsTexts,
     this.buttonOutlined,
+    this.buttonLeadingStatusLabel,
     this.showBorder = false,
     this.inactive = false,
     this.onLongPress,
@@ -279,27 +282,6 @@ class DealRecord extends StatelessWidget {
                                 height: 5,
                               ),
                             ],
-                            if (!disableUsername)
-                              Row(
-                                mainAxisAlignment: MainAxisAlignment.start,
-                                children: [
-                                  Icon(
-                                    Icons.person_sharp,
-                                    color: AppColor.paragraph,
-                                    size: 20,
-                                  ),
-                                  Flexible(
-                                    child: Text(
-                                      order.owner?.username ?? '',
-                                      style: TextStyle(
-                                        fontSize: 12,
-                                        color: AppColor.paragraph,
-                                      ),
-                                      overflow: TextOverflow.ellipsis,
-                                    ),
-                                  ),
-                                ],
-                              ),
                             const SizedBox(
                               height: 5,
                             ),
@@ -364,15 +346,12 @@ class DealRecord extends StatelessWidget {
                               ],
                             ),
                           ] else ...[
-                            const SizedBox(
-                              height: 5,
-                            ),
+                            const SizedBox(height: 5),
                             Row(
                               crossAxisAlignment: CrossAxisAlignment.start,
                               children: [
                                 Column(
                                   children: [
-                                    // Image
                                     Container(
                                       height: 100,
                                       width: 100,
@@ -392,84 +371,37 @@ class DealRecord extends StatelessWidget {
                                         ),
                                       ),
                                     ),
-                                    const SizedBox(
-                                      height: 10,
-                                    ),
-                                    // Username
-                                    if (!disableUsername)
-                                      SizedBox(
-                                        width: 100,
-                                        child: Row(
-                                          mainAxisAlignment: MainAxisAlignment.center,
-                                          children: [
-                                            Icon(
-                                              Icons.person_sharp,
-                                              color: AppColor.paragraph,
-                                              size: 20,
-                                            ),
-                                            Flexible(
-                                              child: Text(
-                                                order.owner?.username ?? '',
-                                                style: TextStyle(
-                                                  fontSize: 12,
-                                                  color: AppColor.paragraph,
-                                                ),
-                                                overflow: TextOverflow.ellipsis,
-                                              ),
-                                            ),
-                                          ],
-                                        ),
-                                      ),
                                   ],
                                 ),
-                                const SizedBox(
-                                  width: 8,
-                                ),
-                                Expanded(child: Column(
-                                  crossAxisAlignment: CrossAxisAlignment.start,
-                                  children: [
-                                    // Title
-                                    /*SizedBox(
-                                      width: MediaQuery.of(context).size.width * 0.6,
-                                      child:
-                                    ),*/
-                                    Text(
-                                      order.title,
-                                      style: const TextStyle(
-                                        fontSize: 17,
-                                      ),
-                                      maxLines: 2,
-                                      overflow: TextOverflow.ellipsis,
-                                    ),
-                                    if (order.details != null && !hideListingDetails) ...[
-                                      const SizedBox(
-                                        height: 5,
-                                      ),
-                                      SizedBox(
-                                        width: MediaQuery.of(context).size.width * 0.6,
-                                        child: Text(
-                                          order.details!,
-                                          style: TextStyle(fontSize: 12, color: AppColor.paragraph),
-                                          maxLines: 3,
-                                          overflow: TextOverflow.ellipsis,
-                                        ),
-                                      ),
-                                    ],
-                                    const SizedBox(
-                                      height: 5,
-                                    ),
-                                    SizedBox(
-                                      width: MediaQuery.of(context).size.width * 0.6,
-                                      child: Row(
-                                        mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                                        children: [
-                                          // Location
-                                          SizedBox(
-                                            width: MediaQuery.of(context).size.width * 0.34,
-                                            child: Row(
-                                              mainAxisAlignment: MainAxisAlignment.center,
+                                const SizedBox(width: 8),
+                                Expanded(
+                                  child: ConstrainedBox(
+                                    constraints: const BoxConstraints(minHeight: 100),
+                                    child: Column(
+                                      crossAxisAlignment: CrossAxisAlignment.stretch,
+                                      mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                                      children: [
+                                        Column(
+                                          crossAxisAlignment: CrossAxisAlignment.start,
+                                          children: [
+                                            Text(
+                                              order.title,
+                                              style: const TextStyle(fontSize: 17),
+                                              maxLines: 2,
+                                              overflow: TextOverflow.ellipsis,
+                                            ),
+                                            if (order.details != null && !hideListingDetails) ...[
+                                              const SizedBox(height: 5),
+                                              Text(
+                                                order.details!,
+                                                style: TextStyle(fontSize: 12, color: AppColor.paragraph),
+                                                maxLines: 3,
+                                                overflow: TextOverflow.ellipsis,
+                                              ),
+                                            ],
+                                            const SizedBox(height: 5),
+                                            Row(
                                               children: [
-                                                // No circle dot icon in flutter default library
                                                 order.address?.radius != 0 && order.address != null
                                                     ? Padding(
                                                   padding: const EdgeInsets.only(top: 3.0),
@@ -492,9 +424,7 @@ class DealRecord extends StatelessWidget {
                                                     size: 14,
                                                   ),
                                                 ),
-                                                const SizedBox(
-                                                  width: 2,
-                                                ),
+                                                const SizedBox(width: 2),
                                                 Expanded(
                                                   child: Text(
                                                     order.approxAddress ?? L10n.of(context)!.anyLocation,
@@ -509,40 +439,38 @@ class DealRecord extends StatelessWidget {
                                                 ),
                                               ],
                                             ),
-                                          ),
-                                          // Price
-                                          Expanded(
-                                            child: Text(
-                                              formatPrice2(
-                                                price: order.price,
+                                            if (order.statusId == 14 && order.remindedTime != null && order.owner?.id == user.id && enableReminder)
+                                              Padding(
+                                                padding: const EdgeInsets.only(top: 10),
+                                                child: Align(
+                                                  alignment: Alignment.centerRight,
+                                                  child: Text(
+                                                    L10n.of(context)!.doerComplete,
+                                                    style: TextStyle(
+                                                      fontSize: 12,
+                                                      color: AppColor.primary,
+                                                    ),
+                                                    textAlign: TextAlign.end,
+                                                  ),
+                                                ),
                                               ),
-                                              style: TextStyle(
-                                                fontSize: 16,
-                                                color: priceColor ?? AppColor.secondary,
-                                                fontWeight: FontWeight.w600,
-                                              ),
-                                              textAlign: TextAlign.end,
-                                            ),
-                                          )
-                                        ],
-                                      ),
-                                    ),
-                                    order.statusId == 14 && order.remindedTime != null && order.owner?.id == user.id && enableReminder
-                                        ? Container(
-                                      padding: const EdgeInsets.only(top: 10),
-                                      width: MediaQuery.of(context).size.width * 0.62,
-                                      child: Text(
-                                        L10n.of(context)!.doerComplete,
-                                        style: TextStyle(
-                                          fontSize: 12,
-                                          color: AppColor.primary,
+                                          ],
                                         ),
-                                        textAlign: TextAlign.end,
-                                      ),
-                                    )
-                                        : Container(),
-                                  ],
-                                )),
+                                        Align(
+                                          alignment: Alignment.centerRight,
+                                          child: Text(
+                                            formatPrice2(price: order.price),
+                                            style: TextStyle(
+                                              fontSize: 16,
+                                              color: priceColor ?? AppColor.secondary,
+                                              fontWeight: FontWeight.w600,
+                                            ),
+                                          ),
+                                        ),
+                                      ],
+                                    ),
+                                  ),
+                                ),
                               ],
                             ),
                           ],
@@ -553,6 +481,18 @@ class DealRecord extends StatelessWidget {
                             Row(
                               mainAxisAlignment: MainAxisAlignment.end,
                               children: [
+                                if (buttonLeadingStatusLabel != null) ...[
+                                  Text(
+                                    buttonLeadingStatusLabel!,
+                                    style: TextStyle(
+                                      color: AppColor.error,
+                                      fontSize: 14,
+                                    ),
+                                  ),
+                                  const SizedBox(
+                                    width: 10,
+                                  ),
+                                ],
                                 if (applied(order.applicantsId, user.id) && order.finalApplicant != null && order.finalApplicant!.id != user.id) ...[
                                   Text(
                                     L10n.of(context)!.waitingCandidate,
@@ -622,6 +562,79 @@ class DealRecord extends StatelessWidget {
             ),
           ),
         ),
+      ),
+    );
+  }
+}
+
+/// 标题行右侧：合作者头像 + 用户名。
+/// - [DealCounterpartyHeader.profile]：评价页等，点击进个人档案
+/// - 传入 [order]：进行中点击进聊天；[opensProfile] 为 true 时进个人档案
+class DealCounterpartyHeader extends StatelessWidget {
+  final Partner partner;
+  final Order? order;
+  final bool? isOwner;
+  final bool opensProfile;
+
+  const DealCounterpartyHeader({
+    super.key,
+    required this.partner,
+    required this.order,
+    required this.isOwner,
+    this.opensProfile = false,
+  });
+
+  /// 仅展示并跳转个人档案（评价页等，无订单聊天上下文）。
+  const DealCounterpartyHeader.profile({
+    super.key,
+    required this.partner,
+  })  : order = null,
+        isOwner = null,
+        opensProfile = true;
+
+  void _onTap(BuildContext context) {
+    if (opensProfile || order == null) {
+      Navigator.of(context).push(
+        MaterialPageRoute(
+          builder: (context) => PartnerDetailsScreen(partner: partner),
+        ),
+      );
+      return;
+    }
+    openDealChat(
+      context,
+      order: order!,
+      partner: partner,
+      isOwner: isOwner!,
+    );
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    return GestureDetector(
+      onTap: () => _onTap(context),
+      behavior: HitTestBehavior.opaque,
+      child: Row(
+        mainAxisSize: MainAxisSize.min,
+        crossAxisAlignment: CrossAxisAlignment.center,
+        children: [
+          CircleAvatar(
+            radius: 16,
+            backgroundImage: appNetworkImage(partner.avatar),
+            onBackgroundImageError: (_, __) {},
+            backgroundColor: Colors.grey.shade200,
+          ),
+          const SizedBox(width: 8),
+          ConstrainedBox(
+            constraints: const BoxConstraints(maxWidth: 120),
+            child: Text(
+              partner.username,
+              style: const TextStyle(fontSize: 14, fontWeight: FontWeight.bold),
+              maxLines: 1,
+              overflow: TextOverflow.ellipsis,
+            ),
+          ),
+        ],
       ),
     );
   }

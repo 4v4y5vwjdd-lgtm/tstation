@@ -103,6 +103,7 @@ class _IdleMarketHomeScreenState extends State<IdleMarketHomeScreen> {
     return Scaffold(
       appBar: HomeAppbarSearch(
         showAreaSwitcher: false,
+        showTimeTradingSwitcher: true,
         hintText: l10n.searchItems,
         popupMenuItems: _popupMenuItems,
         searchField: IdleMarketHomeSearchBox(
