@@ -20,6 +20,7 @@ final _logger = GetIt.instance.get<Logger>();
 
 /// Monochrome notification icon + brand tint (matches @color/notification_color).
 const _androidNotificationIcon = 'ic_notification';
+const _androidNotificationColor = Color(0xFFFF2442);
 
 class PushNotificationService {
   static FirebaseMessaging get _fcm => FirebaseMessaging.instance;
@@ -147,6 +148,7 @@ class PushNotificationService {
             channel.name,
             channelDescription: channel.description,
             icon: _androidNotificationIcon,
+            color: _androidNotificationColor,
             importance: Importance.max,
             priority: Priority.high,
             fullScreenIntent: true, // 可选：增加提醒强度
