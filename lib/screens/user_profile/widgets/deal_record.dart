@@ -64,6 +64,13 @@ class DealRecord extends StatelessWidget {
     this.partnerProfileVisitorMinimal = false,
   });
 
+  static String _withoutEmptyLines(String text) {
+    return text
+        .split('\n')
+        .where((line) => line.trim().isNotEmpty)
+        .join('\n');
+  }
+
   @override
   Widget build(BuildContext context) {
     User user = _getIt.get<User>();
@@ -272,7 +279,7 @@ class DealRecord extends StatelessWidget {
                               SizedBox(
                                 width: MediaQuery.of(context).size.width * 0.9,
                                 child: Text(
-                                  order.details!,
+                                  _withoutEmptyLines(order.details!),
                                   style: TextStyle(fontSize: 12, color: AppColor.paragraph),
                                   maxLines: 3,
                                   overflow: TextOverflow.ellipsis,
@@ -393,7 +400,7 @@ class DealRecord extends StatelessWidget {
                                             if (order.details != null && !hideListingDetails) ...[
                                               const SizedBox(height: 5),
                                               Text(
-                                                order.details!,
+                                                _withoutEmptyLines(order.details!),
                                                 style: TextStyle(fontSize: 12, color: AppColor.paragraph),
                                                 maxLines: 3,
                                                 overflow: TextOverflow.ellipsis,

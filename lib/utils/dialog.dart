@@ -342,8 +342,9 @@ void showPriceUpdateDialog(
                 Text(
                   '${getCurrencySymbol()}${price.toStringAsFixed(2)}',
                   style: TextStyle(
-                    color: AppColor.paragraph,
-                    fontSize: 16,
+                    color: AppColor.secondary,
+                    fontSize: 20,
+                    fontWeight: FontWeight.bold,
                   ),
                 ),
                 const SizedBox(
@@ -502,8 +503,9 @@ void showPriceUpdateModal({
                 Text(
                   '${getCurrencySymbol()}${price.toStringAsFixed(2)}',
                   style: TextStyle(
-                    color: AppColor.paragraph,
-                    fontSize: 16,
+                    color: AppColor.secondary,
+                    fontSize: 20,
+                    fontWeight: FontWeight.bold,
                   ),
                 ),
                 const SizedBox(
