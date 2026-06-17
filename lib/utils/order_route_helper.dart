@@ -103,7 +103,7 @@ class OrderRouteHelper {
           order: order, user: user, context: ctx, cancelId: order.cancelId);
       if (!ctx.mounted) return null;
       ctx.loaderOverlay.hide();
-      res = pushScreen(ctx, page);
+      res = await pushScreen(ctx, page);
     }
     return res;
   }
