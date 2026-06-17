@@ -538,7 +538,7 @@ class L10nZh extends L10n {
   String get unpublish => '取消发布';
 
   @override
-  String get extraFee => '任务费加码';
+  String get extraFee => '报酬加码';
 
   @override
   String get userCloseDeal => '关闭任务';
@@ -3751,7 +3751,7 @@ class L10nZhHk extends L10nZh {
   String get unpublish => '取消發佈';
 
   @override
-  String get extraFee => '任務費加碼';
+  String get extraFee => '報酬加碼';
 
   @override
   String get userCloseDeal => '關閉任務';
