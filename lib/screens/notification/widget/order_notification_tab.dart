@@ -293,19 +293,25 @@ class OrderNotificationTabState extends State<OrderNotificationTab> with Automat
   }
 
   Future<void> handleDeal(DealNotification notification, User user) async{
+    final order = notification.order as Order?;
+    context.loaderOverlay.show();
+    final newNotification = await DealNotification.getNotification(noticeId: notification.id);
+    if(newNotification == null || !mounted) return;
+    context.loaderOverlay.hide();
 
     if(_isHandlingNotification)return;
 
     _isHandlingNotification = true;
     // TODO update to identify with noticeId instead, current logic is difficult to read
-    if (!(notification.noticeId == 9 || notification.noticeId == 13)) {
-      if (notification.order != null) {
+    if (!(newNotification.noticeId == 9 || newNotification.noticeId == 13)) {
+      if (newNotification.order != null) {
+
         context.loaderOverlay.show();
         // check for unpublished review
-        Review? review = await Order.getReview(recipientId: user.id!, dealId: notification.order!.id);
-        if ((notification.order?.acceptStatusId == 29 || notification.order?.statusId == 18) && !(review?.published ?? true)) {
-          Partner doer = notification.order!.finalApplicant!;
-          Partner dealer = notification.order!.owner!;
+        Review? review = await Order.getReview(recipientId: user.id!, dealId: order!.id);
+        if ((order.acceptStatusId == 29 || order.statusId == 18) && !(review?.published ?? true)) {
+          Partner doer = order!.finalApplicant!;
+          Partner dealer = order!.owner!;
           bool isOwner = user.id == dealer.id;
           if (!context.mounted) return;
           context.loaderOverlay.hide();
@@ -318,9 +324,9 @@ class OrderNotificationTabState extends State<OrderNotificationTab> with Automat
               Navigator.of(context).push(
                 MaterialPageRoute(
                   builder: (context) => ReviewScreen(
-                    order: notification.order!,
+                    order: order!,
                     partner: isOwner ? doer : dealer,
-                    payment: notification.order!.payment,
+                    payment: order!.payment,
                     isOwner: isOwner,
                   ),
                 ),
@@ -329,17 +335,17 @@ class OrderNotificationTabState extends State<OrderNotificationTab> with Automat
           );
         } else {
           // non-review case
-          if (notification.noticeId == 6 && !applied(notification.order?.applicantsId, user.id)) {
+          if (newNotification.noticeId == 6 && !applied(order.applicantsId, user.id)) {
             AppToast.alert(L10n.of(context)!.canceledApply);
           }
           if (!context.mounted) return;
-          if (notification.order?.verify == VerifyStatus.warning || notification.order?.verify == VerifyStatus.checking) {
-            await Order.getDeclinedDetails(id: notification.order!.id).then((details) {
+          if (order.verify == VerifyStatus.warning || order.verify == VerifyStatus.checking) {
+            await Order.getDeclinedDetails(id: order.id).then((details) {
               context.loaderOverlay.hide();
               Navigator.of(context).push(
                 MaterialPageRoute(
                   builder: (context) => ClosedDealScreen(
-                    order: notification.order!,
+                    order: order!,
                     declinedDetails: details,
                   ),
                 ),
@@ -347,9 +353,9 @@ class OrderNotificationTabState extends State<OrderNotificationTab> with Automat
             });
           } else {
             Widget page = await pagePresetByStatus(
-              order: notification.order!,
+              order: order,
               user: user,
-              cancelId: notification.cancelId,
+              cancelId: newNotification.cancelId,
               context: context,
             );
             if (!context.mounted) return;
@@ -389,13 +395,13 @@ class OrderNotificationTabState extends State<OrderNotificationTab> with Automat
 
     /// To pass the updated number of notifications to bottom nav and app bar
     widget.onRead?.call(
-      notification.order != null
+      order != null
           ? await DealNotification.read(
-        dealId: notification.order!.id,
-        noticeId: notification.noticeId,
+        dealId: order!.id,
+        noticeId: newNotification.noticeId,
       )
           : await DealNotification.read(
-        id: notification.id,
+        id: newNotification.id,
       ),
     );
     _isHandlingNotification = false;
@@ -403,6 +409,7 @@ class OrderNotificationTabState extends State<OrderNotificationTab> with Automat
     if(mounted){
       context.loaderOverlay.hide();
       setState(() {});
+      debugPrint('Notification ${notification.id} marked as read');
     }
   }
 
