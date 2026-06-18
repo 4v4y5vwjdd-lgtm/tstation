@@ -6287,6 +6287,60 @@ abstract class L10n {
   /// In en, this message translates to:
   /// **'Not Need'**
   String get notNeed;
+
+  /// No description provided for @block.
+  ///
+  /// In en, this message translates to:
+  /// **'Block'**
+  String get block;
+
+  /// No description provided for @blockConfirmTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Confirm block this user'**
+  String get blockConfirmTitle;
+
+  /// No description provided for @blockConfirmMsg.
+  ///
+  /// In en, this message translates to:
+  /// **'Once blocked, the user will not be able to send you any messages. You can unblock them later in Settings → Notification Settings to restore communication.'**
+  String get blockConfirmMsg;
+
+  /// No description provided for @blockedUsersTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Blocked users'**
+  String get blockedUsersTitle;
+
+  /// No description provided for @unblock.
+  ///
+  /// In en, this message translates to:
+  /// **'Unblock'**
+  String get unblock;
+
+  /// No description provided for @unblockConfirmTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Unblock user'**
+  String get unblockConfirmTitle;
+
+  /// No description provided for @unblockConfirmMsg.
+  ///
+  /// In en, this message translates to:
+  /// **'Are you sure you want to remove \"{username}\" from your block list? They will be able to send you messages again.'**
+  String unblockConfirmMsg(String username);
+
+  /// No description provided for @blockedListEmptyTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Your block list is empty'**
+  String get blockedListEmptyTitle;
+
+  /// No description provided for @blockedListEmptySubtitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Blocked users will appear here'**
+  String get blockedListEmptySubtitle;
 }
 
 class _L10nDelegate extends LocalizationsDelegate<L10n> {

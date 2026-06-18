@@ -7,7 +7,6 @@ import '../config/definition.dart';
 import '../enums/apply_status.dart';
 import '../l10n/l10n.dart';
 import '../services/api.dart';
-
 import 'user_title.dart';
 
 class Partner {

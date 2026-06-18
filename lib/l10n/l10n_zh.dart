@@ -538,7 +538,7 @@ class L10nZh extends L10n {
   String get unpublish => '取消发布';
 
   @override
-  String get extraFee => '任务费加码';
+  String get extraFee => '报酬加码';
 
   @override
   String get userCloseDeal => '关闭任务';
@@ -3232,13 +3232,42 @@ class L10nZh extends L10n {
   String get endTime => '结束时间';
 
   @override
-  String get orderFinished => '任务继续发布';
+  String get orderFinished => '订单完成，要重新发布需求？';
 
   @override
-  String get orderFinishedTip => '需要继续发布此任务，系统会保留已有的申请者。';
+  String get orderFinishedTip => '系统将复制本订单内容建立全新需求，原有申请者会为您保留。';
 
   @override
   String get notNeed => '不需要';
+
+  @override
+  String get block => '封锁';
+
+  @override
+  String get blockConfirmTitle => '确认封锁此用户';
+
+  @override
+  String get blockConfirmMsg => '一旦封锁该用户，对方将无法再发送任何消息给您。日后若想解锁恢复沟通，可前往「设置」→「通知设置」内操作解锁。';
+
+  @override
+  String get blockedUsersTitle => '封锁管理';
+
+  @override
+  String get unblock => '解除';
+
+  @override
+  String get unblockConfirmTitle => '解除封锁';
+
+  @override
+  String unblockConfirmMsg(String username) {
+    return '确定要将 \"$username\" 移出封锁名单吗？移出后对方将可以重新给您发送消息。';
+  }
+
+  @override
+  String get blockedListEmptyTitle => '你的封锁名单空空如也';
+
+  @override
+  String get blockedListEmptySubtitle => '被封锁的用户将会显示在这里';
 }
 
 /// The translations for Chinese, as used in Hong Kong (`zh_HK`).
@@ -3775,7 +3804,7 @@ class L10nZhHk extends L10nZh {
   String get unpublish => '取消發佈';
 
   @override
-  String get extraFee => '任務費加碼';
+  String get extraFee => '報酬加碼';
 
   @override
   String get userCloseDeal => '關閉任務';
@@ -6466,11 +6495,40 @@ class L10nZhHk extends L10nZh {
   String get endTime => '結束時間';
 
   @override
-  String get orderFinished => '任務繼續發佈';
+  String get orderFinished => '訂單完成，要重新發布需求？';
 
   @override
-  String get orderFinishedTip => '需要繼續發佈此任務，系統會保留已有的申請者。';
+  String get orderFinishedTip => '系統將複製本訂單內容建立全新需求，原有申請者會為您保留。';
 
   @override
   String get notNeed => '不需要';
+
+  @override
+  String get block => '封鎖';
+
+  @override
+  String get blockConfirmTitle => '確認封鎖此用戶';
+
+  @override
+  String get blockConfirmMsg => '一旦封鎖該用戶，對方將無法再發送任何訊息給您。日後若想解鎖恢復溝通，可前往「設置」→「通知設定」內操作解鎖。';
+
+  @override
+  String get blockedUsersTitle => '封鎖管理';
+
+  @override
+  String get unblock => '解除';
+
+  @override
+  String get unblockConfirmTitle => '解除封鎖';
+
+  @override
+  String unblockConfirmMsg(String username) {
+    return '確定要將「$username」移出封鎖名單嗎？移出後對方將可以重新給您發送消息。';
+  }
+
+  @override
+  String get blockedListEmptyTitle => '你的封鎖名單空空如也';
+
+  @override
+  String get blockedListEmptySubtitle => '被封鎖的用戶將會顯示在這裡';
 }

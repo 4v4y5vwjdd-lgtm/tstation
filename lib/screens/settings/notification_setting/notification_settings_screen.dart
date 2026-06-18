@@ -4,6 +4,7 @@ import '../../../models/notification_setting_model.dart';
 import '../../../styles/color.dart';
 import '../../../styles/scroll_behavior.dart';
 import '../../../l10n/l10n.dart';
+import '../blocked_users_screen.dart';
 import './notification_settings_provider.dart';
 
 
@@ -130,33 +131,57 @@ class _NotificationSettingsScreenState extends State<NotificationSettingsScreen>
 
                                 return Column(
                                   children: [
-                                    SwitchListTile.adaptive(
-                                      activeColor: AppColor.secondary,
-                                      thumbColor: WidgetStateProperty.all(Colors.white),
-                                      trackColor: WidgetStateProperty.resolveWith<Color?>((Set<WidgetState> states) {
-                                        if (states.contains(WidgetState.selected)) {
-                                          return AppColor.secondary;
-                                        }
-                                        return AppColor.paragraph;
-                                      }),
-                                      onChanged: provider.enablePush
-                                          ? (bool newValue) => provider.toggleType(subItem, newValue)
-                                          : null,
-                                      value: provider.enablePush ? subItem.pushEnabled : false,
-                                      title: Text(
-                                        subItem.name,
-                                        style: TextStyle(fontSize: 15, color: AppColor.title),
-                                      ),
-                                      subtitle: subItem.detail.isNotEmpty
-                                          ? Padding(
-                                        padding: const EdgeInsets.only(top: 2.0),
-                                        child: Text(
-                                          subItem.detail,
-                                          style: TextStyle(fontSize: 12, color: AppColor.paragraph.withValues(alpha: 0.8)),
+                                    if(subItem.typeKey == 'chat_block')...[
+                                      ListTile(
+                                        onTap: () {
+                                          Navigator.of(context).push(
+                                            MaterialPageRoute(builder: (context) => const BlockedUsersScreen()),
+                                          );
+                                        },
+                                        title: Text(
+                                          subItem.name,
+                                          style: TextStyle(fontSize: 15, color: AppColor.title),
                                         ),
-                                      )
-                                          : null,
-                                    ),
+                                        subtitle: subItem.detail.isNotEmpty
+                                            ? Padding(
+                                          padding: const EdgeInsets.only(top: 2.0),
+                                          child: Text(
+                                            subItem.detail,
+                                            style: TextStyle(fontSize: 12, color: AppColor.paragraph.withValues(alpha: 0.8)),
+                                          ),
+                                        )
+                                            : null,
+                                        trailing: const Icon(Icons.arrow_forward_ios, size: 14, color: Colors.grey),
+                                      ),
+                                    ]else...[
+                                      SwitchListTile.adaptive(
+                                        activeColor: AppColor.secondary,
+                                        thumbColor: WidgetStateProperty.all(Colors.white),
+                                        trackColor: WidgetStateProperty.resolveWith<Color?>((Set<WidgetState> states) {
+                                          if (states.contains(WidgetState.selected)) {
+                                            return AppColor.secondary;
+                                          }
+                                          return AppColor.paragraph;
+                                        }),
+                                        onChanged: provider.enablePush
+                                            ? (bool newValue) => provider.toggleType(subItem, newValue)
+                                            : null,
+                                        value: provider.enablePush ? subItem.pushEnabled : false,
+                                        title: Text(
+                                          subItem.name,
+                                          style: TextStyle(fontSize: 15, color: AppColor.title),
+                                        ),
+                                        subtitle: subItem.detail.isNotEmpty
+                                            ? Padding(
+                                          padding: const EdgeInsets.only(top: 2.0),
+                                          child: Text(
+                                            subItem.detail,
+                                            style: TextStyle(fontSize: 12, color: AppColor.paragraph.withValues(alpha: 0.8)),
+                                          ),
+                                        )
+                                            : null,
+                                      ),
+                                    ],
                                     if (idx < catItem.list.length - 1)
                                       const Divider(height: 1, indent: 16, endIndent: 16),
                                   ],

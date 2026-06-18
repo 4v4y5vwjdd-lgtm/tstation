@@ -841,6 +841,17 @@ class User {
     }
     return 1;
   }
+
+  static Future<bool> getBlockStatus(int userId)async{
+    final queries = {
+      'block_user_id': userId.toString(),
+    };
+    final res = await Api().get(path: '/api/user/block/status', queries: queries);
+    if(res?.success ?? false){
+      return res!.data!['is_blocked'];
+    }
+    return false;
+  }
   static Future<TransactionSummary> fetchTransactionSummary()async{
 
     final res = await Api().get(path: '/api/user/summary/transaction');

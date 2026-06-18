@@ -8,13 +8,10 @@ import 'package:google_fonts/google_fonts.dart';
 import 'package:info_popup/info_popup.dart';
 import 'package:intl/intl.dart';
 import 'package:loader_overlay/loader_overlay.dart';
-import 'package:photo_view/photo_view.dart';
 import 'package:pull_to_refresh_flutter3/pull_to_refresh_flutter3.dart';
-import 'package:share_plus/share_plus.dart';
 
 import '../../../config/definition.dart';
 import '../../../enums/mystery_deal_status.dart';
-import '../../../enums/order_status.dart';
 import '../../../enums/supported_locale.dart';
 import '../../../exceptions/no_internet_exception.dart';
 import '../../../l10n/l10n.dart';
@@ -30,6 +27,7 @@ import '../../../styles/color.dart';
 import '../../../styles/material_icon_assets.dart';
 import '../../../styles/scroll_behavior.dart';
 import '../../../utils/action_guard_mixin.dart';
+import '../../../utils/block_repository.dart';
 import '../../../utils/common.dart';
 import '../../../utils/deal.dart';
 import '../../../utils/dialog.dart';
@@ -90,7 +88,7 @@ class _PartnerDetailsScreenState extends State<PartnerDetailsScreen> with Single
   PaginatedData<List<dynamic>>? _response;
   final ScrollController _scrollController = ScrollController();
   bool _canScroll = true;
-
+  bool isBlocked = false;
   Future<void> _refresh() async {
     setState(() {
       _orders.clear();
@@ -137,27 +135,37 @@ class _PartnerDetailsScreenState extends State<PartnerDetailsScreen> with Single
   void initState() {
     WidgetsBinding.instance.addPostFrameCallback((_) async {
       context.loaderOverlay.show();
-      await _fetch();
-      if (!mounted) return;
-      Map<String, List<dynamic>> criteria = Review.criteriaNames!;
-      for (var reason in criteria['post'] ?? []) {
-        postCriteria.add(
-          Translation.fromFieldName('name', reason).get(AppLocalization.currentLocale ?? SupportedLocale.en),
-        );
+
+      try{
+        final results = await Future.wait([
+          _fetch(),
+          User.getStatusCount(id: widget.partner.id),
+          Partner.fetchPartnerScores(context, id: widget.partner.id),
+          User.getBlockStatus(widget.partner.id)
+        ]);
+        if(!mounted)return;
+        Map<String, List<dynamic>> criteria = Review.criteriaNames!;
+        for (var reason in criteria['post'] ?? []) {
+          postCriteria.add(
+            Translation.fromFieldName('name', reason).get(AppLocalization.currentLocale ?? SupportedLocale.en),
+          );
+        }
+        for (var reason in criteria['do'] ?? []) {
+          doCriteria.add(
+            Translation.fromFieldName('name', reason).get(AppLocalization.currentLocale ?? SupportedLocale.en),
+          );
+        }
+        setState(() {
+          count = results[1] as Map<String, dynamic>;
+          score = results[2] as Map<String, dynamic>;
+          isBlocked = results[3] as bool;
+          isFetching = false;
+        });
+      }catch(e){
+
+      }finally{
+        if(mounted) context.loaderOverlay.hide();
       }
-      for (var reason in criteria['do'] ?? []) {
-        doCriteria.add(
-          Translation.fromFieldName('name', reason).get(AppLocalization.currentLocale ?? SupportedLocale.en),
-        );
-      }
-      await Future.delayed(Duration.zero, () async {
-        count = await User.getStatusCount(id: widget.partner.id);
-        if (mounted) score = await Partner.fetchPartnerScores(context, id: widget.partner.id);
-      });
-      if (mounted) context.loaderOverlay.hide();
-      setState(() {
-        isFetching = false;
-      });
     });
     _tabController.addListener(() {
       if (_tabController.index != _currentPage) {
@@ -212,33 +220,27 @@ class _PartnerDetailsScreenState extends State<PartnerDetailsScreen> with Single
               )),
           PopupMenu(
             items: [
-              /*PopupMenuItem(
-                      value: 0,
-                      onTap: () async {
-                        await Share.shareUri(
-                          Uri(
-                            scheme: 'https',
-                            host: AppConnectivity.shareUrl,
-                            path: '/app/user/${widget.partner.id}',
-                          ),
-                        );
-                      },
-                      child: Row(
-                        children: [
-                          Text(
-                            L10n.of(context)!.share,
-                            style: const TextStyle(
-                              color: Colors.black,
-                              fontSize: 13,
-                              fontWeight: FontWeight.w400,
-                            ),
-                          ),
-                        ],
+              if(!isBlocked)...[
+                PopupMenuItem(
+                  value: 0,
+                  onTap: _onBlock,
+                  child: Row(
+                    children: [
+                      Text(
+                        L10n.of(context)!.block,
+                        style: const TextStyle(
+                          color: Colors.black,
+                          fontSize: 13,
+                          fontWeight: FontWeight.w400,
+                        ),
                       ),
-                    ),
-                    const PopupMenuDivider(
-                      height: 5,
-                    ),*/
+                    ],
+                  ),
+                ),
+                const PopupMenuDivider(
+                  height: 5,
+                ),
+              ],
               PopupMenuItem(
                 value: 1,
                 onTap: () {
@@ -1554,5 +1556,33 @@ class _PartnerDetailsScreenState extends State<PartnerDetailsScreen> with Single
         ),
       ),
     );
+  }
+
+  Future<void> _onBlock()async{
+    await twoBtnDialog(
+      context: context,
+      title: L10n.of(context)!.blockConfirmTitle,
+      msg: L10n.of(context)!.blockConfirmMsg,
+      submitText: L10n.of(context)!.confirm,
+    onSubmit: ()async{
+      Navigator.of(context).pop();
+      context.loaderOverlay.show();
+      try {
+        final res =
+        await BlockRepository.block(widget.partner.id);
+        if (res && mounted) {
+          AppToast.success(L10n.of(context)!.saveSuccess);
+          setState(() {
+            isBlocked = true;
+          });
+        }
+      } catch (e) {
+        if (mounted) {
+          AppToast.warn(L10n.of(context)!.unknownError);
+        }
+      } finally {
+        if (mounted) context.loaderOverlay.hide();
+      }
+    });
   }
 }

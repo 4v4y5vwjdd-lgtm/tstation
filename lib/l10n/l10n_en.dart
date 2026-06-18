@@ -3263,4 +3263,33 @@ class L10nEn extends L10n {
 
   @override
   String get notNeed => 'Not Need';
+
+  @override
+  String get block => 'Block';
+
+  @override
+  String get blockConfirmTitle => 'Confirm block this user';
+
+  @override
+  String get blockConfirmMsg => 'Once blocked, the user will not be able to send you any messages. You can unblock them later in Settings → Notification Settings to restore communication.';
+
+  @override
+  String get blockedUsersTitle => 'Blocked users';
+
+  @override
+  String get unblock => 'Unblock';
+
+  @override
+  String get unblockConfirmTitle => 'Unblock user';
+
+  @override
+  String unblockConfirmMsg(String username) {
+    return 'Are you sure you want to remove \"$username\" from your block list? They will be able to send you messages again.';
+  }
+
+  @override
+  String get blockedListEmptyTitle => 'Your block list is empty';
+
+  @override
+  String get blockedListEmptySubtitle => 'Blocked users will appear here';
 }

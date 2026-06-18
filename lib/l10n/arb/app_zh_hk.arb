@@ -1237,5 +1237,21 @@
   "endTime": "結束時間",
   "orderFinished": "訂單完成，要重新發布需求？",
   "orderFinishedTip": "系統將複製本訂單內容建立全新需求，原有申請者會為您保留。",
-  "notNeed": "不需要"
+  "notNeed": "不需要",
+  "block": "封鎖",
+  "blockConfirmTitle": "確認封鎖此用戶",
+  "blockConfirmMsg": "一旦封鎖該用戶，對方將無法再發送任何訊息給您。日後若想解鎖恢復溝通，可前往「設置」→「通知設定」內操作解鎖。",
+  "blockedUsersTitle": "封鎖管理",
+  "unblock": "解除",
+  "unblockConfirmTitle": "解除封鎖",
+  "unblockConfirmMsg": "確定要將「{username}」移出封鎖名單嗎？移出後對方將可以重新給您發送消息。",
+  "@unblockConfirmMsg": {
+    "placeholders": {
+      "username": {
+        "type": "String"
+      }
+    }
+  },
+  "blockedListEmptyTitle": "你的封鎖名單空空如也",
+  "blockedListEmptySubtitle": "被封鎖的用戶將會顯示在這裡"
 }
