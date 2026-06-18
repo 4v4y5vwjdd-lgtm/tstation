@@ -26,8 +26,11 @@ class MysteryOrderDetailCard extends StatelessWidget {
   final bool showContent;
   final bool showBackground;
 
-  /// 他人资料页列表：仅发布标题、发布者、时间、价格，不展示申请/要求等。
+  /// 他人资料页列表：仅标题、对方用户、时间、价格，不展示申请/要求等。
   final bool visitorSummaryMode;
+
+  /// [visitorSummaryMode] 时：true=买时间（资料主为盲盒接单方，显示发单方）；false=卖时间（资料主为发单方，显示接单人）。
+  final bool partnerProfileIsPost;
 
   /// 爭議等頁：不顯示用戶名／頭像；人限／時長／形式／價格一行在上，內容與要求在下。
   final bool titleAlignedWithPrice;
@@ -47,6 +50,7 @@ class MysteryOrderDetailCard extends StatelessWidget {
     this.showContent = true,
     this.showBackground = true,
     this.visitorSummaryMode = false,
+    this.partnerProfileIsPost = true,
     this.titleAlignedWithPrice = false,
     this.horizontalListInset = 0,
     this.showOrderTitle = true,
@@ -159,9 +163,11 @@ class MysteryOrderDetailCard extends StatelessWidget {
     );
   }
 
-  /// 他人资料页：精简列表项（仅发布标题、发布者、时间、成交价；无申请人侧信息）。
+  /// 他人资料页：精简列表项（标题、对方用户、时间、成交价）。
   Widget _buildVisitorSummary(BuildContext context) {
-    final Partner? publisher = order.owner;
+    final Partner? counterpartyUser = partnerProfileIsPost
+        ? order.owner
+        : order.applicant;
     final DateTime when = order.updatedAt ?? order.createdAt ?? DateTime.now();
 
     return GestureDetector(
@@ -204,14 +210,14 @@ class MysteryOrderDetailCard extends StatelessWidget {
                   children: [
                     CircleAvatar(
                       radius: 16,
-                      backgroundImage: appNetworkImage(publisher?.avatar ?? ''),
+                      backgroundImage: appNetworkImage(counterpartyUser?.avatar ?? ''),
                       onBackgroundImageError: (_, __) {},
                       backgroundColor: Colors.grey.shade200,
                     ),
                     const SizedBox(width: 8),
                     Expanded(
                       child: Text(
-                        publisher?.username ?? '',
+                        counterpartyUser?.username ?? '',
                         style: const TextStyle(
                           fontSize: 14,
                           fontWeight: FontWeight.bold,
@@ -219,9 +225,23 @@ class MysteryOrderDetailCard extends StatelessWidget {
                         overflow: TextOverflow.ellipsis,
                       ),
                     ),
-                    Text(
-                      timeAgoDisplay(when),
-                      style: const TextStyle(fontSize: 11, color: Colors.grey),
+                    Column(
+                      crossAxisAlignment: CrossAxisAlignment.end,
+                      mainAxisSize: MainAxisSize.min,
+                      children: [
+                        Text(
+                          timeAgoDisplay(when),
+                          style: const TextStyle(fontSize: 11, color: Colors.grey),
+                        ),
+                        Text(
+                          formatPrice2(price: order.price),
+                          style: TextStyle(
+                            fontSize: 14,
+                            fontWeight: FontWeight.w600,
+                            color: AppColor.secondary,
+                          ),
+                        ),
+                      ],
                     ),
                   ],
                 ),
@@ -234,18 +254,6 @@ class MysteryOrderDetailCard extends StatelessWidget {
                     fontSize: 16,
                     fontWeight: FontWeight.w600,
                     color: AppColor.title,
-                  ),
-                ),
-                const SizedBox(height: 8),
-                Align(
-                  alignment: Alignment.centerRight,
-                  child: Text(
-                    formatPrice2(price: order.price),
-                    style: TextStyle(
-                      fontSize: 16,
-                      fontWeight: FontWeight.w600,
-                      color: AppColor.secondary,
-                    ),
                   ),
                 ),
               ],
@@ -289,8 +297,7 @@ class MysteryOrderDetailCard extends StatelessWidget {
 
   Widget _buildUserInfoHeader(BuildContext context, Partner? user) {
     final bool chatEnabled = canOpenMysteryChat(order, user, isPublisher: isPublisher);
-    final bool profileEnabled =
-        !chatEnabled && user != null && isMysteryOrderFinished(order);
+    final bool profileEnabled = canOpenMysteryPartnerProfile(order, user);
 
     Widget identityRow = Row(
       children: [
@@ -323,7 +330,7 @@ class MysteryOrderDetailCard extends StatelessWidget {
         behavior: HitTestBehavior.opaque,
         child: identityRow,
       );
-    } else if (profileEnabled) {
+    } else if (profileEnabled && user != null) {
       identityRow = GestureDetector(
         onTap: () => openMysteryPartnerProfile(context, user),
         behavior: HitTestBehavior.opaque,

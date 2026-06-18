@@ -15,6 +15,7 @@ import '../../../utils/misc.dart';
 import '../../../utils/package.dart';
 import '../deal_record/partner_details_screen.dart';
 import '../../../widgets/composes/expand_info_text.dart';
+import 'mystery_order_detail_card.dart';
 
 GetIt _getIt = GetIt.instance;
 
@@ -39,8 +40,11 @@ class DealRecord extends StatelessWidget {
   /// 他人资料页列表：隐藏任务正文描述（[`Order.details`]），避免与精简展示重复或泄露过多文案。
   final bool hideListingDetails;
 
-  /// 他人资料页访客：仅展示发布标题、发布者用户名、日期、成交价（无地点/图/申请人信息等）。
+  /// 他人资料页访客：精简列表（标题、对方用户、日期、成交价）。
   final bool partnerProfileVisitorMinimal;
+
+  /// [partnerProfileVisitorMinimal] 时：true=买时间显示接单人；false=卖时间显示发单人。
+  final bool partnerProfileIsPost;
 
   const DealRecord({
     super.key,
@@ -62,6 +66,7 @@ class DealRecord extends StatelessWidget {
     this.priceColor,
     this.hideListingDetails = false,
     this.partnerProfileVisitorMinimal = false,
+    this.partnerProfileIsPost = true,
   });
 
   static String _withoutEmptyLines(String text) {
@@ -76,6 +81,9 @@ class DealRecord extends StatelessWidget {
     User user = _getIt.get<User>();
     bool noImage = order.imageUrls.isEmpty;
     if (partnerProfileVisitorMinimal) {
+      final Partner? counterparty = partnerProfileIsPost
+          ? order.finalApplicant
+          : order.owner;
       final DateTime? ct = customTime;
       final bool noReviewPlaceholder = ct != null &&
           ct.year == 1980 &&
@@ -93,81 +101,90 @@ class DealRecord extends StatelessWidget {
         child: GestureDetector(
           onTap: inactive ? null : onTap,
           onLongPress: () => onLongPress?.call(),
-          child: Container(
-            margin: showBorder ? const EdgeInsets.all(8) : null,
-            decoration: BoxDecoration(
-              color: Colors.white,
-              borderRadius: BorderRadius.circular(12),
-              boxShadow: showBorder
-                  ? [
-                BoxShadow(
-                  color: Colors.black.withValues(alpha: 0.05),
-                  blurRadius: 5,
-                  offset: const Offset(0, 2),
-                ),
-              ]
-                  : null,
-            ),
+          child: Padding(
+            padding: showBorder
+                ? EdgeInsets.symmetric(
+              horizontal: MysteryOrderDetailCard.listScreenHorizontalInset,
+            )
+                : EdgeInsets.zero,
             child: Padding(
-              padding: const EdgeInsets.all(16),
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  Row(
-                    crossAxisAlignment: CrossAxisAlignment.center,
-                    children: [
-                      CircleAvatar(
-                        radius: 16,
-                        backgroundImage:
-                        appNetworkImage(order.owner?.avatar ?? ''),
-                        onBackgroundImageError: (_, __) {},
-                        backgroundColor: Colors.grey.shade200,
-                      ),
-                      const SizedBox(width: 8),
-                      Expanded(
-                        child: Text(
-                          order.owner?.username ?? '',
-                          style: const TextStyle(
-                            fontSize: 14,
-                            fontWeight: FontWeight.bold,
-                          ),
-                          overflow: TextOverflow.ellipsis,
-                        ),
-                      ),
-                      if (!disableDate)
-                        Text(
-                          dateLabel,
-                          style: const TextStyle(
-                            fontSize: 11,
-                            color: Colors.grey,
-                          ),
-                        ),
-                    ],
-                  ),
-                  const SizedBox(height: 10),
-                  Text(
-                    order.title,
-                    maxLines: 2,
-                    overflow: TextOverflow.ellipsis,
-                    style: TextStyle(
-                      fontSize: 16,
-                      fontWeight: FontWeight.w600,
-                      color: AppColor.title,
+              padding: showBorder ? const EdgeInsets.all(8) : EdgeInsets.zero,
+              child: Container(
+                padding: const EdgeInsets.all(10),
+                decoration: showBorder
+                    ? BoxDecoration(
+                  color: Colors.white,
+                  borderRadius: BorderRadius.circular(6),
+                  boxShadow: [
+                    BoxShadow(
+                      color: Colors.black.withValues(alpha: 0.05),
+                      blurRadius: 5,
+                      offset: const Offset(0, 2),
                     ),
-                  ),
-                  const SizedBox(height: 8),
-                  Align(
-                    alignment: Alignment.centerRight,
-                    child: Text(
-                      formatPrice2(price: order.price),
+                  ],
+                )
+                    : null,
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Row(
+                      crossAxisAlignment: CrossAxisAlignment.center,
+                      children: [
+                        CircleAvatar(
+                          radius: 16,
+                          backgroundImage:
+                          appNetworkImage(counterparty?.avatar ?? ''),
+                          onBackgroundImageError: (_, __) {},
+                          backgroundColor: Colors.grey.shade200,
+                        ),
+                        const SizedBox(width: 8),
+                        Expanded(
+                          child: Text(
+                            counterparty?.username ?? '',
+                            style: const TextStyle(
+                              fontSize: 14,
+                              fontWeight: FontWeight.bold,
+                            ),
+                            overflow: TextOverflow.ellipsis,
+                          ),
+                        ),
+                        Column(
+                          crossAxisAlignment: CrossAxisAlignment.end,
+                          mainAxisSize: MainAxisSize.min,
+                          children: [
+                            if (!disableDate)
+                              Text(
+                                dateLabel,
+                                style: const TextStyle(
+                                  fontSize: 11,
+                                  color: Colors.grey,
+                                ),
+                              ),
+                            Text(
+                              formatPrice2(price: order.price),
+                              style: TextStyle(
+                                fontSize: 14,
+                                fontWeight: FontWeight.w600,
+                                color: priceColor ?? AppColor.secondary,
+                              ),
+                            ),
+                          ],
+                        ),
+                      ],
+                    ),
+                    const SizedBox(height: 10),
+                    Text(
+                      order.title,
+                      maxLines: 2,
+                      overflow: TextOverflow.ellipsis,
                       style: TextStyle(
                         fontSize: 16,
                         fontWeight: FontWeight.w600,
-                        color: priceColor ?? AppColor.secondary,
+                        color: AppColor.title,
                       ),
                     ),
-                  ),
-                ],
+                  ],
+                ),
               ),
             ),
           ),
@@ -576,7 +593,7 @@ class DealRecord extends StatelessWidget {
 
 /// 标题行右侧：合作者头像 + 用户名。
 /// - [DealCounterpartyHeader.profile]：评价页等，点击进个人档案
-/// - 传入 [order]：进行中点击进聊天；[opensProfile] 为 true 时进个人档案
+/// - 传入 [order]：进行中点击进聊天；待评价／已评待对方评／[opensProfile] 时进个人档案
 class DealCounterpartyHeader extends StatelessWidget {
   final Partner partner;
   final Order? order;
@@ -600,7 +617,9 @@ class DealCounterpartyHeader extends StatelessWidget {
         opensProfile = true;
 
   void _onTap(BuildContext context) {
-    if (opensProfile || order == null) {
+    if (opensProfile ||
+        order == null ||
+        canOpenDealPartnerProfile(order!)) {
       Navigator.of(context).push(
         MaterialPageRoute(
           builder: (context) => PartnerDetailsScreen(partner: partner),

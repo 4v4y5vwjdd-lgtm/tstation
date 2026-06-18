@@ -6,6 +6,7 @@ import 'package:loader_overlay/loader_overlay.dart';
 
 import '../config/definition.dart';
 import '../enums/mystery_order_status.dart';
+import '../enums/order_status.dart';
 import '../enums/order_type.dart';
 import '../enums/supported_locale.dart';
 import '../enums/verify_status.dart';
@@ -575,6 +576,35 @@ Future<void> openDealChat(
   }
 }
 
+bool isDealOrderAwaitingReview(Order order) {
+  final id = order.statusId;
+  if (id == null) return false;
+  switch (OrderStatus.fromId(id)) {
+    case OrderStatus.dealerRate:
+    case OrderStatus.doerRating:
+      return true;
+    default:
+      return false;
+  }
+}
+
+bool isDealOrderDoneAwaitingCounterpartyReview(Order order) {
+  final id = order.statusId;
+  if (id == null) return false;
+  switch (OrderStatus.fromId(id)) {
+    case OrderStatus.dealerDone:
+    case OrderStatus.doerDone:
+      return true;
+    default:
+      return false;
+  }
+}
+
+bool canOpenDealPartnerProfile(Order order) {
+  return isDealOrderAwaitingReview(order) ||
+      isDealOrderDoneAwaitingCounterpartyReview(order);
+}
+
 bool isMysteryOrderFinished(MysteryOrder order) {
   final statusId = order.orderStatus;
   if (statusId == null) return false;
@@ -588,11 +618,26 @@ bool isMysteryOrderFinished(MysteryOrder order) {
   }
 }
 
+bool isMysteryOrderAwaitingReview(MysteryOrder order) {
+  final statusId = order.orderStatus;
+  if (statusId == null) return false;
+  return MysteryOrderStatus.fromId(statusId) == MysteryOrderStatus.rate;
+}
+
 bool canOpenMysteryChat(MysteryOrder order, Partner? partner, {required bool isPublisher}) {
-  if (partner == null || isMysteryOrderFinished(order)) return false;
+  if (partner == null ||
+      isMysteryOrderFinished(order) ||
+      isMysteryOrderAwaitingReview(order)) {
+    return false;
+  }
   final ownerId = isPublisher ? order.owner?.id : partner.id;
   final applicantId = isPublisher ? partner.id : order.applicant?.id;
   return ownerId != null && applicantId != null;
+}
+
+bool canOpenMysteryPartnerProfile(MysteryOrder order, Partner? partner) {
+  if (partner == null) return false;
+  return isMysteryOrderFinished(order) || isMysteryOrderAwaitingReview(order);
 }
 
 void openMysteryPartnerProfile(BuildContext context, Partner partner) {

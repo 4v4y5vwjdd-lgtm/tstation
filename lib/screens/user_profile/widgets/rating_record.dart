@@ -214,6 +214,20 @@ class _RatingRecordState extends State<RatingRecord> {
                 ],
               ],
             ),
+            if (widget.review.orderTitle != null &&
+                widget.review.orderTitle!.trim().isNotEmpty) ...[
+              const SizedBox(height: 8),
+              Text(
+                widget.review.orderTitle!,
+                maxLines: 2,
+                overflow: TextOverflow.ellipsis,
+                style: TextStyle(
+                  fontSize: 15,
+                  fontWeight: FontWeight.w500,
+                  color: AppColor.title,
+                ),
+              ),
+            ],
             if (widget.review.description != null) ...[
               const SizedBox(
                 height: 10,

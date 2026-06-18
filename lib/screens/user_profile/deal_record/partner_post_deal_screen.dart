@@ -369,6 +369,7 @@ class _PartnerPostDealScreenState extends State<PartnerPostDealScreen> with Sing
                             onTap: () => _openPartnerPostCompletedMystery(order),
                             isPublisher: order.owner?.id == user.id,
                             visitorSummaryMode: !_canViewOrderDetails,
+                            partnerProfileIsPost: true,
                             horizontalListInset:
                             MysteryOrderDetailCard.listScreenHorizontalInset,
                           );
