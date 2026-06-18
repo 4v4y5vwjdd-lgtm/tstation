@@ -17,7 +17,6 @@ class Review {
   final DateTime createTime;
   final DateTime updateTime;
   final String type;
-  final String? orderTitle;
 
   Review({
     required this.id,
@@ -31,8 +30,7 @@ class Review {
     required this.published,
     required this.createTime,
     required this.updateTime,
-    required this.type,
-    this.orderTitle,
+    required this.type
   });
 
   static Review fromJson(Map<String, dynamic> json) {
@@ -48,19 +46,18 @@ class Review {
       published: json['published'] == 1,
       createTime: DateTime.parse(json['created_at']),
       updateTime: DateTime.parse(json['updated_at']),
-      type: json['type'],
-      orderTitle: json['order_title']?.toString(),
+      type: json['type']
     );
   }
 
   static Map<String, List<dynamic>>? criteriaNames;
 
   static Future<PaginatedData<List<Review>>?> fetchPartnerReviews(
-      BuildContext context, {
-        required int userId,
-        required bool isPost,
-        Map<String, String?>? query,
-      }) async {
+    BuildContext context, {
+    required int userId,
+    required bool isPost,
+    Map<String, String?>? query,
+  }) async {
     var res = await Api().get(
       path: '/api/review/${isPost ? 'post' : 'do'}/$userId',
       queries: query,

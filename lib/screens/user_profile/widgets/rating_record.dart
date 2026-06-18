@@ -214,20 +214,6 @@ class _RatingRecordState extends State<RatingRecord> {
                 ],
               ],
             ),
-            if (widget.review.orderTitle != null &&
-                widget.review.orderTitle!.trim().isNotEmpty) ...[
-              const SizedBox(height: 8),
-              Text(
-                widget.review.orderTitle!,
-                maxLines: 2,
-                overflow: TextOverflow.ellipsis,
-                style: TextStyle(
-                  fontSize: 15,
-                  fontWeight: FontWeight.w500,
-                  color: AppColor.title,
-                ),
-              ),
-            ],
             if (widget.review.description != null) ...[
               const SizedBox(
                 height: 10,
@@ -235,13 +221,6 @@ class _RatingRecordState extends State<RatingRecord> {
               Text.rich(
                 TextSpan(
                   children: [
-                    TextSpan(
-                      text: '${L10n.of(context)!.rComment}: ',
-                      style: TextStyle(
-                        color: AppColor.primary,
-                        fontSize: 14,
-                      ),
-                    ),
                     TextSpan(
                       text: widget.review.description!,
                       style: TextStyle(
@@ -251,7 +230,7 @@ class _RatingRecordState extends State<RatingRecord> {
                     ),
                   ],
                 ),
-                maxLines: 3,
+                maxLines: 2,
                 overflow: TextOverflow.ellipsis,
               ),
             ],
