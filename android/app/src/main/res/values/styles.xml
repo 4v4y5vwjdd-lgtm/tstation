@@ -21,4 +21,5 @@
         <item name="android:windowBackground">?android:colorBackground</item>
     </style>
     <color name="background_color">#ffffff</color>
+    <color name="notification_color">#FF2442</color>
 </resources>

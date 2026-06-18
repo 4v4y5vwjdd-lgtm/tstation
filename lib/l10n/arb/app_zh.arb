@@ -186,7 +186,7 @@
   "confirm": "确定",
   "userTitle": "称谓",
   "unpublish": "取消发布",
-  "extraFee": "任务费加码",
+  "extraFee": "报酬加码",
   "userCloseDeal": "关闭任务",
   "ageTitle": "年龄",
   "profileMemberBasicUser": "基本用户",
@@ -1234,7 +1234,7 @@
   "quietModeActiveDesc": "在设置时段内将不会收到推送",
   "quietModeInactiveDesc": "未设置，全天接收通知",
   "endTime": "结束时间",
-  "orderFinished": "任务继续发布",
-  "orderFinishedTip": "需要继续发布此任务，系统会保留已有的申请者。",
+  "orderFinished": "订单完成，要重新发布需求？",
+  "orderFinishedTip": "系统将复制本订单内容建立全新需求，原有申请者会为您保留。",
   "notNeed": "不需要"
 }

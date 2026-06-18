@@ -186,7 +186,7 @@
   "confirm": "確定",
   "userTitle": "稱謂",
   "unpublish": "取消發佈",
-  "extraFee": "任務費加碼",
+  "extraFee": "報酬加碼",
   "userCloseDeal": "關閉任務",
   "ageTitle": "年齡",
   "profileMemberBasicUser": "基本用戶",
@@ -1235,7 +1235,7 @@
   "quietModeActiveDesc": "在設定時段內將不會收到推送",
   "quietModeInactiveDesc": "未設定，全天接收通知",
   "endTime": "結束時間",
-  "orderFinished": "任務繼續發佈",
-  "orderFinishedTip": "需要繼續發佈此任務，系統會保留已有的申請者。",
+  "orderFinished": "訂單完成，要重新發布需求？",
+  "orderFinishedTip": "系統將複製本訂單內容建立全新需求，原有申請者會為您保留。",
   "notNeed": "不需要"
 }
