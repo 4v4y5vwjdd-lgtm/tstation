@@ -293,7 +293,7 @@ class OrderNotificationTabState extends State<OrderNotificationTab> with Automat
   }
 
   Future<void> handleDeal(DealNotification notification, User user) async{
-    final order = notification.order as Order?;
+
     context.loaderOverlay.show();
     final newNotification = await DealNotification.getNotification(noticeId: notification.id);
     if(newNotification == null || !mounted) return;
@@ -302,6 +302,7 @@ class OrderNotificationTabState extends State<OrderNotificationTab> with Automat
     if(_isHandlingNotification)return;
 
     _isHandlingNotification = true;
+    final order = newNotification.order as Order?;
     // TODO update to identify with noticeId instead, current logic is difficult to read
     if (!(newNotification.noticeId == 9 || newNotification.noticeId == 13)) {
       if (newNotification.order != null) {

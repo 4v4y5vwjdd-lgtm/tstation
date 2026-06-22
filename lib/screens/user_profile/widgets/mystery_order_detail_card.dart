@@ -343,14 +343,27 @@ class MysteryOrderDetailCard extends StatelessWidget {
       children: [
         Expanded(child: identityRow),
         const SizedBox(width: 8),
-        Text(
-          formatPrice2(price: order.price),
-          style: TextStyle(
-            fontSize: 16,
-            fontWeight: FontWeight.w600,
-            color: AppColor.secondary,
-          ),
-        ),
+        Column(
+          crossAxisAlignment: CrossAxisAlignment.end,
+          children: [
+            Text(
+              timeAgoDisplay(order.updatedAt ?? DateTime(1980, 1, 1, 0, 0) ),
+              style: TextStyle(
+                fontSize: 14,
+                fontWeight: FontWeight.w600,
+                color: AppColor.primary,
+              ),
+            ),
+            Text(
+              formatPrice2(price: order.price),
+              style: TextStyle(
+                fontSize: 14,
+                fontWeight: FontWeight.w600,
+                color: AppColor.secondary,
+              ),
+            ),
+          ],
+        )
       ],
     );
   }

@@ -46,6 +46,9 @@ class DealRecord extends StatelessWidget {
   /// [partnerProfileVisitorMinimal] 时：true=买时间显示接单人；false=卖时间显示发单人。
   final bool partnerProfileIsPost;
 
+  final bool showPartnerAvatar;
+
+
   const DealRecord({
     super.key,
     required this.order,
@@ -67,6 +70,7 @@ class DealRecord extends StatelessWidget {
     this.hideListingDetails = false,
     this.partnerProfileVisitorMinimal = false,
     this.partnerProfileIsPost = true,
+    this.showPartnerAvatar =false
   });
 
   static String _withoutEmptyLines(String text) {
@@ -239,7 +243,8 @@ class DealRecord extends StatelessWidget {
                           fontSize: 14,
                         ),
                       ),
-                    if (!disableDate)
+
+                    if(!disableDate && !showPartnerAvatar)...[
                       Text(
                         customTime != null
                             ? customTime == DateTime(1980, 1, 1, 0, 0)
@@ -253,6 +258,53 @@ class DealRecord extends StatelessWidget {
                           height: 1,
                         ),
                       ),
+                    ]
+                    else if(!disableDate && showPartnerAvatar) ...[
+                      // 🚀 核心优化区域：展开外层 Row 的剩余空间
+                      Expanded(
+                        child: Row(
+                          mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                          crossAxisAlignment: CrossAxisAlignment.center,
+                          children: [
+                            // 左侧：头像 + 名字
+                            CircleAvatar(
+                              radius: 16,
+                              backgroundImage: appNetworkImage(order.owner?.avatar ?? ''),
+                              onBackgroundImageError: (_, __) {},
+                              backgroundColor: Colors.grey.shade200,
+                            ),
+                            const SizedBox(width: 8),
+
+                            // 名字部分用 Expanded 包裹，这样当名字很长时会自动打省略号，同时把时间顶到最右边
+                            Expanded(
+                              child: Text(
+                                order.owner?.username ?? 'Unknown',
+                                style: const TextStyle(fontSize: 14, fontWeight: FontWeight.bold),
+                                maxLines: 1,
+                                overflow: TextOverflow.ellipsis,
+                              ),
+                            ),
+                            const SizedBox(width: 8),
+
+                            // 右侧：时间文本 (包括 noReview)
+                            Text(
+                              customTime != null
+                                  ? customTime == DateTime(1980, 1, 1, 0, 0)
+                                  ? L10n.of(context)!.noReview
+                                  : timeAgoDisplay(customTime!)
+                                  : timeAgoDisplay(order.updateTime),
+                              style: const TextStyle(
+                                fontSize: 10,
+                              ),
+                              strutStyle: const StrutStyle(
+                                height: 1,
+                              ),
+                            ),
+                          ],
+                        ),
+                      )
+                    ],
+
                     if (displayStatus != null)
                       Padding(
                         padding: const EdgeInsets.only(left: 5),

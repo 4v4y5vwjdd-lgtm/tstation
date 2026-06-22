@@ -4039,7 +4039,7 @@ class L10nZhHk extends L10nZh {
   }
 
   @override
-  String get doerAgreeNotCompleteTip => '接受代表訂單沒有完成，因此不會獲得訂單費';
+  String get doerAgreeNotCompleteTip => '接受代表訂單沒有完成，因此不會獲得報酬';
 
   @override
   String get dealerAgreeNotCompleteTip => '接受代表您確定訂單完成';
@@ -5146,7 +5146,7 @@ class L10nZhHk extends L10nZh {
   String get doerWaitingRespondTip2 => '請耐心等待買家回應，若買家超時未回應，系統將自動確認訂單完成。';
 
   @override
-  String get doerAgreeNotCompleteTip2 => '接受代表訂單沒有完成，因此不會獲得訂單費';
+  String get doerAgreeNotCompleteTip2 => '接受代表訂單沒有完成，因此不會獲得報酬';
 
   @override
   String get dealerAgreeNotCompleteTip2 => '接受代表您確定訂單完成';

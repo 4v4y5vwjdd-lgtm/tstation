@@ -4,6 +4,7 @@ import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_dotenv/flutter_dotenv.dart';
 import 'package:flutter_inappwebview/flutter_inappwebview.dart';
+import 'package:get_it/get_it.dart';
 import 'package:logger/logger.dart';
 import 'package:url_launcher/url_launcher.dart';
 
@@ -13,6 +14,7 @@ import '../../screens/authentication/authentication_screen.dart';
 import '../../utils/payment/payment_context.dart';
 import '../../utils/toast.dart';
 
+final _logger = GetIt.instance.get<Logger>();
 class FPayOfficialWebView extends StatefulWidget {
   final String? htmlContent;
   final String? url;
@@ -46,18 +48,18 @@ class _FPayOfficialWebViewState extends State<FPayOfficialWebView> {
       /// 获取系统真实 UA
       final originUA = await InAppWebViewController.getDefaultUserAgent();
 
-      debugPrint('origin UA => $originUA');
+
 
       String ua = originUA ?? '';
 
       /// Android 去除 WebView 标识
-      if (Platform.isAndroid) {
+      /*if (Platform.isAndroid) {
         ua = ua.replaceAll('; wv', '').replaceAll('Version/4.0 ', '');
-      }
+      }*/
 
       customUA = ua;
 
-      debugPrint('custom UA => $customUA');
+
 
       ready = true;
 
@@ -65,9 +67,7 @@ class _FPayOfficialWebViewState extends State<FPayOfficialWebView> {
         setState(() {});
       }
     } catch (e, s) {
-      debugPrint('init error => $e');
-
-      debugPrintStack(stackTrace: s);
+      _logger.e(e, stackTrace: s);
     }
   }
 
@@ -147,9 +147,6 @@ class _FPayOfficialWebViewState extends State<FPayOfficialWebView> {
                   sameSite: HTTPCookieSameSitePolicy.NONE,
                 );
 
-                debugPrint(
-                  'cookie injected',
-                );
 
                 /// iOS 必须：
                 /// Cookie 后再 loadUrl
@@ -163,8 +160,9 @@ class _FPayOfficialWebViewState extends State<FPayOfficialWebView> {
                 );
               }
             } catch (e, s) {
-              debugPrint(
+              _logger.e(
                 'cookie error => $e',
+                stackTrace: s
               );
 
               debugPrintStack(
@@ -181,71 +179,28 @@ class _FPayOfficialWebViewState extends State<FPayOfficialWebView> {
             /// intent://
             if (url.startsWith('intent://')) {
               try {
-                debugPrint(
-                  'raw => $url',
-                );
-
-                /// scheme
-                final schemeMatch = RegExp(
-                  r'scheme=([^;]+)',
-                ).firstMatch(url);
-
+                debugPrint('raw => $url');
+                final schemeMatch = RegExp(r'scheme=([^;]+)').firstMatch(url);
                 final scheme = schemeMatch?.group(1) ?? 'alipayhk';
 
-                debugPrint(
-                  'scheme => $scheme',
-                );
-
-                /// 去掉 #Intent
                 final beforeIntent = url.split('#Intent').first;
-
-                debugPrint(
-                  'beforeIntent => '
-                  '$beforeIntent',
-                );
-
-                /// intent:// -> scheme://
-                final realUrl = beforeIntent.replaceFirst(
-                  'intent://',
-                  '$scheme://',
-                );
-
-                debugPrint(
-                  'realUrl => '
-                  '$realUrl',
-                );
-
+                final realUrl = beforeIntent.replaceFirst('intent://', '$scheme://');
                 final uri = Uri.parse(realUrl);
 
-                final can = await canLaunchUrl(
-                  uri,
-                );
-
-                debugPrint(
-                  'can => $can',
-                );
+                final can = await canLaunchUrl(uri);
+                debugPrint('intent can launch => $can');
 
                 if (can) {
-                  await launchUrl(
-                    uri,
-                    mode: LaunchMode.externalApplication,
-                  );
+                  await launchUrl(uri, mode: LaunchMode.externalApplication);
+                  return NavigationActionPolicy.CANCEL;
                 } else {
-                  debugPrint(
-                    'cannot launch',
-                  );
+
+                  return NavigationActionPolicy.ALLOW;
                 }
               } catch (e, s) {
-                debugPrint(
-                  'intent error => $e',
-                );
-
-                debugPrintStack(
-                  stackTrace: s,
-                );
+                _logger.e(e, stackTrace: s);
+                return NavigationActionPolicy.ALLOW;
               }
-
-              return NavigationActionPolicy.CANCEL;
             }
 
             /// alipay
@@ -254,36 +209,35 @@ class _FPayOfficialWebViewState extends State<FPayOfficialWebView> {
                 url.startsWith('alipayhk://')) {
               try {
                 final uri = Uri.parse(url);
-
-                final can = await canLaunchUrl(
-                  uri,
-                );
-
-                debugPrint(
-                  'alipay can => '
-                  '$can',
-                );
+                final can = await canLaunchUrl(uri);
+                debugPrint('alipay can launch => $can');
 
                 if (can) {
-                  await launchUrl(
-                    uri,
-                    mode: LaunchMode.externalApplication,
-                  );
+                  await launchUrl(uri, mode: LaunchMode.externalApplication);
+                  return NavigationActionPolicy.CANCEL; // 能唤起，拦截网页
                 } else {
                   getIt.get<Logger>().d(
-                        'cannot launch: '
-                        '$url',
-                      );
+                      'cannot launch alipay, opening app store...');
+
+                  Uri storeUri;
+                  if (Platform.isIOS) {
+                    storeUri = Uri.parse(
+                        'https://apps.apple.com/hk/app/alipayhk/id1220216147');
+                  } else {
+                    storeUri = Uri.parse(
+                        'https://play.google.com/store/apps/details?id=hk.alipay.wallet');
+                  }
+
+                  if (await canLaunchUrl(storeUri)) {
+                    await launchUrl(
+                        storeUri, mode: LaunchMode.externalApplication);
+                  }
+                  return NavigationActionPolicy.CANCEL;
                 }
               } catch (e, s) {
-                getIt.get<Logger>().e(e);
-
-                debugPrintStack(
-                  stackTrace: s,
-                );
+                getIt.get<Logger>().e(e, stackTrace: s);
+                return NavigationActionPolicy.ALLOW;
               }
-
-              return NavigationActionPolicy.CANCEL;
             }
 
             /// wechat
@@ -353,10 +307,10 @@ class _FPayOfficialWebViewState extends State<FPayOfficialWebView> {
           },
 
           onConsoleMessage: (controller, consoleMessage) {
-            getIt.get<Logger>().d(
+            /*getIt.get<Logger>().d(
                   'console => '
                   '${consoleMessage.message}',
-                );
+                );*/
           },
 
           onLoadStart: (controller, url) {
