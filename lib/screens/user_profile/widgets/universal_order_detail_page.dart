@@ -272,8 +272,7 @@ class UniversalOrderDetailPage extends StatelessWidget {
   // 构建用户信息头部
   Widget _buildUserInfoHeader(BuildContext context, Partner? user) {
     final bool chatEnabled = canOpenMysteryChat(order, user, isPublisher: isPublisher);
-    final bool profileEnabled =
-        !chatEnabled && user != null && isMysteryOrderFinished(order);
+    final bool profileEnabled = canOpenMysteryPartnerProfile(order, user);
 
     Widget identityRow = Row(
       mainAxisSize: MainAxisSize.min,
@@ -307,7 +306,7 @@ class UniversalOrderDetailPage extends StatelessWidget {
         behavior: HitTestBehavior.opaque,
         child: identityRow,
       );
-    } else if (profileEnabled) {
+    } else if (profileEnabled && user != null) {
       identityRow = GestureDetector(
         onTap: () => openMysteryPartnerProfile(context, user),
         behavior: HitTestBehavior.opaque,

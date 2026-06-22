@@ -90,11 +90,16 @@ class MysteryOrderApi{
   }
 // 获取用户发布的所有订单信息(根据状态)
   static Future<PaginatedData<List<MysteryOrder>>?> getOrdersByStatus(
-      {required MysteryOrderStatus status,required int page}) async
+      {required MysteryOrderStatus status,
+        required int page,
+        bool includeReviewed = false}) async
   {
     final request = {
-      'page':page.toString(),
+      'page': page.toString(),
     };
+    if (includeReviewed) {
+      request['include_reviewed'] = '1';
+    }
     var res = await Api().get(
       path:'$_getOrdersPath/${status.id}',
       queries:request,

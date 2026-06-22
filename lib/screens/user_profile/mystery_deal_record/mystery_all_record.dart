@@ -168,7 +168,11 @@ class _MysteryAllRecordState extends State<MysteryAllRecord> {
           ? MysteryOrderApi.getOrdersByStatus(status: MysteryOrderStatus.executing, page: _execPage)
           : Future<PaginatedData<List<MysteryOrder>>?>.value(null);
       final rateFuture = _rateHasNext
-          ? MysteryOrderApi.getOrdersByStatus(status: MysteryOrderStatus.rate, page: _ratePage)
+          ? MysteryOrderApi.getOrdersByStatus(
+        status: MysteryOrderStatus.rate,
+        page: _ratePage,
+        includeReviewed: true,
+      )
           : Future<PaginatedData<List<MysteryOrder>>?>.value(null);
       final debateFuture = _debateHasNext
           ? MysteryOrderApi.getOrdersByStatus(status: MysteryOrderStatus.debatable, page: _debatePage)

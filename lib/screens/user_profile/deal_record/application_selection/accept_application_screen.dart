@@ -149,45 +149,6 @@ class _AcceptApplicationScreenState extends State<AcceptApplicationScreen> {
                         SizedBox(
                           width: MediaQuery.of(context).size.width * 0.28,
                           child: GestureDetector(
-                            onTap: () {
-                              Navigator.of(context).push(
-                                PageRouteBuilder(
-                                  opaque: false,
-                                  barrierColor: Colors.black.withOpacity(0.7),
-                                  pageBuilder: (context, animation, secondaryAnimation) => Stack(
-                                    children: [
-                                      PhotoView.customChild(
-                                        backgroundDecoration: const BoxDecoration(color: Colors.transparent),
-                                        minScale: 0.7,
-                                        maxScale: 3.5,
-                                        child: Center(
-                                          child: appImage(
-                                            widget.partner.avatar,
-                                          ),
-                                        ),
-                                      ),
-                                      Positioned(
-                                        top: 20,
-                                        right: 10,
-                                        child: TextButton(
-                                          onPressed: () {
-                                            Navigator.of(context).pop();
-                                          },
-                                          style: TextButton.styleFrom(
-                                            tapTargetSize: MaterialTapTargetSize.shrinkWrap,
-                                            minimumSize: const Size(0, 0),
-                                          ),
-                                          child: const Icon(
-                                            Icons.close,
-                                            color: Colors.white,
-                                          ),
-                                        ),
-                                      )
-                                    ],
-                                  ),
-                                ),
-                              );
-                            },
                             child: CircleAvatar(
                               radius: 42.0,
                               backgroundImage: appNetworkImage(widget.partner.avatar),

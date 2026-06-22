@@ -360,6 +360,7 @@ class _PartnerPostDealScreenState extends State<PartnerPostDealScreen> with Sing
                                 customTime: order.reviews.where((e) => e.recipientId == widget.partnerId).firstOrNull?.createTime ??
                                     DateTime(1980, 1, 1, 0, 0),
                                 onTap: () => _openPartnerPostCompletedDeal(order),
+                                showPartnerAvatar: true,
                               )
                             ],
                           );
@@ -369,6 +370,7 @@ class _PartnerPostDealScreenState extends State<PartnerPostDealScreen> with Sing
                             onTap: () => _openPartnerPostCompletedMystery(order),
                             isPublisher: order.owner?.id == user.id,
                             visitorSummaryMode: !_canViewOrderDetails,
+                            partnerProfileIsPost: true,
                             horizontalListInset:
                             MysteryOrderDetailCard.listScreenHorizontalInset,
                           );
