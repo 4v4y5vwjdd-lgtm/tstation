@@ -106,6 +106,16 @@ class AliPayHKAppStrategy implements PaymentStrategy {
     //   _logger.e('调起 Android 原生 SDK 失败，发生异常: $e');
     //   return STATUS_FAIL;
     // }
+    switch(result['resultStatus']) {
+      case '6001':
+        _logger.d('success');
+        return STATUS_CANCEL;
+      case '4000':
+        _logger.d('fail');
+        return STATUS_FAIL;
+      default:
+        return STATUS_SUCCESS;
+    }
     return STATUS_SUCCESS;
   }
   // StreamSubscription? _subscription;
