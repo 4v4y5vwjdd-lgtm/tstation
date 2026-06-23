@@ -90,7 +90,7 @@ class NoticeStandard extends StatelessWidget{
                 const SizedBox(width: 12),
                 Expanded(
                   child: _buildButton(
-                    text: submitText ?? L10n.of(context)!.toKnown,
+                    text: submitText ?? notice.actionName ?? L10n.of(context)!.toKnown,
                     isPrimary: true,
                     onTap: (){onLook.call();},
                   ),

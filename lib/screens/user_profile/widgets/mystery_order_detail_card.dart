@@ -7,6 +7,7 @@ import '../../../models/mystery_order.dart';
 import '../../../models/partner.dart';
 import '../../../styles/color.dart';
 import '../../../utils/common.dart';
+import '../../../utils/deal.dart';
 import '../../../utils/misc.dart';
 import '../../../utils/package.dart';
 import '../../../widgets/colored_corner.dart';
@@ -22,15 +23,23 @@ class MysteryOrderDetailCard extends StatelessWidget {
   final bool isPublisher; // true, 表示用户是发布者,显示申请者的个人信息
   final Partner? counterparty;
   final Function()? onTap;
-  final String? statusName;
   final bool showContent;
   final bool showBackground;
 
-  /// 他人资料页列表：仅发布标题、发布者、时间、价格，不展示申请/要求等。
+  /// 他人资料页列表：仅标题、对方用户、时间、价格，不展示申请/要求等。
   final bool visitorSummaryMode;
+
+  /// [visitorSummaryMode] 时：true=买时间（资料主为盲盒接单方，显示发单方）；false=卖时间（资料主为发单方，显示接单人）。
+  final bool partnerProfileIsPost;
+
+  /// 爭議等頁：不顯示用戶名／頭像；人限／時長／形式／價格一行在上，內容與要求在下。
+  final bool titleAlignedWithPrice;
 
   /// 列表页左右留白；0 表示不额外留白（嵌在 [LayoutBox] 等容器内时用默认）。
   final double horizontalListInset;
+
+  /// 是否展示订单标题（付款、进行中、失败等详情页设为 false）。
+  final bool showOrderTitle;
 
   const MysteryOrderDetailCard({
     super.key,
@@ -38,11 +47,13 @@ class MysteryOrderDetailCard extends StatelessWidget {
     this.isPublisher = true,
     this.counterparty,
     this.onTap,
-    this.statusName,
     this.showContent = true,
     this.showBackground = true,
     this.visitorSummaryMode = false,
+    this.partnerProfileIsPost = true,
+    this.titleAlignedWithPrice = false,
     this.horizontalListInset = 0,
+    this.showOrderTitle = true,
   });
 
   @override
@@ -96,32 +107,55 @@ class MysteryOrderDetailCard extends StatelessWidget {
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
-              _buildUserInfoHeader(context, targetUser),
-              const SizedBox(height: 4),
-              _buildMysteryContext(context),
-              const SizedBox(height: 4),
-              if(!order.isMystery)...[
-                Row(
-                  mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                  children: [
-                    _buildInfoItem(
-                      L10n.of(context)!.servicePeoples,
-                      L10n.of(context)!.personUnit(order.applicantCount),
+              if (titleAlignedWithPrice) ...[
+                if (!order.isMystery) ...[
+                  _buildSpecsWithPriceRow(context),
+                  const SizedBox(height: 4),
+                ] else ...[
+                  Align(
+                    alignment: Alignment.centerRight,
+                    child: Text(
+                      formatPrice2(price: order.price),
+                      style: TextStyle(
+                        fontSize: 16,
+                        fontWeight: FontWeight.w600,
+                        color: AppColor.secondary,
+                      ),
                     ),
-                    _buildInfoItem(
-                      L10n.of(context)!.serviceDuration,
-                      L10n.of(context)!.hourUnit(order.applicantTime),
-                    ),
-                    _buildInfoItem(
-                      L10n.of(context)!.serviceForm,
-                      ServiceType.fromId(order.serviceType).getLocalizedLabel(context),
-                    ),
-                  ],
-                ),
-                const SizedBox(height: 4),
-              ],
-              if(showContent)
+                  ),
+                  const SizedBox(height: 4),
+                ],
                 OrderTextPreview(order: order),
+              ] else ...[
+                _buildUserInfoHeader(context, targetUser),
+                if (showOrderTitle) ...[
+                  const SizedBox(height: 4),
+                  _buildMysteryContext(context),
+                ],
+                const SizedBox(height: 4),
+                if (!order.isMystery) ...[
+                  Row(
+                    mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                    children: [
+                      _buildInfoItem(
+                        L10n.of(context)!.servicePeoples,
+                        L10n.of(context)!.personUnit(order.applicantCount),
+                      ),
+                      _buildInfoItem(
+                        L10n.of(context)!.serviceDuration,
+                        L10n.of(context)!.hourUnit(order.applicantTime),
+                      ),
+                      _buildInfoItem(
+                        L10n.of(context)!.serviceForm,
+                        order.serviceName ??
+                            ServiceType.fromId(order.serviceType).getLocalizedLabel(context),
+                      ),
+                    ],
+                  ),
+                  const SizedBox(height: 4),
+                ],
+                if (showContent) OrderTextPreview(order: order),
+              ],
             ],
           ),
         ),
@@ -129,9 +163,11 @@ class MysteryOrderDetailCard extends StatelessWidget {
     );
   }
 
-  /// 他人资料页：精简列表项（仅发布标题、发布者、时间、成交价；无申请人侧信息）。
+  /// 他人资料页：精简列表项（标题、对方用户、时间、成交价）。
   Widget _buildVisitorSummary(BuildContext context) {
-    final Partner? publisher = order.owner;
+    final Partner? counterpartyUser = partnerProfileIsPost
+        ? order.owner
+        : order.applicant;
     final DateTime when = order.updatedAt ?? order.createdAt ?? DateTime.now();
 
     return GestureDetector(
@@ -174,14 +210,14 @@ class MysteryOrderDetailCard extends StatelessWidget {
                   children: [
                     CircleAvatar(
                       radius: 16,
-                      backgroundImage: appNetworkImage(publisher?.avatar ?? ''),
+                      backgroundImage: appNetworkImage(counterpartyUser?.avatar ?? ''),
                       onBackgroundImageError: (_, __) {},
                       backgroundColor: Colors.grey.shade200,
                     ),
                     const SizedBox(width: 8),
                     Expanded(
                       child: Text(
-                        publisher?.username ?? '',
+                        counterpartyUser?.username ?? '',
                         style: const TextStyle(
                           fontSize: 14,
                           fontWeight: FontWeight.bold,
@@ -189,9 +225,23 @@ class MysteryOrderDetailCard extends StatelessWidget {
                         overflow: TextOverflow.ellipsis,
                       ),
                     ),
-                    Text(
-                      timeAgoDisplay(when),
-                      style: const TextStyle(fontSize: 11, color: Colors.grey),
+                    Column(
+                      crossAxisAlignment: CrossAxisAlignment.end,
+                      mainAxisSize: MainAxisSize.min,
+                      children: [
+                        Text(
+                          timeAgoDisplay(when),
+                          style: const TextStyle(fontSize: 11, color: Colors.grey),
+                        ),
+                        Text(
+                          formatPrice2(price: order.price),
+                          style: TextStyle(
+                            fontSize: 14,
+                            fontWeight: FontWeight.w600,
+                            color: AppColor.secondary,
+                          ),
+                        ),
+                      ],
                     ),
                   ],
                 ),
@@ -206,18 +256,6 @@ class MysteryOrderDetailCard extends StatelessWidget {
                     color: AppColor.title,
                   ),
                 ),
-                const SizedBox(height: 8),
-                Align(
-                  alignment: Alignment.centerRight,
-                  child: Text(
-                    formatPrice2(price: order.price),
-                    style: TextStyle(
-                      fontSize: 16,
-                      fontWeight: FontWeight.w600,
-                      color: AppColor.secondary,
-                    ),
-                  ),
-                ),
               ],
             ),
           ),
@@ -226,9 +264,42 @@ class MysteryOrderDetailCard extends StatelessWidget {
     );
   }
 
-  Widget _buildUserInfoHeader(BuildContext context, Partner? user) {
+  /// 人限／時長／形式與價格同一行（爭議等 [titleAlignedWithPrice] 頁用）。
+  Widget _buildSpecsWithPriceRow(BuildContext context) {
     return Row(
+      mainAxisAlignment: MainAxisAlignment.spaceBetween,
       crossAxisAlignment: CrossAxisAlignment.center,
+      children: [
+        _buildInfoItem(
+          L10n.of(context)!.servicePeoples,
+          L10n.of(context)!.personUnit(order.applicantCount),
+        ),
+        _buildInfoItem(
+          L10n.of(context)!.serviceDuration,
+          L10n.of(context)!.hourUnit(order.applicantTime),
+        ),
+        _buildInfoItem(
+          L10n.of(context)!.serviceForm,
+          order.serviceName ??
+              ServiceType.fromId(order.serviceType).getLocalizedLabel(context),
+        ),
+        Text(
+          formatPrice2(price: order.price),
+          style: TextStyle(
+            fontSize: 16,
+            fontWeight: FontWeight.w600,
+            color: AppColor.secondary,
+          ),
+        ),
+      ],
+    );
+  }
+
+  Widget _buildUserInfoHeader(BuildContext context, Partner? user) {
+    final bool chatEnabled = canOpenMysteryChat(order, user, isPublisher: isPublisher);
+    final bool profileEnabled = canOpenMysteryPartnerProfile(order, user);
+
+    Widget identityRow = Row(
       children: [
         CircleAvatar(
           radius: 16,
@@ -245,34 +316,54 @@ class MysteryOrderDetailCard extends StatelessWidget {
             overflow: TextOverflow.ellipsis,
           ),
         ),
+      ],
+    );
+
+    if (chatEnabled && user != null) {
+      identityRow = GestureDetector(
+        onTap: () => openMysteryChat(
+          context,
+          order: order,
+          partner: user,
+          isPublisher: isPublisher,
+        ),
+        behavior: HitTestBehavior.opaque,
+        child: identityRow,
+      );
+    } else if (profileEnabled && user != null) {
+      identityRow = GestureDetector(
+        onTap: () => openMysteryPartnerProfile(context, user),
+        behavior: HitTestBehavior.opaque,
+        child: identityRow,
+      );
+    }
+
+    return Row(
+      crossAxisAlignment: CrossAxisAlignment.center,
+      children: [
+        Expanded(child: identityRow),
         const SizedBox(width: 8),
         Column(
           crossAxisAlignment: CrossAxisAlignment.end,
-          mainAxisSize: MainAxisSize.min,
           children: [
+            Text(
+              timeAgoDisplay(order.updatedAt ?? DateTime(1980, 1, 1, 0, 0) ),
+              style: TextStyle(
+                fontSize: 14,
+                fontWeight: FontWeight.w600,
+                color: AppColor.primary,
+              ),
+            ),
             Text(
               formatPrice2(price: order.price),
               style: TextStyle(
-                fontSize: 16,
+                fontSize: 14,
                 fontWeight: FontWeight.w600,
                 color: AppColor.secondary,
               ),
             ),
-            if (statusName != null) ...[
-              const SizedBox(height: 2),
-              Text(
-                statusName!,
-                style: TextStyle(
-                  fontSize: 12,
-                  color: AppColor.title,
-                  decoration: TextDecoration.underline,
-                  decorationColor: Colors.red,
-                  decorationThickness: 1.2,
-                ),
-              ),
-            ],
           ],
-        ),
+        )
       ],
     );
   }

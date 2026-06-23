@@ -35,7 +35,6 @@ import '../../utils/deal.dart';
 import '../../utils/dialog.dart';
 import '../../utils/location.dart';
 import '../../utils/network.dart';
-import '../../utils/package.dart';
 import '../../utils/market_search_history.dart';
 import '../../utils/toast.dart';
 import '../../services/local_storage.dart';
@@ -89,6 +88,9 @@ class SearchResultScreen extends StatefulWidget {
 
 class _SearchResultScreenState extends State<SearchResultScreen>
     with ActionGuardMixin, SingleTickerProviderStateMixin {
+
+  static const double _bottomPreloadThreshold = 800;
+
   static const _categoryPageTypes = <SearchType>[
     SearchType.all,
     SearchType.service,
@@ -121,7 +123,12 @@ class _SearchResultScreenState extends State<SearchResultScreen>
       );
 
   ScrollController _scrollFor(SearchType type) =>
-      _scrollControllers.putIfAbsent(type, () => ScrollController());
+      _scrollControllers.putIfAbsent(type, () {
+        final controller = ScrollController();
+        controller.addListener(() => _handleScrollUpdate(type));
+        return controller;
+      });
+
   bool canScroll = true;
   bool? _hasOrdersWithAddressInFullResult;
   late final TextEditingController _keywordController;
@@ -688,6 +695,7 @@ class _SearchResultScreenState extends State<SearchResultScreen>
         return;
       }
       _isFetching = true;
+      if (_page > 1 && mounted) setState(() {});
       try {
         final query = <String, String?>{
           'keywords': keyword,
@@ -705,6 +713,10 @@ class _SearchResultScreenState extends State<SearchResultScreen>
         } else {
           refresh.loadComplete();
         }
+        await Future.delayed(const Duration(milliseconds: 50));
+        if (epoch == _searchEpoch && searchType == _currentType) {
+          _handleScrollUpdate(searchType);
+        }
       } on InternetConnectionException catch (_) {
         // Handled by NetworkAware
       } catch (e, s) {
@@ -721,6 +733,7 @@ class _SearchResultScreenState extends State<SearchResultScreen>
       return;
     }
     _isFetching = true;
+    if (_page > 1 && mounted) setState(() {});
     if (_page == 1) _hasOrdersWithAddressInFullResult = null;
     PaginatedData<List<dynamic>>? response;
     try {
@@ -742,7 +755,8 @@ class _SearchResultScreenState extends State<SearchResultScreen>
         paging['show_any'] = '1';
       }
 
-      if (searchType == SearchType.all) {
+      if (searchType == SearchType.all || searchType == SearchType.speed) {
+        // 王牌区与全部：合并接任务 + 买服务 + 盲盒（promote_only 由 SearchQuery 带上）
         final allResponse = await Order.searchAll(
           query: Map<String, String?>.from(query)..addAll(paging),
         );
@@ -758,8 +772,7 @@ class _SearchResultScreenState extends State<SearchResultScreen>
             _hasOrdersWithAddressInFullResult = allResponse.hasOrdersWithAddress;
           }
         }
-      } else if (searchType == SearchType.deal ||
-          searchType == SearchType.speed) {
+      } else if (searchType == SearchType.deal) {
         final dealQuery = Map<String, String?>.from(query)..addAll(paging);
         response = await Order.search(query: dealQuery);
         if (epoch != _searchEpoch || searchType != _currentType) return;
@@ -804,7 +817,7 @@ class _SearchResultScreenState extends State<SearchResultScreen>
       // Wait for scroll controller to get the max extent of the page
       await Future.delayed(const Duration(milliseconds: 50));
       if (epoch == _searchEpoch && searchType == _currentType) {
-        _scrollListener(searchType);
+        _handleScrollUpdate(searchType);
       }
     } on InternetConnectionException catch (_) {
       // Handled by NetworkAware
@@ -845,6 +858,7 @@ class _SearchResultScreenState extends State<SearchResultScreen>
     super.initState();
     _currentType = widget.type;
     _query = widget.query;
+    _applyTabSpecificQuery(_currentType);
     final initialPage = _categoryPageTypes.indexOf(_currentType);
     _ensureCategoryTabController();
     _keywordController =
@@ -877,12 +891,35 @@ class _SearchResultScreenState extends State<SearchResultScreen>
     super.dispose();
   }
 
-  void _scrollListener(SearchType type) {
+  bool get _hasMorePages => _response?.hasNextPage() ?? false;
+
+  bool get _isLoadingMore => _isFetching && _page > 1;
+
+  void _handleScrollUpdate(SearchType type) {
     final scroll = _scrollFor(type);
-    if (scroll.hasClients && scroll.position.maxScrollExtent > 0) {
-      canScroll = true;
-    } else {
-      canScroll = false;
+    final nextCanScroll =
+        scroll.hasClients && scroll.position.maxScrollExtent > 0;
+    if (nextCanScroll != canScroll && type == _currentType) {
+      setState(() => canScroll = nextCanScroll);
+    } else if (type != _currentType) {
+      canScroll = nextCanScroll;
+    }
+    _tryPreloadNextPage(type);
+  }
+
+  void _tryPreloadNextPage(SearchType type) {
+    if (type != _currentType || _isFetching || !_hasMorePages) return;
+    final scroll = _scrollControllers[type];
+    if (scroll == null || !scroll.hasClients) return;
+    final position = scroll.position;
+    // 内容未铺满一屏时继续加载，避免短列表无法触发触底
+    if (position.maxScrollExtent <= 0) {
+      unawaited(_search());
+      return;
+    }
+    if (position.pixels >=
+        position.maxScrollExtent - _bottomPreloadThreshold) {
+      unawaited(_search());
     }
   }
 
@@ -1229,7 +1266,7 @@ class _SearchResultScreenState extends State<SearchResultScreen>
         MaterialPageRoute<void>(
           builder: (context) => PartnerDetailsScreen(
             partner: partner,
-            isUser: true,
+            isUser: _user.id != null && partner.id == _user.id,
           ),
         ),
       );
@@ -1346,14 +1383,12 @@ class _SearchResultScreenState extends State<SearchResultScreen>
         child: NetworkAware(
           onlineChild: SmartRefresher(
             enablePullDown: true,
-            enablePullUp: true,
+            enablePullUp: false,
             onRefresh: _refresh,
-            onLoading: _search,
             controller: _refreshFor(SearchType.user),
-            footer: customFooter(hide: !canScroll || _isFetching),
             child: ListView.separated(
               controller: _scrollFor(SearchType.user),
-              itemCount: _searchUsers.length,
+              itemCount: _searchUsers.length + (_isLoadingMore ? 1 : 0),
               separatorBuilder: (_, __) => Divider(
                 height: 1,
                 thickness: 1,
@@ -1361,6 +1396,9 @@ class _SearchResultScreenState extends State<SearchResultScreen>
                 indent: 68,
               ),
               itemBuilder: (context, index) {
+                if (index >= _searchUsers.length) {
+                  return _buildBottomLoadingIndicator();
+                }
                 final user = _searchUsers[index];
                 return SearchUserListTile(
                   user: user,
@@ -1390,12 +1428,12 @@ class _SearchResultScreenState extends State<SearchResultScreen>
         child: NetworkAware(
           onlineChild: SmartRefresher(
             enablePullDown: true,
-            enablePullUp: true,
+            enablePullUp: false,
             onRefresh: _refresh,
-            onLoading: _search,
             controller: _refreshFor(_currentType),
-            footer: customFooter(hide: !canScroll || _isFetching),
-            child: listView ? _buildListView(_currentType) : _buildGridView(_currentType),
+            child: listView
+                ? _buildListView(_currentType)
+                : _buildGridView(_currentType),
           ),
           offlineChild: Container(),
         ),
@@ -1403,22 +1441,46 @@ class _SearchResultScreenState extends State<SearchResultScreen>
     );
   }
 
+  Widget _buildBottomLoadingIndicator() {
+    return const Padding(
+      padding: EdgeInsets.symmetric(vertical: 24),
+      child: Center(
+        child: SizedBox(
+          width: 22,
+          height: 22,
+          child: CircularProgressIndicator(strokeWidth: 2),
+        ),
+      ),
+    );
+  }
+
   Widget _buildListView(SearchType type) {
+    final showBottomLoader = type == _currentType && _isLoadingMore;
     return ListView.builder(
       controller: _scrollFor(type),
-      itemCount: _orders.length,
-      itemBuilder: (context, index) => _buildOrderItem(index),
+      itemCount: _orders.length + (showBottomLoader ? 1 : 0),
+      itemBuilder: (context, index) {
+        if (index >= _orders.length) {
+          return _buildBottomLoadingIndicator();
+        }
+        return _buildOrderItem(index);
+      },
     );
   }
 
   Widget _buildGridView(SearchType type) {
-    return MasonryGridView.builder(
+    final showBottomLoader = type == _currentType && _isLoadingMore;
+    return CustomScrollView(
       controller: _scrollFor(type),
-      itemCount: _orders.length,
-      gridDelegate: const SliverSimpleGridDelegateWithFixedCrossAxisCount(
-        crossAxisCount: 2,
-      ),
-      itemBuilder: (context, index) => _buildOrderItem(index),
+      slivers: [
+        SliverMasonryGrid.count(
+          crossAxisCount: 2,
+          childCount: _orders.length,
+          itemBuilder: (context, index) => _buildOrderItem(index),
+        ),
+        if (showBottomLoader)
+          SliverToBoxAdapter(child: _buildBottomLoadingIndicator()),
+      ],
     );
   }
 

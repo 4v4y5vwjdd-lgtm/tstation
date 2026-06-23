@@ -12,6 +12,9 @@ class L10nEn extends L10n {
   String get price => 'Price';
 
   @override
+  String get rewardAmount => 'Reward amount';
+
+  @override
   String get orderAmount => 'Order amount';
 
   @override
@@ -19,6 +22,15 @@ class L10nEn extends L10n {
 
   @override
   String get location => 'Location';
+
+  @override
+  String get taskMode => 'Task mode';
+
+  @override
+  String get continuousMode => 'Continuous (can be taken repeatedly)';
+
+  @override
+  String get singleMode => 'Single (one time)';
 
   @override
   String get content => 'Content';
@@ -42,7 +54,7 @@ class L10nEn extends L10n {
   String get setting => 'Settings';
 
   @override
-  String get payment => 'Payment';
+  String get payment => 'Transaction';
 
   @override
   String get create => 'Create';
@@ -713,7 +725,7 @@ class L10nEn extends L10n {
   String get dealWarned => 'This deal is warned by the admin as it failed the verification process.';
 
   @override
-  String get dealWarnedEdit => 'This deal contains inappropriate content, please edit immediately.';
+  String get dealWarnedEdit => 'the order violates the rules, check the reasons';
 
   @override
   String get selectLocation => 'Select Location';
@@ -738,6 +750,9 @@ class L10nEn extends L10n {
 
   @override
   String get completeDeal => 'Complete order';
+
+  @override
+  String get completionInfo => 'Completion details';
 
   @override
   String get canAddPhoto => 'You can add photo';
@@ -797,10 +812,10 @@ class L10nEn extends L10n {
   String get dealerNoRespondTip => 'If you failed to respond within the timeframe, the system will automatically confirm that the order has been completed.';
 
   @override
-  String get doerNoRespondTip => 'If you failed to respond within the timeframe, the system will automatically confirm that the deal has not been completed.';
+  String get doerNoRespondTip => 'If you failed to respond within the timeframe, the system will automatically confirm that the order failed.';
 
   @override
-  String get dealerWaitingRespondTip => 'Please wait patiently for the seller\'s response. If the seller does not respond, the system will automatically confirm that the deal has failed.';
+  String get dealerWaitingRespondTip => 'Please wait patiently for the seller\'s response. If the seller does not respond, the system will automatically confirm that the order failed.';
 
   @override
   String get doerWaitingRespondTip => 'Please wait patiently for the buyer\'s response. If the buyer does not respond, the system will automatically confirm that the order is completed.';
@@ -1224,6 +1239,12 @@ class L10nEn extends L10n {
   String get responseLimit => 'The response cannot be shorter than 10 characters.';
 
   @override
+  String get disputeReplyHint => 'Please describe in detail (this may be used as jury evidence if enabled)';
+
+  @override
+  String get rejectNotCompleteConfirmMsg => 'Confirm that you reject and the submitted information is correct.';
+
+  @override
   String get commentLimit => 'The comment cannot be shorter than 10 characters.';
 
   @override
@@ -1560,6 +1581,9 @@ class L10nEn extends L10n {
   String get completeOrder => 'Complete Order';
 
   @override
+  String get confirmFailedOrder => 'Confirm Order Failure';
+
+  @override
   String get minimumTotal => 'Minimum';
 
   @override
@@ -1701,6 +1725,9 @@ class L10nEn extends L10n {
 
   @override
   String get toBePaidPrepay => 'Awaiting buyer prepayment';
+
+  @override
+  String get waitBuyerConfirm => 'Awaiting buyer confirmation';
 
   @override
   String get form => 'From';
@@ -1931,6 +1958,9 @@ class L10nEn extends L10n {
 
   @override
   String get timeTran => 'Time Transaction';
+
+  @override
+  String get returnIdleGoods => 'Back to Idle Goods';
 
   @override
   String get playMystery => 'Play Mystery';
@@ -2353,7 +2383,10 @@ class L10nEn extends L10n {
   String get juryPartyConsentBadNotice => 'Cannot load request data. Try again from notifications.';
 
   @override
-  String get juryPartyConsentDecline => 'Decline';
+  String get juryPartyConsentDecline => 'Abandon dispute';
+
+  @override
+  String get juryPartyConsentAccept => 'Accept jury';
 
   @override
   String get juryPartyConsentRequestedToast => 'The other party will be asked to confirm whether they accept jury involvement. ';
@@ -2365,7 +2398,7 @@ class L10nEn extends L10n {
   String get juryPartyConsentDeclinedDone => 'Confirmed';
 
   @override
-  String get juryPartyConsentOrderTitleLabel => 'Order title';
+  String get juryPartyConsentOrderTitleLabel => 'Order details';
 
   @override
   String get juryPartyConsentScreenBody => 'The other party has requested that the platform jury resolve this order dispute. If you accept, the jury process will begin; jurors will vote on the dispute, and once a result is issued it is final and may not be appealed or withdrawn.';
@@ -2374,13 +2407,25 @@ class L10nEn extends L10n {
   String get juryPartyConsentJuryFaqLink => 'Jury FAQ >';
 
   @override
-  String get juryPartyConsentDeclineDialogTitle => 'Decline jury involvement?';
+  String get juryPartyConsentDeclineDialogTitle => 'Confirm abandoning dispute?';
 
   @override
-  String get juryPartyConsentDeclineMsgDoer => 'by declining jury involvement you treat this order as not completed and you will not receive payment.';
+  String get juryPartyConsentAcceptDialogTitle => 'Accept jury involvement';
 
   @override
-  String get juryPartyConsentDeclineMsgBuyer => 'by declining jury involvement you treat this order as completed and you will be charged the corresponding amount.';
+  String get juryPartyConsentAcceptSupplementHint => 'Optional supplementary evidence (final submission if provided)';
+
+  @override
+  String get jurySupplementPhotosCaption => 'Supplementary photos (optional, up to 2)';
+
+  @override
+  String get jurySupplementSubmitConfirmMsg => 'This is your final submission and cannot be changed afterward. Submit now?';
+
+  @override
+  String get juryPartyConsentDeclineMsgDoer => 'By confirming, you abandon this dispute. The order will be treated as not completed and you will not receive payment.';
+
+  @override
+  String get juryPartyConsentDeclineMsgBuyer => 'By confirming, you abandon this dispute. The order will be treated as complete with no refund.';
 
   @override
   String get juryPartyConsentTimeRemaining => 'Time to respond: ';
@@ -2401,7 +2446,7 @@ class L10nEn extends L10n {
   String get juryStatusClosed => 'Closed';
 
   @override
-  String get juryResultDealerWins => 'Majority: publisher wins';
+  String get juryResultDealerWins => 'Majority: buyer wins';
 
   @override
   String get juryResultApplicantWins => 'Majority: seller wins';
@@ -2415,7 +2460,7 @@ class L10nEn extends L10n {
   String get juryCvRewardVoteMismatch => 'Your vote did not match the winning side. You will not receive contribution points for this case.';
 
   @override
-  String get juryVoteDealer => 'Publisher should win';
+  String get juryVoteDealer => 'Buyer should win';
 
   @override
   String get juryVoteApplicant => 'Seller should win';
@@ -2424,19 +2469,22 @@ class L10nEn extends L10n {
   String get juryVoteSubmit => 'Submit vote';
 
   @override
+  String get juryVoteCvHint => 'Please vote carefully. You earn contribution points when your vote matches the winning side.';
+
+  @override
   String get juryVoted => 'You have voted';
 
   @override
   String get juryWaitingVoteResult => 'Waiting for voting results';
 
   @override
-  String get juryTaskTitleLabel => 'Title:';
+  String get juryTaskTitleLabel => 'Order title:';
 
   @override
   String get juryTaskDescLabel => 'Description:';
 
   @override
-  String get jurySectionCompletionHeading => 'Completion proof';
+  String get jurySectionCompletionHeading => 'Completion proof (provided by seller)';
 
   @override
   String get juryCompletionPhotosLabel => 'Photos';
@@ -2491,6 +2539,11 @@ class L10nEn extends L10n {
   String get juryCaseTitle => 'Jury case';
 
   @override
+  String juryJurorCaseIntro(int points) {
+    return 'Please review this case fairly and objectively. Vote within the time limit; if your vote matches the winning side, you will earn $points contribution points.';
+  }
+
+  @override
   String get juryPartyCaseAppBarTitle => 'Jury progress';
 
   @override
@@ -2529,7 +2582,7 @@ class L10nEn extends L10n {
 
   @override
   String juryInviteBodyLine1(int points) {
-    return 'You must review the case fairly and objectively. If your vote matches the winning side, you will earn $points contribution points.';
+    return 'You are invited to serve as a juror and review this disputed order. If your vote matches the winning side, you will earn $points contribution points. Please review the case fairly and objectively.';
   }
 
   @override
@@ -2549,11 +2602,23 @@ class L10nEn extends L10n {
 
   @override
   String juryInviteCountdown(String time) {
-    return 'Countdown: $time';
+    return 'Response deadline: $time';
   }
 
   @override
-  String get juryInviteDecline => 'Decline';
+  String get juryInviteDecline => 'Give up';
+
+  @override
+  String get juryInviteAcceptConfirmTitle => 'Confirm acceptance';
+
+  @override
+  String get juryInviteAcceptConfirmMsg => 'Confirm you will take part in this jury? After accepting, please review and vote within the deadline.';
+
+  @override
+  String get juryInviteDeclineConfirmTitle => 'Confirm give up';
+
+  @override
+  String get juryInviteDeclineConfirmMsg => 'Confirm you are giving up this jury invitation? You cannot accept it again afterwards.';
 
   @override
   String get juryInviteBadNotice => 'Invalid invitation data';
@@ -2562,10 +2627,36 @@ class L10nEn extends L10n {
   String get juryInviteAlreadyResponded => 'You have already responded to this jury invitation.';
 
   @override
+  String get juryInviteEnteringCase => 'Opening jury case…';
+
+  @override
   String get juryInviteExpired => 'This jury invitation has expired.';
 
   @override
-  String get juryInviteDeclined => 'Declined';
+  String get juryInviteDeclined => 'Given up';
+
+  @override
+  String get juryProfileDutyTitle => 'Jury case in progress';
+
+  @override
+  String juryProfileDutyVoteCountdown(String time) {
+    return 'Vote countdown: $time';
+  }
+
+  @override
+  String get juryProfileDutyRecruiting => 'Jurors are being recruited; voting will open soon';
+
+  @override
+  String get juryProfileDutyNotVoted => 'You have not voted yet. Tap to review the case and vote';
+
+  @override
+  String get juryProfileDutyVoteDeadlinePassed => 'The vote deadline has passed and you have not voted';
+
+  @override
+  String get juryProfileDutyVoted => 'You have voted; awaiting the verdict';
+
+  @override
+  String get juryProfileDutyTapToOpen => 'Tap to review the case and vote';
 
   @override
   String get juryCaseAlreadyOpenNavigate => 'A jury case is already in progress. Opening it for you.';
@@ -2577,7 +2668,7 @@ class L10nEn extends L10n {
   String get juryPartyCaseDisputedItemsCaption => 'Disputed orders';
 
   @override
-  String get juryPartyCaseTaskTitleCaption => 'Task title:';
+  String get juryPartyCaseTaskTitleCaption => 'Order title:';
 
   @override
   String get juryPartyCaseApplicationContentCaption => 'Application note (filled when accepting)';
@@ -2596,7 +2687,7 @@ class L10nEn extends L10n {
   }
 
   @override
-  String get juryRoleDealerShort => 'Publisher';
+  String get juryRoleDealerShort => 'Buyer';
 
   @override
   String get juryRoleApplicantShort => 'Seller';
@@ -2616,7 +2707,7 @@ class L10nEn extends L10n {
   String get juryEvidenceNoCompletionExtras => 'No completion photos or remarks on file.';
 
   @override
-  String get meetingTip => 'If you ask the buyer to set a meeting time for face-to-face delivery, the platform ensures the safety of both parties. At the agreed meeting time, the system will automatically display the other party\'s recent photos and verification code for both parties to verify their identities. ';
+  String get meetingTip => 'If you ask the buyer to set a meeting time for face-to-face delivery. At the agreed meeting time, the system will automatically display the other party\'s recent photos and verification code for both parties to verify their identities. ';
 
   @override
   String get setMeetingTime => 'Set meeting time';
@@ -2999,6 +3090,12 @@ class L10nEn extends L10n {
   String get idleGoodsNavLine2 => 'items';
 
   @override
+  String get timeTradingNavLine1 => 'Time';
+
+  @override
+  String get timeTradingNavLine2 => 'Trade';
+
+  @override
   String get withdrawMessage => 'Withdrawal message';
 
   @override
@@ -3019,7 +3116,7 @@ class L10nEn extends L10n {
   String get timeTrading => 'Time Trading';
 
   @override
-  String get activateTimeTradingAccount => 'Activate Time Trading Account';
+  String get activateTimeTradingAccount => 'Activate Time Trading';
 
   @override
   String get myTimeTrading => 'My Time Trading';
@@ -3050,4 +3147,96 @@ class L10nEn extends L10n {
 
   @override
   String get taskCenter => 'Task Center';
+
+  @override
+  String get condition => 'Condition';
+
+  @override
+  String get selectCondition => 'Select Condition';
+
+  @override
+  String get forFree => 'For Free';
+
+  @override
+  String get deliveryMethod => 'Delivery Method (Optional)';
+
+  @override
+  String get deliveryHint => 'District / MTR Station / Mail';
+
+  @override
+  String get forSaleCapsule => 'For Sale';
+
+  @override
+  String get forFreeCapsule => 'For Free';
+
+  @override
+  String get deliveryMethod2 => 'Delivery Method';
+
+  @override
+  String get deleteItemTitle => 'Are you sure you want to delete this item?';
+
+  @override
+  String get deleteItemWarning => 'This action cannot be undone once confirmed!';
+
+  @override
+  String get orderHasBeenCanceled => 'This order has been canceled';
+
+  @override
+  String get loginToView => 'Log in to view';
+
+  @override
+  String get listingBlindBoxTitle => 'Listing Blind Box Grand Prize';
+
+  @override
+  String get listingBlindBoxWebTitle => 'Draw blind box';
+
+  @override
+  String get listingBlindBoxProgressLink => 'Challenge rules / progress';
+
+  @override
+  String get listingBlindBoxApprovedCount => 'Approved listings';
+
+  @override
+  String listingBlindBoxPassedLevels(int passed, int total) {
+    return 'Passed $passed/$total levels';
+  }
+
+  @override
+  String get listingBlindBoxPassedPrefix => 'Passed';
+
+  @override
+  String get listingBlindBoxPassedSuffix => 'levels';
+
+  @override
+  String get listingBlindBoxGoDraw => 'Open blind box';
+
+  @override
+  String get listingBlindBoxInProgress => 'In progress';
+
+  @override
+  String get listingBlindBoxAllCleared => 'All cleared';
+
+  @override
+  String get escortReservationFunction => 'Escort Reservation Function';
+
+  @override
+  String get refundFailed => 'Refund failed';
+
+  @override
+  String get totalEarned => 'Total Earned';
+
+  @override
+  String get checkPayment => 'Check Payment';
+
+  @override
+  String get dragTip => 'Long-press the image to drag left or right to adjust the order';
+
+  @override
+  String get orderFinished => 'Order continues to be issued';
+
+  @override
+  String get orderFinishedTip => 'If you need to continue posting this task, the system will retain existing applicants.';
+
+  @override
+  String get notNeed => 'Not Need';
 }

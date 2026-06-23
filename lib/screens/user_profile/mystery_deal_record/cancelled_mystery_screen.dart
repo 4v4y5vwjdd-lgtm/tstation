@@ -257,7 +257,7 @@ class CancelledMysteryScreen extends StatelessWidget {
                                   ),
                                   Expanded(
                                     child: Text(
-                                      payment?.orderId ?? '',
+                                     order?.orderNo ??  payment?.orderId ?? '',
                                       style: TextStyle(
                                         color: AppColor.paragraph,
                                         fontSize: 14,
@@ -283,7 +283,7 @@ class CancelledMysteryScreen extends StatelessWidget {
                                   ),
                                   Expanded(
                                     child: Text(
-                                      payment?.paymentId ?? '',
+                                      payment?.orderId ?? '',
                                       style: TextStyle(
                                         color: AppColor.paragraph,
                                         fontSize: 14,

@@ -117,16 +117,16 @@ class _DoDealRecordsScreenState extends State<DoDealRecordsScreen> with SingleTi
       }
       _response = response;
       if (_response != null) _orders[status]!.addAll(_response!.data);
-     if(mounted){
-       setState(() {
-         _page.update(
-           status,
-               (value) => ++value,
-           ifAbsent: () => 1,
-         );
-         _isFetching[status] = false;
-       });
-     }
+      if(mounted){
+        setState(() {
+          _page.update(
+            status,
+                (value) => ++value,
+            ifAbsent: () => 1,
+          );
+          _isFetching[status] = false;
+        });
+      }
       if (!_response!.hasNextPage()) {
         _refreshController[status]!.loadNoData();
       } else {
@@ -596,6 +596,7 @@ class _DoDealRecordsScreenState extends State<DoDealRecordsScreen> with SingleTi
                               return DealRecord(
                                 order: order,
                                 showBorder: true,
+                                buttonLeadingStatusLabel: L10n.of(context)!.waitBuyerConfirm,
                                 buttonsOnPressed: [
                                       () async {
                                     await Order.getDealById(context: context, ids: order.id).then((deal) async {
@@ -762,7 +763,17 @@ class _DoDealRecordsScreenState extends State<DoDealRecordsScreen> with SingleTi
                                 showBorder: true,
                                 onTap: () async {
                                   context.loaderOverlay.show();
-                                  NotCompleted? notCompleted = await Order.fetchNotCompleted(id: order.id);
+                                  final notCompletedFuture =
+                                  Order.fetchNotCompleted(id: order.id);
+                                  final pageFuture =
+                                  JuryDisputeEntry.buildDealReplyOrJuryProgress(
+                                    order: order,
+                                    partner: order.owner!,
+                                    payment: order.payment,
+                                    notCompletedFuture: notCompletedFuture,
+                                    isOwner: false,
+                                  );
+                                  final notCompleted = await notCompletedFuture;
                                   if (context.mounted) {
                                     if (notCompleted?.agree ?? false) {
                                       context.loaderOverlay.hide();
@@ -801,13 +812,7 @@ class _DoDealRecordsScreenState extends State<DoDealRecordsScreen> with SingleTi
                                       );
                                       return;
                                     }
-                                    final page = await JuryDisputeEntry.buildDealReplyOrJuryProgress(
-                                      order: order,
-                                      partner: order.owner!,
-                                      payment: order.payment,
-                                      notCompleted: notCompleted!,
-                                      isOwner: false,
-                                    );
+                                    final page = await pageFuture;
                                     if (!context.mounted) return;
                                     Navigator.of(context).push(
                                       MaterialPageRoute(builder: (_) => page),

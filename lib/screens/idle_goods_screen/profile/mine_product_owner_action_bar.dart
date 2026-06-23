@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:loader_overlay/loader_overlay.dart';
 import 'package:provider/provider.dart';
 
 import '../../../enums/user_member_status.dart';
@@ -6,6 +7,7 @@ import '../../../l10n/l10n.dart';
 import '../../../models/idle/product_model.dart';
 import '../../../styles/color.dart';
 import '../../../utils/common.dart';
+import '../../../utils/dialog.dart';
 import '../../../widgets/custom_deal_button.dart';
 import '../idle_goods_main_screen.dart';
 import '../widget/product_screen.dart';
@@ -22,9 +24,6 @@ class MineProductOwnerActionBar extends StatefulWidget {
 
   /// 已售出无操作项时不展示底栏。
   static Widget? maybeFor(ProductModel product) {
-    if (product.status == ProductStatus.sold) {
-      return null;
-    }
     return MineProductOwnerActionBar(product: product);
   }
 
@@ -53,7 +52,7 @@ class _MineProductOwnerActionBarState extends State<MineProductOwnerActionBar> {
     final ok = await action();
     if (!mounted) return;
     if (ok) {
-      Navigator.of(context).pop();
+      Navigator.of(context).pop(true);
       return;
     }
     setState(() => _busy = false);
@@ -128,16 +127,40 @@ class _MineProductOwnerActionBarState extends State<MineProductOwnerActionBar> {
           ],
         );
       case ProductStatus.sold:
-        return const SizedBox.shrink();
+        return _actionButton(color: AppColor.primary, text: L10n.of(context)!.delete, onPressed: ()async=> _onDeleteProduct(provider));
       case ProductStatus.off:
-        return _actionButton(
-          color: AppColor.primary,
-          text:L10n.of(context)!.relist,
-          onPressed: () async=>  _run(() async=>  provider.updateProductStatus(
-            widget.product,
-            ProductStatus.selling,
+        return Row(children: [
+          Expanded(child: _actionButton(
+            color: AppColor.primary,
+            text: L10n.of(context)!.delete,
+            onPressed: () async=>_onDeleteProduct(provider),
           )),
-        );
+          SizedBox(width: 10),
+          Expanded(child: _actionButton(
+            color: AppColor.primary,
+            text:L10n.of(context)!.relist,
+            onPressed: () async=>  _run(() async=>  provider.updateProductStatus(
+              widget.product,
+              ProductStatus.selling,
+            )),
+          )),
+        ],);
     }
+  }
+
+  Future<void> _onDeleteProduct(MineProvider provider) async {
+    await twoBtnDialog(context: context, title: L10n.of(context)!.deleteItemTitle, msg:L10n.of(context)!.deleteItemWarning, submitText: L10n.of(context)!.delete,
+    onSubmit: ()async{
+      Navigator.of(context).pop();
+      context.loaderOverlay.show();
+      await provider.deleteProduct(widget.product);
+      if(!mounted)return;
+      context.loaderOverlay.hide();
+      pushReplaceScreen(context, IdleGoodsMainScreen(initTab: MainTab.profile,));
+    }, onDismissed: (){
+      setState(() {
+        _busy = false;
+      });
+        });
   }
 }

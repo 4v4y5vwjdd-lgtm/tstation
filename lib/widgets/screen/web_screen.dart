@@ -125,15 +125,15 @@ WebViewController createAppIntroWebViewController(
     if (platform is AndroidWebViewController) {
       platform.setOnPlatformPermissionRequest(
               (PlatformWebViewPermissionRequest request) async {
-                final statuses = await [
-                  Permission.camera,
-                  Permission.photos, // 针对相册
-                ].request();
-                if (statuses[Permission.camera]!.isGranted || statuses[Permission.photos]!.isGranted) {
-                  request.grant();
-                } else {
-                  request.deny();
-                }
+            final statuses = await [
+              Permission.camera,
+              Permission.photos, // 针对相册
+            ].request();
+            if (statuses[Permission.camera]!.isGranted || statuses[Permission.photos]!.isGranted) {
+              request.grant();
+            } else {
+              request.deny();
+            }
           });
       platform.setOnShowFileSelector((params) async {
         final acceptTypes = params.acceptTypes.join(',').toLowerCase();
@@ -190,7 +190,20 @@ void _handleAppShare(BuildContext context, String jsonString) {
 class WebScreen extends StatefulWidget {
   final String approvalUrl;
   final String title;
-  const WebScreen({super.key, required this.approvalUrl, required this.title});
+  final String? returnActionLabel;
+  final VoidCallback? onReturnAction;
+
+  /// 当前 URL 满足此条件时，系统返回直接走 [onReturnAction]（不消耗 WebView 历史）。
+  final bool Function(String url)? shouldExitOnBack;
+
+  const WebScreen({
+    super.key,
+    required this.approvalUrl,
+    required this.title,
+    this.returnActionLabel,
+    this.onReturnAction,
+    this.shouldExitOnBack,
+  });
 
   @override
   State<WebScreen> createState() => _PayPalPaymentScreenState();
@@ -206,6 +219,28 @@ class _PayPalPaymentScreenState extends State<WebScreen> {
   }
 
 
+  void _handleReturn(BuildContext context) {
+    if (widget.onReturnAction != null) {
+      widget.onReturnAction!();
+      return;
+    }
+    Navigator.of(context).pushReplacement(
+      MaterialPageRoute(builder: (_) => DealAppLayout(index: 4)),
+    );
+  }
+
+  Future<bool> _shouldExitInsteadOfWebBack() async {
+    final checker = widget.shouldExitOnBack;
+    if (checker == null) {
+      return false;
+    }
+    final currentUrl = await _controller.currentUrl();
+    if (currentUrl == null || currentUrl.isEmpty) {
+      return false;
+    }
+    return checker(currentUrl);
+  }
+
   @override
   Widget build(BuildContext context) {
     final controller = _controller;
@@ -219,14 +254,16 @@ class _PayPalPaymentScreenState extends State<WebScreen> {
       canPop: false,
       onPopInvokedWithResult: (didPop, result) async {
         if (didPop) return;
+        if (await _shouldExitInsteadOfWebBack()) {
+          if (context.mounted) {
+            _handleReturn(context);
+          }
+          return;
+        }
         if (await controller.canGoBack()) {
           await controller.goBack();
-        } else {
-          if (context.mounted) {
-            Navigator.of(context).pushReplacement(
-              MaterialPageRoute(builder: (_) => DealAppLayout(index: 4)),
-            );
-          }
+        } else if (context.mounted) {
+          _handleReturn(context);
         }
       },
       child: SafeArea(
@@ -241,13 +278,7 @@ class _PayPalPaymentScreenState extends State<WebScreen> {
                 Padding(
                   padding: const EdgeInsets.only(right: 10.0),
                   child: InkWell(
-                    onTap: () {
-                      Navigator.of(context).pushReplacement(
-                        MaterialPageRoute(
-                          builder: (_) => DealAppLayout(index: 4),
-                        ),
-                      );
-                    },
+                    onTap: () => _handleReturn(context),
                     child: Column(
                       mainAxisAlignment: MainAxisAlignment.center,
                       children: [
@@ -257,7 +288,7 @@ class _PayPalPaymentScreenState extends State<WebScreen> {
                           size: 22.0,
                         ),
                         Text(
-                          L10n.of(context)!.timeTran,
+                          widget.returnActionLabel ?? L10n.of(context)!.timeTran,
                           style: const TextStyle(
                             color: Colors.white,
                             fontSize: 10.0,

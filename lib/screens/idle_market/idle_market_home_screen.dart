@@ -40,6 +40,7 @@ class _IdleMarketHomeScreenState extends State<IdleMarketHomeScreen> {
       user: _user,
       includePlayHow: false,
       includeSettings: false,
+      includeLegalDocuments: true,
       onProfileWhenLoggedOut: () {
         Navigator.of(context).push(
           MaterialPageRoute(
@@ -102,6 +103,7 @@ class _IdleMarketHomeScreenState extends State<IdleMarketHomeScreen> {
     return Scaffold(
       appBar: HomeAppbarSearch(
         showAreaSwitcher: false,
+        showTimeTradingSwitcher: true,
         hintText: l10n.searchItems,
         popupMenuItems: _popupMenuItems,
         searchField: IdleMarketHomeSearchBox(

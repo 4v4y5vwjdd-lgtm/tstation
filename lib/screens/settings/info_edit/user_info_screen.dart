@@ -20,7 +20,6 @@ import '../../../utils/dialog.dart';
 import '../../../utils/image_picker_util.dart';
 import '../../../utils/misc.dart';
 import '../../../utils/toast.dart';
-import '../setting_screen.dart';
 import 'title_change_screen.dart';
 import 'widget/text_field_edit_screen.dart';
 
@@ -100,30 +99,17 @@ class _UserInfoScreenState extends State<UserInfoScreen> {
   @override
   Widget build(BuildContext context) {
     return CustomWillPopScope(
-      onWillPop: () async {
-        Navigator.of(context).pushReplacement(
-          MaterialPageRoute(
-            builder: (context) => const SettingScreen(),
-          ),
-        );
-        return true;
-      },
+      onWillPop: () async => true,
       child: Scaffold(
         appBar: AppBar(
           backgroundColor: AppColor.primary,
           elevation: 0.0,
           leading: IconButton(
             icon: const Icon(Icons.arrow_back_ios, color: Colors.white),
-            onPressed: () {
-              Navigator.of(context).pushReplacement(
-                MaterialPageRoute(
-                  builder: (context) => const SettingScreen(),
-                ),
-              );
-            },
+            onPressed: () => Navigator.of(context).pop(),
           ),
           title: Text(
-            L10n.of(context)!.accSettings,
+            L10n.of(context)!.personalInformation,
             style: const TextStyle(fontSize: 18.0, color: Colors.white),
           ),
           centerTitle: true,

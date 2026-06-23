@@ -1,27 +1,30 @@
 import 'package:flutter/material.dart';
+import 'package:get_it/get_it.dart';
 import 'package:intl/intl.dart';
 import 'package:provider/provider.dart';
 
-import '../../../enums/account_settings.dart';
 import '../../../l10n/l10n.dart';
 import '../../../models/user.dart';
 import '../../../styles/color.dart';
 import '../../../utils/common.dart';
 import '../../../utils/order_route_helper.dart';
-import '../../authentication/authentication_screen.dart';
-import '../widget/product_screen.dart';
 import 'idle_user_info_screen.dart';
 import 'mine_provider.dart';
 
 class UserInfoCard extends StatefulWidget {
-  const UserInfoCard({super.key});
+  const UserInfoCard({
+    super.key,
+    this.onPostItem,
+  });
+
+  final VoidCallback? onPostItem;
 
   @override
   State<UserInfoCard> createState() => _UserInfoCardState();
 }
 
 class _UserInfoCardState extends State<UserInfoCard> {
-  final User _user = getIt.get<User>();
+  final User _user = GetIt.instance.get<User>();
 
   @override
   Widget build(BuildContext context) {
@@ -90,21 +93,21 @@ class _UserInfoCardState extends State<UserInfoCard> {
                           ),
                         ),
                         if(!_user.hasMembership)
-                        IconButton(
-                          onPressed: () async {
-                            await pushScreen(context, IdleUserInfoScreen(avaterUrl: _user.avatar));
-                            if (context.mounted) {
-                              setState(() {});
-                            }
-                          },
-                          icon: Icon(
-                            Icons.edit,
-                            color: AppColor.primary,
-                            size: 20,
+                          IconButton(
+                            onPressed: () async {
+                              await pushScreen(context, IdleUserInfoScreen(avaterUrl: _user.avatar));
+                              if (context.mounted) {
+                                setState(() {});
+                              }
+                            },
+                            icon: Icon(
+                              Icons.edit,
+                              color: AppColor.primary,
+                              size: 20,
+                            ),
+                            padding: EdgeInsets.zero,
+                            constraints: const BoxConstraints(),
                           ),
-                          padding: EdgeInsets.zero,
-                          constraints: const BoxConstraints(),
-                        ),
                       ],
                     ),
 
@@ -144,26 +147,57 @@ class _UserInfoCardState extends State<UserInfoCard> {
           ),
           const SizedBox(height: 16),
           SizedBox(
-            width: double.infinity,
-            child: ElevatedButton(
-              onPressed:()=> OrderRouteHelper.navigateToTimeTradingRegistration(context),
-              style: ElevatedButton.styleFrom(
-                backgroundColor: AppColor.primary,
-                foregroundColor: Colors.white,
-                padding: const EdgeInsets.symmetric(vertical: 14),
-                shape: RoundedRectangleBorder(
-                  borderRadius: BorderRadius.circular(8),
+            height: 54,
+            child: Row(
+              children: [
+                Expanded(
+                  child: ElevatedButton.icon(
+                    onPressed: widget.onPostItem,
+                    icon: const Icon(Icons.add),
+                    label: Text(
+                      t.postItem,
+                      style: const TextStyle(
+                        fontSize: 16,
+                        fontWeight: FontWeight.bold,
+                      ),
+                    ),
+                    style: ElevatedButton.styleFrom(
+                      elevation: 0,
+                      backgroundColor: AppColor.secondary,
+                      foregroundColor: Colors.white,
+                      shape: RoundedRectangleBorder(
+                        borderRadius: BorderRadius.circular(12),
+                      ),
+                    ),
+                  ),
                 ),
-                elevation: 0,
-              ),
-              child: Text(
-                _user.hasMembership ? L10n.of(context)!.myTimeTrading : L10n.of(context)!
-                    .activateTimeTradingAccount,
-                style: const TextStyle(
-                  fontSize: 16,
-                  fontWeight: FontWeight.w600,
+                const SizedBox(width: 10),
+                Expanded(
+                  child: ElevatedButton(
+                    onPressed: () =>
+                        OrderRouteHelper.navigateToTimeTradingRegistration(context),
+                    style: ElevatedButton.styleFrom(
+                      elevation: 0,
+                      backgroundColor: AppColor.primary,
+                      foregroundColor: Colors.white,
+                      shape: RoundedRectangleBorder(
+                        borderRadius: BorderRadius.circular(12),
+                      ),
+                    ),
+                    child: Text(
+                      _user.hasMembership
+                          ? t.myTimeTrading
+                          : t.activateTimeTradingAccount,
+                      style: const TextStyle(
+                        fontSize: 16,
+                        fontWeight: FontWeight.w600,
+                      ),
+                      maxLines: 1,
+                      overflow: TextOverflow.ellipsis,
+                    ),
+                  ),
                 ),
-              ),
+              ],
             ),
           ),
           const SizedBox(height: 22),
@@ -202,9 +236,5 @@ class _UserInfoCardState extends State<UserInfoCard> {
         ),
       ],
     );
-  }
-
-  void onPost(BuildContext context) {
-    pushScreen(context, ProductScreen());
   }
 }

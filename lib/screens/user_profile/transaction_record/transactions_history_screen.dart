@@ -16,6 +16,7 @@ import '../../../models/bank_verify_model.dart';
 import '../../../models/identity_verify_model.dart';
 import '../../../models/paginated_data.dart';
 import '../../../models/transaction.dart';
+import '../../../models/transaction_summary.dart';
 import '../../../models/user.dart';
 import '../../../styles/box_decoration.dart';
 import '../../../styles/color.dart';
@@ -52,6 +53,7 @@ class _TransactionsHistoryScreenState extends State<TransactionsHistoryScreen> {
   final ptr.RefreshController _refreshController = ptr.RefreshController(initialRefresh: false);
   TransactionType? selectedFilterType;
   bool filterDate = false;
+  TransactionSummary _summary = TransactionSummary(balance: 0, totalEarned: 0);
 
   void _scrollListener() {
     setState(() {
@@ -114,6 +116,18 @@ class _TransactionsHistoryScreenState extends State<TransactionsHistoryScreen> {
       },
     );
   }
+  Future<void> _loadSummary() async {
+    try {
+      final result =
+      await User.fetchTransactionSummary();
+
+      setState(() {
+        _summary = result;
+      });
+    } catch (e) {
+      debugPrint(e.toString());
+    }
+  }
 
   Future<void> _fetch({DateTime? filter, TransactionType? type}) async {
     if (_isFetching) return;
@@ -159,7 +173,10 @@ class _TransactionsHistoryScreenState extends State<TransactionsHistoryScreen> {
       _isFetching = false;
       _page = 1;
     });
-    await _fetch(type: selectedFilterType);
+    await Future.wait([
+      _fetch(type: selectedFilterType),
+      _loadSummary(),
+    ]);
     _refreshController.refreshCompleted(resetFooterState: false);
   }
 
@@ -169,7 +186,11 @@ class _TransactionsHistoryScreenState extends State<TransactionsHistoryScreen> {
   void initState() {
     WidgetsBinding.instance.addPostFrameCallback((_) async {
       context.loaderOverlay.show();
-      await _fetch(type: selectedFilterType);
+      await Future.wait([
+        _fetch(type: selectedFilterType),
+        _loadSummary(),
+      ]);
+
       setState(() {});
       if (mounted) context.loaderOverlay.hide();
     });
@@ -236,22 +257,44 @@ class _TransactionsHistoryScreenState extends State<TransactionsHistoryScreen> {
                         child: Column(
                           crossAxisAlignment: CrossAxisAlignment.start,
                           children: [
-                            Text(
-                              L10n.of(context)!.balance,
-                            ),
-                            const SizedBox(
-                              height: 5,
+                            Row(
+                              children: [
+                                Text(
+                                  L10n.of(context)!.totalEarned,
+                                ),
+                                const SizedBox(
+                                  width: 5,
+                                ),
+                                Text(
+                                  formatPrice2(price: _summary.totalEarned),
+                                  style:  TextStyle(
+                                    fontWeight: FontWeight.w600,
+                                    fontSize: 18,
+                                    color: AppColor.url
+                                  ),
+                                ),
+                              ],
                             ),
                             Row(
                               crossAxisAlignment: CrossAxisAlignment.center,
                               mainAxisAlignment: MainAxisAlignment.spaceBetween,
                               children: [
-                                Text(
-                                  formatPrice2(price: _user.balance),
-                                  style: const TextStyle(
-                                    fontWeight: FontWeight.w600,
-                                    fontSize: 18,
-                                  ),
+                                Row(
+                                  children: [
+                                    Text(
+                                      L10n.of(context)!.balance,
+                                    ),
+                                    const SizedBox(
+                                      width: 5,
+                                    ),
+                                    Text(
+                                      formatPrice2(price: _user.balance),
+                                      style: const TextStyle(
+                                        fontWeight: FontWeight.w600,
+                                        fontSize: 18,
+                                      ),
+                                    ),
+                                  ],
                                 ),
                                 const SizedBox(
                                   height: 5,

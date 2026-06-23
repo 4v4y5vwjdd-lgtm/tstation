@@ -216,30 +216,38 @@ class _MysteryListTabState extends State<MysteryListTab> with AutomaticKeepAlive
     if(widget.status == MysteryOrderStatus.debatable){
       return () async{
         context.loaderOverlay.show();
-        try{
-          final notCompleteFuture =  MysteryDebateApi.getDebate(orderId: order.id);
-          final dealFuture =  MysteryApi.getDealById(id: order.mysteryId);
+        try {
+          final notCompleteFuture = MysteryDebateApi.getDebate(orderId: order.id);
+          final dealFuture = MysteryApi.getDealById(id: order.mysteryId);
           final paymentFuture = MysteryPayment.fetchPaymentDetails(orderId: order.id);
-          final notComplete = await notCompleteFuture;
-          final deal = await dealFuture;
-          final payment = await paymentFuture;
-          if(context.mounted && payment != null) {
-            final page = await JuryDisputeEntry.buildMysteryReplyOrJuryProgress(
-              order: order,
-              partner: deal.owner!,
-              notCompleted: notComplete,
-              isOwner: false,
-              deal: deal,
-              payment: payment,
-            );
-            if (!context.mounted) return;
-            context.loaderOverlay.hide();
-            Navigator.of(context).push(
-              MaterialPageRoute(builder: (_) => page),
-            );
+          final partner = order.owner;
+          if (partner == null) {
+            return;
           }
-        }finally{
-          if(context.mounted)context.loaderOverlay.hide();
+          final pageFuture = JuryDisputeEntry.buildMysteryReplyOrJuryProgress(
+            order: order,
+            partner: partner,
+            isOwner: false,
+            notCompletedFuture: notCompleteFuture,
+            dealFuture: dealFuture,
+            paymentFuture: paymentFuture,
+          );
+          final payment = await paymentFuture;
+          if (!context.mounted || payment == null) {
+            return;
+          }
+          final page = await pageFuture;
+          if (!context.mounted) {
+            return;
+          }
+          context.loaderOverlay.hide();
+          Navigator.of(context).push(
+            MaterialPageRoute(builder: (_) => page),
+          );
+        } finally {
+          if (context.mounted) {
+            context.loaderOverlay.hide();
+          }
         }
       };
     }
@@ -262,7 +270,8 @@ class _MysteryListTabState extends State<MysteryListTab> with AutomaticKeepAlive
           context.loaderOverlay.hide();
         }
       };
-    }else if(widget.status == MysteryOrderStatus.rate){
+    }
+    else if(widget.status == MysteryOrderStatus.rate){
       return ()async{
         try{
           context.loaderOverlay.show();
@@ -295,10 +304,14 @@ class _MysteryListTabState extends State<MysteryListTab> with AutomaticKeepAlive
             onPressed: ()=>onContact(order),
             color: AppColor.primary,
             isOutlined: true,
+            textStyle: const TextStyle(
+                fontSize: 14,
+                fontWeight: FontWeight.w600),
+            sideColor: AppColor.primary,
           ),
           CustomDealButton(text: L10n.of(context)!.cancelApply, onPressed: ()async{
             showConfirmDialog(context: context, title: L10n.of(context)!.cancelApply, msg: L10n.of(context)!.sureCancelApply2,
-                onConfirm: ()async{_handleCancelApply(order.id, index);});
+                onConfirm: ()async{_handleCancelApply(order.id, index, pop: true);});
           }, color: AppColor.primary, isOutlined: false,
             fontSize: 15,
             height: 50,)
@@ -310,6 +323,10 @@ class _MysteryListTabState extends State<MysteryListTab> with AutomaticKeepAlive
             onPressed: ()=>onContact(order),
             color: AppColor.primary,
             isOutlined: true,
+            textStyle: const TextStyle(
+                fontSize: 14,
+                fontWeight: FontWeight.w600),
+            sideColor: AppColor.primary,
           ),
           CustomDealButton(
             text: L10n.of(context)!.proposeCancelDeal,
@@ -361,7 +378,7 @@ class _MysteryListTabState extends State<MysteryListTab> with AutomaticKeepAlive
   }
 
   //  取消申请
-  Future<void> _handleCancelApply(int orderId, int index) async {
+  Future<void> _handleCancelApply(int orderId, int index, {bool pop = false}) async {
     try{
       context.loaderOverlay.show();
       final newOrder = await MysteryOrderApi.getOrderById(orderId: orderId);
@@ -381,6 +398,7 @@ class _MysteryListTabState extends State<MysteryListTab> with AutomaticKeepAlive
       setState(() {
         _dataList.removeAt(index); // 成功后从列表移除
       });
+      if(pop) Navigator.of(context).pop();
       ScaffoldMessenger.of(context).showSnackBar( SnackBar(content: Text(L10n.of(context)!.cancelApply)));
     }
   }

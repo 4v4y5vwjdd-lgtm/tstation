@@ -295,17 +295,44 @@ class OrderMeetupSectionState extends State<OrderMeetupSection>
   }
 
   Widget _buildStaticGuide() {
-    return Row(
-      crossAxisAlignment: CrossAxisAlignment.start,
+    return Column(
       children: [
-        Icon(Icons.gpp_good, size: 20, color: AppColor.secondary),
-        const SizedBox(width: 8),
-        Expanded(
-          child: Text(
-            L10n.of(context)!.meetingTip,
-            style:
-                TextStyle(fontSize: 13, color: AppColor.paragraph, height: 1.4),
-          ),
+        Center(
+          child: Row(
+            mainAxisAlignment: MainAxisAlignment.center,
+            crossAxisAlignment: CrossAxisAlignment.center,
+            children: [
+              Icon(Icons.gpp_good,
+                  size: 20,
+                  color: AppColor.secondary),
+              const SizedBox(width: 4),
+              Text(
+                L10n.of(context)!.escortReservationFunction,
+                style: TextStyle(
+                  fontSize: 18,
+                  fontWeight: FontWeight.w600,
+                  color: AppColor.title,
+                ),
+              ),
+            ],
+          )
+        ),
+        const SizedBox(height: 16),
+        Row(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+
+            Expanded(
+              child: Text(
+                L10n.of(context)!.meetingTip,
+                style: TextStyle(
+                  fontSize: 13,
+                  color: AppColor.paragraph,
+                  height: 1.4,
+                ),
+              ),
+            ),
+          ],
         ),
       ],
     );

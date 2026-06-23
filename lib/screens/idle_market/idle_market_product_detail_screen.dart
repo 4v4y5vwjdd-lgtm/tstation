@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:get_it/get_it.dart';
+import 'package:material_symbols_icons/symbols.dart';
 
 import '../../l10n/l10n.dart';
 import '../../models/idle/product_model.dart';
@@ -123,6 +124,7 @@ class _IdleMarketProductDetailScreenState
       ProductModel detail,
       L10n l10n,
       ) {
+    final user = GetIt.I.get<User>();
     final bottomGap = widget.ownerActionBar != null
         ? 16.0
         : MediaQuery.paddingOf(context).bottom + 16;
@@ -157,7 +159,7 @@ class _IdleMarketProductDetailScreenState
                   Expanded(
                     child: Align(
                       alignment: Alignment.bottomLeft,
-                      child: _DetailPrice(price: detail.price),
+                      child: detail.isFree ? Text(L10n.of(context)!.forFree, style: TextStyle(color: AppColor.secondary, fontSize: 22),) : _DetailPrice(price: detail.price),
                     ),
                   ),
                   const SizedBox(width: 8),
@@ -193,11 +195,42 @@ class _IdleMarketProductDetailScreenState
         ),
         const Divider(height: 1),
         _SectionBlock(
+          title: l10n.condition,
+          child: Text(
+            detail.conditionTitle.trim().isEmpty
+                ? l10n.condition
+                : detail.conditionTitle,
+            style: TextStyle(
+              fontSize: 15,
+              height: 1.5,
+              color: detail.conditionTitle.trim().isEmpty
+                  ? AppColor.paragraph
+                  : AppColor.title,
+            ),
+          ),
+        ),
+        const Divider(height: 1),
+        if(detail.deliveryMethod.isNotEmpty)
+          _SectionBlock(
+            title: l10n.deliveryMethod2,
+            child: Text(
+              detail.deliveryMethod.trim().isEmpty
+                  ? l10n.deliveryMethod2
+                  : detail.deliveryMethod,
+              style: TextStyle(
+                fontSize: 15,
+                height: 1.5,
+                color: detail.deliveryMethod.trim().isEmpty
+                    ? AppColor.paragraph
+                    : AppColor.title,
+              ),
+            ),
+          ),
+        const Divider(height: 1),
+        _SectionBlock(
           title: l10n.idleMarketContact,
-          child: SelectableText(
-            detail.contact.trim().isEmpty
-                ? l10n.idleMarketNoContact
-                : detail.contact,
+          child: user.isLoggedIn ? SelectableText(
+            detail.contact,
             style: TextStyle(
               fontSize: 15,
               height: 1.5,
@@ -205,7 +238,28 @@ class _IdleMarketProductDetailScreenState
                   ? AppColor.paragraph
                   : AppColor.title,
             ),
-          ),
+          ) : TextButton(onPressed: (){
+            pushScreen(context, IdleGoodsAuthScreen());
+          }, child: Row(
+            mainAxisAlignment: MainAxisAlignment.start,
+            crossAxisAlignment: CrossAxisAlignment.center,
+            children: [
+              Text(
+                l10n.loginToView,
+                style: TextStyle(
+                  fontSize: 15,
+                  height: 1.5,
+                  color: AppColor.title,
+                ),
+              ),
+              const SizedBox(width: 4),
+              Icon(
+                Icons.arrow_forward_ios,
+                size: 16,
+                color: AppColor.paragraph,
+              ),
+            ],
+          )),
         ),
         SizedBox(height: bottomGap),
       ],
@@ -371,7 +425,8 @@ class _FullscreenImagePagerState extends State<_FullscreenImagePager> {
       backgroundColor: Colors.black,
       body: Stack(
         children: [
-          GestureDetector(
+          Padding(padding: const EdgeInsets.only(top: 100, bottom: 40, left: 24, right: 24),
+          child: GestureDetector(
             onTap: () => Navigator.of(context).pop(),
             behavior: HitTestBehavior.opaque,
             child: PageView.builder(
@@ -398,7 +453,7 @@ class _FullscreenImagePagerState extends State<_FullscreenImagePager> {
                 );
               },
             ),
-          ),
+          ),),
           Positioned(
             top: MediaQuery.paddingOf(context).top + 16,
             right: 16,

@@ -1,28 +1,39 @@
 import 'dart:async';
 
-import 'package:cached_network_image/cached_network_image.dart';
 import 'package:flutter/foundation.dart' show kIsWeb;
 import 'package:flutter/material.dart';
+import 'package:loader_overlay/loader_overlay.dart';
 import 'package:screen_protector/screen_protector.dart';
 
 import '../../config/definition.dart';
 import '../../l10n/l10n.dart';
 import '../../styles/color.dart';
 import '../../styles/scroll_behavior.dart';
-import '../../utils/common.dart';
 import '../../utils/dialog.dart';
 import '../../utils/jury_date_format.dart';
+import '../../utils/misc.dart';
 import '../../utils/toast.dart';
+import '../../widgets/keyboard_aware_form_scaffold.dart';
 import '../../widgets/expandable_plain_text.dart';
+import '../../widgets/composes/doer_completion_info_box.dart';
+import '../../widgets/composes/zoomable_preview_image.dart';
 import 'jury_dispute_api.dart';
 
 class JuryJurorCaseScreen extends StatefulWidget {
-  const JuryJurorCaseScreen({super.key, required this.caseId, this.kind = 'mystery'});
+  const JuryJurorCaseScreen({
+    super.key,
+    required this.caseId,
+    this.kind = 'mystery',
+    this.initialCase,
+  });
 
   final int caseId;
 
   /// `mystery` → `/api/jury/mystery/*`，`deal` → `/api/jury/deal/*`
   final String kind;
+
+  /// 跳轉前已拉取的 case，避免進頁後全屏 loading。
+  final Map<String, dynamic>? initialCase;
 
   @override
   State<JuryJurorCaseScreen> createState() => _JuryJurorCaseScreenState();
@@ -31,13 +42,72 @@ class JuryJurorCaseScreen extends StatefulWidget {
 class _JuryJurorCaseScreenState extends State<JuryJurorCaseScreen> {
   Map<String, dynamic>? _case;
   bool _loading = true;
+  bool _submittingVote = false;
   String? _voteChoice;
   final TextEditingController _voteReasonController = TextEditingController();
   Timer? _deadlineTicker;
 
   static const Color _pageBg = Color(0xFFF0F2F5);
+  static const Color _buyerAccent = Color(0xFFE53935);
+  static const Color _sellerAccent = Color(0xFF1565C0);
+  static const Color _buyerTint = Color(0xFFFFEBEE);
+  static const Color _sellerTint = Color(0xFFE3F2FD);
   static const int _reasonMin = 20;
   static const int _reasonMax = 100;
+  static const double _listContentBottomGap = 28;
+
+  ({Color accent, Color background}) _partyColors(String role) {
+    switch (role) {
+      case 'dealer':
+        return (accent: _buyerAccent, background: _buyerTint);
+      case 'applicant':
+        return (accent: _sellerAccent, background: _sellerTint);
+      default:
+        return (accent: AppColor.paragraph, background: _pageBg);
+    }
+  }
+
+  Widget _roleBadge(String text, Color background) {
+    return Container(
+      padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 2),
+      decoration: BoxDecoration(
+        color: background,
+        borderRadius: BorderRadius.circular(4),
+      ),
+      child: Text(
+        text,
+        style: const TextStyle(
+          color: Colors.white,
+          fontSize: 14,
+          fontWeight: FontWeight.w600,
+          height: 1.2,
+        ),
+      ),
+    );
+  }
+
+  Widget _voteRadioTitle(String fullLabel, String roleWord, Color badgeBackground) {
+    final idx = fullLabel.indexOf(roleWord);
+    if (idx < 0) {
+      return Text(fullLabel, style: TextStyle(fontSize: 15, color: AppColor.title));
+    }
+    return Text.rich(
+      TextSpan(
+        style: TextStyle(fontSize: 15, color: AppColor.title),
+        children: [
+          TextSpan(text: fullLabel.substring(0, idx)),
+          WidgetSpan(
+            alignment: PlaceholderAlignment.middle,
+            child: Padding(
+              padding: const EdgeInsets.symmetric(horizontal: 2),
+              child: _roleBadge(roleWord, badgeBackground),
+            ),
+          ),
+          TextSpan(text: fullLabel.substring(idx + roleWord.length)),
+        ],
+      ),
+    );
+  }
 
   static bool _jsonTruthy(dynamic v) {
     if (v == true || v == 1) {
@@ -60,7 +130,13 @@ class _JuryJurorCaseScreenState extends State<JuryJurorCaseScreen> {
       }
     });
     _setJuryScreenshotProtection(true);
-    _load();
+    _case = widget.initialCase;
+    _loading = _case == null;
+    if (_case != null) {
+      WidgetsBinding.instance.addPostFrameCallback((_) => _load(silent: true));
+    } else {
+      _load();
+    }
   }
 
   void _onReasonChanged() {
@@ -75,6 +151,29 @@ class _JuryJurorCaseScreenState extends State<JuryJurorCaseScreen> {
     }
     final raw = _case!['my_vote_deadline_at'] ?? _case!['vote_deadline_at'];
     return raw != null && raw.toString().isNotEmpty;
+  }
+
+  int? _jurorCvExpectedAmount() {
+    final c = _case;
+    if (c == null) {
+      return null;
+    }
+    final v = c['juror_cv_expected_amount'] ?? c['juror_cv_reward_amount'];
+    if (v == null) {
+      return null;
+    }
+    if (v is int) {
+      return v > 0 ? v : null;
+    }
+    if (v is num) {
+      final n = v.toInt();
+      return n > 0 ? n : null;
+    }
+    final n = int.tryParse(v.toString());
+    if (n == null || n <= 0) {
+      return null;
+    }
+    return n;
   }
 
   int? _jurorCvRewardAmount() {
@@ -119,8 +218,10 @@ class _JuryJurorCaseScreenState extends State<JuryJurorCaseScreen> {
     super.dispose();
   }
 
-  Future<void> _load() async {
-    setState(() => _loading = true);
+  Future<void> _load({bool silent = false}) async {
+    if (!silent) {
+      setState(() => _loading = _case == null);
+    }
     final c = await JuryDisputeApi.getCaseDetail(widget.caseId, kind: widget.kind);
     if (!mounted) {
       return;
@@ -175,7 +276,10 @@ class _JuryJurorCaseScreenState extends State<JuryJurorCaseScreen> {
 
   bool get _canSubmitVote {
     final r = _voteReasonController.text.trim();
-    return _voteChoice != null && r.length >= _reasonMin && r.length <= _reasonMax;
+    return !_submittingVote &&
+        _voteChoice != null &&
+        r.length >= _reasonMin &&
+        r.length <= _reasonMax;
   }
 
   bool get _jurorHasVoted => _jsonTruthy(_case?['has_voted']);
@@ -189,6 +293,7 @@ class _JuryJurorCaseScreenState extends State<JuryJurorCaseScreen> {
       _case != null && !_awaitingResultsAfterVote && _case!['status'] != 'closed';
 
   Future<void> _onSubmitVotePressed(L10n l) async {
+    closeKeyboard();
     if (_isPastVoteDeadline) {
       return;
     }
@@ -206,25 +311,39 @@ class _JuryJurorCaseScreenState extends State<JuryJurorCaseScreen> {
       return;
     }
     final partyLabel = v == 'dealer' ? l.juryRoleDealerShort : l.juryRoleApplicantShort;
-    final confirmed = await showJuryVoteConfirmDialog(context, partyLabel);
+    final confirmed = await showMaterialConfirmDialog(
+      context,
+      title: l.juryVoteConfirmTitle,
+      message: l.juryVoteConfirmBody(partyLabel),
+      confirmLabel: l.juryVoteConfirmButton,
+    );
     if (confirmed != true || !mounted) {
       return;
     }
-    final updated = await JuryDisputeApi.submitVote(
-      widget.caseId,
-      v,
-      kind: widget.kind,
-      voteReason: reason,
-    );
-    if (!mounted) {
-      return;
-    }
-    if (updated != null) {
-      final m = Map<String, dynamic>.from(updated);
-      m['has_voted'] = true;
-      setState(() => _case = m);
-    } else {
-      await _load();
+    setState(() => _submittingVote = true);
+    context.loaderOverlay.show();
+    try {
+      final updated = await JuryDisputeApi.submitVote(
+        widget.caseId,
+        v,
+        kind: widget.kind,
+        voteReason: reason,
+      );
+      if (!mounted) {
+        return;
+      }
+      if (updated != null) {
+        final m = Map<String, dynamic>.from(updated);
+        m['has_voted'] = true;
+        setState(() => _case = m);
+      } else {
+        await _load();
+      }
+    } finally {
+      if (mounted) {
+        context.loaderOverlay.hide();
+        setState(() => _submittingVote = false);
+      }
     }
   }
 
@@ -237,46 +356,42 @@ class _JuryJurorCaseScreenState extends State<JuryJurorCaseScreen> {
     return lookupL10n(sl.locale);
   }
 
-  BoxDecoration _cardDecoration() {
+  BoxDecoration _cardDecoration({bool showShadow = true}) {
     return BoxDecoration(
       color: Colors.white,
       borderRadius: BorderRadius.circular(12),
       border: Border.all(color: AppColor.paragraph.withOpacity(0.1)),
-      boxShadow: [
+      boxShadow: showShadow
+          ? [
         BoxShadow(
           color: Colors.black.withOpacity(0.04),
           blurRadius: 8,
           offset: const Offset(0, 2),
         ),
-      ],
+      ]
+          : null,
     );
   }
 
-  Widget _sectionHeading(L10n l, {required IconData icon, required String title}) {
-    return Row(
-      crossAxisAlignment: CrossAxisAlignment.start,
-      children: [
-        Icon(icon, size: 22, color: AppColor.primary),
-        const SizedBox(width: 8),
-        Expanded(
-          child: Text(
-            title,
-            style: TextStyle(
-              fontSize: 15,
-              fontWeight: FontWeight.w700,
-              color: AppColor.title,
-              height: 1.3,
-            ),
-          ),
-        ),
-      ],
+  Widget _sectionHeading(L10n l, {required String title}) {
+    return Text(
+      title,
+      style: TextStyle(
+        fontSize: 15,
+        fontWeight: FontWeight.w700,
+        color: AppColor.title,
+        height: 1.3,
+      ),
     );
   }
 
   @override
   Widget build(BuildContext context) {
     final l = _l10n(context);
+    final keyboardInset = MediaQuery.viewInsetsOf(context).bottom;
+    final listBottomPadding = _listContentBottomGap + keyboardInset;
     return Scaffold(
+      resizeToAvoidBottomInset: false,
       backgroundColor: _pageBg,
       appBar: AppBar(
         backgroundColor: AppColor.primary,
@@ -291,23 +406,29 @@ class _JuryJurorCaseScreenState extends State<JuryJurorCaseScreen> {
         ),
         centerTitle: true,
       ),
-      body: ScrollConfiguration(
-        behavior: DisableScrollGlow(),
-        child: SelectionContainer.disabled(
-          child: RefreshIndicator(
-            onRefresh: _load,
-            child: _loading
-                ? ListView(
-                    physics: const AlwaysScrollableScrollPhysics(),
-                    children: const [
-                      SizedBox(height: 120),
-                      Center(child: CircularProgressIndicator()),
-                    ],
-                  )
-                : ListView(
-                    physics: const AlwaysScrollableScrollPhysics(),
-                    padding: const EdgeInsets.fromLTRB(16, 16, 16, 32),
-                    children: [
+      body: SafeArea(
+        top: false,
+        child: KeyboardAwareFormBinder(
+          child: ScrollConfiguration(
+            behavior: DisableScrollGlow(),
+            child: SelectionContainer.disabled(
+              child: RefreshIndicator(
+                onRefresh: _load,
+                child: _loading
+                    ? ListView(
+                  keyboardDismissBehavior: ScrollViewKeyboardDismissBehavior.onDrag,
+                  physics: const AlwaysScrollableScrollPhysics(),
+                  padding: const EdgeInsets.fromLTRB(16, 16, 16, _listContentBottomGap),
+                  children: const [
+                    SizedBox(height: 120),
+                    Center(child: CircularProgressIndicator()),
+                  ],
+                )
+                    : ListView(
+                  keyboardDismissBehavior: ScrollViewKeyboardDismissBehavior.onDrag,
+                  physics: const AlwaysScrollableScrollPhysics(),
+                  padding: EdgeInsets.fromLTRB(16, 16, 16, listBottomPadding),
+                  children: [
                     if (_case == null)
                       Text(l.noResult, style: TextStyle(color: AppColor.paragraph))
                     else ...[
@@ -367,6 +488,8 @@ class _JuryJurorCaseScreenState extends State<JuryJurorCaseScreen> {
                     ],
                   ],
                 ),
+              ),
+            ),
           ),
         ),
       ),
@@ -378,18 +501,35 @@ class _JuryJurorCaseScreenState extends State<JuryJurorCaseScreen> {
     if (raw == null || raw.isEmpty) {
       return const SizedBox.shrink();
     }
+    final points = _jurorCvExpectedAmount();
     return Container(
       width: double.infinity,
       padding: const EdgeInsets.all(16),
       decoration: _cardDecoration(),
-      child: Text(
-        l.juryInviteCaseNo(raw),
-        style: TextStyle(
-          fontSize: 15,
-          fontWeight: FontWeight.w600,
-          color: AppColor.title,
-          height: 1.35,
-        ),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Text(
+            l.juryInviteCaseNo(raw),
+            style: TextStyle(
+              fontSize: 15,
+              fontWeight: FontWeight.w600,
+              color: AppColor.title,
+              height: 1.35,
+            ),
+          ),
+          if (points != null && points > 0) ...[
+            const SizedBox(height: 10),
+            Text(
+              l.juryJurorCaseIntro(points),
+              style: TextStyle(
+                fontSize: 14,
+                color: AppColor.paragraph,
+                height: 1.45,
+              ),
+            ),
+          ],
+        ],
       ),
     );
   }
@@ -441,7 +581,13 @@ class _JuryJurorCaseScreenState extends State<JuryJurorCaseScreen> {
     final arRaw = ctxMap?['application_require']?.toString();
     final ar = arRaw != null ? arRaw.trim() : '';
     final title = (_case!['deal_title']?.toString() ?? '').trim();
-    final style = TextStyle(color: AppColor.paragraph, fontSize: 14, height: 1.45);
+    final showOrderTitle = widget.kind == 'deal';
+    final bodyStyle = TextStyle(
+      color: AppColor.paragraph,
+      fontSize: 14,
+      fontWeight: FontWeight.w400,
+      height: 1.45,
+    );
     final captionStyle = TextStyle(
       fontSize: 13,
       fontWeight: FontWeight.w600,
@@ -455,115 +601,96 @@ class _JuryJurorCaseScreenState extends State<JuryJurorCaseScreen> {
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          _sectionHeading(l, icon: Icons.folder_outlined, title: l.dealDetail),
-          const SizedBox(height: 14),
-          Text(l.juryTaskTitleLabel, style: captionStyle),
-          const SizedBox(height: 6),
-          Text(
-            title.isEmpty ? '—' : title,
-            style: TextStyle(
-              fontSize: 16,
-              fontWeight: FontWeight.w600,
-              color: AppColor.title,
-              height: 1.35,
-            ),
-          ),
-          if (listing.isNotEmpty) ...[
+          _sectionHeading(l, title: l.dealDetail),
+          if (showOrderTitle) ...[
             const SizedBox(height: 14),
-            Text(l.juryTaskDescLabel, style: captionStyle),
+            Text(l.juryPartyCaseTaskTitleCaption, style: captionStyle),
             const SizedBox(height: 6),
-            ExpandablePlainText(text: listing, style: style, l: l),
+            Text(
+              title.isEmpty ? '—' : title,
+              style: bodyStyle,
+            ),
+          ],
+          if (showOrderTitle && listing.isNotEmpty) ...[
+            const SizedBox(height: 14),
+            Text(l.orderContent, style: captionStyle),
+            const SizedBox(height: 6),
+            ExpandablePlainText(text: listing, style: bodyStyle, l: l),
           ],
           if (ac.isNotEmpty) ...[
             const SizedBox(height: 14),
             Text(l.juryPartyCaseApplicationContentCaption, style: captionStyle),
             const SizedBox(height: 6),
-            ExpandablePlainText(text: ac, style: style, l: l),
+            ExpandablePlainText(text: ac, style: bodyStyle, l: l),
           ],
           if (ar.isNotEmpty) ...[
             const SizedBox(height: 14),
             Text(l.juryPartyCaseApplicationRequireCaption, style: captionStyle),
             const SizedBox(height: 6),
-            ExpandablePlainText(text: ar, style: style, l: l),
+            ExpandablePlainText(text: ar, style: bodyStyle, l: l),
           ],
         ],
       ),
     );
   }
 
-  Widget _buildCompletionCard(BuildContext context, L10n l) {
-    final ce = _case!['completion_evidence'];
-    final style = TextStyle(color: AppColor.paragraph, fontSize: 14, height: 1.45);
-    final captionStyle = TextStyle(
-      fontSize: 13,
-      fontWeight: FontWeight.w600,
-      color: AppColor.title,
-    );
+  ({DateTime? finishTime, String? remarks, List<String> evidentUrls}) _parseCompletionEvidence(
+      Map<String, dynamic>? caseMap,
+      ) {
+    final ce = caseMap?['completion_evidence'];
+    if (ce is! Map) {
+      return (finishTime: null, remarks: null, evidentUrls: const []);
+    }
+    final remarksRaw = ce['remarks']?.toString().trim() ?? '';
+    final remarks = remarksRaw.isEmpty ? null : remarksRaw;
+    DateTime? finishTime;
+    final completedAt = ce['completed_at']?.toString();
+    if (completedAt != null && completedAt.isNotEmpty) {
+      finishTime = DateTime.tryParse(completedAt);
+    }
+    final evidentUrls = <String>[];
+    final imgs = ce['images'];
+    if (imgs is List) {
+      for (final row in imgs) {
+        if (row is Map && row['url'] != null) {
+          final u = row['url'].toString();
+          if (u.isNotEmpty) {
+            evidentUrls.add(u);
+          }
+        }
+      }
+    }
+    return (finishTime: finishTime, remarks: remarks, evidentUrls: evidentUrls);
+  }
 
-    return Container(
-      width: double.infinity,
-      padding: const EdgeInsets.all(16),
-      decoration: _cardDecoration(),
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          _sectionHeading(l, icon: Icons.verified_outlined, title: l.jurySectionCompletionHeading),
-          const SizedBox(height: 14),
-          if (ce is! Map)
-            Text(l.juryEvidenceNoCompletionExtras, style: style)
-          else ...[
-            () {
-              final remarks = ce['remarks']?.toString().trim() ?? '';
-              final imgsRaw = ce['images'];
-              final urls = <String>[];
-              if (imgsRaw is List) {
-                for (final row in imgsRaw) {
-                  if (row is Map && row['url'] != null) {
-                    final u = row['url'].toString();
-                    if (u.isNotEmpty) {
-                      urls.add(u);
-                    }
-                  }
-                }
-              }
-              final completedAt = ce['completed_at']?.toString();
-              final empty = remarks.isEmpty && urls.isEmpty && (completedAt == null || completedAt.isEmpty);
-              if (empty) {
-                return Text(l.juryEvidenceNoCompletionExtras, style: style);
-              }
-              return Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  if (completedAt != null && completedAt.isNotEmpty) ...[
-                    Row(
-                      children: [
-                        Icon(Icons.event, size: 16, color: AppColor.paragraph.withOpacity(0.8)),
-                        const SizedBox(width: 6),
-                        Text(
-                          formatJuryDateTimeForDisplay(completedAt),
-                          style: TextStyle(color: AppColor.paragraph, fontSize: 13, fontWeight: FontWeight.w500),
-                        ),
-                      ],
-                    ),
-                    const SizedBox(height: 12),
-                  ],
-                  if (remarks.isNotEmpty) ...[
-                    Text(l.juryCompletionDescLabel, style: captionStyle),
-                    const SizedBox(height: 6),
-                    ExpandablePlainText(text: remarks, style: style, l: l),
-                  ],
-                  if (urls.isNotEmpty) ...[
-                    if (remarks.isNotEmpty) const SizedBox(height: 12),
-                    Text(l.juryCompletionPhotosLabel, style: captionStyle),
-                    const SizedBox(height: 8),
-                    _ExpandableImageGrid(urls: urls, l: l, compact: true),
-                  ],
-                ],
-              );
-            }(),
+  Widget _buildCompletionCard(BuildContext context, L10n l) {
+    final style = TextStyle(color: AppColor.paragraph, fontSize: 14, height: 1.45);
+    final completion = _parseCompletionEvidence(_case);
+    final hasContent = completion.finishTime != null ||
+        (completion.remarks != null && completion.remarks!.trim().isNotEmpty) ||
+        completion.evidentUrls.isNotEmpty;
+    if (!hasContent) {
+      return Container(
+        width: double.infinity,
+        padding: const EdgeInsets.all(16),
+        decoration: _cardDecoration(showShadow: false),
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            _sectionHeading(l, title: l.jurySectionCompletionHeading),
+            const SizedBox(height: 14),
+            Text(l.juryEvidenceNoCompletionExtras, style: style),
           ],
-        ],
-      ),
+        ),
+      );
+    }
+    return DoerCompletionInfoBox(
+      title: l.jurySectionCompletionHeading,
+      finishTime: completion.finishTime,
+      remarks: completion.remarks,
+      evidentUrls: completion.evidentUrls,
+      borderRadius: 12,
+      showShadow: false,
     );
   }
 
@@ -575,7 +702,7 @@ class _JuryJurorCaseScreenState extends State<JuryJurorCaseScreen> {
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          _sectionHeading(l, icon: Icons.forum_outlined, title: l.jurySectionTimelineHeading),
+          _sectionHeading(l, title: l.jurySectionTimelineHeading),
           const SizedBox(height: 12),
           ..._buildTimelineEntries(context, l),
         ],
@@ -731,11 +858,20 @@ class _JuryJurorCaseScreenState extends State<JuryJurorCaseScreen> {
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
-          _sectionHeading(l, icon: Icons.how_to_vote_outlined, title: l.juryVoteSubmit),
+          _sectionHeading(l, title: l.juryVoteSubmit),
+          const SizedBox(height: 6),
+          Text(
+            l.juryVoteCvHint,
+            style: TextStyle(
+              fontSize: 13,
+              height: 1.4,
+              color: AppColor.secondary,
+            ),
+          ),
           const SizedBox(height: 8),
           RadioListTile<String>(
             contentPadding: EdgeInsets.zero,
-            title: Text(l.juryVoteDealer),
+            title: _voteRadioTitle(l.juryVoteDealer, l.juryRoleDealerShort, _sellerAccent),
             value: 'dealer',
             groupValue: _voteChoice,
             activeColor: AppColor.primary,
@@ -743,7 +879,7 @@ class _JuryJurorCaseScreenState extends State<JuryJurorCaseScreen> {
           ),
           RadioListTile<String>(
             contentPadding: EdgeInsets.zero,
-            title: Text(l.juryVoteApplicant),
+            title: _voteRadioTitle(l.juryVoteApplicant, l.juryRoleApplicantShort, _buyerAccent),
             value: 'applicant',
             groupValue: _voteChoice,
             activeColor: AppColor.primary,
@@ -752,38 +888,43 @@ class _JuryJurorCaseScreenState extends State<JuryJurorCaseScreen> {
           const SizedBox(height: 8),
           Text(l.juryVoteReasonLabel, style: TextStyle(fontSize: 13, fontWeight: FontWeight.w600, color: AppColor.title)),
           const SizedBox(height: 6),
-          TextField(
-            controller: _voteReasonController,
-            maxLines: 4,
-            maxLength: _reasonMax,
-            enableInteractiveSelection: false,
-            decoration: InputDecoration(
-              hintText: l.juryVoteReasonHint,
-              filled: true,
-              fillColor: _pageBg,
-              border: OutlineInputBorder(
-                borderRadius: BorderRadius.circular(8),
-                borderSide: BorderSide(color: AppColor.paragraph.withOpacity(0.2)),
-              ),
-              enabledBorder: OutlineInputBorder(
-                borderRadius: BorderRadius.circular(8),
-                borderSide: BorderSide(color: AppColor.paragraph.withOpacity(0.2)),
-              ),
-            ),
-            buildCounter: (context, {required currentLength, required isFocused, maxLength}) {
-              final len = _voteReasonController.text.trim().length;
-              final ok = len >= _reasonMin && len <= _reasonMax;
-              return Padding(
-                padding: const EdgeInsets.only(top: 4),
-                child: Text(
-                  '$currentLength/$_reasonMax',
-                  style: TextStyle(
-                    fontSize: 12,
-                    color: ok ? AppColor.paragraph : Colors.orange.shade800,
-                  ),
+          KeyboardAwareFormField(
+            builder: (focusNode) => TextField(
+              focusNode: focusNode,
+              controller: _voteReasonController,
+              maxLines: 4,
+              maxLength: _reasonMax,
+              keyboardType: TextInputType.multiline,
+              textInputAction: TextInputAction.done,
+              onEditingComplete: closeKeyboard,
+              decoration: InputDecoration(
+                hintText: l.juryVoteReasonHint,
+                filled: true,
+                fillColor: _pageBg,
+                border: OutlineInputBorder(
+                  borderRadius: BorderRadius.circular(8),
+                  borderSide: BorderSide(color: AppColor.paragraph.withOpacity(0.2)),
                 ),
-              );
-            },
+                enabledBorder: OutlineInputBorder(
+                  borderRadius: BorderRadius.circular(8),
+                  borderSide: BorderSide(color: AppColor.paragraph.withOpacity(0.2)),
+                ),
+              ),
+              buildCounter: (context, {required currentLength, required isFocused, maxLength}) {
+                final len = _voteReasonController.text.trim().length;
+                final ok = len >= _reasonMin && len <= _reasonMax;
+                return Padding(
+                  padding: const EdgeInsets.only(top: 4),
+                  child: Text(
+                    '$currentLength/$_reasonMax',
+                    style: TextStyle(
+                      fontSize: 12,
+                      color: ok ? AppColor.paragraph : Colors.orange.shade800,
+                    ),
+                  ),
+                );
+              },
+            ),
           ),
           const SizedBox(height: 12),
           SizedBox(
@@ -795,7 +936,16 @@ class _JuryJurorCaseScreenState extends State<JuryJurorCaseScreen> {
                 shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(8)),
               ),
               onPressed: _canSubmitVote ? () => _onSubmitVotePressed(l) : null,
-              child: Text(l.submit),
+              child: _submittingVote
+                  ? const SizedBox(
+                width: 22,
+                height: 22,
+                child: CircularProgressIndicator(
+                  strokeWidth: 2,
+                  color: Colors.white,
+                ),
+              )
+                  : Text(l.submit),
             ),
           ),
         ],
@@ -856,6 +1006,7 @@ class _JuryJurorCaseScreenState extends State<JuryJurorCaseScreen> {
         return const SizedBox.shrink();
       }
       final role = e['role']?.toString() ?? 'party';
+      final partyColors = _partyColors(role);
       final at = e['at']?.toString() ?? '';
       final text = e['text']?.toString() ?? '';
       final imgsRaw = e['images'];
@@ -876,10 +1027,10 @@ class _JuryJurorCaseScreenState extends State<JuryJurorCaseScreen> {
           width: double.infinity,
           padding: const EdgeInsets.fromLTRB(12, 10, 10, 10),
           decoration: BoxDecoration(
-            color: _pageBg,
+            color: partyColors.background,
             borderRadius: BorderRadius.circular(8),
             border: Border(
-              left: BorderSide(color: AppColor.primary.withOpacity(0.75), width: 3),
+              left: BorderSide(color: partyColors.accent, width: 3),
             ),
           ),
           child: Column(
@@ -944,54 +1095,22 @@ class _ExpandableImageGridState extends State<_ExpandableImageGrid> {
 
     final imageWidgets = visible.map<Widget>((url) {
       if (widget.compact) {
-        return GestureDetector(
-          onLongPress: () {},
-          behavior: HitTestBehavior.opaque,
-          child: ClipRRect(
-            borderRadius: BorderRadius.circular(6),
-            child: SizedBox(
-              width: 88,
-              height: 88,
-              child: CachedNetworkImage(
-                httpHeaders: getImageHeaders(),
-                imageUrl: url,
-                fit: BoxFit.cover,
-                placeholder: (c, u) => const ColoredBox(
-                  color: Color(0xFFEEEEEE),
-                  child: Center(
-                    child: SizedBox(
-                      width: 22,
-                      height: 22,
-                      child: CircularProgressIndicator(strokeWidth: 2),
-                    ),
-                  ),
-                ),
-                fadeOutDuration: Duration.zero,
-                fadeInDuration: Duration.zero,
-              ),
-            ),
-          ),
+        return ZoomablePreviewImage(
+          imageUrl: url,
+          height: 88,
+          width: 88,
+          borderRadius: 6,
+          needZoom: false,
         );
       }
-      return GestureDetector(
-        onLongPress: () {},
-        behavior: HitTestBehavior.opaque,
-        child: Padding(
-          padding: const EdgeInsets.only(bottom: 10),
-          child: ClipRRect(
-            borderRadius: BorderRadius.circular(8),
-            child: AspectRatio(
-              aspectRatio: 4 / 3,
-              child: CachedNetworkImage(
-                httpHeaders: getImageHeaders(),
-                imageUrl: url,
-                fit: BoxFit.cover,
-                placeholder: (c, u) => const Center(child: CircularProgressIndicator()),
-                fadeOutDuration: Duration.zero,
-                fadeInDuration: Duration.zero,
-              ),
-            ),
-          ),
+      return Padding(
+        padding: const EdgeInsets.only(bottom: 10),
+        child: ZoomablePreviewImage(
+          imageUrl: url,
+          height: 200,
+          width: double.infinity,
+          borderRadius: 8,
+          needZoom: false,
         ),
       );
     }).toList();

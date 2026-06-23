@@ -205,14 +205,14 @@ class _DealCompletedReviewPublicScreenState
                             fontWeight: FontWeight.bold,
                           ),
                         ),
-                        Text(
+                        /*Text(
                           '${L10n.of(context)!.price} ${formatPrice2(price: widget.order.price)}',
                           style: TextStyle(
                             color: AppColor.secondary,
                             fontSize: 14,
                             fontWeight: FontWeight.w600,
                           ),
-                        ),
+                        ),*/
                       ],
                     ),
                     const SizedBox(height: 6),

@@ -16,17 +16,21 @@ import '../../../models/payment.dart';
 import '../../../models/user.dart';
 import '../../../styles/color.dart';
 import '../../../styles/input_decorations.dart';
-import '../../../styles/scroll_behavior.dart';
 import '../../../utils/dialog.dart';
 import '../../../utils/misc.dart';
+import '../../../widgets/keyboard_aware_form_scaffold.dart';
 import '../../../utils/toast.dart';
+import '../../../widgets/composes/doer_completion_info_box.dart';
+import '../../../widgets/composes/order_expandable_info.dart';
 import '../../../widgets/layout_box.dart';
 import '../../../widgets/reply_negotiation_timeline.dart';
 import '../../order/widgets/form_fields/photo_form_field.dart';
 import '../widgets/deal_record.dart';
+import '../../../main.dart';
 import '../../jury/jury_dispute_api.dart';
+import '../../jury/jury_dispute_entry.dart';
 import '../../jury/jury_escalation_section.dart';
-import '../../jury/jury_party_case_screen.dart';
+import '../../jury/jury_supplement_submit_screen.dart';
 
 import 'do_deal_records_screen.dart';
 import 'post_deal_records_screen.dart';
@@ -41,6 +45,9 @@ class ReplyScreen extends StatefulWidget {
   final bool isOwner;
   /// 为 true 时（例如从「提出未完成」提交后进入）：返回键落到订单记录争议 Tab。
   final bool exitToDisputeRecordsTabOnBack;
+  /// Entry 已查过 party-consent 时设为 true，避免进页重复 GET。
+  final bool partyRequestPrefetched;
+  final Map<String, dynamic>? prefetchedPartyRequest;
   const ReplyScreen({
     super.key,
     required this.order,
@@ -49,6 +56,8 @@ class ReplyScreen extends StatefulWidget {
     required this.notCompleted,
     required this.isOwner,
     this.exitToDisputeRecordsTabOnBack = false,
+    this.partyRequestPrefetched = false,
+    this.prefetchedPartyRequest,
   });
 
   @override
@@ -59,9 +68,6 @@ class _ReplyScreenState extends State<ReplyScreen> {
   final TextEditingController _controller = TextEditingController();
   final _formKey = GlobalKey<FormState>();
   bool agree = true;
-  String? paymentId;
-  String? paymentMethod;
-  String? paymentTime;
   String? finishTime;
   String? replyTime;
   final User user = GetIt.instance.get<User>();
@@ -79,9 +85,6 @@ class _ReplyScreenState extends State<ReplyScreen> {
   @override
   void initState() {
     _notCompleted = widget.notCompleted;
-    paymentId = widget.payment?.paymentId;
-    paymentMethod = widget.payment?.paymentMethod;
-    paymentTime = widget.payment?.paymentTime;
     finishTime = localTimezone(widget.order.completeTime);
     replyTime = localTimezone(_notCompleted.createTime);
     autoNotCompleteTime = (_notCompleted.updateTime.millisecondsSinceEpoch +
@@ -89,22 +92,33 @@ class _ReplyScreenState extends State<ReplyScreen> {
     autoCompleteTime = (_notCompleted.updateTime.millisecondsSinceEpoch +
         (int.tryParse(Global.settings['complete_time']?.toString() ?? '') ?? 0) * 60 * 1000);
     super.initState();
-    WidgetsBinding.instance.addPostFrameCallback((_) async {
-      final pr = await JuryDisputeApi.getPartyRequestByDeal(
-        widget.order.id,
-        showErrorToast: false,
-      );
-      if (!mounted) {
-        return;
-      }
-      final prSnap = pr;
-      setState(() {
-        _juryPartyConsentPendingChecked = true;
-        _juryPartyConsentPending = JuryDisputeApi.isPartyRequestMapPending(prSnap);
-        _juryPartyRequestMap = _juryPartyConsentPending && prSnap != null
-            ? Map<String, dynamic>.from(prSnap!)
-            : null;
+    if (widget.partyRequestPrefetched) {
+      _applyPrefetchedPartyRequest(widget.prefetchedPartyRequest);
+    } else {
+      WidgetsBinding.instance.addPostFrameCallback((_) async {
+        final pr = await JuryDisputeApi.getPartyRequestByDeal(
+          widget.order.id,
+          showErrorToast: false,
+        );
+        if (!mounted) {
+          return;
+        }
+        _applyPrefetchedPartyRequest(pr);
       });
+    }
+  }
+
+  void _applyPrefetchedPartyRequest(Map<String, dynamic>? prSnap) {
+    if (!mounted) {
+      return;
+    }
+    final pending = JuryDisputeApi.isPartyRequestMapPending(prSnap);
+    setState(() {
+      _juryPartyConsentPendingChecked = true;
+      _juryPartyConsentPending = pending;
+      _juryPartyRequestMap = pending && prSnap != null
+          ? Map<String, dynamic>.from(prSnap)
+          : null;
     });
   }
 
@@ -121,42 +135,65 @@ class _ReplyScreenState extends State<ReplyScreen> {
   }
 
   Future<void> _onRequestJuryDeal() async {
-    final go = await showJuryDisputeConfirmDialog(context);
-    if (go != true || !mounted) {
+    final l = L10n.of(context)!;
+    final supplement = await JurySupplementSubmitScreen.open(
+      context,
+      title: l.juryDisputeConfirmTitle,
+      message: l.juryDisputeConfirmMsg,
+      hintText: l.juryPartyConsentAcceptSupplementHint,
+    );
+    if (supplement == null) {
       return;
     }
     Map<String, dynamic>? pr;
+    final overlayCtx = navigatorKey.currentContext ?? context;
     try {
-      if (!mounted) return;
-      context.loaderOverlay.show();
-      pr = await JuryDisputeApi.requestDealPartyConsent(widget.order.id);
+      overlayCtx.loaderOverlay.show();
+      pr = await JuryDisputeApi.requestDealPartyConsent(
+        widget.order.id,
+        supplementRemarks: supplement.remarks.isEmpty ? null : supplement.remarks,
+        supplementImagesBase64: supplement.imagesBase64,
+      );
     } finally {
-      if (mounted) {
-        context.loaderOverlay.hide();
-      }
+      overlayCtx.loaderOverlay.hide();
     }
-    if (!mounted || pr == null) {
+    if (pr == null) {
       return;
     }
-    final l = L10n.of(context)!;
-    AppToast.info(l.juryPartyConsentRequestedToast);
-    if (!mounted) {
-      return;
+    if (!JuryDisputeApi.isPartyConsentResultOpenJuryCase(pr)) {
+      AppToast.info(L10n.of(context)!.juryPartyConsentRequestedToast);
     }
-    final prSnap = pr;
-    setState(() {
-      _juryPartyConsentPendingChecked = true;
-      _juryPartyConsentPending = JuryDisputeApi.isPartyRequestMapPending(prSnap);
-      _juryPartyRequestMap =
-      _juryPartyConsentPending ? Map<String, dynamic>.from(prSnap) : null;
-    });
-    await Navigator.of(context).pushAndRemoveUntil(
-      MaterialPageRoute<void>(
-        builder: (_) =>
-            JuryPartyCaseScreen.deal(dealId: widget.order.id),
-      ),
-          (route) => route.isFirst,
+    await JuryDisputeEntry.openDealJuryProgress(
+      widget.order.id,
+      initialPartyRequest:
+      JuryDisputeApi.isPartyConsentResultOpenJuryCase(pr) ? null : pr,
     );
+  }
+
+  Widget _expandableInfoRow(String label, String? value) {
+    return Padding(
+      padding: const EdgeInsets.only(top: 5),
+      child: Row(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Text('$label: ', style: TextStyle(color: AppColor.title, fontSize: 14)),
+          Expanded(
+            child: Text(
+              value ?? '',
+              style: TextStyle(color: AppColor.paragraph, fontSize: 14, height: 1.4),
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+
+  List<Widget> _disputeOrderExpandableTrailing(L10n l) {
+    return [
+      if (widget.order.completeTime != null)
+        _expandableInfoRow(l.finishTime, localTimezone(widget.order.completeTime)),
+      _expandableInfoRow(l.proposeTime, replyTime),
+    ];
   }
 
   /// 清栈到根后打开订单记录「争议」Tab，避免连续返回穿过等待页等中间页。
@@ -174,7 +211,8 @@ class _ReplyScreenState extends State<ReplyScreen> {
 
   @override
   Widget build(BuildContext context) {
-    final scaffold = Scaffold(
+    final scaffold = KeyboardAwareFormScaffold(
+      bodyPadding: const EdgeInsets.all(8),
       appBar: AppBar(
         backgroundColor: AppColor.primary,
         elevation: 0.0,
@@ -194,481 +232,385 @@ class _ReplyScreenState extends State<ReplyScreen> {
         ),
         centerTitle: true,
       ),
-      body: ScrollConfiguration(
-        behavior: DisableScrollGlow(),
-        child: SingleChildScrollView(
-          child: Padding(
-            padding: const EdgeInsets.all(8.0),
-            child: Column(
-              children: [
-                LayoutBox(
-                  title: L10n.of(context)!.notComplete,
-                  child: Padding(
-                    padding: const EdgeInsets.fromLTRB(8, 5, 8, 8),
-                    child: Row(
-                      children: [
-                        Column(
-                          crossAxisAlignment: CrossAxisAlignment.start,
-                          children: [
-                            Row(
-                              children: [
-                                Text(
-                                  '${L10n.of(context)!.orderNumber}: ',
-                                  style: TextStyle(
-                                    color: AppColor.title,
-                                    fontSize: 14,
-                                  ),
-                                ),
-                                Text(
-                                  '${widget.payment?.orderId}',
-                                  style: TextStyle(
-                                    color: AppColor.paragraph,
-                                    fontSize: 14,
-                                    height: 1.4,
-                                  ),
-                                ),
-                              ],
-                            ),
-                            const SizedBox(
-                              height: 5,
-                            ),
-                            Row(
-                              children: [
-                                Text(
-                                  '${L10n.of(context)!.startTime}: ',
-                                  style: TextStyle(
-                                    color: AppColor.title,
-                                    fontSize: 14,
-                                  ),
-                                ),
-                                Text(
-                                  localTimezone(widget.order.startTime) ?? '',
-                                  style: TextStyle(
-                                    color: AppColor.paragraph,
-                                    fontSize: 14,
-                                    height: 1.4,
-                                  ),
-                                ),
-                              ],
-                            ),
-                            if (widget.order.completeTime != null) ...[
-                              const SizedBox(
-                                height: 5,
-                              ),
-                              Row(
-                                children: [
-                                  Text(
-                                    '${L10n.of(context)!.finishTime}: ',
-                                    style: TextStyle(
-                                      color: AppColor.title,
-                                      fontSize: 14,
-                                    ),
-                                  ),
-                                  Text(
-                                    localTimezone(widget.order.completeTime) ?? '',
-                                    style: TextStyle(
-                                      color: AppColor.paragraph,
-                                      fontSize: 14,
-                                      height: 1.4,
-                                    ),
-                                  ),
-                                ],
-                              ),
-                            ],
-                            const SizedBox(
-                              height: 5,
-                            ),
-                            Row(
-                              children: [
-                                Text(
-                                  '${L10n.of(context)!.proposeTime}: ',
-                                  style: TextStyle(
-                                    color: AppColor.title,
-                                    fontSize: 14,
-                                  ),
-                                ),
-                                Text(
-                                  replyTime ?? '',
-                                  style: TextStyle(
-                                    color: AppColor.paragraph,
-                                    fontSize: 14,
-                                    height: 1.4,
-                                  ),
-                                ),
-                              ],
-                            ),
-                          ],
-                        ),
-                      ],
+      body: SafeArea(
+        top: false,
+        child: Column(
+          children: [
+            OrderExpandableInfo(
+              order: widget.order,
+              isOwner: widget.isOwner,
+              payment: widget.payment,
+              statusText: L10n.of(context)!.notComplete,
+              expandedTrailingChildren:
+              _disputeOrderExpandableTrailing(L10n.of(context)!),
+            ),
+            const SizedBox(
+              height: 10,
+            ),
+            LayoutBox(
+              title: L10n.of(context)!.dealDetail,
+              titleTrailing: DealCounterpartyHeader(
+                partner: widget.partner,
+                order: widget.order,
+                isOwner: widget.isOwner,
+              ),
+              child: DealRecord(
+                order: widget.order,
+                disableDate: true,
+              ),
+            ),
+            if (widget.order.evident != null ||
+                widget.order.completedRemarks != null) ...[
+              const SizedBox(height: 10),
+              DoerCompletionInfoBox(
+                finishTime: widget.order.completeTime,
+                remarks: widget.order.completedRemarks,
+                evidentUrl: widget.order.evident?.toString(),
+              ),
+            ],
+            const SizedBox(
+              height: 10,
+            ),
+            LayoutBox(
+              title: L10n.of(context)!.proposedReasons2,
+              child: Padding(
+                padding: const EdgeInsets.all(8),
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    ReplyNegotiationTimeline(
+                      l: L10n.of(context)!,
+                      currentUserId: user.id,
+                      reasons: _notCompleted.reasons,
+                      comment: _notCompleted.comment,
+                      responses: _notCompleted.responses,
+                      openingAuthorUserId: _notCompleted.dealerId,
+                      openingTimeLabel: replyTime ?? '',
                     ),
-                  ),
-                ),
-                const SizedBox(
-                  height: 10,
-                ),
-                LayoutBox(
-                  title: L10n.of(context)!.dealDetail,
-                  child: DealRecord(
-                    order: widget.order,
-                    disableDate: true,
-                  ),
-                ),
-                const SizedBox(
-                  height: 10,
-                ),
-                LayoutBox(
-                  title: L10n.of(context)!.proposedReasons2,
-                  child: Padding(
-                    padding: const EdgeInsets.all(8),
-                    child: Column(
-                      crossAxisAlignment: CrossAxisAlignment.start,
-                      children: [
-                        if (_notCompleted.csSupport) ...[
-                          Text(
-                            L10n.of(context)!.csProcessing,
-                            style: TextStyle(
-                              color: AppColor.secondary,
-                              fontSize: 14,
-                            ),
-                          ),
-                          const SizedBox(
-                            height: 5,
-                          ),
-                          Text(
-                            L10n.of(context)!.csProcessingTip,
-                            style: TextStyle(
-                              color: AppColor.secondary,
-                              fontSize: 14,
-                            ),
-                          ),
-                          const SizedBox(
-                            height: 5,
-                          ),
-                        ],
-                        ReplyNegotiationTimeline(
-                          l: L10n.of(context)!,
-                          currentUserId: user.id,
-                          reasons: _notCompleted.reasons,
-                          comment: _notCompleted.comment,
-                          responses: _notCompleted.responses,
-                          openingAuthorUserId: _notCompleted.dealerId,
-                          openingTimeLabel: replyTime ?? '',
-                        ),
-                        if (_notCompleted.lastResponseId == user.id) ...[
-                          const SizedBox(
-                            height: 8,
-                          ),
-                          Row(
-                            crossAxisAlignment: CrossAxisAlignment.end,
-                            children: [
-                              Text(
-                                L10n.of(context)!
-                                    .waitingRespond(widget.isOwner ? L10n.of(context)!.doer : L10n.of(context)!.dealer),
-                                style: TextStyle(
-                                  color: AppColor.secondary,
-                                  fontSize: 18,
-                                  fontWeight: FontWeight.w600,
-                                ),
-                              ),
-                              const SizedBox(
-                                width: 5,
-                              ),
-                              if (_juryPartyConsentPendingChecked && _juryPartyConsentPending)
-                                Expanded(
-                                  child: Text(
-                                    _juryPartyConsentPendingLabel(context),
-                                    style: TextStyle(
-                                      color: AppColor.paragraph,
-                                      fontSize: 13,
-                                      height: 1.3,
-                                    ),
-                                    maxLines: 2,
-                                    overflow: TextOverflow.ellipsis,
-                                  ),
-                                )
-                              else
-                                CountdownTimer(
-                                  endTime: widget.isOwner ? autoNotCompleteTime : autoCompleteTime,
-                                  widgetBuilder: (context, time) => Text(
-                                    durationFormat(
-                                      Duration(
-                                        milliseconds: (widget.isOwner ? autoNotCompleteTime : autoCompleteTime)! -
-                                            DateTime.now().millisecondsSinceEpoch,
-                                      ),
-                                      TimeFormat.units,
-                                    ),
-                                    style: TextStyle(
-                                      color: AppColor.title,
-                                      fontSize: 14,
-                                    ),
-                                  ),
-                                ),
-                            ],
-                          ),
-                          const SizedBox(
-                            height: 5,
-                          ),
-                          SizedBox(
-                            width: MediaQuery.of(context).size.width * 0.9,
-                            child: Text(
-                              widget.isOwner
-                                  ? L10n.of(context)!.dealerWaitingRespondTip
-                                  : L10n.of(context)!.doerWaitingRespondTip,
-                              style: TextStyle(
-                                fontSize: 14,
-                                color: AppColor.paragraph,
-                              ),
-                              maxLines: 2,
-                            ),
-                          ),
-                        ] else ...[
-                          const SizedBox(
-                            height: 8,
-                          ),
-                          Row(
-                            crossAxisAlignment: CrossAxisAlignment.end,
-                            children: [
-                              Text(
-                                L10n.of(context)!.respondNow,
-                                style: TextStyle(
-                                  color: AppColor.secondary,
-                                  fontSize: 18,
-                                  fontWeight: FontWeight.w600,
-                                ),
-                              ),
-                              const SizedBox(
-                                width: 5,
-                              ),
-                              if (_juryPartyConsentPendingChecked && _juryPartyConsentPending)
-                                Expanded(
-                                  child: Text(
-                                    _juryPartyConsentPendingLabel(context),
-                                    style: TextStyle(
-                                      color: AppColor.paragraph,
-                                      fontSize: 13,
-                                      height: 1.3,
-                                    ),
-                                    maxLines: 2,
-                                    overflow: TextOverflow.ellipsis,
-                                  ),
-                                )
-                              else
-                                Flexible(
-                                  child: CountdownTimer(
-                                    endTime: widget.isOwner ? autoCompleteTime : autoNotCompleteTime,
-                                    widgetBuilder: (context, time) => Text(
-                                      durationFormat(
-                                        Duration(
-                                          milliseconds: (widget.isOwner ? autoCompleteTime : autoNotCompleteTime)! -
-                                              DateTime.now().millisecondsSinceEpoch,
-                                        ),
-                                        TimeFormat.units,
-                                      ),
-                                      style: TextStyle(
-                                        color: AppColor.title,
-                                        fontSize: 14,
-                                      ),
-                                    ),
-                                  ),
-                                ),
-                            ],
-                          ),
-                          const SizedBox(
-                            height: 5,
-                          ),
-                          SizedBox(
-                            width: MediaQuery.of(context).size.width * 0.9,
-                            child: Text(
-                              widget.isOwner
-                                  ? L10n.of(context)!.dealerNoRespondTip
-                                  : L10n.of(context)!.doerNoRespondTip,
-                              style: TextStyle(
-                                fontSize: 14,
-                                color: AppColor.paragraph,
-                              ),
-                              maxLines: 2,
-                            ),
-                          ),
-                          const SizedBox(
-                            height: 8,
-                          ),
-                          if (notAccept)
-                            Form(
-                              key: _formKey,
-                              child: Column(
-                                crossAxisAlignment: CrossAxisAlignment.stretch,
-                                children: [
-                                  PhotoFormField(
-                                    keyboardController: _debatePhotoKeyboard,
-                                    boxWidth: 120,
-                                    boxHeight: 120,
-                                    capacity: 2,
-                                    thumbnails: null,
-                                    initialValues: null,
-                                    onChanged: (images) => setState(() {
-                                      _debateReplyPhotos = images ?? [];
-                                    }),
-                                    onLoaded: (_) {},
-                                  ),
-                                  const SizedBox(height: 12),
-                                  TextFormField(
-                                    maxLength: 500,
-                                    controller: _controller,
-                                    onChanged: (_) => setState(() {
-                                      // to update the counterText
-                                    }),
-                                    maxLines: 5,
-                                    keyboardType: TextInputType.multiline,
-                                    decoration: OlDealInputDecoration(
-                                      counterText: '${_controller.text.length} / 500',
-                                      counterStyle: TextStyle(
-                                        color: AppColor.paragraph,
-                                      ),
-                                      contentPadding: const EdgeInsets.symmetric(
-                                        vertical: 10.0,
-                                        horizontal: 10.0,
-                                      ),
-                                      hintText: '${L10n.of(context)!.respond}...',
-                                      hintStyle: const TextStyle(
-                                        fontSize: 15,
-                                      ),
-                                    ),
-                                    style: const TextStyle(
-                                      fontSize: 15,
-                                    ),
-                                    minLines: 5,
-                                    validator: (value) {
-                                      if (_debateReplyPhotos.isNotEmpty) {
-                                        return null;
-                                      }
-                                      if (value == null || value.isEmpty || value.length < 10) {
-                                        return L10n.of(context)!.responseLimit;
-                                      }
-                                      return null;
-                                    },
-                                  ),
-                                ],
-                              ),
-                            ),
-                        ],
-                      ],
-                    ),
-                  ),
-                ),
-                if (_notCompleted.lastResponseId != user.id) ...[
-                  Padding(
-                    padding: const EdgeInsets.all(8.0),
-                    child: Text(
-                      '*${widget.isOwner ? L10n.of(context)!.dealerAgreeNotCompleteTip : L10n.of(context)!.doerAgreeNotCompleteTip}',
-                      style: TextStyle(
-                        fontSize: 12,
-                        color: AppColor.paragraph,
-                        fontStyle: FontStyle.italic,
+                    if (_notCompleted.lastResponseId == user.id) ...[
+                      const SizedBox(
+                        height: 8,
                       ),
-                    ),
-                  ),
-                  Row(
-                    mainAxisAlignment: MainAxisAlignment.center,
-                    children: [
-                      SizedBox(
-                        width: 150,
-                        child: FloatingActionButton.extended(
-                          heroTag: null,
-                          elevation: 0,
-                          highlightElevation: 0,
-                          backgroundColor: AppColor.primary,
-                          shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(5)),
-                          onPressed: () async {
-                            if (notAccept) {
-                              if (!_formKey.currentState!.validate()) return;
-                              setState(() {});
-                              try {
-                                context.loaderOverlay.show();
-                                final updated = await Order.replyToNotCompleted(
-                                  id: widget.order.id,
-                                  accept: 0,
-                                  response: _controller.text,
-                                  responseImagesBase64: _debateReplyPhotos.isEmpty
-                                      ? null
-                                      : _debateReplyPhotos.map((f) => base64Encode(f.readAsBytesSync())).toList(),
-                                );
-                                if (!context.mounted) return;
-                                if (updated != null) {
-                                  setState(() {
-                                    _notCompleted = updated;
-                                    notAccept = false;
-                                    _controller.clear();
-                                    _debateReplyPhotos = [];
-                                    replyTime = localTimezone(updated.createTime);
-                                    autoNotCompleteTime = (updated.updateTime.millisecondsSinceEpoch +
-                                        (int.tryParse(Global.settings['not_complete_time']?.toString() ?? '') ?? 0) *
-                                            60 *
-                                            1000);
-                                    autoCompleteTime = (updated.updateTime.millisecondsSinceEpoch +
-                                        (int.tryParse(Global.settings['complete_time']?.toString() ?? '') ?? 0) *
-                                            60 *
-                                            1000);
-                                  });
-                                  _formKey.currentState?.reset();
-                                }
-                              } catch (e) {
-                                if (context.mounted) {
-                                  AppToast.alert(e.toString().replaceFirst(RegExp(r'^Exception:\s*'), ''));
-                                }
-                              } finally {
-                                if (context.mounted) context.loaderOverlay.hide();
-                              }
-                            } else {
-                              setState(() {
-                                notAccept = true;
-                              });
-                            }
-                          },
-                          label: Text(
-                            L10n.of(context)!.reject,
-                            style: const TextStyle(color: Colors.white),
+                      Row(
+                        crossAxisAlignment: CrossAxisAlignment.end,
+                        children: [
+                          Text(
+                            L10n.of(context)!
+                                .waitingRespond(widget.isOwner ? L10n.of(context)!.doer : L10n.of(context)!.dealer),
+                            style: TextStyle(
+                              color: AppColor.secondary,
+                              fontSize: 18,
+                              fontWeight: FontWeight.w600,
+                            ),
                           ),
+                          const SizedBox(
+                            width: 5,
+                          ),
+                          if (_juryPartyConsentPendingChecked && _juryPartyConsentPending)
+                            Expanded(
+                              child: Text(
+                                _juryPartyConsentPendingLabel(context),
+                                style: TextStyle(
+                                  color: AppColor.paragraph,
+                                  fontSize: 13,
+                                  height: 1.3,
+                                ),
+                                maxLines: 2,
+                                overflow: TextOverflow.ellipsis,
+                              ),
+                            )
+                          else
+                            CountdownTimer(
+                              endTime: widget.isOwner ? autoNotCompleteTime : autoCompleteTime,
+                              widgetBuilder: (context, time) => Text(
+                                durationFormat(
+                                  Duration(
+                                    milliseconds: (widget.isOwner ? autoNotCompleteTime : autoCompleteTime)! -
+                                        DateTime.now().millisecondsSinceEpoch,
+                                  ),
+                                  TimeFormat.units,
+                                ),
+                                style: TextStyle(
+                                  color: AppColor.title,
+                                  fontSize: 14,
+                                ),
+                              ),
+                            ),
+                        ],
+                      ),
+                      const SizedBox(
+                        height: 5,
+                      ),
+                      SizedBox(
+                        width: MediaQuery.of(context).size.width * 0.9,
+                        child: Text(
+                          widget.isOwner
+                              ? L10n.of(context)!.dealerWaitingRespondTip
+                              : L10n.of(context)!.doerWaitingRespondTip,
+                          style: TextStyle(
+                            fontSize: 14,
+                            color: AppColor.paragraph,
+                          ),
+                          maxLines: 2,
+                        ),
+                      ),
+                    ] else ...[
+                      const SizedBox(
+                        height: 8,
+                      ),
+                      Row(
+                        crossAxisAlignment: CrossAxisAlignment.end,
+                        children: [
+                          Text(
+                            L10n.of(context)!.respondNow,
+                            style: TextStyle(
+                              color: AppColor.secondary,
+                              fontSize: 18,
+                              fontWeight: FontWeight.w600,
+                            ),
+                          ),
+                          const SizedBox(
+                            width: 5,
+                          ),
+                          if (_juryPartyConsentPendingChecked && _juryPartyConsentPending)
+                            Expanded(
+                              child: Text(
+                                _juryPartyConsentPendingLabel(context),
+                                style: TextStyle(
+                                  color: AppColor.paragraph,
+                                  fontSize: 13,
+                                  height: 1.3,
+                                ),
+                                maxLines: 2,
+                                overflow: TextOverflow.ellipsis,
+                              ),
+                            )
+                          else
+                            Flexible(
+                              child: CountdownTimer(
+                                endTime: widget.isOwner ? autoCompleteTime : autoNotCompleteTime,
+                                widgetBuilder: (context, time) => Text(
+                                  durationFormat(
+                                    Duration(
+                                      milliseconds: (widget.isOwner ? autoCompleteTime : autoNotCompleteTime)! -
+                                          DateTime.now().millisecondsSinceEpoch,
+                                    ),
+                                    TimeFormat.units,
+                                  ),
+                                  style: TextStyle(
+                                    color: AppColor.title,
+                                    fontSize: 14,
+                                  ),
+                                ),
+                              ),
+                            ),
+                        ],
+                      ),
+                      const SizedBox(
+                        height: 5,
+                      ),
+                      SizedBox(
+                        width: MediaQuery.of(context).size.width * 0.9,
+                        child: Text(
+                          widget.isOwner
+                              ? L10n.of(context)!.dealerNoRespondTip
+                              : L10n.of(context)!.doerNoRespondTip,
+                          style: TextStyle(
+                            fontSize: 14,
+                            color: AppColor.paragraph,
+                          ),
+                          maxLines: 2,
                         ),
                       ),
                       const SizedBox(
-                        width: 10,
+                        height: 8,
                       ),
-                      SizedBox(
-                        width: 150,
-                        child: FloatingActionButton.extended(
-                          heroTag: null,
-                          elevation: 0,
-                          highlightElevation: 0,
-                          backgroundColor: AppColor.primary,
-                          shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(5)),
-                          onPressed: () async {
-                            acceptReplyDialog(
-                              context: context,
-                              order: widget.order,
-                              formKey: GlobalKey<FormState>(),
-                              controller: TextEditingController(),
-                              isOwner: widget.isOwner,
-                            );
-                          },
-                          label: Text(
-                            L10n.of(context)!.accept,
-                            style: const TextStyle(color: Colors.white),
+                      if (notAccept)
+                        Form(
+                          key: _formKey,
+                          child: Column(
+                            crossAxisAlignment: CrossAxisAlignment.stretch,
+                            children: [
+                              PhotoFormField(
+                                keyboardController: _debatePhotoKeyboard,
+                                boxWidth: 120,
+                                boxHeight: 120,
+                                capacity: 2,
+                                thumbnails: null,
+                                initialValues: null,
+                                onChanged: (images) => setState(() {
+                                  _debateReplyPhotos = images ?? [];
+                                }),
+                                onLoaded: (_) {},
+                              ),
+                              const SizedBox(height: 12),
+                              KeyboardAwareFormField(
+                                builder: (focusNode) => TextFormField(
+                                  focusNode: focusNode,
+                                  maxLength: 500,
+                                  controller: _controller,
+                                  onChanged: (_) => setState(() {
+                                    // to update the counterText
+                                  }),
+                                  maxLines: 5,
+                                  minLines: 5,
+                                  keyboardType: TextInputType.multiline,
+                                  textInputAction: TextInputAction.done,
+                                  onEditingComplete: closeKeyboard,
+                                  decoration: OlDealInputDecoration(
+                                    counterText: '${_controller.text.length} / 500',
+                                    counterStyle: TextStyle(
+                                      color: AppColor.paragraph,
+                                    ),
+                                    contentPadding: const EdgeInsets.symmetric(
+                                      vertical: 10.0,
+                                      horizontal: 10.0,
+                                    ),
+                                    hintText: L10n.of(context)!.disputeReplyHint,
+                                    hintStyle: const TextStyle(
+                                      fontSize: 15,
+                                    ),
+                                  ),
+                                  style: const TextStyle(
+                                    fontSize: 15,
+                                  ),
+                                  validator: (value) {
+                                    if (value == null || value.trim().isEmpty || value.trim().length < 10) {
+                                      return L10n.of(context)!.responseLimit;
+                                    }
+                                    return null;
+                                  },
+                                ),
+                              ),
+                            ],
                           ),
                         ),
-                      ),
                     ],
+                  ],
+                ),
+              ),
+            ),
+            if (_notCompleted.lastResponseId != user.id) ...[
+              Padding(
+                padding: const EdgeInsets.all(8.0),
+                child: Text(
+                  '*${widget.isOwner ? L10n.of(context)!.dealerAgreeNotCompleteTip : L10n.of(context)!.doerAgreeNotCompleteTip}',
+                  style: TextStyle(
+                    fontSize: 12,
+                    color: AppColor.paragraph,
+                    fontStyle: FontStyle.italic,
+                  ),
+                ),
+              ),
+              Row(
+                mainAxisAlignment: MainAxisAlignment.center,
+                children: [
+                  SizedBox(
+                    width: 150,
+                    child: FloatingActionButton.extended(
+                      heroTag: null,
+                      elevation: 0,
+                      highlightElevation: 0,
+                      backgroundColor: AppColor.primary,
+                      shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(5)),
+                      onPressed: () async {
+                        if (notAccept) {
+                          closeKeyboard();
+                          if (!_formKey.currentState!.validate()) return;
+                          final l = L10n.of(context)!;
+                          final confirmed = await showMaterialConfirmDialog(
+                            context,
+                            title: l.reject,
+                            message: l.rejectNotCompleteConfirmMsg,
+                            confirmLabel: l.submit,
+                          );
+                          if (!confirmed || !context.mounted) return;
+                          setState(() {});
+                          try {
+                            context.loaderOverlay.show();
+                            final updated = await Order.replyToNotCompleted(
+                              id: widget.order.id,
+                              accept: 0,
+                              response: _controller.text,
+                              responseImagesBase64: _debateReplyPhotos.isEmpty
+                                  ? null
+                                  : _debateReplyPhotos.map((f) => base64Encode(f.readAsBytesSync())).toList(),
+                            );
+                            if (!context.mounted) return;
+                            if (updated != null) {
+                              setState(() {
+                                _notCompleted = updated;
+                                notAccept = false;
+                                _controller.clear();
+                                _debateReplyPhotos = [];
+                                replyTime = localTimezone(updated.createTime);
+                                autoNotCompleteTime = (updated.updateTime.millisecondsSinceEpoch +
+                                    (int.tryParse(Global.settings['not_complete_time']?.toString() ?? '') ?? 0) *
+                                        60 *
+                                        1000);
+                                autoCompleteTime = (updated.updateTime.millisecondsSinceEpoch +
+                                    (int.tryParse(Global.settings['complete_time']?.toString() ?? '') ?? 0) *
+                                        60 *
+                                        1000);
+                              });
+                              _formKey.currentState?.reset();
+                            }
+                          } catch (e) {
+                            if (context.mounted) {
+                              AppToast.alert(e.toString().replaceFirst(RegExp(r'^Exception:\s*'), ''));
+                            }
+                          } finally {
+                            if (context.mounted) context.loaderOverlay.hide();
+                          }
+                        } else {
+                          setState(() {
+                            notAccept = true;
+                          });
+                        }
+                      },
+                      label: Text(
+                        L10n.of(context)!.reject,
+                        style: const TextStyle(color: Colors.white),
+                      ),
+                    ),
+                  ),
+                  const SizedBox(
+                    width: 10,
+                  ),
+                  SizedBox(
+                    width: 150,
+                    child: FloatingActionButton.extended(
+                      heroTag: null,
+                      elevation: 0,
+                      highlightElevation: 0,
+                      backgroundColor: AppColor.primary,
+                      shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(5)),
+                      onPressed: () async {
+                        acceptReplyDialog(
+                          context: context,
+                          order: widget.order,
+                          formKey: GlobalKey<FormState>(),
+                          controller: TextEditingController(),
+                          isOwner: widget.isOwner,
+                        );
+                      },
+                      label: Text(
+                        L10n.of(context)!.accept,
+                        style: const TextStyle(color: Colors.white),
+                      ),
+                    ),
                   ),
                 ],
-                // 陪審入口勿僅在「輪到己方回覆」時顯示；自己已回覆、等待對方時也應可見。
-                if (juryEscalationEligible(
-                  agree: _notCompleted.agree,
-                  csSupport: _notCompleted.csSupport,
-                  responses: _notCompleted.responses,
-                ))
-                  JuryEscalationSection(onRequestJury: _onRequestJuryDeal),
-              ],
-            ),
-          ),
+              ),
+            ],
+            if (juryEscalationEligible(
+              agree: _notCompleted.agree,
+              juryRequested: _notCompleted.juryRequested,
+              responses: _notCompleted.responses,
+            ))
+              JuryEscalationSection(onRequestJury: _onRequestJuryDeal),
+            const SizedBox(height: 36),
+          ],
         ),
       ),
     );

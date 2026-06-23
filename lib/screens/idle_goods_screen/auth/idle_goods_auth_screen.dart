@@ -131,14 +131,15 @@ class _IdleGoodsAuthScreenState extends State<IdleGoodsAuthScreen> {
             color: Colors.black,
           ),
           onPressed: () {
-            Navigator.of(context).pushAndRemoveUntil(
+            Navigator.of(context).pop();
+            /*Navigator.of(context).pushAndRemoveUntil(
               MaterialPageRoute(
                 builder: (context) {
                   return  IdleGoodsMainScreen();
                 },
               ),
                   (route) => false,
-            );
+            );*/
           },
         ),
         actions: [

@@ -117,7 +117,7 @@ class NotificationHandler {
       switch (noticeId2) {
         case 7:
         case 8:
-          // 接单者取消任务
+        // 接单者取消任务
           final res = await Future.wait([
             MysteryPayment.fetchPaymentDetails(orderId: order!.id),
             Cancellation.fetchByOrderId(orderId: order.id)
@@ -133,7 +133,7 @@ class NotificationHandler {
           // CancelledMysteryScreen()
           // 发单者取消任务
           break;
-        //未完成待回应
+      //未完成待回应
         case 10:
         case 12:
           final res = await Future.wait([
@@ -145,12 +145,13 @@ class NotificationHandler {
           final deal = res[1] as MysteryDeal;
           final payment = res[2] as MysteryPayment?;
           if (payment == null) break;
+          final isOwner = order.owner!.id == _user.id;
           final replyPage =
-              await JuryDisputeEntry.buildMysteryReplyOrJuryProgress(
+          await JuryDisputeEntry.buildMysteryReplyOrJuryProgress(
             order: order,
-            partner: order.applicant!,
+            partner: isOwner ? order.applicant! : order.owner!,
             notCompleted: notCompleted,
-            isOwner: true,
+            isOwner: isOwner,
             deal: deal,
             payment: payment,
           );
@@ -204,7 +205,7 @@ class NotificationHandler {
   static void _pushAndRemoveUntil(Widget page) {
     navigatorKey.currentState?.pushAndRemoveUntil(
       MaterialPageRoute(builder: (_) => page),
-      (route) => false,
+          (route) => false,
     );
   }
 
@@ -218,7 +219,7 @@ class NotificationHandler {
         Review? review = await Order.getReview(
             recipientId: _user.id!, dealId: notification.order!.id);
         if ((notification.order?.acceptStatusId == 29 ||
-                notification.order?.statusId == 18) &&
+            notification.order?.statusId == 18) &&
             !(review?.published ?? true)) {
           Partner doer = notification.order!.finalApplicant!;
           Partner dealer = notification.order!.owner!;
@@ -302,7 +303,7 @@ class NotificationHandler {
         MaterialPageRoute(
           builder: (context) => const DealAppLayout(index: 0),
         ),
-        (route) => false,
+            (route) => false,
       );
     }
 
@@ -315,11 +316,11 @@ class NotificationHandler {
     final queries = {'conversation_uuid': conversationUuid};
     unawaited(
         Api().get(path: 'api/chat/read', queries: queries)?.catchError((error) {
-      _logger.e(
-        error.toString(),
-        error: error,
-      );
-    }));
+          _logger.e(
+            error.toString(),
+            error: error,
+          );
+        }));
   }
 
   static Future<void> _markAsRead(DealNotification notification,
@@ -329,7 +330,7 @@ class NotificationHandler {
           dealId: notification.order!.id,
           noticeId: notification.noticeId,
           mystery: mystery,
-      notice: true);
+          notice: true);
     } else {
       await DealNotification.read(id: notification.id, mystery: mystery, notice: true);
     }

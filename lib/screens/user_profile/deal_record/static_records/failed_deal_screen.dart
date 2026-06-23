@@ -125,6 +125,28 @@ class FailedDealScreen extends StatelessWidget {
                         Row(
                           children: [
                             Text(
+                              '${L10n.of(context)!.orderNumber}: ',
+                              style: TextStyle(
+                                color: AppColor.title,
+                                fontSize: 14,
+                              ),
+                            ),
+                            Text(
+                              order?.dealId ?? payment?.orderId ?? '',
+                              style: TextStyle(
+                                color: AppColor.paragraph,
+                                fontSize: 14,
+                                height: 1.4,
+                              ),
+                            ),
+                          ],
+                        ),
+                        const SizedBox(
+                          height: 5,
+                        ),
+                        Row(
+                          children: [
+                            Text(
                               '${L10n.of(context)!.startTime}: ',
                               style: TextStyle(
                                 fontSize: 14,
@@ -228,28 +250,7 @@ class FailedDealScreen extends StatelessWidget {
                           Column(
                             crossAxisAlignment: CrossAxisAlignment.start,
                             children: [
-                              Row(
-                                children: [
-                                  Text(
-                                    '${L10n.of(context)!.orderNumber}: ',
-                                    style: TextStyle(
-                                      color: AppColor.title,
-                                      fontSize: 14,
-                                    ),
-                                  ),
-                                  Text(
-                                    payment?.orderId ?? '${order?.id ?? ''}',
-                                    style: TextStyle(
-                                      color: AppColor.paragraph,
-                                      fontSize: 14,
-                                      height: 1.4,
-                                    ),
-                                  ),
-                                ],
-                              ),
-                              const SizedBox(
-                                height: 5,
-                              ),
+
                               Row(
                                 children: [
                                   Text(
@@ -364,7 +365,7 @@ class FailedDealScreen extends StatelessWidget {
                                         ),
                                       ),
                                       Text(
-                                        payment?.refundTxid ?? '',
+                                        refund?.refundNo ?? '',
                                         style: TextStyle(
                                           color: AppColor.paragraph,
                                           fontSize: 14,
@@ -386,7 +387,7 @@ class FailedDealScreen extends StatelessWidget {
                                         ),
                                       ),
                                       Text(
-                                        localTimezone(payment?.refundTime) ?? '',
+                                        localTimezone(refund?.updatedTime) ?? '',
                                         style: TextStyle(
                                           color: AppColor.paragraph,
                                           fontSize: 14,
@@ -410,6 +411,14 @@ class FailedDealScreen extends StatelessWidget {
                 if (!externalProfileVisit)
                   LayoutBox(
                     title: L10n.of(context)!.dealDetail,
+                    titleTrailing: order?.finalApplicant != null && order?.owner != null
+                        ? DealCounterpartyHeader(
+                      partner: isOwner ? order!.finalApplicant! : order!.owner!,
+                      order: order!,
+                      isOwner: isOwner,
+                      opensProfile: true,
+                    )
+                        : null,
                     child: order != null
                         ? DealRecord(
                       order: order!,

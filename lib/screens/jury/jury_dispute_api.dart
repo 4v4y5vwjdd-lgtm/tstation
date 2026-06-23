@@ -7,6 +7,51 @@ import '../../utils/toast.dart';
 class JuryDisputeApi {
   static const _mysteryBase = '/api/jury/mystery';
   static const _dealBase = '/api/jury/deal';
+  static const _disputeBase = '/api/dispute';
+
+  /// 聚合入口：一次返回陪審路由 + 回應頁所需資料（`GET /api/dispute/deal/{dealId}/reply-context`）。
+  static Future<Map<String, dynamic>?> getDealReplyContext(
+      int dealId, {
+        bool showErrorToast = false,
+      }) async {
+    final res = await Api().get(path: '$_disputeBase/deal/$dealId/reply-context');
+    if (res == null || !res.success) {
+      if (showErrorToast) {
+        AppToast.alert(res?.message ?? '');
+      }
+      return null;
+    }
+    final data = res.data;
+    if (data == null) {
+      return null;
+    }
+    if (data is Map<String, dynamic>) {
+      return data;
+    }
+    return Map<String, dynamic>.from(data as Map);
+  }
+
+  /// 聚合入口：一次返回陪審路由 + 回應頁所需資料（`GET /api/dispute/mystery/{mysteryOrderId}/reply-context`）。
+  static Future<Map<String, dynamic>?> getMysteryReplyContext(
+      int mysteryOrderId, {
+        bool showErrorToast = false,
+      }) async {
+    final res = await Api().get(path: '$_disputeBase/mystery/$mysteryOrderId/reply-context');
+    if (res == null || !res.success) {
+      if (showErrorToast) {
+        AppToast.alert(res?.message ?? '');
+      }
+      return null;
+    }
+    final data = res.data;
+    if (data == null) {
+      return null;
+    }
+    if (data is Map<String, dynamic>) {
+      return data;
+    }
+    return Map<String, dynamic>.from(data as Map);
+  }
 
   /// 與後端 `DealJuryService` / `MysteryJuryService` 拋出訊息一致
   static const juryCaseAlreadyOpen = 'jury_case_already_open';
@@ -52,10 +97,21 @@ class JuryDisputeApi {
   }
 
   /// 對方確認陪審：`POST /api/jury/deal/party-consent/request`
-  static Future<Map<String, dynamic>?> requestDealPartyConsent(int dealId) async {
+  static Future<Map<String, dynamic>?> requestDealPartyConsent(
+      int dealId, {
+        String? supplementRemarks,
+        List<String>? supplementImagesBase64,
+      }) async {
+    final payload = <String, dynamic>{'deal_id': dealId};
+    if (supplementRemarks != null && supplementRemarks.trim().isNotEmpty) {
+      payload['supplement_remarks'] = supplementRemarks.trim();
+    }
+    if (supplementImagesBase64 != null && supplementImagesBase64.isNotEmpty) {
+      payload['supplement_images'] = supplementImagesBase64;
+    }
     final res = await Api().post(
       path: '$_dealBase/party-consent/request',
-      payload: {'deal_id': dealId},
+      payload: payload,
     );
     if (res == null || !res.success) {
       final msg = res?.message ?? '';
@@ -150,10 +206,18 @@ class JuryDisputeApi {
       int partyRequestId,
       bool accept, {
         String? password,
+        String? supplementRemarks,
+        List<String>? supplementImagesBase64,
       }) async {
     final payload = <String, dynamic>{'accept': accept};
     if (!accept && password != null && password.isNotEmpty) {
       payload['password'] = password;
+    }
+    if (accept && supplementRemarks != null && supplementRemarks.trim().isNotEmpty) {
+      payload['supplement_remarks'] = supplementRemarks.trim();
+    }
+    if (accept && supplementImagesBase64 != null && supplementImagesBase64.isNotEmpty) {
+      payload['supplement_images'] = supplementImagesBase64;
     }
     final res = await Api().post(
       path: '$_dealBase/party-consent/$partyRequestId/respond',
@@ -167,10 +231,21 @@ class JuryDisputeApi {
   }
 
   /// Mystery：`POST /api/jury/mystery/party-consent/request`
-  static Future<Map<String, dynamic>?> requestMysteryPartyConsent(int mysteryOrderId) async {
+  static Future<Map<String, dynamic>?> requestMysteryPartyConsent(
+      int mysteryOrderId, {
+        String? supplementRemarks,
+        List<String>? supplementImagesBase64,
+      }) async {
+    final payload = <String, dynamic>{'mystery_order_id': mysteryOrderId};
+    if (supplementRemarks != null && supplementRemarks.trim().isNotEmpty) {
+      payload['supplement_remarks'] = supplementRemarks.trim();
+    }
+    if (supplementImagesBase64 != null && supplementImagesBase64.isNotEmpty) {
+      payload['supplement_images'] = supplementImagesBase64;
+    }
     final res = await Api().post(
       path: '$_mysteryBase/party-consent/request',
-      payload: {'mystery_order_id': mysteryOrderId},
+      payload: payload,
     );
     if (res == null || !res.success) {
       final msg = res?.message ?? '';
@@ -198,10 +273,18 @@ class JuryDisputeApi {
       int partyRequestId,
       bool accept, {
         String? password,
+        String? supplementRemarks,
+        List<String>? supplementImagesBase64,
       }) async {
     final payload = <String, dynamic>{'accept': accept};
     if (!accept && password != null && password.isNotEmpty) {
       payload['password'] = password;
+    }
+    if (accept && supplementRemarks != null && supplementRemarks.trim().isNotEmpty) {
+      payload['supplement_remarks'] = supplementRemarks.trim();
+    }
+    if (accept && supplementImagesBase64 != null && supplementImagesBase64.isNotEmpty) {
+      payload['supplement_images'] = supplementImagesBase64;
     }
     final res = await Api().post(
       path: '$_mysteryBase/party-consent/$partyRequestId/respond',
@@ -320,6 +403,21 @@ class JuryDisputeApi {
     return Map<String, dynamic>.from(raw as Map);
   }
 
+  static Future<List<Map<String, dynamic>>> listMyActiveDuties() async {
+    final res = await Api().get(path: '/api/jury/my-duties');
+    if (res == null || !res.success) {
+      return const [];
+    }
+    final raw = res.data?['duties'];
+    if (raw is! List) {
+      return const [];
+    }
+    return raw
+        .whereType<Map>()
+        .map((e) => Map<String, dynamic>.from(e))
+        .toList();
+  }
+
   static Future<Map<String, dynamic>?> getCaseDetail(int caseId, {String kind = 'mystery'}) async {
     final base = _baseForKind(kind);
     final res = await Api().get(path: '$base/cases/$caseId');
@@ -332,15 +430,6 @@ class JuryDisputeApi {
       return raw;
     }
     return Map<String, dynamic>.from(raw as Map);
-  }
-
-  static Future<String?> getCaseDetailRole(int caseId, {String kind = 'mystery'}) async {
-    final base = _baseForKind(kind);
-    final res = await Api().get(path: '$base/cases/$caseId');
-    if (res == null || !res.success) {
-      return null;
-    }
-    return res.data!['role'] as String?;
   }
 
   /// 當前用戶單條邀請詳情（含 [status]），用於通知再次進入時刷新；失敗不彈 Toast。

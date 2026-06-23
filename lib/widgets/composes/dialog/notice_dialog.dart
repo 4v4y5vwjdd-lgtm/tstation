@@ -1,12 +1,9 @@
 import 'dart:ui';
 
 import 'package:flutter/material.dart';
-import 'package:logger/logger.dart';
 
-import '../../../config/definition.dart';
 import '../../../main.dart';
 import '../../../models/notice_model.dart';
-import '../../../screens/authentication/authentication_screen.dart';
 import 'notice_action_handler.dart';
 import 'notice_atmosphere.dart';
 import 'notice_gradient.dart';
@@ -131,7 +128,7 @@ class NoticeManager {
 
     if (result == 'look') {
       await notice.confirmNotice();
-      await NoticeActionHandler.handle(notice.payload);
+      NoticeActionHandler.handle(notice.payload);
       if (remainingNotices.isNotEmpty) {
         await Future.delayed(const Duration(milliseconds: 100));
         if (!context.mounted) return;

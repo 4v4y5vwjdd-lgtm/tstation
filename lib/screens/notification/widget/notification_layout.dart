@@ -1,5 +1,6 @@
 import 'package:flutter/cupertino.dart';
 import 'package:flutter/material.dart';
+import 'package:pull_to_refresh_flutter3/pull_to_refresh_flutter3.dart';
 
 import '../../../styles/color.dart';
 import '../../../utils/common.dart';
@@ -71,7 +72,7 @@ class _NotificationLayoutState extends State<NotificationLayout> {
     return Container(
       margin: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
       child: GestureDetector(
-        onTap: widget.onTap,
+        onTap:widget.onTap,
         onSecondaryTap: widget.expandable && _needsExpand ? () {
           setState(() {
             _isExpanded = !_isExpanded;

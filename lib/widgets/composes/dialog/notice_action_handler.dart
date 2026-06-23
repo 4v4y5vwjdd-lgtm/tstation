@@ -4,6 +4,7 @@ import 'package:logger/logger.dart';
 import '../../../main.dart';
 import '../../../screens/authentication/authentication_screen.dart';
 import '../../../utils/common.dart';
+import '../../../utils/order_route_helper.dart';
 import '../../screen/web_screen.dart';
 
 class NoticeActionHandler {
@@ -31,12 +32,12 @@ class NoticeActionHandler {
   // 处理 App 内部跳转
   static Future<void> _handleAppNavigation(BuildContext context, String path) async{
     if (!context.mounted) return;
-    await Navigator.of(context).pushNamed(path);
+    await OrderRouteHelper.navigateToInternalPage(path);
   }
 
   static Future<void> _handleWebLaunch(BuildContext context, String path) async {
     if (!context.mounted) return;
     getIt.get<Logger>().d(path);
-    await pushScreen(context, WebScreen(approvalUrl: 'https://www.baidu.com', title: ''));
+    await pushScreen(context, WebScreen(approvalUrl: path, title: ''));
   }
 }

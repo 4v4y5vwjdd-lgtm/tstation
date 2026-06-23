@@ -14,6 +14,7 @@ import '../idle_market/idle_market_home_screen.dart';
 import '../idle_market/idle_market_search_screen.dart';
 import '../user_profile/user_inactive_screen.dart';
 import 'auth/idle_goods_auth_screen.dart';
+import 'profile/mine_provider.dart';
 import 'profile/mine_screen.dart';
 import 'widget/product_screen.dart';
 
@@ -105,7 +106,7 @@ class _IdleGoodsMainScreenState extends State<IdleGoodsMainScreen> {
               ),
               activeIcon: ColorFiltered(
                 colorFilter:
-                    ColorFilter.mode(AppColor.primary, BlendMode.srcIn),
+                ColorFilter.mode(AppColor.primary, BlendMode.srcIn),
                 child: Image.asset(
                   'assets/images/btn/home.png',
                   width: 24,
@@ -132,7 +133,7 @@ class _IdleGoodsMainScreenState extends State<IdleGoodsMainScreen> {
               ),
               activeIcon: ColorFiltered(
                 colorFilter:
-                    ColorFilter.mode(AppColor.primary, BlendMode.srcIn),
+                ColorFilter.mode(AppColor.primary, BlendMode.srcIn),
                 child: Image.asset(
                   'assets/images/more_time_96dp_000000.png',
                   width: 24,
@@ -147,6 +148,15 @@ class _IdleGoodsMainScreenState extends State<IdleGoodsMainScreen> {
         ],
       ),
     );
+  }
+
+  void _refreshMineHeader() {
+    final user = getIt.get<User>();
+    if (!user.isLoggedIn) return;
+
+    final provider = getIt.get<MineProvider>();
+    provider.loadCounts();
+    provider.loadBlindBoxSummary();
   }
 
   void onTap(int index) async {
@@ -186,7 +196,7 @@ class _IdleGoodsMainScreenState extends State<IdleGoodsMainScreen> {
     }
     if (!mounted) return;
     if (clickTab == MainTab.timeTrade) {
-      Navigator.of(context).pushReplacement(
+      Navigator.of(context).push(
           MaterialPageRoute(builder: (_) => DealAppLayout(index: 0)));
       return;
     }
@@ -194,6 +204,9 @@ class _IdleGoodsMainScreenState extends State<IdleGoodsMainScreen> {
       if (!user.isLoggedIn) {
         pushScreen(context, IdleGoodsAuthScreen());
         return;
+      }
+      if (_currentTab != MainTab.profile) {
+        _refreshMineHeader();
       }
     }
     if (clickTab == MainTab.publish) {
@@ -219,6 +232,7 @@ class _IdleGoodsMainScreenState extends State<IdleGoodsMainScreen> {
       context.loaderOverlay.hide();
       final res = await pushScreen<bool>(context, ProductScreen());
       if (res == true && mounted) {
+        _refreshMineHeader();
         setState(() {
           _currentTab = MainTab.profile;
         });

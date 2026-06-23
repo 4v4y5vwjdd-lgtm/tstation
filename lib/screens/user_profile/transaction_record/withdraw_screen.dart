@@ -11,6 +11,7 @@ import '../../../config/definition.dart';
 import '../../../enums/page_component.dart';
 import '../../../enums/user_verify_status.dart';
 import '../../../l10n/l10n.dart';
+import '../../../main.dart';
 import '../../../models/bank_verify_model.dart';
 import '../../../models/identity_verify_model.dart';
 import '../../../models/translation.dart';
@@ -18,6 +19,7 @@ import '../../../models/user.dart';
 import '../../../models/wallet_info.dart';
 import '../../../services/api.dart';
 import '../../../styles/color.dart';
+import '../../../styles/material_icon_assets.dart';
 import '../../../utils/common.dart';
 import '../../../utils/dialog.dart';
 import '../../../utils/misc.dart';
@@ -25,6 +27,7 @@ import '../../../utils/toast.dart';
 import '../../authentication/authentication_screen.dart';
 import '../../settings/verify/bank_verify_screen.dart';
 import '../../settings/verify/identity_verify_screen.dart';
+import 'transactions_history_screen.dart';
 
 class WithdrawScreen extends StatefulWidget {
   const WithdrawScreen({super.key});
@@ -104,7 +107,8 @@ class _WithdrawScreenState extends State<WithdrawScreen> {
                   formatPrice2(price: walletInfo!.balance),
                   style: const TextStyle(fontSize: 32, fontWeight: FontWeight.bold),
                 ),
-
+                const SizedBox(height: 8),
+                _buildWithdrawButton(null, L10n.of(context)!.checkPayment, _navigateToWithdrawHistory),
                 const SizedBox(height: 24),
                 Form(
                   key: _formKey,
@@ -182,38 +186,15 @@ class _WithdrawScreenState extends State<WithdrawScreen> {
                 Align(
                   alignment: Alignment.center,
                   child: Center(
-                    child: TextButton(
-                      onPressed: _navigateToAccountPage,
-                      style: TextButton.styleFrom(
-                        foregroundColor: AppColor.paragraph,
-                        padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
-                        visualDensity: VisualDensity.compact,
-                        tapTargetSize: MaterialTapTargetSize.shrinkWrap,
-                      ),
-                      child: Row(
-                        mainAxisSize: MainAxisSize.min,
-                        crossAxisAlignment: CrossAxisAlignment.center,
-                        children: [
-                          const Icon(
-                            Icons.account_balance_wallet_outlined,
-                            size: 18,
-                          ),
-                          const SizedBox(width: 6),
-                          Text(
-                            L10n.of(context)!.myWalletInfo,
-                            style: const TextStyle(
-                              fontSize: 14,
-                              fontWeight: FontWeight.w500,
-                              height: 1.2,
-                            ),
-                          ),
-                          const SizedBox(width: 2),
-                          const Icon(
-                            Icons.arrow_forward_ios,
-                            size: 10,
-                          ),
-                        ],
-                      ),
+                    child: Row(
+                      mainAxisAlignment: MainAxisAlignment.center,
+                      children: [
+                        _buildWithdrawButton(const Icon(
+                          Icons.account_balance_wallet_outlined,
+                          size: 18,
+                        ), L10n.of(context)!.myWalletInfo, _navigateToAccountPage),
+
+                      ],
                     ),
                   ),
                 ),
@@ -425,5 +406,43 @@ class _WithdrawScreenState extends State<WithdrawScreen> {
       }
     }
     setState(() {});
+  }
+  Future<void> _navigateToWithdrawHistory()async{
+    await pushScreen(context, TransactionsHistoryScreen());
+  }
+
+  Widget _buildWithdrawButton(Widget? icon, String text, VoidCallback? onPressed){
+    return TextButton(
+      onPressed: onPressed,
+      style: TextButton.styleFrom(
+        foregroundColor: AppColor.paragraph,
+        padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
+        visualDensity: VisualDensity.compact,
+        tapTargetSize: MaterialTapTargetSize.shrinkWrap,
+      ),
+      child: Row(
+        mainAxisSize: MainAxisSize.min,
+        crossAxisAlignment: CrossAxisAlignment.center,
+        children: [
+          if(icon != null)...[
+            icon,
+            const SizedBox(width: 3),
+          ],
+          Text(
+            text,
+            style: const TextStyle(
+              fontSize: 14,
+              fontWeight: FontWeight.w500,
+              height: 1.2,
+            ),
+          ),
+          const SizedBox(width: 2),
+          const Icon(
+            Icons.arrow_forward_ios,
+            size: 10,
+          ),
+        ],
+      ),
+    );
   }
 }

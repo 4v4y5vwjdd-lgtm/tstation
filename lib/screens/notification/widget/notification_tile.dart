@@ -225,11 +225,12 @@ class _NotificationTileState extends State<NotificationTile> {
                 final deal = res[1] as MysteryDeal;
                 final payment = res[2] as MysteryPayment?;
                 if (payment == null) break;
+                final isOwner = order.owner!.id == user.id;
                 final replyPage = await JuryDisputeEntry.buildMysteryReplyOrJuryProgress(
                   order: order,
-                  partner: order.applicant!,
+                  partner: isOwner ? order.applicant! : order.owner!,
                   notCompleted: notCompleted,
-                  isOwner: true,
+                  isOwner: isOwner,
                   deal: deal,
                   payment: payment,
                 );

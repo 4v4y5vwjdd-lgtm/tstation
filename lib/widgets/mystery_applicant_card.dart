@@ -65,7 +65,7 @@ class MysteryApplicantCard extends StatelessWidget{
                             ),
                           ],
                         ),
-                        const SizedBox(height: 6),
+                        /*const SizedBox(height: 6),
                         Row(
                           children: [
                             _buildScoreItem(L10n.of(context)!.good, countEstimate(applicant.partner.scores?['accept']['good'])),
@@ -74,7 +74,7 @@ class MysteryApplicantCard extends StatelessWidget{
                             const SizedBox(width: 12),
                             _buildScoreItem(L10n.of(context)!.bad, countEstimate(applicant.partner.scores?['accept']['bad'])),
                           ],
-                        ),
+                        ),*/
                       ],
                     ),
                   ),
@@ -87,89 +87,90 @@ class MysteryApplicantCard extends StatelessWidget{
                         timeAgoDisplay(DateTime.fromMillisecondsSinceEpoch(applicant.partner.applyTimestamp! * 1000)),
                         style: TextStyle(color: AppColor.paragraph, fontSize: 11),
                       ),
-                      if (!isMystery) ...[
-                        const SizedBox(height: 4),
-                        Row(children: [
-                          FilledButton(
-                            onPressed: onContact,
-                            style: FilledButton.styleFrom(
-                              backgroundColor: AppColor.primary,
-                              foregroundColor: Colors.white,
-                              padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 6),
-                              minimumSize: Size.zero,
-                              tapTargetSize: MaterialTapTargetSize.shrinkWrap,
-                              shape: RoundedRectangleBorder(
-                                borderRadius: BorderRadius.circular(6),
-                              ),
-                            ),
-                            child: Text(
-                              L10n.of(context)!.contact2,
-                              style:  TextStyle(
-                                  fontSize: 12,
-                                  fontWeight: FontWeight.w600,
-                                  color: Colors.white
-                              ),
-                            ),
-                          ),
-                          const SizedBox(width: 4,),
-                          FilledButton(
-                            onPressed: onTap,
-                            style: FilledButton.styleFrom(
-                              backgroundColor: AppColor.error,
-                              foregroundColor: Colors.white,
-                              padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 6),
-                              minimumSize: Size.zero,
-                              tapTargetSize: MaterialTapTargetSize.shrinkWrap,
-                              shape: RoundedRectangleBorder(
-                                borderRadius: BorderRadius.circular(6),
-                              ),
-                            ),
-                            child: Text(
-                              L10n.of(context)!.details,
-                              style: const TextStyle(
-                                fontSize: 12,
-                                fontWeight: FontWeight.w600,
-                              ),
-                            ),
-                          ),
-                        ],)
-                      ],
+                      // if (!isMystery) ...[
+                      //   const SizedBox(height: 4),
+                      //   Row(children: [
+                      //     FilledButton(
+                      //       onPressed: onContact,
+                      //       style: FilledButton.styleFrom(
+                      //         backgroundColor: AppColor.primary,
+                      //         foregroundColor: Colors.white,
+                      //         padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 6),
+                      //         minimumSize: Size.zero,
+                      //         tapTargetSize: MaterialTapTargetSize.shrinkWrap,
+                      //         shape: RoundedRectangleBorder(
+                      //           borderRadius: BorderRadius.circular(6),
+                      //         ),
+                      //       ),
+                      //       child: Text(
+                      //         L10n.of(context)!.contact2,
+                      //         style:  TextStyle(
+                      //             fontSize: 12,
+                      //             fontWeight: FontWeight.w600,
+                      //             color: Colors.white
+                      //         ),
+                      //       ),
+                      //     ),
+                      //     const SizedBox(width: 4,),
+                      //     FilledButton(
+                      //       onPressed: onTap,
+                      //       style: FilledButton.styleFrom(
+                      //         backgroundColor: AppColor.error,
+                      //         foregroundColor: Colors.white,
+                      //         padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 6),
+                      //         minimumSize: Size.zero,
+                      //         tapTargetSize: MaterialTapTargetSize.shrinkWrap,
+                      //         shape: RoundedRectangleBorder(
+                      //           borderRadius: BorderRadius.circular(6),
+                      //         ),
+                      //       ),
+                      //       child: Text(
+                      //         L10n.of(context)!.details,
+                      //         style: const TextStyle(
+                      //           fontSize: 12,
+                      //           fontWeight: FontWeight.w600,
+                      //         ),
+                      //       ),
+                      //     ),
+                      //   ],)
+                      // ],
                     ],
                   ),
                 ],
               ),
-              if (isMystery) ...[
-                Row(
-                  crossAxisAlignment: CrossAxisAlignment.center,
-                  mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                  children: [
+              Row(
+                crossAxisAlignment: CrossAxisAlignment.center,
+                mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                children: [
+                  SizedBox(
+                    child: _buildDataVerticalItem(
+                      L10n.of(context)!.price,
+                      formatPrice2(price: applicant.order.price),
+                      color: AppColor.secondary,
+                      fontSize: 16,
+                    ),
+                  ),
+                  if (actions != null &&
+                      (actions!.length > 1)) ...[
+                    const SizedBox(height: 4),
+
                     SizedBox(
-                      child: _buildDataVerticalItem(
-                        L10n.of(context)!.price,
-                        formatPrice2(price: applicant.order.price),
-                        color: AppColor.secondary,
-                        fontSize: 16,
+                      child: Wrap(
+                        alignment: WrapAlignment.end,
+                        spacing: 10,
+                        runSpacing: 8,
+                        children: [
+
+                          /*if (isMystery)*/ ...actions!,
+                        ],
                       ),
                     ),
-                    if (actions != null &&
-                        (actions!.length > 1)) ...[
-                      const SizedBox(height: 4),
-
-                      SizedBox(
-                        child: Wrap(
-                          alignment: WrapAlignment.end,
-                          spacing: 10,
-                          runSpacing: 8,
-                          children: [
-
-                            if (isMystery) ...actions!,
-                          ],
-                        ),
-                      ),
-                    ]
-                  ],
-                ),
-              ],
+                  ]
+                ],
+              ),
+              // if (isMystery) ...[
+              //
+              // ],
               if(!isMystery)...[
                 const Divider(height: 22),
                 Row(
@@ -186,19 +187,19 @@ class MysteryApplicantCard extends StatelessWidget{
                           Flexible(
                             child: _buildDataVerticalItem(
                               L10n.of(context)!.serviceForm,
-                              ServiceType.fromId(applicant.order.serviceType).getLocalizedLabel(context),
+                              applicant.order.serviceName ?? ServiceType.fromId(applicant.order.serviceType).getLocalizedLabel(context),
                             ),
                           ),
                         ],
                       ),
                     ),
-                    const SizedBox(width: 8),
+                    /*const SizedBox(width: 8),
                     _buildDataVerticalItem(
                       L10n.of(context)!.price,
                       formatPrice2(price: applicant.order.price),
                       color: AppColor.secondary,
                       fontSize: 16,
-                    ),
+                    ),*/
                   ],
                 ),
                 const SizedBox(height: 3),
@@ -210,7 +211,6 @@ class MysteryApplicantCard extends StatelessWidget{
                     child: _buildLongTextItem(L10n.of(context)!.require, applicant.order.applicantRequire!),
                   ),
               ],
-              const SizedBox(height: 16),
 
             ],
           ),

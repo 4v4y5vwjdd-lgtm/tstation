@@ -253,7 +253,7 @@ class CancelledDealScreen extends StatelessWidget {
                                   ),
                                 ),
                                 Text(
-                                  payment?.orderId ?? '',
+                                  order?.dealId ?? payment?.orderId ?? '',
                                   style: TextStyle(
                                     color: AppColor.paragraph,
                                     fontSize: 14,
@@ -273,7 +273,7 @@ class CancelledDealScreen extends StatelessWidget {
                                     style: TextStyle(color: AppColor.title, fontSize: 14),
                                   ),
                                   TextSpan(
-                                    text: payment?.paymentId ?? '',
+                                    text: payment?.orderId ?? '',
                                     style: TextStyle(
                                         color: AppColor.paragraph,
                                         fontSize: 14,
@@ -445,6 +445,16 @@ class CancelledDealScreen extends StatelessWidget {
                   ),
                   LayoutBox(
                     title: L10n.of(context)!.dealDetail,
+                    titleTrailing: order != null &&
+                        order!.finalApplicant != null &&
+                        order!.owner != null
+                        ? DealCounterpartyHeader(
+                      partner: isOwner ? order!.finalApplicant! : order!.owner!,
+                      order: order!,
+                      isOwner: isOwner,
+                      opensProfile: true,
+                    )
+                        : null,
                     child: order != null
                         ? DealRecord(
                       order: order!,

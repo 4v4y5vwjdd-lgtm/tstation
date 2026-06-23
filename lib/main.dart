@@ -23,12 +23,15 @@ import 'package:timezone/data/latest.dart' as tz;
 import 'config/definition.dart';
 import 'config/package.dart';
 import 'enums/page_component.dart';
+import 'enums/user_member_status.dart';
 import 'firebase_options.dart';
 import 'l10n/l10n.dart';
 import 'models/app_language.dart';
 import 'models/review.dart';
 import 'models/translation.dart';
 import 'models/user.dart';
+import 'screens/idle_goods_screen/idle_goods_main_screen.dart';
+import 'screens/idle_goods_screen/profile/mine_provider.dart';
 import 'services/api.dart';
 import 'services/chat_status_service.dart';
 import 'services/local_storage.dart';
@@ -85,7 +88,7 @@ Future<void> main() async {
 // 初始化聊天状态
   _getIt.registerSingleton<ChatStatusService>(ChatStatusService());
   _getIt.registerSingleton<LocalStorage>(LocalStorage());
-
+  _getIt.registerLazySingleton<MineProvider>(() => MineProvider());
 
   final res = await Future.wait([
     User.fromLocal(lstorage: _getIt.get<LocalStorage>()),
@@ -153,7 +156,6 @@ Future<void> main() async {
 
   Locale locale = localeFromLocal(savedLang) ??
       AppLocalization.defaultLocale.locale;
-  _getIt.get<Logger>().e(locale.toString());
   runApp(
     DealApp(
       locale: locale,
@@ -202,9 +204,6 @@ class _DealAppState extends State<DealApp> with WidgetsBindingObserver {
 
 
       await Future.wait([
-        // 版本检查
-        SimpleVersionChecker.checkUpdate(),
-
         // 加载locationMap
         lstorage.read(key: 'location').then((res) {
           if (res != null) {
@@ -218,6 +217,8 @@ class _DealAppState extends State<DealApp> with WidgetsBindingObserver {
             // Generic app settings that are managed via CMS
             __processAppSettings(res);
           });
+          // 版本检查
+          await SimpleVersionChecker.checkUpdate();
         }),
 
 
@@ -489,6 +490,9 @@ class _DealAppState extends State<DealApp> with WidgetsBindingObserver {
           scrollBehavior: const CustomScrollBehavior(),
           routes: {
             '/profile': (context) => const DealAppLayout(index: 4,),
+            '/platform_guide': (context) => const DealAppLayout(index: 1,),
+            '/product_profile': (context) => const IdleGoodsMainScreen(initTab: MainTab.profile,),
+            '/product_home': (context) => const IdleGoodsMainScreen(initTab: MainTab.home,),
           },
         ),
       ),

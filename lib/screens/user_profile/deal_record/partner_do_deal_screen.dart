@@ -1,5 +1,4 @@
 import 'package:flutter/material.dart';
-
 import 'package:get_it/get_it.dart';
 import 'package:google_fonts/google_fonts.dart';
 import 'package:loader_overlay/loader_overlay.dart';
@@ -36,14 +35,13 @@ import '../../order/apis/mystery_order_api.dart';
 import '../mystery_deal_record/cancelled_mystery_screen.dart';
 import '../mystery_deal_record/completed_mystery_screen.dart';
 import '../mystery_deal_record/failed_mystery_screen.dart';
-import '../mystery_deal_record/mystery_failed_review_public_screen.dart';
 import '../mystery_deal_record/mystery_completed_review_public_screen.dart';
+import '../mystery_deal_record/mystery_failed_review_public_screen.dart';
 import '../mystery_deal_record/mystery_review_screen.dart';
 import '../widgets/cancel_record.dart';
 import '../widgets/deal_record.dart';
 import '../widgets/mystery_order_detail_card.dart';
 import '../widgets/no_record.dart';
-
 import 'static_records/cancelled_deal_screen.dart';
 import 'static_records/completed_deal_screen.dart';
 import 'static_records/deal_completed_review_public_screen.dart';
@@ -366,6 +364,7 @@ class _PartnerDoDealScreenState extends State<PartnerDoDealScreen> with SingleTi
                             order: order,
                             showBorder: true,
                             partnerProfileVisitorMinimal: !_canViewOrderDetails,
+                            partnerProfileIsPost: false,
                             hideListingDetails: !_canViewOrderDetails,
                             customTime: order.reviews.where((e) => e.recipientId == widget.partnerId).firstOrNull?.createTime ??
                                 DateTime(1980, 1, 1),
@@ -377,6 +376,7 @@ class _PartnerDoDealScreenState extends State<PartnerDoDealScreen> with SingleTi
                             onTap: () => _openPartnerDoCompletedMystery(order),
                             isPublisher: order.owner?.id == user.id,
                             visitorSummaryMode: !_canViewOrderDetails,
+                            partnerProfileIsPost: false,
                             horizontalListInset:
                             MysteryOrderDetailCard.listScreenHorizontalInset,
                           );
@@ -417,6 +417,7 @@ class _PartnerDoDealScreenState extends State<PartnerDoDealScreen> with SingleTi
                             order: order,
                             showBorder: true,
                             partnerProfileVisitorMinimal: !_canViewOrderDetails,
+                            partnerProfileIsPost: false,
                             hideListingDetails: !_canViewOrderDetails,
                             onTap: () async {
                               context.loaderOverlay.show();
@@ -483,6 +484,7 @@ class _PartnerDoDealScreenState extends State<PartnerDoDealScreen> with SingleTi
                                 handleFailedMysteryOnTap(context, order),
                             isPublisher: order.owner?.id == user.id,
                             visitorSummaryMode: !_canViewOrderDetails,
+                            partnerProfileIsPost: false,
                             horizontalListInset:
                             MysteryOrderDetailCard.listScreenHorizontalInset,
                           );
@@ -858,6 +860,7 @@ class _PartnerDoDealScreenState extends State<PartnerDoDealScreen> with SingleTi
     MysteryOrder? newOrder;
     MysteryPayment? payment;
     MysteryNotComplete? notComplete;
+    Refund? refund;
     var loadOk = false;
     try {
       final res = await Future.wait([
@@ -869,6 +872,10 @@ class _PartnerDoDealScreenState extends State<PartnerDoDealScreen> with SingleTi
       newOrder = res[0] as MysteryOrder;
       payment = res[1] as MysteryPayment?;
       notComplete = res[2] as MysteryNotComplete;
+
+      if(payment != null && payment.refundedId != null){
+        refund = await Refund.fetchRefund(id: payment.refundedId!);
+      }
       loadOk = true;
     } catch (e, st) {
       debugPrintStack(stackTrace: st);
@@ -892,6 +899,10 @@ class _PartnerDoDealScreenState extends State<PartnerDoDealScreen> with SingleTi
       return;
     }
     final bool isOwner = newOrder!.owner?.id == user.id;
+    if(refund == null){
+      AppToast.warn(L10n.of(context)!.noResult);
+      return;
+    }
     await Navigator.of(context).push(
       MaterialPageRoute(
         builder: (context) => FailedMysteryScreen(
@@ -900,6 +911,7 @@ class _PartnerDoDealScreenState extends State<PartnerDoDealScreen> with SingleTi
           notCompleted: notComplete!,
           order: newOrder,
           externalProfileVisit: false,
+          refund:  refund!,
         ),
       ),
     );

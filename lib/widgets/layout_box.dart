@@ -14,6 +14,12 @@ class LayoutBox extends StatelessWidget {
   /// 为 true 时子组件在 [Column] 内 [Expanded]，需置于 [Expanded] 等有限高度父级下。
   final bool fillRemaining;
 
+  /// 圆角半径；未传时沿用 [roundedBoxWithShadow] 默认 5。
+  final double? borderRadius;
+
+  /// 是否显示外框阴影；false 时与陪審進度页其它白卡片一致（仅描边）。
+  final bool showShadow;
+
   /// Generic layout container: rounded rect with shadow
   const LayoutBox({
     super.key,
@@ -24,13 +30,34 @@ class LayoutBox extends StatelessWidget {
     this.subtitleWidget,
     this.titleTrailing,
     this.fillRemaining = false,
+    this.borderRadius,
+    this.showShadow = true,
   });
+
+  BoxDecoration _boxDecoration() {
+    final radius = borderRadius ?? 5;
+    if (!showShadow) {
+      return BoxDecoration(
+        color: Colors.white,
+        borderRadius: BorderRadius.circular(radius),
+        border: Border.all(color: AppColor.paragraph.withOpacity(0.1)),
+      );
+    }
+    if (borderRadius == null) {
+      return roundedBoxWithShadow;
+    }
+    return BoxDecoration(
+      color: Colors.white,
+      borderRadius: BorderRadius.circular(radius),
+      boxShadow: roundedBoxWithShadow.boxShadow,
+    );
+  }
 
   @override
   Widget build(BuildContext context) {
     return Container(
       width: double.infinity,
-      decoration: roundedBoxWithShadow,
+      decoration: _boxDecoration(),
       child: Column(
         mainAxisSize: fillRemaining ? MainAxisSize.max : MainAxisSize.min,
         mainAxisAlignment: MainAxisAlignment.start,

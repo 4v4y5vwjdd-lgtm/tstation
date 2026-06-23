@@ -12,6 +12,7 @@ import '../enums/order_status.dart';
 import '../enums/payment_type.dart';
 import '../enums/user_verify_status.dart';
 import '../l10n/l10n.dart';
+import '../screens/idle_goods_screen/profile/mine_provider.dart';
 import '../services/api.dart';
 import '../services/local_storage.dart';
 import '../services/push_notification_service.dart';
@@ -26,6 +27,7 @@ import 'order.dart';
 import 'paginated_data.dart';
 import 'payment.dart';
 import 'tag.dart';
+import 'transaction_summary.dart';
 import 'user_title.dart';
 
 final Logger _logger = GetIt.instance.get<Logger>();
@@ -120,6 +122,7 @@ class User {
   }
 
   Future<void> logout() async {
+    GetIt.instance.get<MineProvider>().reset();
     await Api()
         .get(
       path: '/api/user/logout',
@@ -152,6 +155,8 @@ class User {
     await Future.delayed(
       const Duration(milliseconds: 500),
     );
+
+
   }
 
   // 注销账号
@@ -321,7 +326,7 @@ class User {
       userType = int.tryParse(userData['user_type']?.toString() ?? '');
       try{
         if(!kIsWeb){
-          final currentDeviceToken = await PushNotificationService.fetchUserToken();
+          final currentDeviceToken = await PushNotificationService.fetchUserToken().timeout(Duration(seconds: 10));
           if(currentDeviceToken == null){
             _logger.d('FCM Token 获取失败');
           }
@@ -605,6 +610,7 @@ class User {
         return null;
       }
     } catch (e) {
+      _logger.e(e.toString(), error: e);
       return null;
     }
   }
@@ -830,10 +836,19 @@ class User {
     };
     final res = await Api().get(path: '/api/user/least/tab', queries: queries);
     if(res?.success ?? false){
-      _logger.d(res!.data!['least_tab']);
+      _logger.d(res!.data);
       return res!.data!['least_tab'];
     }
     return 1;
+  }
+  static Future<TransactionSummary> fetchTransactionSummary()async{
+
+    final res = await Api().get(path: '/api/user/summary/transaction');
+    if(res?.success ?? false){
+      _logger.d(res!.data);
+      return TransactionSummary.fromJson(res.data!);
+    }
+    return TransactionSummary(balance: 0, totalEarned: 0, );
   }
 
 

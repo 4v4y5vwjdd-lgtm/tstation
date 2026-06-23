@@ -87,13 +87,19 @@ class SystemNotificationTabState extends State<SystemNotificationTab> with Autom
   bool _initialized = false;
   int _lastCount = 0;
   void initIfNeeded() {
+    if (!mounted) return;
+
     int currentCount = Global.unreadCountsNotifier.value.system;
-    if (currentCount > _lastCount || !_initialized) {
-      if(!_initialized) _initialized = true;
+
+    // 1. 当前未读数比上一次记录的要多（证明有新通知进来了）
+    // 2. 或者当前有未读消息，且列表还从来没有初始化过
+    if (currentCount > _lastCount || ( !_initialized)) {
+      _lastCount = currentCount;
+      _initialized = true;
       _refreshController.requestRefresh();
-      _lastCount = currentCount; // 更新记录
+    } else {
+      _lastCount = currentCount;
     }
-    _lastCount = currentCount;
   }
   @override
   void initState() {

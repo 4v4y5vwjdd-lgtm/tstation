@@ -162,7 +162,7 @@ class NoticeAtmosphere extends StatelessWidget{
                     mainAxisAlignment: MainAxisAlignment.center,
                     children:  [
                       Text(
-                        submitText ?? L10n.of(context)!.toKnown,
+                        submitText ?? notice.actionName ?? L10n.of(context)!.toKnown,
                         style: TextStyle(fontSize: 16, fontWeight: FontWeight.bold),
                       ),
                       SizedBox(width: 6),

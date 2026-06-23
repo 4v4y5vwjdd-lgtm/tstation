@@ -73,6 +73,160 @@ class _CompletedMysteryScreenState extends State<CompletedMysteryScreen> {
     return o.applicant!;
   }
 
+  Partner _orderContentCounterparty() {
+    final isPublisher = widget.order.owner?.id == user.id;
+    return isPublisher
+        ? (widget.order.applicant ?? widget.order.owner!)
+        : (widget.order.owner ?? widget.order.applicant!);
+  }
+
+  Widget _buildOrderMetadataSection(BuildContext context) {
+    final isParty = user.id == widget.order.owner?.id ||
+        user.id == widget.order.applicant?.id;
+    if (!isParty) {
+      return const SizedBox.shrink();
+    }
+
+    final payment = widget.payment;
+    final paymentMethod = payment?.paymentMethod?.trim() ?? '';
+    final paymentTime =
+        localTimezone(payment?.paidAt) ?? payment?.paymentTime?.trim() ?? '';
+    final isPayer = user.id == widget.order.applicant?.id;
+
+    return Padding(
+      padding: const EdgeInsets.fromLTRB(8, 8, 8, 8),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Row(
+            children: [
+              Text(
+                '${L10n.of(context)!.orderNumber}: ',
+                style: TextStyle(
+                  color: AppColor.title,
+                  fontSize: 14,
+                ),
+              ),
+              Text(
+                widget.order.orderNo ??
+                    payment?.orderId ??
+                    '${widget.order.id}',
+                style: TextStyle(
+                  color: AppColor.paragraph,
+                  fontSize: 14,
+                  height: 1.4,
+                ),
+              ),
+            ],
+          ),
+          if (isPayer && paymentMethod.isNotEmpty) ...[
+            const SizedBox(height: 5),
+            Row(
+              children: [
+                Text(
+                  '${L10n.of(context)!.paymentMethod}: ',
+                  style: TextStyle(
+                    color: AppColor.title,
+                    fontSize: 14,
+                  ),
+                ),
+                Text(
+                  paymentMethod,
+                  style: TextStyle(
+                    color: AppColor.paragraph,
+                    fontSize: 14,
+                  ),
+                ),
+              ],
+            ),
+          ],
+          if (isPayer && paymentTime.isNotEmpty) ...[
+            const SizedBox(height: 5),
+            Row(
+              children: [
+                Text(
+                  '${L10n.of(context)!.paymentTime}: ',
+                  style: TextStyle(
+                    color: AppColor.title,
+                    fontSize: 14,
+                  ),
+                ),
+                Text(
+                  paymentTime,
+                  style: TextStyle(
+                    color: AppColor.paragraph,
+                    fontSize: 14,
+                    height: 1.4,
+                  ),
+                ),
+              ],
+            ),
+          ],
+          const SizedBox(height: 5),
+          Row(
+            children: [
+              Text(
+                '${L10n.of(context)!.startTime}: ',
+                style: TextStyle(
+                  color: AppColor.title,
+                  fontSize: 14,
+                ),
+              ),
+              Text(
+                localTimezone(widget.order.createdAt) ?? '',
+                style: TextStyle(
+                  color: AppColor.paragraph,
+                  fontSize: 14,
+                  height: 1.4,
+                ),
+              ),
+            ],
+          ),
+          const SizedBox(height: 5),
+          Row(
+            children: [
+              Text(
+                '${L10n.of(context)!.finishTime}: ',
+                style: TextStyle(
+                  color: AppColor.title,
+                  fontSize: 14,
+                ),
+              ),
+              Text(
+                localTimezone(widget.order.completedAt) ?? '',
+                style: TextStyle(
+                  color: AppColor.paragraph,
+                  fontSize: 14,
+                  height: 1.4,
+                ),
+              ),
+            ],
+          ),
+          const SizedBox(height: 5),
+          Row(
+            children: [
+              Text(
+                '${L10n.of(context)!.confirmTime}: ',
+                style: TextStyle(
+                  color: AppColor.title,
+                  fontSize: 14,
+                ),
+              ),
+              Text(
+                localTimezone(widget.order.completedAt) ?? '',
+                style: TextStyle(
+                  color: AppColor.paragraph,
+                  fontSize: 14,
+                  height: 1.4,
+                ),
+              ),
+            ],
+          ),
+        ],
+      ),
+    );
+  }
+
   @override
   void initState() {
     WidgetsBinding.instance.addPostFrameCallback((_) async {
@@ -308,7 +462,6 @@ class _CompletedMysteryScreenState extends State<CompletedMysteryScreen> {
                         )
                             : const SizedBox(height: 8),
                         Row(
-                          mainAxisAlignment: MainAxisAlignment.spaceBetween,
                           crossAxisAlignment: CrossAxisAlignment.center,
                           children: [
                             Text(
@@ -317,14 +470,6 @@ class _CompletedMysteryScreenState extends State<CompletedMysteryScreen> {
                                 color: AppColor.primary,
                                 fontSize: 15,
                                 fontWeight: FontWeight.bold,
-                              ),
-                            ),
-                            Text(
-                              '${L10n.of(context)!.price} ${formatPrice2(price: widget.order.price)}',
-                              style: TextStyle(
-                                color: AppColor.secondary,
-                                fontSize: 14,
-                                fontWeight: FontWeight.w600,
                               ),
                             ),
                           ],
@@ -346,208 +491,19 @@ class _CompletedMysteryScreenState extends State<CompletedMysteryScreen> {
                   height: 10,
                 ),
                 LayoutBox(
-                  title: null,
-                  child: Column(
-                    children: [
-                      Padding(
-                        padding: const EdgeInsets.fromLTRB(8, 8, 8, 0),
-                        child: Row(
-                          mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                          crossAxisAlignment: CrossAxisAlignment.center,
-                          children: [
-                            Expanded(
-                              child: Text(
-                                L10n.of(context)!.dealDetail,
-                                style: TextStyle(
-                                  fontSize: 16,
-                                  color: AppColor.title,
-                                  fontWeight: FontWeight.w600,
-                                ),
-                                maxLines: 1,
-                                overflow: TextOverflow.ellipsis,
-                              ),
-                            ),
-                            if (widget.review?.rating == null ||
-                                !(widget.review?.published ?? false))
-                              Text(
-                                '${L10n.of(context)!.price} ${formatPrice2(price: widget.order.price)}',
-                                style: TextStyle(
-                                  color: AppColor.secondary,
-                                  fontSize: 14,
-                                  fontWeight: FontWeight.w600,
-                                ),
-                              ),
-                          ],
-                        ),
-                      ),
-                      if (user.id == widget.order.owner?.id || user.id == widget.order.applicant?.id)
-                        Padding(
-                          padding: const EdgeInsets.fromLTRB(8, 8, 8, 0),
-                          child: Column(
-                            crossAxisAlignment: CrossAxisAlignment.start,
-                            children: [
-                              Row(
-                                children: [
-                                  Text(
-                                    '${L10n.of(context)!.orderNumber}: ',
-                                    style: TextStyle(
-                                      color: AppColor.title,
-                                      fontSize: 14,
-                                    ),
-                                  ),
-                                  Text(
-                                    widget.payment?.orderId ?? '${widget.order.id}',
-                                    style: TextStyle(
-                                      color: AppColor.paragraph,
-                                      fontSize: 14,
-                                      height: 1.4,
-                                    ),
-                                  ),
-                                ],
-                              ),
-                              if (user.id == widget.order.owner?.id) ...[
-                                const SizedBox(
-                                  height: 5,
-                                ),
-                                Row(
-                                  children: [
-                                    Text(
-                                      '${L10n.of(context)!.paymentMethod}: ',
-                                      style: TextStyle(
-                                        color: AppColor.title,
-                                        fontSize: 14,
-                                      ),
-                                    ),
-                                    Text(
-                                      widget.payment?.paymentMethod ?? '',
-                                      style: TextStyle(
-                                        color: AppColor.paragraph,
-                                        fontSize: 14,
-                                      ),
-                                    ),
-                                  ],
-                                ),
-                                const SizedBox(
-                                  height: 5,
-                                ),
-                                Row(
-                                  children: [
-                                    Text(
-                                      '${L10n.of(context)!.paymentTime}: ',
-                                      style: TextStyle(
-                                        color: AppColor.title,
-                                        fontSize: 14,
-                                      ),
-                                    ),
-                                    Text(
-                                      localTimezone( widget.payment?.paidAt) ??  widget.payment?.paymentTime ?? '',
-                                      style: TextStyle(
-                                        color: AppColor.paragraph,
-                                        fontSize: 14,
-                                        height: 1.4,
-                                      ),
-                                    ),
-                                  ],
-                                )
-                              ],
-                              const SizedBox(
-                                height: 5,
-                              ),
-                              Row(
-                                children: [
-                                  Text(
-                                    '${L10n.of(context)!.startTime}: ',
-                                    style: TextStyle(
-                                      color: AppColor.title,
-                                      fontSize: 14,
-                                    ),
-                                  ),
-                                  Text(
-                                    localTimezone(widget.order.createdAt) ?? '',
-                                    style: TextStyle(
-                                      color: AppColor.paragraph,
-                                      fontSize: 14,
-                                      height: 1.4,
-                                    ),
-                                  ),
-                                ],
-                              ),
-                              const SizedBox(
-                                height: 5,
-                              ),
-                              Row(
-                                children: [
-                                  Text(
-                                    '${L10n.of(context)!.finishTime}: ',
-                                    style: TextStyle(
-                                      color: AppColor.title,
-                                      fontSize: 14,
-                                    ),
-                                  ),
-                                  Text(
-                                    localTimezone(widget.order.completedAt) ?? '',
-                                    style: TextStyle(
-                                      color: AppColor.paragraph,
-                                      fontSize: 14,
-                                      height: 1.4,
-                                    ),
-                                  ),
-                                ],
-                              ),
-                              const SizedBox(
-                                height: 5,
-                              ),
-                              Row(
-                                children: [
-                                  Text(
-                                    '${L10n.of(context)!.confirmTime}: ',
-                                    style: TextStyle(
-                                      color: AppColor.title,
-                                      fontSize: 14,
-                                    ),
-                                  ),
-                                  Text(
-                                    localTimezone(widget.order.completedAt) ?? '',
-                                    style: TextStyle(
-                                      color: AppColor.paragraph,
-                                      fontSize: 14,
-                                      height: 1.4,
-                                    ),
-                                  ),
-                                ],
-                              ),
-                            ],
-                          ),
-                        ),
-                      MysteryOrderDetailCard(
-                        order: widget.order,
-                        isPublisher: widget.order.owner?.id == user.id,
-                        showBackground: false,
-                      ),
-                      // 隱藏：底部「聊天記錄」
-                      // if (_conversation != null)...[
-                      //   const SizedBox(height: 10),
-                      //
-                      //   Padding(padding: EdgeInsets.symmetric(horizontal: 20),
-                      //     child: SizedBox(
-                      //       height: 50,
-                      //       width: double.infinity,
-                      //       child: OutlinedButton.icon(
-                      //         icon: const Icon(Icons.chat_bubble_outline),
-                      //         label: Text(L10n.of(context)!.chatHistory),
-                      //         onPressed: ()async=> await openChat(context),
-                      //         style: OutlinedButton.styleFrom(
-                      //           backgroundColor: AppColor.primary,   // 背景色
-                      //           foregroundColor: Colors.white,       // 文字和图标颜色
-                      //           side: BorderSide.none,               // 去掉边框
-                      //           shape: RoundedRectangleBorder(
-                      //             borderRadius: BorderRadius.circular(8),
-                      //           ),
-                      //         ),
-                      //       ),
-                      //     ),),
-                      // ]
-                    ],
+                  title: L10n.of(context)!.orderContent,
+                  child: _buildOrderMetadataSection(context),
+                ),
+                const SizedBox(
+                  height: 10,
+                ),
+                LayoutBox(
+                  title: L10n.of(context)!.dealDetail,
+                  child: MysteryOrderDetailCard(
+                    order: widget.order,
+                    isPublisher: widget.order.owner?.id == user.id,
+                    counterparty: _orderContentCounterparty(),
+                    showBackground: false,
                   ),
                 ),
               ],

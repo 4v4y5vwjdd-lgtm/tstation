@@ -15,12 +15,12 @@ import '../../../models/user.dart';
 import '../../../models/translation.dart';
 import '../../../styles/color.dart';
 import '../../../styles/input_decorations.dart';
-import '../../../styles/scroll_behavior.dart';
 import '../../../utils/misc.dart';
+import '../../../widgets/keyboard_aware_form_scaffold.dart';
 import '../../../widgets/layout_box.dart';
 import '../../order/apis/mystery_order_api.dart';
 import '../../jury/jury_dispute_entry.dart';
-import '../widgets/mystery_deal_record.dart';
+import '../../../widgets/mystery_details_box.dart';
 
 
 class MysteryNotCompleteScreen extends StatefulWidget {
@@ -82,19 +82,65 @@ class _MysteryNotCompleteScreenState extends State<MysteryNotCompleteScreen> {
     super.initState();
   }
 
+  Future<void> _onSubmit() async {
+    closeKeyboard();
+    if (!_formKey.currentState!.validate()) return;
+    setState(() {
+      validateReason = selectedReason.contains(true);
+    });
+    if (!validateReason) {
+      return;
+    }
+    await MysteryOrderApi.notCompletedOrder(
+      id: widget.order.id,
+      comment: _controller.text == '' ? null : _controller.text,
+      reasonId: json.encode(selectedReasonIds),
+    ).then((notCompleted) async {
+      if (!context.mounted || widget.payment == null) {
+        return;
+      }
+      if (notCompleted == null) {
+        return;
+      }
+      if (!context.mounted) {
+        return;
+      }
+      final user = GetIt.instance.get<User>();
+      final isPublisher = user.id == widget.order.owner?.id ||
+          (widget.order.owner?.id == null &&
+              user.id != widget.order.applicantId);
+      final page = await JuryDisputeEntry.buildMysteryReplyOrJuryProgress(
+        order: widget.order,
+        partner: widget.deal.owner!,
+        notCompleted: notCompleted,
+        isOwner: isPublisher,
+        deal: widget.deal,
+        payment: widget.payment!,
+        exitToDisputeRecordsTabOnBack: true,
+      );
+      if (!context.mounted) {
+        return;
+      }
+      context.loaderOverlay.hide();
+      await Navigator.of(context).pushAndRemoveUntil(
+        MaterialPageRoute<void>(builder: (_) => page),
+            (route) => route.isFirst,
+      );
+    });
+  }
+
   @override
   Widget build(BuildContext context) {
     final User user = GetIt.instance.get<User>();
     final bool isOwner = widget.order.owner?.id == user.id;
-    return Scaffold(
+    return KeyboardAwareFormScaffold(
+      bodyPadding: const EdgeInsets.all(8),
       appBar: AppBar(
         backgroundColor: AppColor.primary,
         elevation: 0.0,
         leading: IconButton(
           icon: const Icon(Icons.arrow_back_ios, color: Colors.white),
-          onPressed: () {
-            Navigator.of(context).pop();
-          },
+          onPressed: () => Navigator.of(context).pop(),
         ),
         title: Text(
           L10n.of(context)!.orderContent,
@@ -102,314 +148,256 @@ class _MysteryNotCompleteScreenState extends State<MysteryNotCompleteScreen> {
         ),
         centerTitle: true,
       ),
-      body: ScrollConfiguration(
-        behavior: DisableScrollGlow(),
-        child: SingleChildScrollView(
-          child: Padding(
-            padding: const EdgeInsets.all(8.0),
-            child: Column(
-              children: [
-                LayoutBox(
-                  title: '${L10n.of(context)!.propose}${L10n.of(context)!.notComplete}',
-                  child: Padding(
-                    padding: const EdgeInsets.fromLTRB(8, 5, 8, 8),
-                    child: Row(
-                      children: [
-                        Column(
-                          crossAxisAlignment: CrossAxisAlignment.start,
-                          children: [
-                            Row(
-                              children: [
-                                Text(
-                                  '${L10n.of(context)!.orderNumber}: ',
-                                  style: TextStyle(
-                                    color: AppColor.title,
-                                    fontSize: 14,
-                                  ),
-                                ),
-                                Text(
-                                  '${widget.payment?.orderId}',
-                                  style: TextStyle(
-                                    color: AppColor.paragraph,
-                                    fontSize: 14,
-                                    height: 1.4,
-                                  ),
-                                ),
-                              ],
-                            ),
-                            const SizedBox(
-                              height: 5,
-                            ),
-                            Row(
-                              children: [
-                                Text(
-                                  '${L10n.of(context)!.startTime}: ',
-                                  style: TextStyle(
-                                    color: AppColor.title,
-                                    fontSize: 14,
-                                  ),
-                                ),
-                                Text(
-
-                                  localTimezone(widget.order.createdAt!) ?? '',
-                                  style: TextStyle(
-                                    color: AppColor.paragraph,
-                                    fontSize: 14,
-                                    height: 1.4,
-                                  ),
-                                ),
-                              ],
-                            ),
-
-                            if (widget.order.completedAt != null) ...[
-                              const SizedBox(
-                                height: 5,
-                              ),
-                              Row(
-                                children: [
-                                  Text(
-                                    '${L10n.of(context)!.finishTime}: ',
-                                    style: TextStyle(
-                                      color: AppColor.title,
-                                      fontSize: 14,
-                                    ),
-                                  ),
-                                  Text(
-                                    localTimezone(widget.order.completedAt) ?? '',
-                                    style: TextStyle(
-                                      color: AppColor.paragraph,
-                                      fontSize: 14,
-                                      height: 1.4,
-                                    ),
-                                  ),
-                                ],
-                              ),
-                            ]
-                          ],
-                        )
-                      ],
-                    ),
-                  ),
-                ),
-                const SizedBox(
-                  height: 10,
-                ),
-                LayoutBox(
-                  title: L10n.of(context)!.dealDetail,
-                  // 加载盲盒详情
-                  child: MysteryDealRecord(
-                    deal: widget.deal,
-                    disableDate: true,
-                  ),
-                ),
-                const SizedBox(
-                  height: 10,
-                ),
-                LayoutBox(
-                  title: L10n.of(context)!.notCompleteReason,
-                  child: Padding(
-                    padding: const EdgeInsets.fromLTRB(8, 5, 8, 8),
-                    child: Column(
-                      crossAxisAlignment: CrossAxisAlignment.start,
-                      children: [
-                        Container(
-                          padding: const EdgeInsets.all(8),
-                          decoration: BoxDecoration(
-                            border: Border.all(
-                              color: validateReason ? Colors.transparent : const Color.fromARGB(255, 212, 58, 47),
-                            ),
-                            borderRadius: BorderRadius.circular(5),
-                          ),
-                          height: 120,
-
-                          /// Fix when loading is required,
-                          /// but the time is too quick for the animation of CircularProgressIndicator to be played out
-                          child: FutureBuilder(
-                              future: future,
-                              builder: (context, snapshot) {
-                                if (snapshot.connectionState == ConnectionState.done) {
-                                  return GridView.count(
-                                    primary: false,
-                                    crossAxisCount: 3,
-                                    mainAxisSpacing: 10,
-                                    crossAxisSpacing: 10,
-                                    childAspectRatio: (MediaQuery.of(context).size.width * 0.3) /
-                                        (AppLocalization.currentLocale == SupportedLocale.en ? 53 : 40),
-                                    padding: EdgeInsets.zero,
-                                    children: reasonText.map((text) {
-                                      int index = reasonText.indexOf(text);
-                                      return Container(
-                                        decoration: BoxDecoration(
-                                          color: selectedReason[index] ? AppColor.primary : Colors.white,
-                                          border: Border.all(color: AppColor.primary),
-                                          borderRadius: BorderRadius.circular(5),
-                                        ),
-                                        child: TextButton(
-                                          onPressed: () {
-                                            setState(() {
-                                              if (selectedReason[index]) {
-                                                selectedReasonIds.remove(reasonId[index]);
-                                              } else {
-                                                selectedReasonIds.add(reasonId[index]);
-                                              }
-                                              selectedReason[index] = !selectedReason[index];
-                                            });
-                                          },
-                                          child: Text(
-                                            text,
-                                            style: TextStyle(
-                                              color: selectedReason[index] ? Colors.white : AppColor.primary,
-                                              fontSize: 13,
-                                            ),
-                                            textAlign: TextAlign.center,
-                                          ),
-                                        ),
-                                      );
-                                    }).toList(),
-                                  );
-                                } else {
-                                  return const Center(
-                                    child: CircularProgressIndicator(),
-                                  );
-                                }
-                              }),
-                        ),
-                        validateReason
-                            ? Container()
-                            : Padding(
-                          padding: const EdgeInsets.only(bottom: 8.0),
-                          child: Text(
-                            L10n.of(context)!.selectReasonException,
-                            style: const TextStyle(
-                              color: Color.fromARGB(255, 212, 58, 47),
-                              fontSize: 13,
+      body: Column(
+        children: [
+          LayoutBox(
+            title: '${L10n.of(context)!.propose}${L10n.of(context)!.notComplete}',
+            child: Padding(
+              padding: const EdgeInsets.fromLTRB(8, 5, 8, 8),
+              child: Row(
+                children: [
+                  Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      Row(
+                        children: [
+                          Text(
+                            '${L10n.of(context)!.orderNumber}: ',
+                            style: TextStyle(
+                              color: AppColor.title,
+                              fontSize: 14,
                             ),
                           ),
-                        ),
-                        Form(
-                          key: _formKey,
-                          child: TextFormField(
-                            maxLength: 500,
-                            controller: _controller,
-                            onChanged: (_) => setState(() {
-                              // to update the counterText
-                            }),
-                            maxLines: 5,
-                            keyboardType: TextInputType.multiline,
-                            decoration: OlDealInputDecoration(
-                              counterText: '${_controller.text.length} / 500',
-                              counterStyle: TextStyle(
-                                color: AppColor.paragraph,
-                              ),
-                              contentPadding: const EdgeInsets.symmetric(
-                                vertical: 10.0,
-                                horizontal: 10.0,
-                              ),
-                              hintText: L10n.of(context)!.comment,
-                              hintStyle: const TextStyle(
-                                fontSize: 15,
-                              ),
+                          Text(
+                            widget.order.orderNo ?? '${widget.payment?.orderId}',
+                            style: TextStyle(
+                              color: AppColor.paragraph,
+                              fontSize: 14,
+                              height: 1.4,
                             ),
-                            style: const TextStyle(
-                              fontSize: 15,
-                            ),
-                            minLines: 5,
-                            validator: (value) {
-                              if (value == null || value.isEmpty || value.length < 10) {
-                                return L10n.of(context)!.commentLimit;
-                              }
-                              return null;
-                            },
                           ),
-                        ),
-                      ],
-                    ),
-                  ),
-                ),
-                const SizedBox(
-                  height: 16,
-                ),
-                Text(
-                  '*${L10n.of(context)!.notCompleteSubmitTip}',
-                  style: TextStyle(
-                    color: AppColor.paragraph,
-                    fontSize: 12,
-                    fontStyle: FontStyle.italic,
-                  ),
-                ),
-                const SizedBox(
-                  height: 10,
-                ),
-                SizedBox(
-                  width: 300,
-                  child: Padding(
-                    padding: const EdgeInsets.only(bottom: 20),
-                    child: FloatingActionButton.extended(
-                      // Disable scaling animation
-                      heroTag: null,
-                      elevation: 0,
-                      highlightElevation: 0,
-                      backgroundColor: AppColor.primary,
-                      shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(5)),
-                      label: Text(
-                        L10n.of(context)!.submit,
-                        style: const TextStyle(
-                          color: Colors.white,
-                        ),
+                        ],
                       ),
-                      // 提交争议
-                      onPressed: () async {
-                        closeKeyboard();
-                        if (!_formKey.currentState!.validate()) return;
-                        setState(() {
-                          validateReason = selectedReason.contains(true);
-                        });
-                        if (!validateReason) {
-                          return;
-                        }
-                        // 提出争议
-                        await MysteryOrderApi.notCompletedOrder(
-                          id: widget.order.id,
-                          comment: _controller.text == '' ? null : _controller.text,
-                          reasonId: json.encode(selectedReasonIds),
-                        ).then((notCompleted) async {
-                          if (!context.mounted || widget.payment == null) {
-                            return;
+                      const SizedBox(
+                        height: 5,
+                      ),
+                      Row(
+                        children: [
+                          Text(
+                            '${L10n.of(context)!.startTime}: ',
+                            style: TextStyle(
+                              color: AppColor.title,
+                              fontSize: 14,
+                            ),
+                          ),
+                          Text(
+
+                            localTimezone(widget.order.createdAt!) ?? '',
+                            style: TextStyle(
+                              color: AppColor.paragraph,
+                              fontSize: 14,
+                              height: 1.4,
+                            ),
+                          ),
+                        ],
+                      ),
+
+                      if (widget.order.completedAt != null) ...[
+                        const SizedBox(
+                          height: 5,
+                        ),
+                        Row(
+                          children: [
+                            Text(
+                              '${L10n.of(context)!.finishTime}: ',
+                              style: TextStyle(
+                                color: AppColor.title,
+                                fontSize: 14,
+                              ),
+                            ),
+                            Text(
+                              localTimezone(widget.order.completedAt) ?? '',
+                              style: TextStyle(
+                                color: AppColor.paragraph,
+                                fontSize: 14,
+                                height: 1.4,
+                              ),
+                            ),
+                          ],
+                        ),
+                      ]
+                    ],
+                  )
+                ],
+              ),
+            ),
+          ),
+          const SizedBox(
+            height: 10,
+          ),
+          MysteryDetailsBox(
+            order: widget.order,
+            isOwner: isOwner,
+            showBackground: false,
+            showContent: false,
+            titleAlignedWithPrice: true,
+          ),
+          const SizedBox(
+            height: 10,
+          ),
+          LayoutBox(
+            title: L10n.of(context)!.notCompleteReason,
+            child: Padding(
+              padding: const EdgeInsets.fromLTRB(8, 5, 8, 8),
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Container(
+                    padding: const EdgeInsets.all(8),
+                    decoration: BoxDecoration(
+                      border: Border.all(
+                        color: validateReason ? Colors.transparent : const Color.fromARGB(255, 212, 58, 47),
+                      ),
+                      borderRadius: BorderRadius.circular(5),
+                    ),
+                    height: 120,
+
+                    /// Fix when loading is required,
+                    /// but the time is too quick for the animation of CircularProgressIndicator to be played out
+                    child: FutureBuilder(
+                        future: future,
+                        builder: (context, snapshot) {
+                          if (snapshot.connectionState == ConnectionState.done) {
+                            return GridView.count(
+                              primary: false,
+                              crossAxisCount: 3,
+                              mainAxisSpacing: 10,
+                              crossAxisSpacing: 10,
+                              childAspectRatio: (MediaQuery.of(context).size.width * 0.3) /
+                                  (AppLocalization.currentLocale == SupportedLocale.en ? 53 : 40),
+                              padding: EdgeInsets.zero,
+                              children: reasonText.map((text) {
+                                int index = reasonText.indexOf(text);
+                                return Container(
+                                  decoration: BoxDecoration(
+                                    color: selectedReason[index] ? AppColor.primary : Colors.white,
+                                    border: Border.all(color: AppColor.primary),
+                                    borderRadius: BorderRadius.circular(5),
+                                  ),
+                                  child: TextButton(
+                                    onPressed: () {
+                                      setState(() {
+                                        if (selectedReason[index]) {
+                                          selectedReasonIds.remove(reasonId[index]);
+                                        } else {
+                                          selectedReasonIds.add(reasonId[index]);
+                                        }
+                                        selectedReason[index] = !selectedReason[index];
+                                      });
+                                    },
+                                    child: Text(
+                                      text,
+                                      style: TextStyle(
+                                        color: selectedReason[index] ? Colors.white : AppColor.primary,
+                                        fontSize: 13,
+                                      ),
+                                      textAlign: TextAlign.center,
+                                    ),
+                                  ),
+                                );
+                              }).toList(),
+                            );
+                          } else {
+                            return const Center(
+                              child: CircularProgressIndicator(),
+                            );
                           }
-                          if (notCompleted == null) {
-                            return;
-                          }
-                          if (!context.mounted) {
-                            return;
-                          }
-                          final user = GetIt.instance.get<User>();
-                          final isPublisher = user.id == widget.order.owner?.id ||
-                              (widget.order.owner?.id == null &&
-                                  user.id != widget.order.applicantId);
-                          final page = await JuryDisputeEntry.buildMysteryReplyOrJuryProgress(
-                            order: widget.order,
-                            partner: widget.deal.owner!,
-                            notCompleted: notCompleted,
-                            isOwner: isPublisher,
-                            deal: widget.deal,
-                            payment: widget.payment!,
-                            exitToDisputeRecordsTabOnBack: true,
-                          );
-                          if (!context.mounted) {
-                            return;
-                          }
-                          context.loaderOverlay.hide();
-                          await Navigator.of(context).pushAndRemoveUntil(
-                            MaterialPageRoute<void>(builder: (_) => page),
-                                (route) => route.isFirst,
-                          );
-                        });
-                      },
+                        }),
+                  ),
+                  validateReason
+                      ? Container()
+                      : Padding(
+                    padding: const EdgeInsets.only(bottom: 8.0),
+                    child: Text(
+                      L10n.of(context)!.selectReasonException,
+                      style: const TextStyle(
+                        color: Color.fromARGB(255, 212, 58, 47),
+                        fontSize: 13,
+                      ),
                     ),
                   ),
-                ),
-              ],
+                  Form(
+                    key: _formKey,
+                    child: KeyboardAwareFormField(
+                      builder: (focusNode) => TextFormField(
+                        focusNode: focusNode,
+                        maxLength: 500,
+                        controller: _controller,
+                        onChanged: (_) => setState(() {
+                          // to update the counterText
+                        }),
+                        maxLines: 5,
+                        minLines: 5,
+                        keyboardType: TextInputType.multiline,
+                        textInputAction: TextInputAction.done,
+                        onEditingComplete: closeKeyboard,
+                        decoration: OlDealInputDecoration(
+                          counterText: '${_controller.text.length} / 500',
+                          counterStyle: TextStyle(
+                            color: AppColor.paragraph,
+                          ),
+                          contentPadding: const EdgeInsets.symmetric(
+                            vertical: 10.0,
+                            horizontal: 10.0,
+                          ),
+                          hintText: L10n.of(context)!.comment,
+                          hintStyle: const TextStyle(
+                            fontSize: 15,
+                          ),
+                        ),
+                        style: const TextStyle(
+                          fontSize: 15,
+                        ),
+                        validator: (value) {
+                          if (value == null || value.isEmpty || value.length < 10) {
+                            return L10n.of(context)!.commentLimit;
+                          }
+                          return null;
+                        },
+                      ),
+                    ),
+                  ),
+                ],
+              ),
             ),
+          ),
+          const SizedBox(
+            height: 16,
+          ),
+          Text(
+            '*${L10n.of(context)!.notCompleteSubmitTip}',
+            style: TextStyle(
+              color: AppColor.paragraph,
+              fontSize: 12,
+              fontStyle: FontStyle.italic,
+            ),
+          ),
+          const SizedBox(height: 10),
+        ],
+      ),
+      footer: SizedBox(
+        width: double.infinity,
+        child: ElevatedButton(
+          style: ElevatedButton.styleFrom(
+            minimumSize: const Size.fromHeight(48),
+            elevation: 0,
+            backgroundColor: AppColor.primary,
+            shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(5)),
+          ),
+          onPressed: _onSubmit,
+          child: Text(
+            L10n.of(context)!.submit,
+            style: const TextStyle(color: Colors.white),
           ),
         ),
       ),

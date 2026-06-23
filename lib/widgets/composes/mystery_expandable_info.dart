@@ -15,6 +15,8 @@ class MysteryExpandableInfo extends StatefulWidget {
   final bool isApplicant;
   /// 展開後附加在訂單元數據下方的行（如評價頁的完成時間、確認時間）。
   final List<Widget>? expandedTrailingChildren;
+  /// 覆蓋右側狀態文案（如爭議回應頁的「沒有完成」）；未設則用訂單狀態名。
+  final String? statusText;
 
   const MysteryExpandableInfo({
     super.key,
@@ -22,6 +24,7 @@ class MysteryExpandableInfo extends StatefulWidget {
     required this.isApplicant,
     this.payment,
     this.expandedTrailingChildren,
+    this.statusText,
   });
 
   @override
@@ -43,9 +46,10 @@ class _MysteryExpandableInfoState extends State<MysteryExpandableInfo> {
   Widget build(BuildContext context) {
     return LayoutBox(
       titleTrailing: Text(
-        MysteryOrderStatus.fromId(
-            widget.order.orderStatus!)
-            .getLocalizedLabel(context),
+        widget.statusText ??
+            widget.order.statusName ??
+            MysteryOrderStatus.fromId(widget.order.orderStatus!)
+                .getLocalizedLabel(context),
         style: TextStyle(
           color: AppColor.secondary,
           fontSize: 16,
@@ -89,9 +93,9 @@ class _MysteryExpandableInfoState extends State<MysteryExpandableInfo> {
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
-              _buildRow(L10n.of(context)!.orderNumber, widget.payment?.orderId),
+              _buildRow(L10n.of(context)!.orderNumber, widget.order.orderNo),
               if (widget.isApplicant) ...[
-                _buildRow(L10n.of(context)!.paymentNumber, widget.payment?.paymentId),
+                _buildRow(L10n.of(context)!.paymentNumber, widget.payment?.orderId),
                 _buildRow(L10n.of(context)!.paymentMethod, widget.payment?.paymentMethod),
                 _buildRow(
                   L10n.of(context)!.paymentTime,

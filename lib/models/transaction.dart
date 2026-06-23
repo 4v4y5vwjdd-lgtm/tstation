@@ -66,6 +66,7 @@ import 'translation.dart';
   }
 }*/
 class Transaction{
+  final int id;
   final num amount;
   final TransactionType type;
   final int category;
@@ -78,6 +79,7 @@ class Transaction{
   final String? listingTitle;
 
   Transaction( {
+    required this.id,
     required this.amount,
     required this.category,
     required this.type,
@@ -92,6 +94,7 @@ class Transaction{
 
   static Transaction fromJson(Map<String, dynamic> json) {
     return Transaction(
+      id: json['id'] is String ? int.parse(json['id']) : json['id'],
       amount: json['amount'],
       category: json['biz_type'],
       type: TransactionType.fromFieldName(json['type']),

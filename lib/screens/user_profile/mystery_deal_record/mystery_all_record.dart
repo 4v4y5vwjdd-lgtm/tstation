@@ -168,7 +168,11 @@ class _MysteryAllRecordState extends State<MysteryAllRecord> {
           ? MysteryOrderApi.getOrdersByStatus(status: MysteryOrderStatus.executing, page: _execPage)
           : Future<PaginatedData<List<MysteryOrder>>?>.value(null);
       final rateFuture = _rateHasNext
-          ? MysteryOrderApi.getOrdersByStatus(status: MysteryOrderStatus.rate, page: _ratePage)
+          ? MysteryOrderApi.getOrdersByStatus(
+        status: MysteryOrderStatus.rate,
+        page: _ratePage,
+        includeReviewed: true,
+      )
           : Future<PaginatedData<List<MysteryOrder>>?>.value(null);
       final debateFuture = _debateHasNext
           ? MysteryOrderApi.getOrdersByStatus(status: MysteryOrderStatus.debatable, page: _debatePage)
@@ -372,7 +376,7 @@ class _MysteryAllRecordState extends State<MysteryAllRecord> {
                                   MysteryDealRecord(
                                     deal: deal,
                                     showBorder: true,
-                                    displayStatus: status.getLocalizedLabel(context),
+                                    displayStatus: deal.statusName ?? status.getLocalizedLabel(context),
                                     onTap: () async {
                                       final page = getWidgetByStatus(deal);
                                       if (context.mounted && page != null) {

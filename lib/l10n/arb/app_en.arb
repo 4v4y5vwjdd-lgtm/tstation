@@ -1,9 +1,13 @@
 {
   "@@locale": "en",
   "price": "Price",
+  "rewardAmount": "Reward amount",
   "orderAmount": "Order amount",
   "withinCircle": "You must be within the circle on the map to apply for this deal",
   "location": "Location",
+  "taskMode": "Task mode",
+  "continuousMode": "Continuous (can be taken repeatedly)",
+  "singleMode": "Single (one time)",
   "content": "Content",
   "around": "~",
   "anyLocation": "Any Location",
@@ -11,7 +15,7 @@
   "apply": "Apply",
   "failDisplay": "Failed to display",
   "setting": "Settings",
-  "payment": "Payment",
+  "payment": "Transaction",
   "create": "Create",
   "allRecords": "All records",
   "accept": "Accept",
@@ -259,7 +263,7 @@
   "googleServiceException": "Google's service is temporarily unavailable.",
   "unknownError": "Unknown Error",
   "dealWarned": "This deal is warned by the admin as it failed the verification process.",
-  "dealWarnedEdit": "This deal contains inappropriate content, please edit immediately.",
+  "dealWarnedEdit": "the order violates the rules, check the reasons",
   "selectLocation": "Select Location",
   "extraFeeAmount": "Extra Fee Amount",
   "enterFee": "Enter the amount of fee...",
@@ -268,6 +272,7 @@
   "pwdEmpty": "Password cannot be empty.",
   "enterPwd": "Enter your password",
   "completeDeal": "Complete order",
+  "completionInfo": "Completion details",
   "canAddPhoto": "You can add photo",
   "contactCs": "Contact",
   "reminded": "Reminded",
@@ -287,8 +292,8 @@
   "noRComment": "No Comment",
   "proposeTime": "Propose Time",
   "dealerNoRespondTip": "If you failed to respond within the timeframe, the system will automatically confirm that the order has been completed.",
-  "doerNoRespondTip": "If you failed to respond within the timeframe, the system will automatically confirm that the deal has not been completed.",
-  "dealerWaitingRespondTip": "Please wait patiently for the seller's response. If the seller does not respond, the system will automatically confirm that the deal has failed.",
+  "doerNoRespondTip": "If you failed to respond within the timeframe, the system will automatically confirm that the order failed.",
+  "dealerWaitingRespondTip": "Please wait patiently for the seller's response. If the seller does not respond, the system will automatically confirm that the order failed.",
   "doerWaitingRespondTip": "Please wait patiently for the buyer's response. If the buyer does not respond, the system will automatically confirm that the order is completed.",
   "waitingRespond": "Please wait for {partner}'s response",
   "doerAgreeNotCompleteTip": "Accepting means that the deal has not been completed and therefore no task fee will be paid.",
@@ -429,6 +434,8 @@
   "cannotNotComplete": "Cannot propose not complete",
   "proposedReasons2": "Proposed Reasons",
   "responseLimit": "The response cannot be shorter than 10 characters.",
+  "disputeReplyHint": "Please describe in detail (this may be used as jury evidence if enabled)",
+  "rejectNotCompleteConfirmMsg": "Confirm that you reject and the submitted information is correct.",
   "commentLimit": "The comment cannot be shorter than 10 characters.",
   "respondNow": "Please respond now",
   "timeLeft": "{time} left",
@@ -546,6 +553,7 @@
   "postTipConfirm": "I confirm and promise that I am a service provider, and the content of this release meets the personal exemption conditions stipulated by the above laws, the information is true, and I am willing to bear all legal responsibilities arising therefrom.",
   "goToPost": "Go to post",
   "completeOrder": "Complete Order",
+  "confirmFailedOrder": "Confirm Order Failure",
   "minimumTotal": "Minimum",
   "mysteryHourlyWage": "service hourly wage",
   "hourUnit": "{hour}hours",
@@ -617,6 +625,7 @@
   "acceptCooperation": "Accept cooperation",
   "confirmCooperation": "Confirm Cooperation",
   "toBePaidPrepay": "Awaiting buyer prepayment",
+  "waitBuyerConfirm": "Awaiting buyer confirmation",
   "form": "From",
   "orderNumber": "Order Number",
   "serviceDuration": "Service Duration",
@@ -687,6 +696,7 @@
   "emptyChatTip": "No chat history yet, go say hello",
   "contact": "Contact",
   "timeTran": "Time Transaction",
+  "returnIdleGoods": "Back to Idle Goods",
   "playMystery": "Play Mystery",
   "publishDealZoneLabel": "Zone",
   "searchDealCategoryFilter": "Zone filter",
@@ -823,11 +833,12 @@
   "juryEscalationActionLabel": "Request jury ruling",
   "juryPartyConsentActionTitle": "Jury involvement confirmation",
   "juryPartyConsentBadNotice": "Cannot load request data. Try again from notifications.",
-  "juryPartyConsentDecline": "Decline",
+  "juryPartyConsentDecline": "Abandon dispute",
+  "juryPartyConsentAccept": "Accept jury",
   "juryPartyConsentRequestedToast": "The other party will be asked to confirm whether they accept jury involvement. ",
   "juryPartyConsentAcceptedNavigateHint": "The jury process has started. ",
   "juryPartyConsentDeclinedDone": "Confirmed",
-  "juryPartyConsentOrderTitleLabel": "Order title",
+  "juryPartyConsentOrderTitleLabel": "Order details",
   "juryPartyConsentScreenBody": "The other party has requested that the platform jury resolve this order dispute. If you accept, the jury process will begin; jurors will vote on the dispute, and once a result is issued it is final and may not be appealed or withdrawn.",
   "@juryPartyConsentScreenBody": {
     "description": "Jury party consent screen body (long); "
@@ -836,9 +847,13 @@
   "@juryPartyConsentJuryFaqLink": {
     "description": "Tappable suffix on jury party consent notice; opens app intro Q&A jury section"
   },
-  "juryPartyConsentDeclineDialogTitle": "Decline jury involvement?",
-  "juryPartyConsentDeclineMsgDoer": "by declining jury involvement you treat this order as not completed and you will not receive payment.",
-  "juryPartyConsentDeclineMsgBuyer": "by declining jury involvement you treat this order as completed and you will be charged the corresponding amount.",
+  "juryPartyConsentDeclineDialogTitle": "Confirm abandoning dispute?",
+  "juryPartyConsentAcceptDialogTitle": "Accept jury involvement",
+  "juryPartyConsentAcceptSupplementHint": "Optional supplementary evidence (final submission if provided)",
+  "jurySupplementPhotosCaption": "Supplementary photos (optional, up to 2)",
+  "jurySupplementSubmitConfirmMsg": "This is your final submission and cannot be changed afterward. Submit now?",
+  "juryPartyConsentDeclineMsgDoer": "By confirming, you abandon this dispute. The order will be treated as not completed and you will not receive payment.",
+  "juryPartyConsentDeclineMsgBuyer": "By confirming, you abandon this dispute. The order will be treated as complete with no refund.",
   "juryPartyConsentTimeRemaining": "Time to respond: ",
   "@juryPartyConsentTimeRemaining": {
     "description": "Prefix before the countdown on the jury party consent (confirm) screen; same deadline as the dispute reply screen"
@@ -851,7 +866,7 @@
   "juryStatusRecruiting": "Recruiting jurors",
   "juryStatusVoting": "Voting in progress",
   "juryStatusClosed": "Closed",
-  "juryResultDealerWins": "Majority: publisher wins",
+  "juryResultDealerWins": "Majority: buyer wins",
   "juryResultApplicantWins": "Majority: seller wins",
   "juryCvRewardCongrats": "Congratulations! Your vote matched the ruling. You earned {points} contribution points.",
   "@juryCvRewardCongrats": {
@@ -862,14 +877,15 @@
     }
   },
   "juryCvRewardVoteMismatch": "Your vote did not match the winning side. You will not receive contribution points for this case.",
-  "juryVoteDealer": "Publisher should win",
+  "juryVoteDealer": "Buyer should win",
   "juryVoteApplicant": "Seller should win",
   "juryVoteSubmit": "Submit vote",
+  "juryVoteCvHint": "Please vote carefully. You earn contribution points when your vote matches the winning side.",
   "juryVoted": "You have voted",
   "juryWaitingVoteResult": "Waiting for voting results",
-  "juryTaskTitleLabel": "Title:",
+  "juryTaskTitleLabel": "Order title:",
   "juryTaskDescLabel": "Description:",
-  "jurySectionCompletionHeading": "Completion proof",
+  "jurySectionCompletionHeading": "Completion proof (provided by seller)",
   "juryCompletionPhotosLabel": "Photos",
   "juryCompletionDescLabel": "Completion notes",
   "jurySectionTimelineHeading": "Dispute timeline",
@@ -900,6 +916,14 @@
   "juryVoteReasonTooShort": "Reason must be at least 20 characters",
   "juryVoteReasonTooLong": "Reason must be at most 100 characters",
   "juryCaseTitle": "Jury case",
+  "juryJurorCaseIntro": "Please review this case fairly and objectively. Vote within the time limit; if your vote matches the winning side, you will earn {points} contribution points.",
+  "@juryJurorCaseIntro": {
+    "placeholders": {
+      "points": {
+        "type": "int"
+      }
+    }
+  },
   "juryPartyCaseAppBarTitle": "Jury progress",
   "juryPartyCasePendingCounterpartyTitle": "Waiting for the other party",
   "juryPartyCasePendingCounterpartyBody": "You have applied for platform jury adjudication. We are now waiting for the other party to confirm acceptance within the time limit. If they do not accept, it will be treated as their withdrawal from the dispute.",
@@ -925,7 +949,7 @@
       }
     }
   },
-  "juryInviteBodyLine1": "You must review the case fairly and objectively. If your vote matches the winning side, you will earn {points} contribution points.",
+  "juryInviteBodyLine1": "You are invited to serve as a juror and review this disputed order. If your vote matches the winning side, you will earn {points} contribution points. Please review the case fairly and objectively.",
   "@juryInviteBodyLine1": {
     "placeholders": {
       "points": {
@@ -938,7 +962,7 @@
   "juryInviteBodyLine2": "Please confirm whether you will take part in this jury before the countdown ends.",
   "juryInviteExampleCaption": "Example:",
   "juryInviteExampleBody": "Five jurors vote: 3 for Party A and 2 for Party B; Party A wins. Only the three jurors who voted for Party A receive contribution points.",
-  "juryInviteCountdown": "Countdown: {time}",
+  "juryInviteCountdown": "Response deadline: {time}",
   "@juryInviteCountdown": {
     "placeholders": {
       "time": {
@@ -946,15 +970,34 @@
       }
     }
   },
-  "juryInviteDecline": "Decline",
+  "juryInviteDecline": "Give up",
+  "juryInviteAcceptConfirmTitle": "Confirm acceptance",
+  "juryInviteAcceptConfirmMsg": "Confirm you will take part in this jury? After accepting, please review and vote within the deadline.",
+  "juryInviteDeclineConfirmTitle": "Confirm give up",
+  "juryInviteDeclineConfirmMsg": "Confirm you are giving up this jury invitation? You cannot accept it again afterwards.",
   "juryInviteBadNotice": "Invalid invitation data",
   "juryInviteAlreadyResponded": "You have already responded to this jury invitation.",
+  "juryInviteEnteringCase": "Opening jury case…",
   "juryInviteExpired": "This jury invitation has expired.",
-  "juryInviteDeclined": "Declined",
+  "juryInviteDeclined": "Given up",
+  "juryProfileDutyTitle": "Jury case in progress",
+  "juryProfileDutyVoteCountdown": "Vote countdown: {time}",
+  "@juryProfileDutyVoteCountdown": {
+    "placeholders": {
+      "time": {
+        "type": "String"
+      }
+    }
+  },
+  "juryProfileDutyRecruiting": "Jurors are being recruited; voting will open soon",
+  "juryProfileDutyNotVoted": "You have not voted yet. Tap to review the case and vote",
+  "juryProfileDutyVoteDeadlinePassed": "The vote deadline has passed and you have not voted",
+  "juryProfileDutyVoted": "You have voted; awaiting the verdict",
+  "juryProfileDutyTapToOpen": "Tap to review the case and vote",
   "juryCaseAlreadyOpenNavigate": "A jury case is already in progress. Opening it for you.",
   "juryPartyCaseIntro": "Jurors vote fairly and impartially. Both parties' identities are hidden and all information is kept strictly confidential.",
   "juryPartyCaseDisputedItemsCaption": "Disputed orders",
-  "juryPartyCaseTaskTitleCaption": "Task title:",
+  "juryPartyCaseTaskTitleCaption": "Order title:",
   "juryPartyCaseApplicationContentCaption": "Application note (filled when accepting)",
   "juryPartyCaseApplicationRequireCaption": "Extra requirements (when accepting)",
   "juryPartyProgressRecruiting": "Jurors on board: {accepted} / {target} · Pending invitations: {pending}",
@@ -982,7 +1025,7 @@
       }
     }
   },
-  "juryRoleDealerShort": "Publisher",
+  "juryRoleDealerShort": "Buyer",
   "juryRoleApplicantShort": "Seller",
   "juryRolePartyShort": "Party",
   "juryEvidenceTimelineLine": "{role} · {time}",
@@ -998,7 +1041,7 @@
   },
   "juryEvidenceNoTimeline": "No negotiation entries on file.",
   "juryEvidenceNoCompletionExtras": "No completion photos or remarks on file.",
-  "meetingTip": "If you ask the buyer to set a meeting time for face-to-face delivery, the platform ensures the safety of both parties. At the agreed meeting time, the system will automatically display the other party's recent photos and verification code for both parties to verify their identities. ",
+  "meetingTip": "If you ask the buyer to set a meeting time for face-to-face delivery. At the agreed meeting time, the system will automatically display the other party's recent photos and verification code for both parties to verify their identities. ",
   "setMeetingTime": "Set meeting time",
   "waitMeeting": "wait for the buyer to set the meeting time",
   "completeVerify": "complete verification",
@@ -1179,6 +1222,8 @@
   "uploadImageRequired": "Please upload at least one product image",
   "idleGoodsNavLine1": "Idle",
   "idleGoodsNavLine2": "items",
+  "timeTradingNavLine1": "Time",
+  "timeTradingNavLine2": "Trade",
   "withdrawMessage": "Withdrawal message",
   "balanceDeductMessage": "The annual renewal fee of {amount} will be automatically deducted from your balance. Please confirm.",
   "@balanceDeductMessage": {
@@ -1192,7 +1237,7 @@
   "wantToGo": "Where to go?",
   "idleGoods": "Idle Goods",
   "timeTrading": "Time Trading",
-  "activateTimeTradingAccount": "Activate Time Trading Account",
+  "activateTimeTradingAccount": "Activate Time Trading",
   "myTimeTrading": "My Time Trading",
   "changeBoundPhone": "Change Bound Phone Number",
   "phoneUpdateTip": "If your phone number has changed, please update it in time",
@@ -1202,5 +1247,41 @@
   "confirmMarkAsSold": "Confirm Mark as Sold",
   "markAsSoldWarning": "Once marked as sold, you cannot modify the details. This will be recorded in your profile.",
   "forSale": "For Sale",
-  "taskCenter": "Task Center"
+  "taskCenter": "Task Center",
+  "condition": "Condition",
+  "selectCondition": "Select Condition",
+  "forFree": "For Free",
+  "deliveryMethod": "Delivery Method (Optional)",
+  "deliveryHint": "District / MTR Station / Mail",
+  "forSaleCapsule": "For Sale",
+  "forFreeCapsule": "For Free",
+  "deliveryMethod2": "Delivery Method",
+  "deleteItemTitle": "Are you sure you want to delete this item?",
+  "deleteItemWarning": "This action cannot be undone once confirmed!",
+  "orderHasBeenCanceled": "This order has been canceled",
+  "loginToView": "Log in to view",
+  "listingBlindBoxTitle": "Listing Blind Box Grand Prize",
+  "listingBlindBoxWebTitle": "Draw blind box",
+  "listingBlindBoxProgressLink": "Challenge rules / progress",
+  "listingBlindBoxApprovedCount": "Approved listings",
+  "listingBlindBoxPassedLevels": "Passed {passed}/{total} levels",
+  "@listingBlindBoxPassedLevels": {
+    "placeholders": {
+      "passed": {"type": "int"},
+      "total": {"type": "int"}
+    }
+  },
+  "listingBlindBoxPassedPrefix": "Passed",
+  "listingBlindBoxPassedSuffix": "levels",
+  "listingBlindBoxGoDraw": "Open blind box",
+  "listingBlindBoxInProgress": "In progress",
+  "listingBlindBoxAllCleared": "All cleared",
+  "escortReservationFunction": "Escort Reservation Function",
+  "refundFailed": "Refund failed",
+  "totalEarned": "Total Earned",
+  "checkPayment": "Check Payment",
+  "dragTip": "Long-press the image to drag left or right to adjust the order",
+  "orderFinished": "Order continues to be issued",
+  "orderFinishedTip": "If you need to continue posting this task, the system will retain existing applicants.",
+  "notNeed": "Not Need"
 }

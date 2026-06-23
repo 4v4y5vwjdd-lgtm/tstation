@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:material_symbols_icons/symbols.dart';
 import 'package:screen_protector/screen_protector.dart';
 
 import '../../utils/common.dart';
@@ -14,6 +15,7 @@ class ZoomablePreviewImage extends StatelessWidget {
   final bool isCircle;
   final bool needZoom;
   final double previewBarrierAlpha; // 放大后背景的透明度 (0.0 到 1.0,)
+  final bool canZoom;
 
   const ZoomablePreviewImage(
       {super.key,
@@ -26,13 +28,14 @@ class ZoomablePreviewImage extends StatelessWidget {
       this.onDisplayed,
       this.isCircle = false,
       this.needZoom = true,
-      this.previewBarrierAlpha=0.9});
+      this.previewBarrierAlpha=0.9,
+      this.canZoom =true});
 
 
   @override
   Widget build(BuildContext context) {
     return GestureDetector(
-      onTap: () => _openPreview(context),
+      onTap: canZoom ? () => _openPreview(context) : null,
       child: Container(
         height: height,
         width: width,
@@ -94,18 +97,24 @@ class ZoomablePreviewImage extends StatelessWidget {
               child: SafeArea(
                 child: Stack(
                   children: [
-                    GestureDetector(
-                      behavior: HitTestBehavior.opaque,
-                      onTap: () => Navigator.of(context).pop(),
-                      child: Center(
+                    Positioned.fill(
+                      child: Padding(
+
+                        padding: const EdgeInsets.only(top: 100, bottom: 40, left: 24, right: 24),
                         child: GestureDetector(
-                          onTap: () {},
-                          child: InteractiveViewer(
-                            minScale: 0.8,
-                            maxScale: 4,
-                            child: appImage(
-                              imageUrl,
-                              fit: BoxFit.contain,
+                          behavior: HitTestBehavior.opaque,
+                          onTap: () => Navigator.of(context).pop(),
+                          child: Center(
+                            child: GestureDetector(
+                              onTap: () {}, // 阻止点击图片关闭
+                              child: InteractiveViewer(
+                                minScale: 0.8,
+                                maxScale: 4,
+                                child: appImage(
+                                  imageUrl,
+                                  fit: BoxFit.contain, // 确保图片按比例缩放在安全区内
+                                ),
+                              ),
                             ),
                           ),
                         ),
@@ -119,9 +128,9 @@ class ZoomablePreviewImage extends StatelessWidget {
                       child: IconButton(
                         onPressed: () => Navigator.of(context).pop(),
                         icon: const Icon(
-                          Icons.close,
-                          color: Colors.white,
-                          size: 30,
+                          Icons.close, // 你的自定义图标
+                          color: Colors.white, // 图标颜色为白色
+                          size: 30, // 图标大小
                         ),
                         style: IconButton.styleFrom(
                           backgroundColor: Colors.black26,

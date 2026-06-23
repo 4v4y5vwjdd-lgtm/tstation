@@ -222,13 +222,6 @@ class _RatingRecordState extends State<RatingRecord> {
                 TextSpan(
                   children: [
                     TextSpan(
-                      text: '${L10n.of(context)!.rComment}: ',
-                      style: TextStyle(
-                        color: AppColor.primary,
-                        fontSize: 14,
-                      ),
-                    ),
-                    TextSpan(
                       text: widget.review.description!,
                       style: TextStyle(
                         color: AppColor.paragraph,
@@ -237,7 +230,7 @@ class _RatingRecordState extends State<RatingRecord> {
                     ),
                   ],
                 ),
-                maxLines: 3,
+                maxLines: 2,
                 overflow: TextOverflow.ellipsis,
               ),
             ],

@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:flutter/gestures.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_countdown_timer/flutter_countdown_timer.dart';
@@ -19,6 +21,7 @@ import '../../widgets/navigation.dart';
 import '../order/apis/mystery_order_api.dart';
 import 'jury_dispute_api.dart';
 import 'jury_party_case_screen.dart';
+import 'jury_supplement_submit_screen.dart';
 
 /// 從爭議/未完成列表點入時攜帶的上下文（無 [SystemNotification]）。
 class _JuryListConsentContext {
@@ -28,6 +31,7 @@ class _JuryListConsentContext {
     this.mysteryOrderId,
     required this.partyRequest,
     this.orderTitle,
+    this.declineIncompleteOutcome,
   });
 
   final String kind;
@@ -35,6 +39,7 @@ class _JuryListConsentContext {
   final int? mysteryOrderId;
   final Map<String, dynamic> partyRequest;
   final String? orderTitle;
+  final bool? declineIncompleteOutcome;
 }
 
 /// 系統通知：`jury_party_consent`，由對方確認是否同意進入陪審。
@@ -57,6 +62,7 @@ class JuryPartyConsentActionScreen extends StatefulWidget {
     required int dealId,
     required Map<String, dynamic> partyRequest,
     String? orderTitle,
+    bool? declineIncompleteOutcome,
   }) : this._(
     key: key,
     systemNotification: null,
@@ -66,6 +72,7 @@ class JuryPartyConsentActionScreen extends StatefulWidget {
       mysteryOrderId: null,
       partyRequest: partyRequest,
       orderTitle: orderTitle,
+      declineIncompleteOutcome: declineIncompleteOutcome,
     ),
   );
 
@@ -74,6 +81,7 @@ class JuryPartyConsentActionScreen extends StatefulWidget {
     required int mysteryOrderId,
     required Map<String, dynamic> partyRequest,
     String? orderTitle,
+    bool? declineIncompleteOutcome,
   }) : this._(
     key: key,
     systemNotification: null,
@@ -83,6 +91,7 @@ class JuryPartyConsentActionScreen extends StatefulWidget {
       mysteryOrderId: mysteryOrderId,
       partyRequest: partyRequest,
       orderTitle: orderTitle,
+      declineIncompleteOutcome: declineIncompleteOutcome,
     ),
   );
 
@@ -101,15 +110,16 @@ class _JuryPartyConsentActionScreenState extends State<JuryPartyConsentActionScr
   bool _locked = false;
   /// 後端已無 pending 陪審確認（例如已接受／不接受後再從通知進入）
   bool _alreadyResolvedOnServer = false;
-  bool _initialDataReady = false;
-  String? _orderTitle;
+  String? _orderNo;
+  String? _orderContent;
   late final TapGestureRecognizer _juryFaqLinkTap;
   /// 拒絕陪審後是否走「未完成」後果（做單／發布方）；`false` 為買單／接單方「已完成＋付款」後果。
   bool? _declineIncompleteOutcome;
 
-  /// 陪審確認專用截止：`party_request.created_at` + `jury_party_consent_minutes`（缺省用 `not_complete_time`），
-  /// 與未完成爭議「回應頁」的 `deal_not_completed.updated_at` 倒計時分開計算。
+  /// 陪審確認截止：`party_request.created_at` + `not_complete_time`（分鐘），與後端一致。
   int? _negotiationDeadlineMs;
+  /// 通知入口：首屏拉取 party_request / 倒計時完成前顯示頁內 loading。
+  bool _notificationBootstrapPending = false;
   bool _timeoutDeclineLatched = false;
   bool get _pastNegotiationDeadline {
     final e = _negotiationDeadlineMs;
@@ -120,11 +130,7 @@ class _JuryPartyConsentActionScreenState extends State<JuryPartyConsentActionScr
   }
 
   int _partyConsentMinutes() {
-    final dedicated = int.tryParse(Global.settings['jury_party_consent_minutes']?.toString() ?? '');
-    if (dedicated != null && dedicated > 0) {
-      return dedicated;
-    }
-    return int.tryParse(Global.settings['not_complete_time']?.toString() ?? '') ?? 0;
+    return int.tryParse(Global.settings['not_complete_time']?.toString() ?? '') ?? 720;
   }
 
   int? _partyConsentDeadlineMsFromCreatedAt(DateTime partyRequestCreatedAt) {
@@ -158,6 +164,7 @@ class _JuryPartyConsentActionScreenState extends State<JuryPartyConsentActionScr
     final n = widget.systemNotification;
     final le = widget._list;
     if (n != null) {
+      _notificationBootstrapPending = true;
       final ad = n.actionData;
       if (ad != null) {
         final pr = ad['party_request_id'];
@@ -182,12 +189,8 @@ class _JuryPartyConsentActionScreenState extends State<JuryPartyConsentActionScr
         } else if (mo != null) {
           _mysteryOrderId = int.tryParse('$mo');
         }
-        final ot = ad['order_title'] ?? ad['deal_title'];
-        if (ot != null) {
-          final s = '$ot'.trim();
-          if (s.isNotEmpty) {
-            _orderTitle = s;
-          }
+        if (_mysteryOrderId != null && (_dealId == null || _dealId! < 1)) {
+          _kind = 'mystery';
         }
         _parseDeclineIncompleteFromAction(ad);
       }
@@ -205,34 +208,69 @@ class _JuryPartyConsentActionScreenState extends State<JuryPartyConsentActionScr
       } else if (prid != null) {
         _partyRequestId = int.tryParse('$prid');
       }
-      final ots = le.orderTitle?.trim() ?? '';
-      if (ots.isNotEmpty) {
-        _orderTitle = ots;
+      if (le.declineIncompleteOutcome != null) {
+        _declineIncompleteOutcome = le.declineIncompleteOutcome;
       }
+      _applyPartyRequestSnapshot(le.partyRequest, fromLocalSnapshot: true);
     }
-    WidgetsBinding.instance.addPostFrameCallback((_) async {
-      try {
-        if (_declineIncompleteOutcome == null) {
-          await _ensureDeclineIncompleteOutcome();
-        }
-        if (!mounted) {
-          return;
-        }
-        await _syncPendingPartyRequestStatus();
-        if (!mounted) {
-          return;
-        }
-        await _loadNegotiationDeadline();
-      } finally {
-        if (mounted) {
-          setState(() => _initialDataReady = true);
-        }
-      }
-    });
+    WidgetsBinding.instance.addPostFrameCallback((_) => _bootstrapRemoteData());
   }
 
-  /// 從通知再進入時重新建頁，須向後端確認是否仍有待回覆；否則不應顯示回應期限倒計時。
-  Future<void> _syncPendingPartyRequestStatus() async {
+  Future<void> _bootstrapRemoteData() async {
+    if (!mounted) {
+      return;
+    }
+    try {
+      await Future.wait<void>([
+        _refreshPartyRequestFromServer(),
+        _loadOrderSummary(),
+        if (_declineIncompleteOutcome == null) _ensureDeclineIncompleteOutcome(),
+      ]);
+    } catch (_) {
+      // 保持已有本地快照展示
+    } finally {
+      if (mounted && _notificationBootstrapPending) {
+        setState(() => _notificationBootstrapPending = false);
+      }
+    }
+  }
+
+  /// 從後端拉取訂單編號與內容（通知 action_data 僅含標題快照）。
+  Future<void> _loadOrderSummary() async {
+    if (!mounted) {
+      return;
+    }
+    try {
+      if (_kind == 'deal' && _dealId != null && _dealId! > 0) {
+        final d = await Order.getDealById(context: context, ids: _dealId!);
+        if (!mounted || d is! Order) {
+          return;
+        }
+        final details = d.details?.trim();
+        setState(() {
+          _orderNo = d.dealId;
+          _orderContent = (details != null && details.isNotEmpty)
+              ? details
+              : (d.title.trim().isNotEmpty ? d.title : null);
+        });
+      } else if (_kind != 'deal' && _mysteryOrderId != null && _mysteryOrderId! > 0) {
+        final o = await MysteryOrderApi.getOrderById(orderId: _mysteryOrderId!);
+        if (!mounted) {
+          return;
+        }
+        final content = o.applicantContent?.trim();
+        setState(() {
+          _orderNo = o.orderNo;
+          _orderContent = (content != null && content.isNotEmpty) ? content : null;
+        });
+      }
+    } catch (_) {
+      // 拉取失敗時不展示訂單內容
+    }
+  }
+
+  /// 單次拉取 party_request，同步 pending 狀態與回應期限（取代原先兩次相同 GET）。
+  Future<void> _refreshPartyRequestFromServer() async {
     if (!mounted) {
       return;
     }
@@ -242,19 +280,56 @@ class _JuryPartyConsentActionScreenState extends State<JuryPartyConsentActionScr
     if (_kind != 'deal' && (_mysteryOrderId == null || _mysteryOrderId! < 1)) {
       return;
     }
-    final pending = await JuryDisputeApi.getHasPendingPartyRequest(
-      kind: _kind,
-      dealId: _dealId,
-      mysteryOrderId: _mysteryOrderId,
-    );
-    if (!mounted || pending == null) {
+    Map<String, dynamic>? pr;
+    try {
+      if (_kind == 'deal') {
+        pr = await JuryDisputeApi.getPartyRequestByDeal(_dealId!, showErrorToast: false);
+      } else {
+        pr = await JuryDisputeApi.getPartyRequestByOrder(_mysteryOrderId!, showErrorToast: false);
+      }
+    } catch (_) {
       return;
     }
-    if (!pending) {
+    if (!mounted) {
+      return;
+    }
+    _applyPartyRequestSnapshot(pr);
+  }
+
+  void _applyPartyRequestSnapshot(
+      Map<String, dynamic>? pr, {
+        bool fromLocalSnapshot = false,
+      }) {
+    if (pr == null || !JuryDisputeApi.isPartyRequestMapPending(pr)) {
+      if (fromLocalSnapshot) {
+        return;
+      }
       setState(() {
         _locked = true;
         _alreadyResolvedOnServer = true;
         _negotiationDeadlineMs = null;
+      });
+      return;
+    }
+
+    final created = _parsePartyRequestCreatedAt(pr);
+    final end = created != null ? _partyConsentDeadlineMsFromCreatedAt(created) : null;
+    setState(() {
+      _negotiationDeadlineMs = end;
+      if (!fromLocalSnapshot) {
+        _alreadyResolvedOnServer = false;
+      }
+    });
+
+    if (!fromLocalSnapshot &&
+        end != null &&
+        DateTime.now().millisecondsSinceEpoch >= end &&
+        !_locked &&
+        !_alreadyResolvedOnServer) {
+      WidgetsBinding.instance.addPostFrameCallback((_) {
+        if (mounted) {
+          _onNegotiationDeadlineElapsed();
+        }
       });
     }
   }
@@ -309,52 +384,6 @@ class _JuryPartyConsentActionScreenState extends State<JuryPartyConsentActionScr
     }
   }
 
-  Future<void> _loadNegotiationDeadline() async {
-    if (!mounted) {
-      return;
-    }
-    if (_locked || _alreadyResolvedOnServer) {
-      return;
-    }
-    if (_kind == 'deal' && (_dealId == null || _dealId! < 1)) {
-      return;
-    }
-    if (_kind != 'deal' && (_mysteryOrderId == null || _mysteryOrderId! < 1)) {
-      return;
-    }
-    Map<String, dynamic>? pr;
-    try {
-      if (_kind == 'deal') {
-        pr = await JuryDisputeApi.getPartyRequestByDeal(_dealId!, showErrorToast: false);
-      } else {
-        pr = await JuryDisputeApi.getPartyRequestByOrder(_mysteryOrderId!, showErrorToast: false);
-      }
-    } catch (_) {
-      return;
-    }
-    if (!mounted || pr == null || !JuryDisputeApi.isPartyRequestMapPending(pr)) {
-      return;
-    }
-    final created = _parsePartyRequestCreatedAt(pr);
-    if (!mounted || created == null) {
-      return;
-    }
-    final end = _partyConsentDeadlineMsFromCreatedAt(created);
-    if (!mounted || end == null) {
-      return;
-    }
-    setState(() {
-      _negotiationDeadlineMs = end;
-    });
-    if (DateTime.now().millisecondsSinceEpoch >= end) {
-      WidgetsBinding.instance.addPostFrameCallback((_) {
-        if (mounted) {
-          _onNegotiationDeadlineElapsed();
-        }
-      });
-    }
-  }
-
   Future<void> _readBoundNotificationIfAny() async {
     final id = widget.systemNotification?.id;
     if (id == null || id < 1) {
@@ -375,7 +404,7 @@ class _JuryPartyConsentActionScreenState extends State<JuryPartyConsentActionScr
     if (!mounted) {
       return;
     }
-    await _syncPendingPartyRequestStatus();
+    await _refreshPartyRequestFromServer();
     if (!mounted) {
       return;
     }
@@ -405,7 +434,7 @@ class _JuryPartyConsentActionScreenState extends State<JuryPartyConsentActionScr
   }
 
   Future<void> _onDeclinePressed() async {
-    if (_partyRequestId == null || _locked || !_initialDataReady || !mounted) {
+    if (_partyRequestId == null || _locked || !mounted) {
       return;
     }
     if (_declineIncompleteOutcome == null) {
@@ -420,7 +449,7 @@ class _JuryPartyConsentActionScreenState extends State<JuryPartyConsentActionScr
       return;
     }
     final l = L10n.of(context)!;
-    final go = await showJuryPartyConsentDeclineConfirmDialog(
+    final go = await showMaterialConfirmDialog(
       context,
       title: l.juryPartyConsentDeclineDialogTitle,
       message: outcome ? l.juryPartyConsentDeclineMsgDoer : l.juryPartyConsentDeclineMsgBuyer,
@@ -435,10 +464,30 @@ class _JuryPartyConsentActionScreenState extends State<JuryPartyConsentActionScr
     }
     showPaymentVerifyDialog(
       context: context,
-      title: l.completeOrder,
+      title: outcome ? l.confirmFailedOrder : l.completeOrder,
       onVerified: (password) {
         _submitDecline(password);
       },
+    );
+  }
+
+  Future<void> _onAcceptPressed() async {
+    if (_partyRequestId == null || _locked || !mounted) {
+      return;
+    }
+    final l = L10n.of(context)!;
+    final supplement = await JurySupplementSubmitScreen.open(
+      context,
+      title: l.juryPartyConsentAcceptDialogTitle,
+      hintText: l.juryPartyConsentAcceptSupplementHint,
+    );
+    if (!mounted || supplement == null) {
+      return;
+    }
+    await _respond(
+      true,
+      supplementRemarks: supplement.remarks.isEmpty ? null : supplement.remarks,
+      supplementImagesBase64: supplement.imagesBase64,
     );
   }
 
@@ -446,8 +495,13 @@ class _JuryPartyConsentActionScreenState extends State<JuryPartyConsentActionScr
     await _respond(false, password: password);
   }
 
-  Future<void> _respond(bool accept, {String? password}) async {
-    if (_partyRequestId == null || _locked || !_initialDataReady || !mounted) {
+  Future<void> _respond(
+      bool accept, {
+        String? password,
+        String? supplementRemarks,
+        List<String>? supplementImagesBase64,
+      }) async {
+    if (_partyRequestId == null || _locked || !mounted) {
       return;
     }
     setState(() => _locked = true);
@@ -459,12 +513,16 @@ class _JuryPartyConsentActionScreenState extends State<JuryPartyConsentActionScr
           _partyRequestId!,
           accept,
           password: password,
+          supplementRemarks: supplementRemarks,
+          supplementImagesBase64: supplementImagesBase64,
         );
       } else {
         data = await JuryDisputeApi.respondMysteryPartyConsent(
           _partyRequestId!,
           accept,
           password: password,
+          supplementRemarks: supplementRemarks,
+          supplementImagesBase64: supplementImagesBase64,
         );
       }
     } finally {
@@ -502,7 +560,10 @@ class _JuryPartyConsentActionScreenState extends State<JuryPartyConsentActionScr
         if (_kind == 'deal' && dealId is int) {
           await Navigator.of(context).pushReplacement<void, void>(
             MaterialPageRoute<void>(
-              builder: (context) => JuryPartyCaseScreen.deal(dealId: dealId),
+              builder: (context) => JuryPartyCaseScreen.deal(
+                dealId: dealId,
+                initialCase: caseMap,
+              ),
             ),
           );
           return;
@@ -512,7 +573,10 @@ class _JuryPartyConsentActionScreenState extends State<JuryPartyConsentActionScr
           if (oid != null && oid > 0) {
             await Navigator.of(context).pushReplacement<void, void>(
               MaterialPageRoute<void>(
-                builder: (context) => JuryPartyCaseScreen.mystery(mysteryOrderId: oid),
+                builder: (context) => JuryPartyCaseScreen.mystery(
+                  mysteryOrderId: oid,
+                  initialCase: caseMap,
+                ),
               ),
             );
             return;
@@ -553,6 +617,63 @@ class _JuryPartyConsentActionScreenState extends State<JuryPartyConsentActionScr
     await _resetNavigatorToProfileOnly();
   }
 
+  Widget _buildSummaryLine(String label, String value, TextStyle labelStyle, TextStyle valueStyle) {
+    return Padding(
+      padding: const EdgeInsets.only(top: 10),
+      child: Text.rich(
+        TextSpan(
+          children: [
+            TextSpan(text: '$label：', style: labelStyle),
+            TextSpan(text: value, style: valueStyle),
+          ],
+        ),
+        maxLines: 1,
+        overflow: TextOverflow.ellipsis,
+      ),
+    );
+  }
+
+  Widget _buildOrderSummaryCard(L10n l) {
+    final lineLabelStyle = TextStyle(
+      fontSize: 14,
+      fontWeight: FontWeight.w600,
+      color: AppColor.title,
+    );
+    final lineValueStyle = TextStyle(fontSize: 14, height: 1.35, color: AppColor.title);
+    final sectionTitleStyle = TextStyle(
+      fontSize: 16,
+      fontWeight: FontWeight.w700,
+      color: AppColor.title,
+      height: 1.3,
+    );
+
+    return Container(
+      width: double.infinity,
+      padding: const EdgeInsets.all(14),
+      decoration: BoxDecoration(
+        color: const Color(0xFFF7F8FA),
+        borderRadius: BorderRadius.circular(10),
+        border: Border.all(color: Colors.grey.shade200),
+      ),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Text(l.juryPartyConsentOrderTitleLabel, style: sectionTitleStyle),
+          if (_orderNo != null && _orderNo!.isNotEmpty)
+            _buildSummaryLine(l.orderNumber, _orderNo!, lineLabelStyle, lineValueStyle),
+          if (_orderContent != null && _orderContent!.isNotEmpty)
+            _buildSummaryLine(l.dealDetail, _orderContent!, lineLabelStyle, lineValueStyle),
+        ],
+      ),
+    );
+  }
+
+  bool get _hasOrderSummaryCard {
+    final no = _orderNo?.trim() ?? '';
+    final content = _orderContent?.trim() ?? '';
+    return no.isNotEmpty || content.isNotEmpty;
+  }
+
   @override
   Widget build(BuildContext context) {
     final l = L10n.of(context)!;
@@ -565,126 +686,123 @@ class _JuryPartyConsentActionScreenState extends State<JuryPartyConsentActionScr
         title: Text(l.juryPartyConsentActionTitle, style: const TextStyle(color: Colors.white, fontSize: 18)),
         centerTitle: true,
       ),
-      body: !_initialDataReady
-          ? const Center(
-        child: SizedBox(
-          width: 36,
-          height: 36,
-          child: CircularProgressIndicator(strokeWidth: 3),
-        ),
-      )
-          : ScrollConfiguration(
-        behavior: DisableScrollGlow(),
-        child: Padding(
-          padding: const EdgeInsets.all(20),
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.stretch,
-            children: [
-              if (_orderTitle != null && _orderTitle!.isNotEmpty) ...[
-                Text(
-                  l.juryPartyConsentOrderTitleLabel,
-                  style: TextStyle(fontSize: 12, height: 1.3, color: AppColor.paragraph),
-                ),
-                const SizedBox(height: 6),
-                Text(
-                  _orderTitle!,
-                  maxLines: 4,
-                  overflow: TextOverflow.ellipsis,
-                  style: TextStyle(fontSize: 16, fontWeight: FontWeight.w600, height: 1.35, color: AppColor.title),
-                ),
-                const SizedBox(height: 16),
-              ],
-              Text(
-                widget.systemNotification?.title ?? l.juryPartyCasePendingYourConsentTitle,
-                style: TextStyle(fontSize: 16, fontWeight: FontWeight.w600, color: AppColor.title),
-              ),
-              const SizedBox(height: 12),
-              Text.rich(
-                TextSpan(
-                  style: TextStyle(fontSize: 14, height: 1.45, color: AppColor.paragraph),
+      body: _notificationBootstrapPending
+          ? const Center(child: CircularProgressIndicator())
+          : Column(
+        children: [
+          Expanded(
+            child: ScrollConfiguration(
+              behavior: DisableScrollGlow(),
+              child: SingleChildScrollView(
+                padding: const EdgeInsets.all(20),
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.stretch,
                   children: [
-                    TextSpan(text: l.juryPartyConsentScreenBody),
-                    TextSpan(
-                      text: l.juryPartyConsentJuryFaqLink,
-                      style: TextStyle(
-                        color: AppColor.error,
-                        fontWeight: FontWeight.w600,
-                      ),
-                      recognizer: _juryFaqLinkTap,
-                    ),
-                  ],
-                ),
-              ),
-              if (broken) ...[
-                const SizedBox(height: 24),
-                Text(l.juryPartyConsentBadNotice, style: TextStyle(color: AppColor.paragraph)),
-              ],
-              if (!broken && _alreadyResolvedOnServer) ...[
-                const SizedBox(height: 20),
-                Text(
-                  l.juryPartyConsentAlreadyResolved,
-                  style: TextStyle(
-                    fontSize: 15,
-                    height: 1.4,
-                    fontWeight: FontWeight.w600,
-                    color: AppColor.paragraph,
-                  ),
-                ),
-              ],
-              if (!broken &&
-                  _negotiationDeadlineMs != null &&
-                  !_locked &&
-                  !_pastNegotiationDeadline) ...[
-                const SizedBox(height: 20),
-                Row(
-                  crossAxisAlignment: CrossAxisAlignment.baseline,
-                  textBaseline: TextBaseline.alphabetic,
-                  children: [
-                    Text(
-                      l.juryPartyConsentTimeRemaining,
-                      style: TextStyle(fontSize: 14, height: 1.4, color: AppColor.paragraph),
-                    ),
-                    const SizedBox(width: 4),
-                    Flexible(
-                      child: CountdownTimer(
-                        endTime: _negotiationDeadlineMs,
-                        onEnd: _onNegotiationDeadlineElapsed,
-                        widgetBuilder: (context, time) {
-                          final ms = _negotiationDeadlineMs! - DateTime.now().millisecondsSinceEpoch;
-                          return Text(
-                            durationFormat(
-                              Duration(milliseconds: ms < 0 ? 0 : ms),
-                              TimeFormat.units,
-                            ),
+                    if (_hasOrderSummaryCard) ...[
+                      _buildOrderSummaryCard(l),
+                      const SizedBox(height: 20),
+                    ],
+                    Text.rich(
+                      TextSpan(
+                        style: TextStyle(fontSize: 14, height: 1.45, color: AppColor.paragraph),
+                        children: [
+                          TextSpan(text: l.juryPartyConsentScreenBody),
+                          TextSpan(
+                            text: l.juryPartyConsentJuryFaqLink,
                             style: TextStyle(
-                              color: AppColor.title,
-                              fontSize: 16,
+                              color: AppColor.error,
                               fontWeight: FontWeight.w600,
                             ),
-                          );
-                        },
+                            recognizer: _juryFaqLinkTap,
+                          ),
+                        ],
                       ),
                     ),
+                    if (broken) ...[
+                      const SizedBox(height: 24),
+                      Text(l.juryPartyConsentBadNotice, style: TextStyle(color: AppColor.paragraph)),
+                    ],
+                    if (!broken && _alreadyResolvedOnServer) ...[
+                      const SizedBox(height: 20),
+                      Text(
+                        l.juryPartyConsentAlreadyResolved,
+                        style: TextStyle(
+                          fontSize: 15,
+                          height: 1.4,
+                          fontWeight: FontWeight.w600,
+                          color: AppColor.paragraph,
+                        ),
+                      ),
+                    ],
+                    if (!broken &&
+                        _negotiationDeadlineMs != null &&
+                        !_locked &&
+                        !_pastNegotiationDeadline) ...[
+                      const SizedBox(height: 20),
+                      Row(
+                        crossAxisAlignment: CrossAxisAlignment.baseline,
+                        textBaseline: TextBaseline.alphabetic,
+                        children: [
+                          Text(
+                            l.juryPartyConsentTimeRemaining,
+                            style: TextStyle(fontSize: 14, height: 1.4, color: AppColor.paragraph),
+                          ),
+                          const SizedBox(width: 4),
+                          Flexible(
+                            child: CountdownTimer(
+                              endTime: _negotiationDeadlineMs,
+                              onEnd: _onNegotiationDeadlineElapsed,
+                              widgetBuilder: (context, time) {
+                                final ms = _negotiationDeadlineMs! - DateTime.now().millisecondsSinceEpoch;
+                                return Text(
+                                  durationFormat(
+                                    Duration(milliseconds: ms < 0 ? 0 : ms),
+                                    TimeFormat.units,
+                                  ),
+                                  style: TextStyle(
+                                    color: AppColor.title,
+                                    fontSize: 16,
+                                    fontWeight: FontWeight.w600,
+                                  ),
+                                );
+                              },
+                            ),
+                          ),
+                        ],
+                      ),
+                      const SizedBox(height: 8),
+                      Text(
+                        (_declineIncompleteOutcome ?? true)
+                            ? l.doerNoRespondTip
+                            : l.dealerNoRespondTip,
+                        style: TextStyle(fontSize: 14, height: 1.4, color: AppColor.paragraph),
+                      ),
+                    ],
+                    if (!broken &&
+                        _negotiationDeadlineMs != null &&
+                        _pastNegotiationDeadline) ...[
+                      const SizedBox(height: 20),
+                      Text(
+                        l.juryPartyConsentTimeoutSettled,
+                        style: TextStyle(
+                          fontSize: 15,
+                          height: 1.4,
+                          fontWeight: FontWeight.w600,
+                          color: AppColor.error,
+                        ),
+                      ),
+                    ],
                   ],
                 ),
-              ],
-              if (!broken &&
-                  _negotiationDeadlineMs != null &&
-                  _pastNegotiationDeadline) ...[
-                const SizedBox(height: 20),
-                Text(
-                  l.juryPartyConsentTimeoutSettled,
-                  style: TextStyle(
-                    fontSize: 15,
-                    height: 1.4,
-                    fontWeight: FontWeight.w600,
-                    color: AppColor.error,
-                  ),
-                ),
-              ],
-              const Spacer(),
-              if (!broken && !_locked && !_pastNegotiationDeadline) ...[
-                Row(
+              ),
+            ),
+          ),
+          if (!broken && !_locked && !_pastNegotiationDeadline)
+            SafeArea(
+              top: false,
+              child: Padding(
+                padding: const EdgeInsets.fromLTRB(20, 0, 20, 20),
+                child: Row(
                   children: [
                     Expanded(
                       child: OutlinedButton(
@@ -705,16 +823,15 @@ class _JuryPartyConsentActionScreenState extends State<JuryPartyConsentActionScr
                           foregroundColor: Colors.white,
                           padding: const EdgeInsets.symmetric(vertical: 14),
                         ),
-                        onPressed: () => _respond(true),
-                        child: Text(l.accept),
+                        onPressed: _onAcceptPressed,
+                        child: Text(l.juryPartyConsentAccept),
                       ),
                     ),
                   ],
                 ),
-              ],
-            ],
-          ),
-        ),
+              ),
+            ),
+        ],
       ),
     );
   }

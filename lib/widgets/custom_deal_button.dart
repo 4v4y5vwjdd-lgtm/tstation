@@ -8,6 +8,8 @@ class CustomDealButton extends StatelessWidget {
   final double fontSize;
   final double height;
   final Widget? child;
+  final TextStyle? textStyle;
+  final Color? sideColor;
 
   const CustomDealButton({
     super.key,
@@ -17,7 +19,9 @@ class CustomDealButton extends StatelessWidget {
     this.isOutlined = true,
     this.fontSize = 13,
     this.height = 30,
-    this.child
+    this.child,
+    this.textStyle,
+    this.sideColor,
   });
 
   @override
@@ -28,7 +32,7 @@ class CustomDealButton extends StatelessWidget {
         shape: WidgetStateProperty.all(
           RoundedRectangleBorder(borderRadius: BorderRadius.circular(5.0)),
         ),
-        side: WidgetStateProperty.all(BorderSide(color: color)),
+        side: WidgetStateProperty.all(BorderSide(color: sideColor ?? color)),
         tapTargetSize: MaterialTapTargetSize.shrinkWrap,
         backgroundColor: WidgetStateProperty.all(
           isOutlined ? Colors.transparent : color,
@@ -36,12 +40,11 @@ class CustomDealButton extends StatelessWidget {
         padding: WidgetStateProperty.all(
           const EdgeInsets.symmetric(horizontal: 10),
         ),
-
         minimumSize: WidgetStateProperty.all(Size(0, height)),
       ),
       child: child ?? Text(
         text?.toUpperCase() ?? '',
-        style: TextStyle(
+        style: textStyle??TextStyle(
           color: isOutlined ? color : Colors.white,
           fontSize: fontSize,
         ),
