@@ -1722,6 +1722,14 @@ packages:
       url: "https://pub.flutter-io.cn"
     source: hosted
     version: "0.9.4"
+  tobias:
+    dependency: "direct main"
+    description:
+      name: tobias
+      sha256: "1cfd203bf57f8d4daa3e734d24ef97568eb5265af62d1498c32da4e69905c70f"
+      url: "https://pub.flutter-io.cn"
+    source: hosted
+    version: "5.3.4"
   translations_cleaner:
     dependency: "direct main"
     description:
@@ -1890,6 +1898,14 @@ packages:
       url: "https://pub.flutter-io.cn"
     source: hosted
     version: "3.23.0"
+  wechat_kit:
+    dependency: "direct main"
+    description:
+      name: wechat_kit
+      sha256: ec5844289d01902a73204ffe7ad111503bfb67301341db8ec718a216fed66b89
+      url: "https://pub.flutter-io.cn"
+    source: hosted
+    version: "6.0.2"
   win32:
     dependency: transitive
     description:

@@ -68,7 +68,7 @@ android {
         applicationId "com.jiebujie.app"
         // You can update the following values to match your application needs.
         // For more information, see: https://docs.flutter.dev/deployment/android#reviewing-the-gradle-build-configuration.
-        minSdkVersion 23 // 'google_maps_flutter' requires <= 20
+        minSdkVersion 24 // 'google_maps_flutter' requires <= 20
 
         // Storage permission for Android 13 or higher
         // See: https://github.com/flutter-package/images_picker/issues/92#issuecomment-1291927993
@@ -126,7 +126,6 @@ dependencies {
     implementation(name: 'qmf-ppplugin-android-3.1.7-ali', ext: 'aar') //综合支付开发包
     implementation 'com.tencent.mm.opensdk:wechat-sdk-android-without-mta:6.8.0' //微信支付
     api 'com.alipay.sdk:alipaysdk-android:+@aar' //支付宝支付
-
     coreLibraryDesugaring 'com.android.tools:desugar_jdk_libs:2.0.3'
 }
 
@@ -134,5 +133,12 @@ configurations.all {
     resolutionStrategy {
         force 'androidx.core:core-ktx:1.16.0'
         force 'androidx.core:core:1.16.0'
+        // 1. 强制项目中所有的微信 SDK 依赖一律锁定使用最新的 6.8.24 版本
+        force 'com.tencent.mm.opensdk:wechat-sdk-android:6.8.24'
+
+        // 2. 告诉 Gradle，如果发现有任何地方想拉取旧版 without-mta 分支，一律自动替换替换成标准新版
+        dependencySubstitution {
+            substitute module('com.tencent.mm.opensdk:wechat-sdk-android-without-mta') using module('com.tencent.mm.opensdk:wechat-sdk-android:6.8.24')
+        }
     }
 }

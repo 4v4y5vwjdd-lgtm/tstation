@@ -25,6 +25,7 @@ import '../../styles/input_decorations.dart';
 import '../../utils/dialog.dart';
 import '../../utils/misc.dart';
 import '../../utils/payment/PaymentStrategy.dart';
+import '../../utils/payment/alipay_hk_app_strategy.dart';
 import '../../utils/payment/alipay_hk_strategy.dart';
 import '../../utils/payment/credit_card_strategy.dart';
 import '../../utils/payment/payment_context.dart';
@@ -576,6 +577,17 @@ class _PlanSelectionPageState extends State<PlanSelectionPage> {
 
     await payCtx.pay(context, payment, registerData);
   }
+  Future<void> _handleUnionAlipay(
+      BuildContext context, PaymentMethod payment) async {
+    final registerData = buildRegisterData();
+
+    final payCtx = PaymentContext(
+      strategy: AliPayHKAppStrategy(PaymentBusinessType.register),
+      handler: UserRegisterHandler(isRegister: widget.isRegister),
+    );
+
+    await payCtx.pay(context, payment, registerData);
+  }
   Future<void> _handleFpayWeChat(
       BuildContext context, PaymentMethod payment) async {
     final registerData = buildRegisterData();
@@ -866,14 +878,14 @@ class _PlanSelectionPageState extends State<PlanSelectionPage> {
       }
     } else if (payment.id == 12) {
       // 执行 AliPay 逻辑
-      _handleAliPay(context, payment);
+      _handleUnionAlipay(context, payment);
     } else if (payment.id == 6) {
       _handlePayMe(otpContext, payment);
     } else if (payment.id == 7) {
       _handleFPayAlipay(otpContext, payment);
     } else if (payment.id == 8) {
       _handleFPayCNP(otpContext, payment);
-    } else if (payment.id == 10) {
+    } else if (payment.id == 10 || payment.id == 11) {
       _handleUnionPay(context, payment);
     }else if(payment.id == 9){
       _handleFpayWeChat(otpContext, payment);
