@@ -108,3 +108,9 @@ bool isOrderTagCreateEnabled() {
   if (s == '1' || s == 'true') return true;
   return true;
 }
+
+
+
+class JBJSettings{
+  static bool get displayOrderDate => Global.settings['display_order_date'] == '1' || Global.settings['display_order_date'] == 1;
+}

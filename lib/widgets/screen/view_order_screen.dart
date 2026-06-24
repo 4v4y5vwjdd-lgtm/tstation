@@ -896,14 +896,16 @@ class _ViewOrderScreenState extends State<ViewOrderScreen> {
                                       ],
                                     ),
                                   ),
-                                  Text(
-                                    timeAgoDisplay(widget.order.updateTime),
-                                    style: TextStyle(
-                                      color: AppColor.title,
-                                      fontSize: 12,
+                                  if(JBJSettings.displayOrderDate)...[
+                                    Text(
+                                      timeAgoDisplay(widget.order.updateTime),
+                                      style: TextStyle(
+                                        color: AppColor.title,
+                                        fontSize: 12,
+                                      ),
+                                      textAlign: TextAlign.end,
                                     ),
-                                    textAlign: TextAlign.end,
-                                  ),
+                                  ],
                                 ],
                               ),
                             ),

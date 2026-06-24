@@ -1,6 +1,10 @@
 import 'dart:async';
+import 'dart:convert';
 
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
+import 'package:get_it/get_it.dart';
+import 'package:logger/logger.dart';
 
 import '../../main.dart';
 import '../../models/payment_method.dart';
@@ -47,7 +51,7 @@ class UnionStrategy implements PaymentStrategy{
     final context = navigatorKey.currentContext;
     if (context == null) return null;
     final String? approvalUrl = payData['url'];
-
+    GetIt.instance.get<Logger>().d(payData);
     if (approvalUrl != null) {
       if (!context.mounted) {
         return null;
@@ -63,6 +67,52 @@ class UnionStrategy implements PaymentStrategy{
     }
     return null;
   }
+  // static const MethodChannel _sicpayChannel = MethodChannel('com.sicpay.plugin/pay');
+  // @override
+  // Future<String?> jumpToPay(Map<String, dynamic> payData) async {
+  //   GetIt.instance.get<Logger>().d(payData);
+  //
+  //   // 从你传入的返回数据结构中提取 "data" 节点
+  //   final Map<String, dynamic>? orderData = payData['data'];
+  //   if (orderData == null) return null;
+  //
+  //   try {
+  //     // 2. 根据官方接口规范组装传递给原生 SDK 的 JSONObject 参数
+  //     final Map<String, dynamic> sdkParams = {
+  //       'busi_code': 'PRE_PAY', // 预下单支付固定传 PRE_PAY
+  //       'merchant_no': orderData['agencyId']?.toString() ?? '', // 对应商户号 agencyId
+  //       'terminal_no': orderData['terminal_no']?.toString() ?? '', // 终端号
+  //       'token_id': orderData['token_id']?.toString() ?? '', // 支付授权码
+  //       'access_type': '2', // SDK端必传，固定为2
+  //       'bank_code': 'UNION_APP', // 直连云闪付/银联组件，跳过收银台直接唤起
+  //     };
+  //     GetIt.instance.get<Logger>().d(sdkParams);
+  //     // 3. 异步调用 Android 原生通道，并传入标题
+  //     final String? nativeResultString = await _sicpayChannel.invokeMethod('startPay', {
+  //       'orderData': sdkParams,
+  //       'title': '银联安全支付',
+  //     });
+  //
+  //     if (nativeResultString != null) {
+  //       final Map<String, dynamic> resultJson = jsonDecode(nativeResultString);
+  //       String respCode = resultJson['resp_code']?.toString() ?? '';
+  //
+  //       // 4. 返回支付状态：由于中消金同步返回 "00" 代表成功，在此处映射
+  //       if (respCode == "00") {
+  //         return "success";
+  //       } else if (respCode == "03") {
+  //         return "processing"; // 支付结果处理中
+  //       }
+  //     }
+  //   } on PlatformException catch (e) {
+  //     GetIt.instance.get<Logger>().e("唤起原生云闪付SDK失败: ${e.message}");
+  //   }
+  //
+  //   return null;
+  // }
+  /*
+
+   */
 
   @override
   Future<Map<String, dynamic>?> verifyPayment(Map<String, dynamic> payData) async{

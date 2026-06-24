@@ -226,6 +226,7 @@ Future<void> twoBtnDialog({
   Function()? onDismissed,
   Function()? onSubmit,
 }) async{
+  bool isSubmitted = false;
   await Dialogs.materialDialog(
     context: context,
     title: title,
@@ -238,6 +239,12 @@ Future<void> twoBtnDialog({
     msgStyle: TextStyle(
       color: AppColor.paragraph,
     ),
+    onClose: (value) {
+      // 如果不是因为点击“确定”而关闭的（那就是点击外面或者物理返回键关闭的）
+      if (!isSubmitted) {
+        onDismissed?.call();
+      }
+    },
     actions: [
       SizedBox(
         width: MediaQuery.of(context).size.width * 0.32,
@@ -245,7 +252,7 @@ Future<void> twoBtnDialog({
         child: ElevatedButton(
           onPressed: () {
             Navigator.of(navigatorKey.currentContext!).pop();
-            onDismissed?.call();
+            // onDismissed?.call();
           },
           style: ElevatedButton.styleFrom(
             elevation: 0,
@@ -270,6 +277,7 @@ Future<void> twoBtnDialog({
         height: 35,
         child: ElevatedButton(
           onPressed: () async {
+            isSubmitted = true;
             onSubmit?.call();
           },
           style: ElevatedButton.styleFrom(
@@ -1090,67 +1098,7 @@ void Function()? finishDealDialog({
                         //  询问是否继续发布
                         if(newDeal == null) return;
                         if(!newDeal.continuous){
-                          await twoBtnDialog(
-                              context: context,
-                              title: L10n.of(context)!.orderFinished,
-                              msg: L10n.of(context)!.orderFinishedTip,
-                              submitText: L10n.of(context)!.contPublish,
-                              buttonText: L10n.of(context)!.notNeed,
-                              submitColor: AppColor.secondary,
-                              onSubmit: () async {
-                                context.loaderOverlay.show();
-                                final res = await Future.wait([
-                                  Order.continuePublished(newDeal.id, true),
-                                  Order.getDealById(
-                                    context: context,
-                                    ids: deal.id,
-                                  )
-                                ]);
-                                if (!context.mounted) return;
-                                Order orderForReview = (newDeal);
-                                final dynamic fetched = res[1];
-                                if (!context.mounted) return;
-                                if (fetched is Order) {
-                                  orderForReview = fetched;
-                                }
-                                Navigator.of(context).pushReplacement(
-                                  MaterialPageRoute(
-                                    builder: (context) => ReviewScreen(
-                                      order: orderForReview,
-                                      partner: partner,
-                                      payment:
-                                      orderForReview.payment ?? deal.payment,
-                                      isOwner: true,
-                                    ),
-                                  ),
-                                );
-                                context.loaderOverlay.hide();
-                              },
-                              onDismissed: () async {
-                                context.loaderOverlay.show();
-                                Order orderForReview = (newDeal);
-                                await Order.continuePublished(newDeal.id, false);
-                                final dynamic fetched = await Order.getDealById(
-                                  context: context,
-                                  ids: deal.id,
-                                );
-                                if (!context.mounted) return;
-                                if (fetched is Order) {
-                                  orderForReview = fetched;
-                                }
-                                Navigator.of(context).pushReplacement(
-                                  MaterialPageRoute(
-                                    builder: (context) => ReviewScreen(
-                                      order: orderForReview,
-                                      partner: partner,
-                                      payment:
-                                      orderForReview.payment ?? deal.payment,
-                                      isOwner: true,
-                                    ),
-                                  ),
-                                );
-                                context.loaderOverlay.hide();
-                              });
+                          await askContinue(context: context, partner: partner, newDeal: newDeal, deal: deal);
                         }else{
                           context.loaderOverlay.show();
                           Order orderForReview = (newDeal);
@@ -3259,8 +3207,41 @@ void acceptReplyDialog({
                       password: controller.text,
                     ).then((notCompleted) async {
                       await Order.getDealById(context: context, ids: order.id)
-                          .then((deal) {
-                        context.loaderOverlay.hide();
+                          .then((deal) async{
+                            if(!deal.continuous){
+                              if(!context.mounted)return;
+                              context.loaderOverlay.hide();
+                              await twoBtnDialog(
+                                  context: context,
+                                  title: L10n.of(context)!.orderFinished,
+                                  msg: L10n.of(context)!.orderFinishedTip,
+                                  submitText: L10n.of(context)!.contPublish,
+                                  buttonText: L10n.of(context)!.notNeed,
+                                  submitColor: AppColor.secondary,
+                                  onSubmit: () async {
+                                    Navigator.of(context).pop();
+                                    try{
+                                      context.loaderOverlay.show();
+                                      await  Order.continuePublished(deal.id, true);
+                                    }finally{
+                                      if(context.mounted){
+                                        context.loaderOverlay.hide();
+                                      }
+                                    }
+
+                                  },
+                                  onDismissed: () async {
+                                    try{
+                                      context.loaderOverlay.show();
+                                      await  Order.continuePublished(deal.id, false);
+                                    }finally {
+                                      if (context.mounted) {
+                                        context.loaderOverlay.hide();
+                                      }
+                                    }
+                                  });
+                            }
+                            if(!context.mounted)return;
                         Navigator.of(context)
                             .popUntil((route) => route.isFirst);
                         Navigator.of(context).push(
@@ -3712,6 +3693,70 @@ Future<void> showConfirmDialog({
       ),
     ],
   );
+}
+
+Future<void> askContinue({required BuildContext context,required Partner partner,required Order newDeal,required Order deal})async{
+  await twoBtnDialog(
+      context: context,
+      title: L10n.of(context)!.orderFinished,
+      msg: L10n.of(context)!.orderFinishedTip,
+      submitText: L10n.of(context)!.contPublish,
+      buttonText: L10n.of(context)!.notNeed,
+      submitColor: AppColor.secondary,
+      onSubmit: () async {
+        context.loaderOverlay.show();
+        final res = await Future.wait([
+          Order.continuePublished(newDeal.id, true),
+          Order.getDealById(
+            context: context,
+            ids: deal.id,
+          )
+        ]);
+        if (!context.mounted) return;
+        Order orderForReview = (newDeal);
+        final dynamic fetched = res[1];
+        if (!context.mounted) return;
+        if (fetched is Order) {
+          orderForReview = fetched;
+        }
+        Navigator.of(context).pushReplacement(
+          MaterialPageRoute(
+            builder: (context) => ReviewScreen(
+              order: orderForReview,
+              partner: partner,
+              payment:
+              orderForReview.payment ?? deal.payment,
+              isOwner: true,
+            ),
+          ),
+        );
+        context.loaderOverlay.hide();
+      },
+      onDismissed: () async {
+        context.loaderOverlay.show();
+        Order orderForReview = (newDeal);
+        await Order.continuePublished(newDeal.id, false);
+        final dynamic fetched = await Order.getDealById(
+          context: context,
+          ids: deal.id,
+        );
+        if (!context.mounted) return;
+        if (fetched is Order) {
+          orderForReview = fetched;
+        }
+        Navigator.of(context).pushReplacement(
+          MaterialPageRoute(
+            builder: (context) => ReviewScreen(
+              order: orderForReview,
+              partner: partner,
+              payment:
+              orderForReview.payment ?? deal.payment,
+              isOwner: true,
+            ),
+          ),
+        );
+        context.loaderOverlay.hide();
+      });
 }
 Future<void> showEntrySelectDialog(BuildContext context) async {
   final t = L10n.of(context)!;
