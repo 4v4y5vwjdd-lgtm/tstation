@@ -32,6 +32,7 @@ import '../../utils/payment/payment_context.dart';
 import '../../utils/payment/paypal_strategy.dart';
 import '../../utils/payment/union_strategy.dart';
 import '../../utils/payment/user_register_handler.dart';
+import '../../utils/payment/wechat_app_strategy.dart';
 import '../../utils/payment/wechat_fpay_strategy.dart';
 import '../../utils/payment_manager.dart';
 import '../../utils/price_hike_timer.dart';
@@ -588,6 +589,17 @@ class _PlanSelectionPageState extends State<PlanSelectionPage> {
 
     await payCtx.pay(context, payment, registerData);
   }
+  Future<void> _handleUnionWeChat(
+      BuildContext context, PaymentMethod payment) async {
+    final registerData = buildRegisterData();
+
+    final payCtx = PaymentContext(
+      strategy: WechatAppStrategy(PaymentBusinessType.register),
+      handler: UserRegisterHandler(isRegister: widget.isRegister),
+    );
+
+    await payCtx.pay(context, payment, registerData);
+  }
   Future<void> _handleFpayWeChat(
       BuildContext context, PaymentMethod payment) async {
     final registerData = buildRegisterData();
@@ -889,6 +901,8 @@ class _PlanSelectionPageState extends State<PlanSelectionPage> {
       _handleUnionPay(context, payment);
     }else if(payment.id == 9){
       _handleFpayWeChat(otpContext, payment);
+    }else if(payment.id ==16){
+      _handleUnionWeChat(otpContext, payment);
     }
   }
 }

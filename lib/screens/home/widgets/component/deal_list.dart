@@ -59,13 +59,14 @@ class DealList extends StatelessWidget {
                 child: Row(
                   mainAxisAlignment: displayStatus != null ? MainAxisAlignment.spaceBetween : MainAxisAlignment.end,
                   children: [
-                    Text(
-                      timeAgoDisplay(order.updateTime),
-                      style: const TextStyle(
-                        fontSize: 10,
+                    if(JBJSettings.displayOrderDate)
+                      Text(
+                        timeAgoDisplay(order.updateTime),
+                        style: const TextStyle(
+                          fontSize: 10,
+                        ),
+                        textAlign: TextAlign.end,
                       ),
-                      textAlign: TextAlign.end,
-                    ),
                     displayStatus != null
                         ? Padding(
                             padding: const EdgeInsets.only(left: 5),

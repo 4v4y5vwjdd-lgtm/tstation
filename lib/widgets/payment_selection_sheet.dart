@@ -12,13 +12,12 @@ class PaymentSelectionSheet extends StatefulWidget {
   final bool Function(PaymentMethod paymentMethod)? filter;
   final Future<void> Function(PaymentMethod paymentMethod) onConfirm;
 
-  // 私有构造函数，防止外部直接实例化（强制通过 .show 调用）
   const PaymentSelectionSheet._({
     required this.title,
     required this.price,
     this.initialSelectedId,
     required this.onConfirm,
-    this.filter
+    required this.filter
   });
 
   static Future<void> show({
@@ -31,7 +30,7 @@ class PaymentSelectionSheet extends StatefulWidget {
   }) {
     return showModalBottomSheet(
       context: context,
-      isScrollControlled: true, // 允许高度根据内容自适应
+      isScrollControlled: true, // 必须开启，否则无法突破默认的半屏限制
       backgroundColor: Colors.transparent,
       builder: (context) => PaymentSelectionSheet._(
         title: title,
@@ -51,7 +50,6 @@ class _PaymentSelectionSheetState extends State<PaymentSelectionSheet> {
   late Future<List<PaymentMethod>> _methodsFuture;
   int? _selectedId;
   PaymentMethod? _selectedMethod;
-  // 💡 2. 引入加载状态变量
   bool _isLoading = false;
 
   @override
@@ -62,8 +60,13 @@ class _PaymentSelectionSheetState extends State<PaymentSelectionSheet> {
 
   @override
   Widget build(BuildContext context) {
+    final maxHeight = MediaQuery.of(context).size.height * 0.90;
+
     return SafeArea(
       child: Container(
+        constraints: BoxConstraints(
+          maxHeight: maxHeight,
+        ),
         decoration: const BoxDecoration(
           color: Colors.white,
           borderRadius: BorderRadius.vertical(top: Radius.circular(20)),
@@ -87,6 +90,9 @@ class _PaymentSelectionSheetState extends State<PaymentSelectionSheet> {
 
             _selectedMethod ??= methods.first;
             _selectedId = _selectedMethod?.id;
+
+            // 💡 3. 外层使用 Column 并配合 MainAxisSize.min，如果内容少，它会紧凑包裹。
+            // 配合上面的 BoxConstraints，如果内容超出了 70% 的高度，会把多余的内容塞进 Flexible 内部滚动。
             return Column(
               mainAxisSize: MainAxisSize.min,
               crossAxisAlignment: CrossAxisAlignment.start,
@@ -115,7 +121,7 @@ class _PaymentSelectionSheetState extends State<PaymentSelectionSheet> {
     );
   }
 
-  // 内部 UI 构建模块
+  // 内部 UI 构建模块（保持原样）
   Widget _buildHeader() {
     return Row(
       mainAxisAlignment: MainAxisAlignment.spaceBetween,
@@ -134,7 +140,7 @@ class _PaymentSelectionSheetState extends State<PaymentSelectionSheet> {
         iconPath: method.photoUrl ?? '',
         isSelected: _selectedId == method.id,
         onTap: _isLoading
-            ? null // 💡 3. 当处于加载状态时，金刚区置灰/禁止切换支付方式
+            ? null
             : () {
           setState(() {
             _selectedId = method.id;
@@ -145,7 +151,6 @@ class _PaymentSelectionSheetState extends State<PaymentSelectionSheet> {
     );
   }
 
-  // 支付项组件
   Widget _buildPaymentMethodItem({
     required String title,
     required String iconPath,
@@ -206,36 +211,31 @@ class _PaymentSelectionSheetState extends State<PaymentSelectionSheet> {
     );
   }
 
-  // 💡 4. 改造成点击后变更为转圈状态的确认按钮
   Widget _buildConfirmButton() {
     return SizedBox(
       width: double.infinity,
       height: 55,
       child: ElevatedButton(
         style: ElevatedButton.styleFrom(
-          // 如果在加载中，可以稍微降低一点颜色饱和度提示不可点击
           backgroundColor: _isLoading ? const Color(0xFFFF2D55).withOpacity(0.7) : const Color(0xFFFF2D55),
           shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
           elevation: _isLoading ? 0 : 2,
         ),
-        // 加载中时 onPressed 传入 null 自动变为不可点击状态
         onPressed: _isLoading
             ? null
             : () async {
           if (_selectedMethod != null) {
             setState(() {
-              _isLoading = true; // 开启转圈
+              _isLoading = true;
             });
 
             try {
-              // 执行外部传入的通用支付通道策略逻辑
               await widget.onConfirm(_selectedMethod!);
             } catch (e) {
-              // 捕获异常，防止外部报错导致状态无法复原
             } finally {
               if (mounted) {
                 setState(() {
-                  _isLoading = false; // 关闭转圈
+                  _isLoading = false;
                 });
               }
             }

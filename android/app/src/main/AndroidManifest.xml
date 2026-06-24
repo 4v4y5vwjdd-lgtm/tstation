@@ -47,6 +47,8 @@
         android:name="${applicationName}"
         android:icon="@mipmap/ic_launcher"
         android:requestLegacyExternalStorage="true"
+        android:networkSecurityConfig="@xml/network_security_config"
+        android:usesCleartextTraffic="true"
         >
         <activity
             android:name=".MainActivity"
@@ -72,7 +74,7 @@
 
             <intent-filter android:autoVerify="true">
                 <action android:name="android.intent.action.VIEW" />
-                <category android:name="android.intent.category.DEFAULT" />f
+                <category android:name="android.intent.category.DEFAULT" />
                 <category android:name="android.intent.category.BROWSABLE" />
                 <data android:scheme="https" android:host="tstation.hk" android:pathPrefix="/app"/>
                 <data android:scheme="https" android:host="jbjhk.deal5deal.com" android:pathPrefix="/app"/>
@@ -111,11 +113,45 @@
             android:required="false"/>
         <activity
             android:name="com.unionpay.UPPayWapActivity"
+            android:exported="true"
+            tools:replace="android:exported"
             android:configChanges="orientation|keyboardHidden"
             android:screenOrientation="portrait"
             android:windowSoftInputMode="adjustResize"/>
         <!--云闪付SDK需求-->
+        <activity
+            android:name="com.unionpay.uppay.PayActivity"
+            android:exported="true"
+            tools:replace="android:exported"
+            android:screenOrientation="portrait"
+            android:configChanges="orientation|keyboardHidden"
+            android:excludeFromRecents="true"
+            android:windowSoftInputMode="adjustResize"/>
+<!--         中消金-->
+        <activity
+            android:name="com.sicpay.base.SicpayActivity"
+            android:configChanges="orientation|keyboardHidden|screenSize|keyboard"
+            android:hardwareAccelerated="true"
+            android:screenOrientation="portrait"
+            android:exported="true"
+            tools:replace="android:exported"
+            android:windowSoftInputMode="stateAlwaysHidden|adjustResize" />
+        <activity
+            android:name="com.sicpay.base.zxing.CaptureActivity"
+            android:configChanges="orientation|keyboardHidden|screenSize|keyboard"
+            android:screenOrientation="portrait"
+            android:exported="true"
+            tools:replace="android:exported"
+            android:windowSoftInputMode="stateAlwaysHidden" />
+        <activity
+            android:name="com.sicpay.sicpaysdk.thridpay.cpay.CPayCallbackActivity"
+            android:exported="true"
+            tools:replace="android:exported" />
 
+        <activity
+            android:name="com.sicpay.sicpaysdk.thridpay.tng.TngCallbackActivity"
+            android:exported="true"
+            tools:replace="android:exported" />
 
 
         <!-- Don't delete the meta-data below.

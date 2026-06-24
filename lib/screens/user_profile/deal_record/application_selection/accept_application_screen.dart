@@ -31,6 +31,7 @@ import '../../../../utils/payment/deal_handler.dart';
 import '../../../../utils/payment/payment_context.dart';
 import '../../../../utils/payment/paypal_strategy.dart';
 import '../../../../utils/payment/union_strategy.dart';
+import '../../../../utils/payment/wechat_app_strategy.dart';
 import '../../../../utils/payment/wechat_fpay_strategy.dart';
 import '../../../../utils/payment_handler.dart';
 import '../../../../utils/toast.dart';
@@ -736,7 +737,8 @@ class _AcceptApplicationScreenState extends State<AcceptApplicationScreen> {
                            // paypal
                            final payCxt = PaymentContext(strategy: PayPalStrategy(PaymentBusinessType.mission), handler: DealHandler(order: widget.order, partner: widget.partner, method: _selectedPaymentMethod!));
                            payCxt.pay(context, _selectedPaymentMethod!, registerData);
-                         }else if(_selectedPaymentMethod!.id == 6){
+                         }
+                         else if(_selectedPaymentMethod!.id == 6){
                            PaymentHandler.handleDealOrder6(context, order: widget.order,
                                parent: widget.partner,
                                payment: _selectedPaymentMethod!,
@@ -772,6 +774,9 @@ class _AcceptApplicationScreenState extends State<AcceptApplicationScreen> {
                            payCxt.pay(context, _selectedPaymentMethod!, registerData);
                          }else if(_selectedPaymentMethod!.id ==1){
                            final payCxt = PaymentContext(strategy: BalanceStrategy(PaymentBusinessType.mission), handler: DealHandler(order: widget.order, partner: widget.partner, method: _selectedPaymentMethod!));
+                           payCxt.pay(context, _selectedPaymentMethod!, registerData);
+                         }else if(_selectedPaymentMethod!.id == 16){
+                           final payCxt = PaymentContext(strategy: WechatAppStrategy(PaymentBusinessType.mission), handler: DealHandler(order: widget.order, partner: widget.partner, method: _selectedPaymentMethod!));
                            payCxt.pay(context, _selectedPaymentMethod!, registerData);
                          }
                        }catch(e){

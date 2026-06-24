@@ -28,6 +28,8 @@ import '../../utils/payment/payment_context.dart';
 import '../../utils/payment/paypal_strategy.dart';
 import '../../utils/payment/union_strategy.dart';
 import '../../utils/payment/member_upgrade_handler.dart';
+import '../../utils/payment/user_register_handler.dart';
+import '../../utils/payment/wechat_app_strategy.dart';
 import '../../utils/payment/wechat_fpay_strategy.dart';
 import '../../utils/payment_manager.dart';
 import '../../utils/toast.dart';
@@ -351,6 +353,10 @@ class _MembershipUpgradePageState extends State<MembershipUpgradePage> {
       if (context.mounted) {
         await _handleFpayWeChat(context, payment);
       }
+    }else if(payment.id == 16){
+      if (context.mounted) {
+        await _handleUnionWeChat(context, payment);
+      }
     }
   }
 
@@ -469,6 +475,18 @@ class _MembershipUpgradePageState extends State<MembershipUpgradePage> {
       strategy: WechatFPayStrategy(PaymentBusinessType.membershipUpgrade),
       handler: MemberUpgradeHandler(),
     );
+    await payCtx.pay(context, payment, registerData);
+  }
+
+  Future<void> _handleUnionWeChat(
+      BuildContext context, PaymentMethod payment) async {
+    final registerData = buildUpgradePayload();
+
+    final payCtx = PaymentContext(
+      strategy: WechatAppStrategy(PaymentBusinessType.membershipUpgrade),
+      handler: MemberUpgradeHandler(),
+    );
+
     await payCtx.pay(context, payment, registerData);
   }
 

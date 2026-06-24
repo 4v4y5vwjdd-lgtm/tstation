@@ -532,13 +532,14 @@ class _ViewMysteryScreenState extends State<ViewMysteryScreen>
                           Column(
                             crossAxisAlignment: CrossAxisAlignment.end,
                             children: [
-                              Text(
-                                timeAgoDisplay(widget.deal.updateTime),
-                                style: TextStyle(
-                                  color: AppColor.paragraph,
-                                  fontSize: 12,
+                              if(JBJSettings.displayOrderDate)
+                                Text(
+                                  timeAgoDisplay(widget.deal.updateTime),
+                                  style: TextStyle(
+                                    color: AppColor.paragraph,
+                                    fontSize: 12,
+                                  ),
                                 ),
-                              ),
                               // 3. 浏览量
                               Row(
                                 children: [

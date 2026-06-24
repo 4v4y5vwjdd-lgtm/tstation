@@ -168,19 +168,21 @@ class MysteryDealRecord extends StatelessWidget {
                         children: [
 
                           if (!disableDate)
-                            Text(
-                              customTime != null
-                                  ? customTime == DateTime(1980, 1, 1, 0, 0)
-                                  ? L10n.of(context)!.noReview
-                                  : timeAgoDisplay(customTime!)
-                                  : timeAgoDisplay(deal.updateTime),
-                              style: const TextStyle(
-                                fontSize: 10,
+
+                            if (customTime != null || JBJSettings.displayOrderDate)
+                              Text(
+                                customTime != null
+                                    ? customTime == DateTime(1980, 1, 1, 0, 0)
+                                    ? L10n.of(context)!.noReview
+                                    : timeAgoDisplay(customTime!)
+                                    : timeAgoDisplay(deal.updateTime),
+                                style: const TextStyle(
+                                  fontSize: 10,
+                                ),
+                                strutStyle: const StrutStyle(
+                                  height: 1,
+                                ),
                               ),
-                              strutStyle: const StrutStyle(
-                                height: 1,
-                              ),
-                            ),
                           if (displayStatus != null)
                             Padding(
                               padding: const EdgeInsets.only(left: 5),

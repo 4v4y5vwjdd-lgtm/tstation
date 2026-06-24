@@ -5,6 +5,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_countdown_timer/flutter_countdown_timer.dart';
 import 'package:get_it/get_it.dart';
 import 'package:loader_overlay/loader_overlay.dart';
+import 'package:logger/logger.dart';
 
 import '../../config/definition.dart';
 import '../../l10n/l10n.dart';
@@ -593,20 +594,41 @@ class _JuryPartyConsentActionScreenState extends State<JuryPartyConsentActionScr
   /// 清空路由棧並進入底欄「我的」。
   Future<void> _resetNavigatorToProfileOnly() async {
     final rootNav = navigatorKey.currentState;
-    if (rootNav == null) {
       if (!mounted) return;
+
+      if(_kind == 'deal'){
+        context.loaderOverlay.show();
+        final deal = await Order.getDealById(context: context, ids: _dealId) as Order?;
+        if(!mounted)return;
+        context.loaderOverlay.hide();
+        if(deal != null && !deal.continuous){
+          await twoBtnDialog(
+              context: context,
+              title: L10n.of(context)!.orderFinished,
+              msg: L10n.of(context)!.orderFinishedTip,
+              submitText: L10n.of(context)!.contPublish,
+              buttonText: L10n.of(context)!.notNeed,
+              submitColor: AppColor.secondary,
+              onSubmit: () async {
+                Navigator.of(context).pop();
+                context.loaderOverlay.show();
+                await Order.continuePublished(deal.id, true);
+                if (!mounted) return;
+                context.loaderOverlay.hide();
+              },
+              onDismissed: () async {
+                context.loaderOverlay.show();
+                await Order.continuePublished(deal.id, false);
+                if (!mounted) return;
+                context.loaderOverlay.hide();
+              });
+        }
+        if(!mounted)return;
+      }
       await Navigator.of(context).pushAndRemoveUntil<void>(
         MaterialPageRoute<void>(builder: (_) => const DealAppLayout(index: 4)),
             (route) => false,
       );
-      return;
-    }
-    await rootNav.pushAndRemoveUntil<void>(
-      MaterialPageRoute<void>(
-        builder: (_) => const DealAppLayout(index: 4),
-      ),
-          (route) => false,
-    );
   }
 
   /// 拒絕陪審成功後：一律清空棧並進入「我的」。

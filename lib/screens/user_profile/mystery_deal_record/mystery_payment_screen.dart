@@ -27,6 +27,7 @@ import '../../../utils/payment/credit_card_strategy.dart';
 import '../../../utils/payment/mystery_handler.dart';
 import '../../../utils/payment/payment_context.dart';
 import '../../../utils/payment/union_strategy.dart';
+import '../../../utils/payment/wechat_app_strategy.dart';
 import '../../../utils/payment/wechat_fpay_strategy.dart';
 import '../../../utils/toast.dart';
 import '../../authentication/authentication_screen.dart';
@@ -763,6 +764,9 @@ class _MysteryPaymentScreenState extends State<MysteryPaymentScreen> {
                           else if(_selectedPaymentMethod!.id == 10 || _selectedPaymentMethod!.id == 11){
                             // union
                             final payCxt = PaymentContext(strategy: UnionStrategy(PaymentBusinessType.mystery), handler: MysteryHandler());
+                            payCxt.pay(context, _selectedPaymentMethod!, registerData);
+                          }else if(_selectedPaymentMethod!.id == 16){
+                            final payCxt = PaymentContext(strategy: WechatAppStrategy(PaymentBusinessType.mystery), handler: MysteryHandler());
                             payCxt.pay(context, _selectedPaymentMethod!, registerData);
                           }
                         }catch(e){
