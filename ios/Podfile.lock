@@ -1549,6 +1549,14 @@ PODS:
   - webview_flutter_wkwebview (0.0.1):
     - Flutter
     - FlutterMacOS
+  - wechat_kit (6.0.2):
+    - Flutter
+    - wechat_kit/pay (= 6.0.2)
+    - wechat_kit/vendor (= 6.0.2)
+  - wechat_kit/pay (6.0.2):
+    - Flutter
+  - wechat_kit/vendor (6.0.2):
+    - Flutter
   - workmanager (0.0.1):
     - Flutter
 
@@ -1584,6 +1592,7 @@ DEPENDENCIES:
   - tobias (from `.symlinks/plugins/tobias/ios`)
   - url_launcher_ios (from `.symlinks/plugins/url_launcher_ios/ios`)
   - webview_flutter_wkwebview (from `.symlinks/plugins/webview_flutter_wkwebview/darwin`)
+  - wechat_kit (from `.symlinks/plugins/wechat_kit/ios`)
   - workmanager (from `.symlinks/plugins/workmanager/ios`)
 
 SPEC REPOS:
@@ -1687,6 +1696,8 @@ EXTERNAL SOURCES:
     :path: ".symlinks/plugins/url_launcher_ios/ios"
   webview_flutter_wkwebview:
     :path: ".symlinks/plugins/webview_flutter_wkwebview/darwin"
+  wechat_kit:
+    :path: ".symlinks/plugins/wechat_kit/ios"
   workmanager:
     :path: ".symlinks/plugins/workmanager/ios"
 
@@ -1757,6 +1768,7 @@ SPEC CHECKSUMS:
   tobias: 444de28ea3441b5bdbe2f85321544dd62c0dabe4
   url_launcher_ios: 5334b05cef931de560670eeae103fd3e431ac3fe
   webview_flutter_wkwebview: a4af96a051138e28e29f60101d094683b9f82188
+  wechat_kit: 90facfa40fb840e6a531affe84f712af0528a8f8
   workmanager: 05afacf221f5086e18450250dce57f59bb23e6b0
 
 PODFILE CHECKSUM: 4ade4b4e22c3700441c1190f7a65e6cbe25cea3a

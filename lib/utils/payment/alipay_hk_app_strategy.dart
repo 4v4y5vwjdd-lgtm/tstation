@@ -3,7 +3,6 @@ import 'dart:async';
 import 'package:flutter/services.dart';
 import 'package:logger/logger.dart';
 import 'package:tobias/tobias.dart';
-//import 'package:wechat_kit/wechat_kit.dart';
 
 import '../../models/payment_method.dart';
 import '../../screens/authentication/authentication_screen.dart';

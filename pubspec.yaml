@@ -103,18 +103,21 @@ dependencies:
   file_picker: ^11.0.2
   flutter_inappwebview: ^6.1.5
   webview_flutter_wkwebview: ^3.0.0
-  #wechat_kit: ^6.0.2
+  wechat_kit: ^6.0.2
   tobias: ^5.3.4
 tobias:
   url_scheme: "jbjhk"
   ios:
     ignore_security: true
 
+wechat_kit:
+  app_id: $WECHAT_APP_ID
+  universal_link: $UNIVERSAL_LINK
+
 dev_dependencies:
   dependency_validator: ^5.0.3
   flutter_lints: ^5.0.0
   change_app_package_name: ^1.4.0
-
 
 dependency_overrides:
   intl: 0.19.0
@@ -124,7 +127,6 @@ dependency_overrides:
 # The following section is specific to Flutter packages.
 flutter:
   generate: true
-
   # The following line ensures that the Material Icons font is
   # included with your application, so that you can use the icons in
   # the material Icons class.
