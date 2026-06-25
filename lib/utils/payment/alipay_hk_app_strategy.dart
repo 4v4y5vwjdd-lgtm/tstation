@@ -1,6 +1,10 @@
 import 'dart:async';
+import 'dart:convert';
 
+import 'package:flutter/cupertino.dart';
 import 'package:flutter/services.dart';
+import 'package:flutter_dotenv/flutter_dotenv.dart';
+import 'package:get_it/get_it.dart';
 import 'package:logger/logger.dart';
 import 'package:tobias/tobias.dart';
 
@@ -57,121 +61,80 @@ class AliPayHKAppStrategy implements PaymentStrategy {
 
     return null;
   }
-  static const MethodChannel _unipayChannel = MethodChannel('UnipayChannel');
-  @override
-  Future<String?> jumpToPay(
-      Map<String, dynamic> payData,
-      ) async {
-    _logger.d('AliPayHKAppStrategy jumpToPay payData: ${payData}');
-    final orderString = payData['data']['token_id'];
-    // final orderString = payData['url'];
-    if (orderString == null) {
-      return null;
-    }
-    final tobias = Tobias();
-    if(!await tobias.isAliPayHKInstalled) {
-      return STATUS_FAIL;
-    }
-    final result = await tobias.pay(
-      orderString,
-    );
-    _logger.d('AliPayHKAppStrategy jumpToPay result: $result');
-    /*final context = navigatorKey.currentContext;
-    if(context == null || !context.mounted) return null;
-    pushScreen(context, FPayOfficialWebView(url: orderString,));*/
-
-    // try {
-    //   _logger.d('开始通过 UnipayChannel 调用 Android 原生 SDK...');
-    //
-    //   // 4. 【核心跳转逻辑】调用你在 MainActivity 里写好的 "callNativeAlipay" 方法
-    //   // 注意：这里传参的 key 要跟原生 call.argument<String>("orderString") 对应上
-    //   final dynamic result = await _unipayChannel.invokeMethod('callNativeAlipay', {
-    //     'orderString': orderString,
-    //   });
-    //
-    //   _logger.d('Android 原生 SDK 返回的原始结果: $result');
-    //
-    //   // 5. 解析原生返回的结果
-    //   // 支付宝原生返回的 result 是一个形如 "{resultStatus=9000, memo=..., result=...}" 的 Map 或 String
-    //   if (result != null && result.toString().contains('resultStatus=9000')) {
-    //     _logger.d('原生 SDK 唤起并支付成功（或处理中）');
-    //     return STATUS_SUCCESS;
-    //   } else {
-    //     _logger.w('原生 SDK 返回非成功状态: $result');
-    //     return STATUS_FAIL;
-    //   }
-    //
-    // } catch (e) {
-    //   _logger.e('调起 Android 原生 SDK 失败，发生异常: $e');
-    //   return STATUS_FAIL;
-    // }
-    switch(result['resultStatus']) {
-      case '6001':
-        _logger.d('success');
-        return STATUS_CANCEL;
-      case '4000':
-        _logger.d('fail');
-        return STATUS_FAIL;
-      default:
-        return STATUS_SUCCESS;
-    }
-    return STATUS_SUCCESS;
-  }
-  // StreamSubscription? _subscription;
-  //
   // @override
   // Future<String?> jumpToPay(
   //     Map<String, dynamic> payData,
   //     ) async {
-  //
-  //   final data = payData['data'];
-  //   _logger.d('AliPayHKAppStrategy jumpToPay payData: ${data}');
-  //   final installed = await WechatKitPlatform.instance.isInstalled();
-  //
-  //   if (!installed) {
+  //   _logger.d('AliPayHKAppStrategy jumpToPay payData: ${payData}');
+  //   final orderString = payData['data']['token_id'];
+  //   // final orderString = payData['url'];
+  //   if (orderString == null) {
+  //     return null;
+  //   }
+  //   final tobias = Tobias();
+  //   if(!await tobias.isAliPayHKInstalled) {
   //     return STATUS_FAIL;
   //   }
-  //
-  //   final completer = Completer<String?>();
-  //   _subscription = WechatKitPlatform.instance
-  //       .respStream()
-  //       .listen((WechatResp resp) {
-  //
-  //     if (resp is WechatPayResp) {
-  //
-  //       switch (resp.errorCode) {
-  //
-  //         case 0:
-  //           completer.complete(STATUS_SUCCESS);
-  //           break;
-  //
-  //         case -2:
-  //           completer.complete(STATUS_CANCEL);
-  //           break;
-  //
-  //         default:
-  //           completer.complete(STATUS_FAIL);
-  //           break;
-  //       }
-  //     }
-  //   });
-  //
-  //   await WechatKitPlatform.instance.pay(
-  //     appId: data['appid'],
-  //     partnerId: data['partnerid'],
-  //     prepayId: data['prepayid'],
-  //     package: data['package'],
-  //     nonceStr: data['noncestr'],
-  //     timeStamp: data['timestamp'].toString(),
-  //     sign: data['sign'],
+  //   final result = await tobias.pay(
+  //     orderString,
+  //     universalLink: dotenv.env['UNIVERSAL_LINK']
   //   );
-  //
-  //   final result = await completer.future;
-  //
-  //   await _subscription?.cancel();
-  //
-  //   return result;
+  //   debugPrint('AliPayHKAppStrategy jumpToPay payData: $payData', wrapWidth: 1024);
+  //   switch(result['resultStatus']) {
+  //     case '6001':
+  //       _logger.d('success');
+  //       return STATUS_CANCEL;
+  //     case '4000':
+  //       _logger.d('fail');
+  //       return STATUS_FAIL;
+  //     default:
+  //       return STATUS_SUCCESS;
+  //   }
+  //   return STATUS_SUCCESS;
   // }
+  static const MethodChannel _sicpayChannel = MethodChannel('com.sicpay.plugin/pay');
+  @override
+  Future<String?> jumpToPay(Map<String, dynamic> payData) async {
+    GetIt.instance.get<Logger>().d(payData);
+
+    // 从你传入的返回数据结构中提取 "data" 节点
+    final Map<String, dynamic>? orderData = payData['data'];
+    if (orderData == null) return null;
+
+    try {
+      // 2. 根据官方接口规范组装传递给原生 SDK 的 JSONObject 参数
+      final Map<String, dynamic> sdkParams = {
+        'busi_code': 'PRE_PAY', // 预下单支付固定传 PRE_PAY
+        'merchant_no': orderData['agencyId']?.toString() ?? '', // 对应商户号 agencyId
+        'terminal_no': orderData['terminal_no']?.toString() ?? '', // 终端号
+        'token_id': orderData['token_id']?.toString() ?? '', // 支付授权码
+        'access_type': '2', // SDK端必传，固定为2
+        'bank_code': 'APPALIPAY', // 直连云闪付/银联组件，跳过收银台直接唤起
+      };
+      GetIt.instance.get<Logger>().d(sdkParams);
+      // 3. 异步调用 Android 原生通道，并传入标题
+      final String? nativeResultString = await _sicpayChannel.invokeMethod('startPay', {
+        'orderData': sdkParams,
+        'title': '银联安全支付',
+      });
+
+      if (nativeResultString != null) {
+        final Map<String, dynamic> resultJson = jsonDecode(nativeResultString);
+        String respCode = resultJson['resp_code']?.toString() ?? '';
+
+        // 4. 返回支付状态：由于中消金同步返回 "00" 代表成功，在此处映射
+        if (respCode == "00") {
+          return "success";
+        } else if (respCode == "03") {
+          return "processing"; // 支付结果处理中
+        }
+      }
+    } on PlatformException catch (e) {
+      GetIt.instance.get<Logger>().e("唤起原生云闪付SDK失败: ${e.message}");
+    }
+
+    return null;
+  }
 
   @override
   Future<Map<String, dynamic>?> verifyPayment(

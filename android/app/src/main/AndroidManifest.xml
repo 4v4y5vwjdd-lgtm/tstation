@@ -6,7 +6,7 @@
     <uses-permission android:name="android.permission.INTERNET" />
     <uses-permission android:name="android.permission.ACCESS_FINE_LOCATION" />
     <uses-permission android:name="android.permission.ACCESS_NETWORK_STATE" />
-
+    <uses-permission android:name="android.permission.CHANGE_WIFI_STATE" />
     <uses-permission android:name="android.permission.READ_EXTERNAL_STORAGE" android:maxSdkVersion="32"/>
     <uses-permission android:name="android.permission.WRITE_EXTERNAL_STORAGE" android:maxSdkVersion="32"/>
     <uses-permission android:name="android.permission.CAMERA"/>
@@ -39,12 +39,22 @@
         <package android:name="com.unionpay" />
         <package android:name="com.tencent.mm" />
         <package android:name="com.ecitic.bank.mobile" />
+        <intent>
+            <action android:name="android.intent.action.VIEW" />
+            <category android:name="android.category.BROWSABLE" />
+            <data android:scheme="upwrp" />
+        </intent>
+        <intent>
+            <action android:name="android.intent.action.VIEW" />
+            <category android:name="android.category.BROWSABLE" />
+            <data android:scheme="uppaywallet" />
+        </intent>
     </queries>
     <!--銀聯商務支付-->
-
+    <!--        android:name="${applicationName}"-->
     <application
         android:label="接不接"
-        android:name="${applicationName}"
+        android:name=".MyApplication"
         android:icon="@mipmap/ic_launcher"
         android:requestLegacyExternalStorage="true"
         android:networkSecurityConfig="@xml/network_security_config"

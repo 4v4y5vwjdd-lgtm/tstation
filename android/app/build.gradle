@@ -61,6 +61,8 @@ android {
         flatDir {
             dirs 'libs'
         }
+        maven { url 'https://maven.aliyun.com/repository/public' }
+        maven { url 'https://maven.aliyun.com/repository/jcenter' }
         maven{
             url 'https://dl.bintray.com/pengju/SicpaySDK'
         }
@@ -135,7 +137,10 @@ dependencies {
     implementation(name: 'sicpaysdk', ext: 'aar')
     implementation 'com.google.zxing:core:3.3.0'
     implementation 'com.nostra13.universalimageloader:universal-image-loader:1.9.5'
-//    implementation 'com.baoyz.swipemenulistview:library:1.3.0'
+    implementation 'com.android.support:support-v4:28.0.0'
+    implementation 'com.android.support:appcompat-v7:28.0.0'
+    implementation 'com.baoyz.swipemenulistview:library:1.3.0'
+    implementation 'com.github.smart-fun:XmlToJson:1.4.4'
 }
 
 configurations.all {

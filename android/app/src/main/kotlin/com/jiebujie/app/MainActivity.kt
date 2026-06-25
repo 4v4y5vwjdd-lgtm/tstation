@@ -3,10 +3,12 @@ package com.jiebujie.app
 import android.content.Intent
 import android.os.Bundle
 import androidx.annotation.NonNull
+import androidx.fragment.app.strictmode.FragmentStrictMode
 import com.chinaums.pppay.unify.UnifyPayPlugin
 import com.chinaums.pppay.unify.UnifyPayRequest
 import com.sicpay.sicpaysdk.SicpayCenter
 import com.sicpay.sicpaysdk.SicpaySDK
+import com.sicpay.utils.SicpayRunningInfo
 import io.flutter.embedding.android.FlutterActivity
 import io.flutter.embedding.engine.FlutterEngine
 import io.flutter.plugin.common.MethodChannel
@@ -20,13 +22,16 @@ class MainActivity: FlutterActivity() {
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
-
         // 1. 初始化中消金 SDK 运行环境（生产环境请切换为 SicpaySDK.SICPAY_PRODUCT_ENVIRONMENT）
-        SicpaySDK.registerRuntimeEnvironment(this, SicpaySDK.SICPAY_TEST_ENVIRONMENT)
+        SicpaySDK.registerRuntimeEnvironment(this, SicpaySDK.SICPAY_PRODUCT_ENVIRONMENT)
+        SicpayRunningInfo.setOverallParam(this,
+            SicpayRunningInfo.SICPAY_RUNNINFINFO_KEY_PACKET_VERSION,
+            SicpayRunningInfo.SICPAY_PACKET_VERSION_V2_0_0)
         // 2. 设置中消金收银台语言
-        SicpaySDK.changeLanguage(this, Locale.SIMPLIFIED_CHINESE)
+        SicpaySDK.changeLanguage(this, Locale.TRADITIONAL_CHINESE)
         // 3. 关闭中消金 SDK 日志打印
         SicpaySDK.setSicpayEnableLog(this, true)
+
     }
     override fun configureFlutterEngine(@NonNull flutterEngine: FlutterEngine) {
         GeneratedPluginRegistrant.registerWith(flutterEngine);

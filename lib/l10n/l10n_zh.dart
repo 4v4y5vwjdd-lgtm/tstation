@@ -3267,7 +3267,7 @@ class L10nZh extends L10n {
   String get blockedListEmptyTitle => '你的封锁名单空空如也';
 
   @override
-  String get blockedListEmptySubtitle => '被封锁的用户将会显示在这里';
+  String get blockedListEmptySubtitle => '被您封锁的用户将会显示在这里';
 }
 
 /// The translations for Chinese, as used in Hong Kong (`zh_HK`).
@@ -6530,5 +6530,5 @@ class L10nZhHk extends L10nZh {
   String get blockedListEmptyTitle => '你的封鎖名單空空如也';
 
   @override
-  String get blockedListEmptySubtitle => '被封鎖的用戶將會顯示在這裡';
+  String get blockedListEmptySubtitle => '被您封鎖的用戶將會顯示在這裡';
 }

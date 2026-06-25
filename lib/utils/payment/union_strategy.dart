@@ -11,6 +11,7 @@ import '../../models/payment_method.dart';
 import '../../services/api.dart';
 import '../../widgets/screen/union_pay_screen.dart';
 import 'PaymentStrategy.dart';
+import 'payment_context.dart';
 
 ///
 /// 银联支付(银联支付, 中消金支付)
@@ -84,7 +85,8 @@ class UnionStrategy implements PaymentStrategy{
   //       'terminal_no': orderData['terminal_no']?.toString() ?? '', // 终端号
   //       'token_id': orderData['token_id']?.toString() ?? '', // 支付授权码
   //       'access_type': '2', // SDK端必传，固定为2
-  //       'bank_code': 'UNION_APP', // 直连云闪付/银联组件，跳过收银台直接唤起
+  //       'bank_code': payData['bank_code']?.toString() ?? '', // 直连云闪付/银联组件，跳过收银台直接唤起,
+  //       'version': '2.0.0'
   //     };
   //     GetIt.instance.get<Logger>().d(sdkParams);
   //     // 3. 异步调用 Android 原生通道，并传入标题
@@ -98,10 +100,10 @@ class UnionStrategy implements PaymentStrategy{
   //       String respCode = resultJson['resp_code']?.toString() ?? '';
   //
   //       // 4. 返回支付状态：由于中消金同步返回 "00" 代表成功，在此处映射
-  //       if (respCode == "00") {
-  //         return "success";
-  //       } else if (respCode == "03") {
-  //         return "processing"; // 支付结果处理中
+  //       if (respCode == '00') {
+  //         return STATUS_SUCCESS;
+  //       } else {
+  //         return STATUS_FAIL;
   //       }
   //     }
   //   } on PlatformException catch (e) {

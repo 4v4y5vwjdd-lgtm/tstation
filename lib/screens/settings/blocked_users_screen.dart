@@ -226,11 +226,11 @@ class _BlockedUsersScreenState extends State<BlockedUsersScreen> {
                 child: Icon(Icons.block, size: 48, color: Colors.grey.shade400),
               ),
               const SizedBox(height: 16),
-              Text(
+              /*Text(
                 L10n.of(context)!.blockedListEmptyTitle,
                 style: TextStyle(fontSize: 15, color: AppColor.title, fontWeight: FontWeight.w500),
               ),
-              const SizedBox(height: 6),
+              const SizedBox(height: 6),*/
               Text(
                 L10n.of(context)!.blockedListEmptySubtitle,
                 style: TextStyle(fontSize: 13, color: AppColor.paragraph.withValues(alpha: 0.6)),
