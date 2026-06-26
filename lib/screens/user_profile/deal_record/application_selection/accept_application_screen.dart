@@ -758,7 +758,7 @@ class _AcceptApplicationScreenState extends State<AcceptApplicationScreen> {
                                    _goToPostDealRecordsAfterPaymentSuccess();
                                  }
                                });
-                         }else if(_selectedPaymentMethod!.id == 10 || _selectedPaymentMethod!.id == 11){
+                         }else if([10, 11, 17, 18].contains(_selectedPaymentMethod!.id)){
                            // union
                            final payCxt = PaymentContext(strategy: UnionStrategy(PaymentBusinessType.mission), handler: DealHandler(order: widget.order, partner: widget.partner, method: _selectedPaymentMethod!));
                            payCxt.pay(context, _selectedPaymentMethod!, registerData);

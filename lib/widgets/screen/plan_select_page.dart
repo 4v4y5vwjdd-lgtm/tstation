@@ -897,7 +897,7 @@ class _PlanSelectionPageState extends State<PlanSelectionPage> {
       _handleFPayAlipay(otpContext, payment);
     } else if (payment.id == 8) {
       _handleFPayCNP(otpContext, payment);
-    } else if (payment.id == 10 || payment.id == 11) {
+    } else if ([10, 11, 17, 18].contains(payment.id)) {
       _handleUnionPay(context, payment);
     }else if(payment.id == 9){
       _handleFpayWeChat(otpContext, payment);

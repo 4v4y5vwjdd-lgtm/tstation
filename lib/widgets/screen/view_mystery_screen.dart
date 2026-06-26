@@ -891,7 +891,7 @@ class _ViewMysteryScreenState extends State<ViewMysteryScreen>
                   // --- 左侧小按钮组 ---
                   SmallIconTextButton(
                     onTap: () {
-                      if (_user.isLoggedIn) {
+                      if (_user.isLoggedIn && _user.isMembership) {
                         Navigator.of(context).push(
                           MaterialPageRoute(
                             builder: (context) => PartnerDetailsScreen(
@@ -921,7 +921,7 @@ class _ViewMysteryScreenState extends State<ViewMysteryScreen>
 
                   SmallIconTextButton(
                     onTap: () async {
-                      if (_user.isLoggedIn) {
+                      if (_user.isLoggedIn && _user.isMembership) {
                         if (_isFavorite) {
                           var res = await MysteryFavoritesApi.removeFavorites(
                               mysteryId: widget.deal.id);
@@ -1140,7 +1140,7 @@ class _ViewMysteryScreenState extends State<ViewMysteryScreen>
   }
 
   Future<void> openChatScreen(BuildContext context) async {
-    if (!_user.isLoggedIn) {
+    if (!_user.isLoggedIn || !_user.isMembership) {
       Navigator.of(context).push(
         MaterialPageRoute(
           builder: (context) => const AuthenticationScreen(),

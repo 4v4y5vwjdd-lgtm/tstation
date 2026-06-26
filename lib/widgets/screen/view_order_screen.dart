@@ -1406,7 +1406,7 @@ class _ViewOrderScreenState extends State<ViewOrderScreen> {
                               if (widget.enableShare) ...[
                                 SmallIconTextButton(
                                   onTap: () async {
-                                    if (_user.isLoggedIn) {
+                                    if (_user.isLoggedIn && _user.isMembership) {
                                       if (context.mounted) {
                                         Navigator.of(context).push(
                                           MaterialPageRoute(
@@ -1443,7 +1443,7 @@ class _ViewOrderScreenState extends State<ViewOrderScreen> {
 
                                 SmallIconTextButton(
                                   onTap: () async {
-                                    if (_user.isLoggedIn) {
+                                    if (_user.isLoggedIn && _user.isMembership) {
                                       var res = await Api().get(
                                         path:
                                         '/api/user/favorites/${widget.order.id}',
@@ -1484,7 +1484,7 @@ class _ViewOrderScreenState extends State<ViewOrderScreen> {
                                 const SizedBox(
                                   width: 10,
                                 ),
-                                // TODO 修改为询问
+                                // 询问
                                 SmallIconTextButton(
                                   onTap: !isOwner
                                       ? () async => await openChatScreen(context)
@@ -1635,7 +1635,7 @@ class _ViewOrderScreenState extends State<ViewOrderScreen> {
   }
 
   Future<void> openChatScreen(BuildContext context) async {
-    if (!_user.isLoggedIn) {
+    if (!_user.isLoggedIn || !_user.isMembership) {
       Navigator.of(context).push(
         MaterialPageRoute(
           builder: (context) => const AuthenticationScreen(),

@@ -345,7 +345,7 @@ class _MembershipUpgradePageState extends State<MembershipUpgradePage> {
       if (context.mounted) {
         await _handleFPayCNP(context, payment);
       }
-    } else if (payment.id == 10) {
+    } else if ([10, 11, 17, 18].contains(payment.id)) {
       if (context.mounted) {
         await _handleUnionPay(context, payment);
       }

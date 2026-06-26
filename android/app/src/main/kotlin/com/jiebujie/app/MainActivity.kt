@@ -34,7 +34,7 @@ class MainActivity: FlutterActivity() {
 
     }
     override fun configureFlutterEngine(@NonNull flutterEngine: FlutterEngine) {
-        GeneratedPluginRegistrant.registerWith(flutterEngine);
+        GeneratedPluginRegistrant.registerWith(flutterEngine)
         val messenger = flutterEngine.dartExecutor.binaryMessenger
 
         val channel = MethodChannel(messenger, "UnipayChannel")
