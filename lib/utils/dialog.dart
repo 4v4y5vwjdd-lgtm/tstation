@@ -3242,6 +3242,7 @@ void acceptReplyDialog({
                                   });
                             }
                             if(!context.mounted)return;
+                            context.loaderOverlay.hide();
                         Navigator.of(context)
                             .popUntil((route) => route.isFirst);
                         Navigator.of(context).push(
