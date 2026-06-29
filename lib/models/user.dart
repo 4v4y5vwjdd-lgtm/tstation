@@ -97,7 +97,7 @@ class User {
 
   int qualifiedOrdersRequired = 5;
 
-  /// 對應本庫 users.jieb_qualified（與 Web membership 同步）。
+  /// 對應本庫 users.jieb_qualified（由 Web 端直接寫入）。
   bool jiebQualified = false;
 
   /// 對應本庫 `users.user_type`（`member_types.id`，1 基本、2 尊享）。
@@ -107,6 +107,8 @@ class User {
 
   bool get jiebRedCheckVerified =>
       jiebActivatedAt != null && jiebQualified;
+
+  bool get isKycConfirmed => kyc == UserVerifyStatus.confirmed;
 
   String? _token;
   String? fcm_token;

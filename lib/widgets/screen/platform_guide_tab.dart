@@ -116,7 +116,7 @@ class PlatformGuideTabState extends State<PlatformGuideTab> {
           final cat = categoryToClick ?? '';
           final rev = revealJury ? '1' : '0';
           c.runJavaScript(
-            '(function(){var t="$cat",r="$rev";if(t){var b=document.querySelector(".category-btn[data-category=\\""+t+"\\"]");if(b)b.click();}if(r==="1"){setTimeout(function(){var block=document.querySelector("[data-qa-jury-target=\\"1\\"]");if(!block)return;var btn=block.querySelector(".qa-block-chevron-btn:not(.show-popup)");if(btn)btn.click();try{block.scrollIntoView({behavior:"smooth",block:"start"});}catch(e){block.scrollIntoView(true);}},800);}})();',
+            '(function(){var t="$cat",r="$rev";if(t==="activate"){if(typeof window.appintroGoToCategory==="function"){window.appintroGoToCategory("activate");}else if(typeof window.appintroShowCategory==="function"){window.appintroShowCategory("activate");history.replaceState(null,"","/appintro/activate");}}else if(t){var b=document.querySelector(".category-btn[data-category=\\""+t+"\\"]");if(b)b.click();}if(r==="1"){setTimeout(function(){var block=document.querySelector("[data-qa-jury-target=\\"1\\"]");if(!block)return;var btn=block.querySelector(".qa-block-chevron-btn:not(.show-popup)");if(btn)btn.click();try{block.scrollIntoView({behavior:"smooth",block:"start"});}catch(e){block.scrollIntoView(true);}},800);}})();',
           );
         });
       }

@@ -19,7 +19,7 @@ import '../widgets/mystery_order_detail_card.dart';
 
 GetIt _getIt = GetIt.instance;
 
-class CancelledMysteryScreen extends StatelessWidget {
+class CancelledMysteryScreen extends StatefulWidget {
   final MysteryOrder? order;
   final int userId;
   final MysteryPayment? payment;
@@ -37,16 +37,43 @@ class CancelledMysteryScreen extends StatelessWidget {
   });
 
   @override
+  State<CancelledMysteryScreen> createState() => _CancelledMysteryScreenState();
+}
+
+class _CancelledMysteryScreenState extends State<CancelledMysteryScreen> {
+  Refund? _refund;
+  bool _refundLoading = false;
+
+  @override
+  void initState() {
+    super.initState();
+    _refund = widget.refund;
+    _loadRefundIfNeeded();
+  }
+
+  Future<void> _loadRefundIfNeeded() async {
+    if (_refund != null || widget.payment?.refundedId == null) return;
+    setState(() => _refundLoading = true);
+    try {
+      final refund = await Refund.fetchRefund(id: widget.payment!.refundedId!);
+      if (mounted) {
+        setState(() {
+          _refund = refund;
+          _refundLoading = false;
+        });
+      }
+    } catch (_) {
+      if (mounted) setState(() => _refundLoading = false);
+    }
+  }
+
+  @override
   Widget build(BuildContext context) {
-    final Partner cancelUser = cancellation.cancelUser;
-    final Partner partner = cancellation.partner;
-    final bool isCancelUser = userId == cancelUser.id;
+    final Partner cancelUser = widget.cancellation.cancelUser;
     final User user = _getIt.get<User>();
-    final bool isOwner =
-        order != null && order!.owner?.id == user.id;
     return CustomWillPopScope(
       onWillPop: () async {
-        onWillPop?.call();
+        widget.onWillPop?.call();
         return true;
       },
       child: Scaffold(
@@ -56,7 +83,9 @@ class CancelledMysteryScreen extends StatelessWidget {
           leading: IconButton(
             icon: const Icon(Icons.arrow_back_ios, color: Colors.white),
             onPressed: () {
-              onWillPop != null ? onWillPop?.call() : Navigator.of(context).pop();
+              widget.onWillPop != null
+                  ? widget.onWillPop?.call()
+                  : Navigator.of(context).pop();
             },
           ),
           title: Text(
@@ -73,9 +102,7 @@ class CancelledMysteryScreen extends StatelessWidget {
               child: Column(
                 children: [
                   LayoutBox(
-                    title: userId == cancellation.cancelUser.id
-                        ? L10n.of(context)!.proposeCancelDeal
-                        : L10n.of(context)!.gotCancelled,
+                    title: L10n.of(context)!.orderCancelled,
                     titleColor: AppColor.secondary,
                     child: Padding(
                       padding: const EdgeInsets.all(8.0),
@@ -86,7 +113,7 @@ class CancelledMysteryScreen extends StatelessWidget {
                             mainAxisSize: MainAxisSize.min,
                             children: [
                               Text(
-                                '${isCancelUser ? L10n.of(context)!.cancelledPartner : L10n.of(context)!.proposer}: ',
+                                '${L10n.of(context)!.proposeCancellation}: ',
                                 style: TextStyle(
                                   fontSize: 14,
                                   color: AppColor.primary,
@@ -102,7 +129,7 @@ class CancelledMysteryScreen extends StatelessWidget {
                                   Navigator.of(context).push(
                                     MaterialPageRoute(
                                       builder: (context) => PartnerDetailsScreen(
-                                        partner: isCancelUser ? partner : cancelUser,
+                                        partner: cancelUser,
                                       ),
                                     ),
                                   );
@@ -116,7 +143,7 @@ class CancelledMysteryScreen extends StatelessWidget {
                                       size: 18,
                                     ),
                                     Text(
-                                      isCancelUser ? partner.username : cancelUser.username,
+                                      cancelUser.username,
                                       style: TextStyle(
                                         color: AppColor.paragraph,
                                         fontSize: 14,
@@ -141,7 +168,8 @@ class CancelledMysteryScreen extends StatelessWidget {
                                 ),
                               ),
                               Text(
-                                localTimezone(cancellation.startTime ?? order?.createdAt) ?? '',
+                                localTimezone(widget.cancellation.startTime ??
+                                    widget.order?.createdAt) ?? '',
                                 style: TextStyle(
                                   fontSize: 14,
                                   color: AppColor.paragraph,
@@ -162,7 +190,7 @@ class CancelledMysteryScreen extends StatelessWidget {
                                 ),
                               ),
                               Text(
-                                localTimezone(cancellation.createTime) ?? '',
+                                localTimezone(widget.cancellation.createTime) ?? '',
                                 style: TextStyle(
                                   fontSize: 14,
                                   color: AppColor.paragraph,
@@ -188,7 +216,7 @@ class CancelledMysteryScreen extends StatelessWidget {
                                         color: AppColor.primary,
                                       ),
                                     ),
-                                    for (var reason in cancellation.reasons) ...[
+                                    for (var reason in widget.cancellation.reasons) ...[
                                       Container(
                                         margin: const EdgeInsets.only(right: 5),
                                         child: Text(
@@ -219,7 +247,8 @@ class CancelledMysteryScreen extends StatelessWidget {
                                   ),
                                 ),
                                 TextSpan(
-                                  text: cancellation.comment ?? L10n.of(context)!.noDetail,
+                                  text: widget.cancellation.comment ??
+                                      L10n.of(context)!.noDetail,
                                   style: TextStyle(
                                     fontSize: 14,
                                     color: AppColor.paragraph,
@@ -232,7 +261,7 @@ class CancelledMysteryScreen extends StatelessWidget {
                       ),
                     ),
                   ),
-                  if (user.id != order?.owner?.id) ...[
+                  if (user.id != widget.order?.owner?.id && widget.payment != null) ...[
                     const SizedBox(
                       height: 10,
                     ),
@@ -257,7 +286,7 @@ class CancelledMysteryScreen extends StatelessWidget {
                                   ),
                                   Expanded(
                                     child: Text(
-                                     order?.orderNo ??  payment?.orderId ?? '',
+                                      widget.order?.orderNo ?? widget.payment?.orderId ?? '',
                                       style: TextStyle(
                                         color: AppColor.paragraph,
                                         fontSize: 14,
@@ -283,7 +312,7 @@ class CancelledMysteryScreen extends StatelessWidget {
                                   ),
                                   Expanded(
                                     child: Text(
-                                      payment?.orderId ?? '',
+                                      widget.payment?.orderId ?? '',
                                       style: TextStyle(
                                         color: AppColor.paragraph,
                                         fontSize: 14,
@@ -309,7 +338,7 @@ class CancelledMysteryScreen extends StatelessWidget {
                                   ),
                                   Expanded(
                                     child: Text(
-                                      payment?.paymentMethod ?? '',
+                                      widget.payment?.paymentMethod ?? '',
                                       style: TextStyle(
                                         color: AppColor.paragraph,
                                         fontSize: 14,
@@ -334,7 +363,9 @@ class CancelledMysteryScreen extends StatelessWidget {
                                   ),
                                   Expanded(
                                     child: Text(
-                                      localTimezone(payment?.paidAt) ??  payment?.paymentTime ?? '',
+                                      localTimezone(widget.payment?.paidAt) ??
+                                          widget.payment?.paymentTime ??
+                                          '',
                                       style: TextStyle(
                                         color: AppColor.paragraph,
                                         fontSize: 14,
@@ -345,7 +376,14 @@ class CancelledMysteryScreen extends StatelessWidget {
                                   ),
                                 ],
                               ),
-                              if (refund != null) ...[
+                              if (_refundLoading) ...[
+                                const SizedBox(height: 5),
+                                const SizedBox(
+                                  height: 16,
+                                  width: 16,
+                                  child: CircularProgressIndicator(strokeWidth: 2),
+                                ),
+                              ] else if (_refund != null) ...[
                                 const SizedBox(
                                   height: 5,
                                 ),
@@ -361,7 +399,7 @@ class CancelledMysteryScreen extends StatelessWidget {
                                     ),
                                     Expanded(
                                       child: Text(
-                                        formatPrice2(price: refund?.refundAmount??0),
+                                        formatPrice2(price: _refund?.refundAmount ?? 0),
                                         style: TextStyle(
                                           color: AppColor.paragraph,
                                           fontSize: 14,
@@ -372,7 +410,7 @@ class CancelledMysteryScreen extends StatelessWidget {
                                     ),
                                   ],
                                 ),
-                                if (refund?.refundStatus != 'succeeded') ...[
+                                if (_refund?.refundStatus != 'succeeded') ...[
                                   const SizedBox(
                                     height: 5,
                                   ),
@@ -407,7 +445,7 @@ class CancelledMysteryScreen extends StatelessWidget {
                                       ),
                                       Expanded(
                                         child: Text(
-                                          refund?.refundNo ?? '',
+                                          _refund?.refundNo ?? '',
                                           style: TextStyle(
                                             color: AppColor.paragraph,
                                             fontSize: 14,
@@ -433,7 +471,7 @@ class CancelledMysteryScreen extends StatelessWidget {
                                       ),
                                       Expanded(
                                         child: Text(
-                                          localTimezone(refund?.createdTime) ?? '',
+                                          localTimezone(_refund?.createdTime) ?? '',
                                           style: TextStyle(
                                             color: AppColor.paragraph,
                                             fontSize: 14,
@@ -445,6 +483,15 @@ class CancelledMysteryScreen extends StatelessWidget {
                                     ],
                                   ),
                                 ]
+                              ] else ...[
+                                const SizedBox(height: 5),
+                                Text(
+                                  L10n.of(context)!.refundTip,
+                                  style: TextStyle(
+                                    color: AppColor.paragraph,
+                                    fontSize: 14,
+                                  ),
+                                ),
                               ]
                             ],
                           ),
@@ -457,10 +504,10 @@ class CancelledMysteryScreen extends StatelessWidget {
                   ),
                   LayoutBox(
                     title: L10n.of(context)!.dealDetail,
-                    child: order != null
+                    child: widget.order != null
                         ? MysteryOrderDetailCard(
-                      order: order!,
-                      isPublisher: order!.owner?.id == user.id,
+                      order: widget.order!,
+                      isPublisher: widget.order!.owner?.id == user.id,
                       showBackground: false,
                     )
                         : Container(),

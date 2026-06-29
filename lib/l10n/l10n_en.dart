@@ -1274,6 +1274,12 @@ class L10nEn extends L10n {
   String get gotCancelled => 'Got Cancelled';
 
   @override
+  String get orderCancelled => 'Order Cancelled';
+
+  @override
+  String get proposeCancellation => 'Proposed Cancellation';
+
+  @override
   String get completedDeal2 => 'Completed';
 
   @override
@@ -1615,6 +1621,9 @@ class L10nEn extends L10n {
 
   @override
   String get cvCenter => 'Invite Center';
+
+  @override
+  String get inviteReward => 'Invite Rewards';
 
   @override
   String get buyTime2 => 'Buy Time';
@@ -2274,6 +2283,9 @@ class L10nEn extends L10n {
 
   @override
   String get confirmed => 'certified';
+
+  @override
+  String get jiebActivatedBadgeTip => 'JieB activated';
 
   @override
   String get rejected => 'rejected';

@@ -13,6 +13,7 @@ import 'package:webview_flutter_wkwebview/webview_flutter_wkwebview.dart';
 import '../../l10n/l10n.dart';
 import '../../models/user.dart';
 import '../../screens/authentication/authentication_screen.dart';
+import '../../services/api.dart';
 import '../../utils/file_pick_util.dart';
 import '../../utils/image_picker_util.dart';
 import '../../utils/share_util.dart';
@@ -44,6 +45,58 @@ bool isAppIntroRegisterNavigationUrl(String url) {
     /* ignore */
   }
   return false;
+}
+
+/// App 內 WebView 攔截 H5 `/login`，改走原生登入頁（避免 Web 登入頁「請用瀏覽器開啟」占位圖）。
+bool isAppIntroLoginNavigationUrl(String url) {
+  try {
+    final u = Uri.parse(url);
+    if (u.scheme != 'https' && u.scheme != 'http') {
+      return false;
+    }
+    var p = u.path;
+    if (p.endsWith('/') && p.length > 1) {
+      p = p.substring(0, p.length - 1);
+    }
+    return p.endsWith('/login');
+  } catch (_) {
+    /* ignore */
+  }
+  return false;
+}
+
+Future<void> _openAppNativeLogin(BuildContext context) async {
+  if (!context.mounted) return;
+  await Navigator.of(context).push(
+    MaterialPageRoute(
+      builder: (context) => const AuthenticationScreen(),
+    ),
+  );
+}
+
+Future<void> _handleAppInvite(BuildContext context) async {
+  if (!context.mounted) return;
+  final user = GetIt.instance.get<User>();
+  if (!user.isLoggedIn) {
+    await _openAppNativeLogin(context);
+    if (!context.mounted || !user.isLoggedIn) {
+      return;
+    }
+  }
+
+  final res = await Api().get(path: '/api/user/invite-share');
+  if (!context.mounted) return;
+  if (res == null || !res.success || res.data == null) {
+    return;
+  }
+
+  ShareUtil.shareRegister(
+    context,
+    json: {
+      'text': res.data!['text'] ?? '快啲註冊成為「接不接」用戶！',
+      'url': res.data!['url'] ?? '',
+    },
+  );
 }
 
 WebViewController createAppIntroWebViewController(
@@ -96,6 +149,14 @@ WebViewController createAppIntroWebViewController(
             return NavigationDecision.prevent;
           }
 
+          if (isAppIntroLoginNavigationUrl(url)) {
+            final user = GetIt.instance.get<User>();
+            if (!user.isLoggedIn) {
+              await _openAppNativeLogin(context);
+            }
+            return NavigationDecision.prevent;
+          }
+
           if (url.startsWith('whatsapp://')) {
             try {
               final uri = Uri.parse(url);
@@ -117,6 +178,12 @@ WebViewController createAppIntroWebViewController(
     ..addJavaScriptChannel('FlutterShare', onMessageReceived: (JavaScriptMessage message) {
       // 接收來自網頁的 JSON 字符串
       _handleAppShare(context, message.message);
+    })
+    ..addJavaScriptChannel('FlutterInvite', onMessageReceived: (JavaScriptMessage message) {
+      _handleAppInvite(context);
+    })
+    ..addJavaScriptChannel('FlutterLogin', onMessageReceived: (JavaScriptMessage message) {
+      _handleAppInvite(context);
     })
     ..loadRequest(Uri.parse(approvalUrl));
 

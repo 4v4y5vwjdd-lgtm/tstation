@@ -117,7 +117,7 @@ class _PartnerPostDealScreenState extends State<PartnerPostDealScreen> with Sing
           context,
           userId: widget.partnerId,
           page: _page[status]!,
-          filter: filter ?? 'all',
+          filter: filter ?? 'cancel',
         )
             : await User.getCompletedOrders(
             page: _page[status]!, sort: 'review', userId: widget.partnerId);
@@ -361,6 +361,7 @@ class _PartnerPostDealScreenState extends State<PartnerPostDealScreen> with Sing
                                     DateTime(1980, 1, 1, 0, 0),
                                 onTap: () => _openPartnerPostCompletedDeal(order),
                                 showPartnerAvatar: true,
+                                partnerProfileIsPost: true,
                               )
                             ],
                           );
@@ -384,15 +385,9 @@ class _PartnerPostDealScreenState extends State<PartnerPostDealScreen> with Sing
                     enablePullUp: true,
                     onRefresh: _refresh,
                     onLoading: () {
-                      String filter = 'all';
-                      if (_selected[1]) {
-                        filter = 'cancel';
-                      } else if (_selected[2]) {
-                        filter = 'gotCancelled';
-                      }
                       _fetch(
                         OrderStatus.dealerCancelDealing,
-                        filter: filter,
+                        filter: 'cancel',
                       );
                     },
                     footer: customFooter(
@@ -404,7 +399,14 @@ class _PartnerPostDealScreenState extends State<PartnerPostDealScreen> with Sing
                         : ListView(
                       controller: _scrollController[1],
                       physics: const AlwaysScrollableScrollPhysics(),
+                      padding: EdgeInsets.fromLTRB(
+                        0,
+                        MysteryOrderDetailCard.listScreenTopPadding,
+                        0,
+                        8,
+                      ),
                       children: [
+                        /*
                         Container(
                           margin: const EdgeInsets.fromLTRB(8, 12, 8, 8),
                           child: Row(
@@ -516,6 +518,7 @@ class _PartnerPostDealScreenState extends State<PartnerPostDealScreen> with Sing
                             ],
                           ),
                         ),
+                        */
                         for (Cancellation cancellation in _records[OrderStatus.dealerCancelDealing]!) ...[
                           partner != null
                               ? CancelRecord(

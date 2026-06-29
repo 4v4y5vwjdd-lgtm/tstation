@@ -84,10 +84,11 @@ class DealRecord extends StatelessWidget {
   Widget build(BuildContext context) {
     User user = _getIt.get<User>();
     bool noImage = order.imageUrls.isEmpty && order.thumbUrls.isEmpty;
+    final Partner? headerCounterparty = partnerProfileIsPost
+        ? order.finalApplicant
+        : order.owner;
     if (partnerProfileVisitorMinimal) {
-      final Partner? counterparty = partnerProfileIsPost
-          ? order.finalApplicant
-          : order.owner;
+      final Partner? counterparty = headerCounterparty;
       final DateTime? ct = customTime;
       final bool noReviewPlaceholder = ct != null &&
           ct.year == 1980 &&
@@ -433,7 +434,7 @@ class DealRecord extends StatelessWidget {
                                       width: 100,
                                       decoration: BoxDecoration(
                                         image: DecorationImage(
-                                          image: noImage
+                                          image: order.imageUrls.isEmpty
                                               ? const AssetImage('assets/images/default_post_icon.png')
                                               : appNetworkImage(
                                             order.thumbUrls.isEmpty ? order.imageUrls[0].toString() : order.thumbUrls[0].toString(),
