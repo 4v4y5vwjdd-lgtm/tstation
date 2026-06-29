@@ -18,6 +18,7 @@ import '../../models/payment_method.dart';
 import '../../models/plan.dart';
 import '../../models/user.dart';
 import '../../screens/authentication/register_pwd_screen.dart';
+import '../../screens/idle_goods_screen/auth/idle_goods_register_pwd_screen.dart';
 import '../../services/api.dart';
 import '../../services/unipay_api.dart';
 import '../../styles/color.dart';
@@ -105,14 +106,48 @@ class _PlanSelectionPageState extends State<PlanSelectionPage> {
                         children: [
                           const SizedBox(height: 20),
                           Text(
-                            L10n.of(context)!.registerUser,
+                            widget.isRegister ? L10n.of(context)!.registerUser : L10n.of(context)!.activateTimeTradingAccount,
                             style: TextStyle(
                               fontSize: 26,
                               fontWeight: FontWeight.bold,
                               letterSpacing: 1.2,
                             ),
                           ),
-                          const SizedBox(height: 40),
+                            const SizedBox(height: 40),
+                            TextButton(
+                              style: TextButton.styleFrom(
+                                padding: const EdgeInsets.symmetric(
+                                    horizontal: 8, vertical: 8),
+                                minimumSize: Size.zero,
+                                tapTargetSize: MaterialTapTargetSize.shrinkWrap,
+                                foregroundColor: AppColor.error,
+                              ),
+                              onPressed: () => _openUserPlanDetails(context),
+                              child: IntrinsicWidth(
+                                child: Column(
+                                  mainAxisSize: MainAxisSize.min,
+                                  crossAxisAlignment: CrossAxisAlignment.stretch,
+                                  children: [
+                                    Text(
+                                      L10n.of(context)!.viewUserPlanDetails,
+                                      textAlign: TextAlign.center,
+                                      style: TextStyle(
+                                        fontSize: 16,
+                                        fontWeight: FontWeight.w600,
+                                        color: AppColor.error,
+                                        height: 1.25,
+                                      ),
+                                    ),
+                                    const SizedBox(height: 1),
+                                    Container(
+                                      height: 1,
+                                      color: AppColor.error,
+                                    ),
+                                  ],
+                                ),
+                              ),
+                            ),
+
                           // 计划卡片容器
                           Container(
                             padding: const EdgeInsets.all(20),
@@ -148,39 +183,41 @@ class _PlanSelectionPageState extends State<PlanSelectionPage> {
                           // 加载中显示圆圈,
                           if (_isLoaded) ...[
                             const SizedBox(height: 10),
-                            TextButton(
-                              style: TextButton.styleFrom(
-                                padding: const EdgeInsets.symmetric(
-                                    horizontal: 8, vertical: 8),
-                                minimumSize: Size.zero,
-                                tapTargetSize: MaterialTapTargetSize.shrinkWrap,
-                                foregroundColor: AppColor.error,
-                              ),
-                              onPressed: () => _openUserPlanDetails(context),
-                              child: IntrinsicWidth(
-                                child: Column(
-                                  mainAxisSize: MainAxisSize.min,
-                                  crossAxisAlignment: CrossAxisAlignment.stretch,
-                                  children: [
-                                    Text(
-                                      L10n.of(context)!.viewUserPlanDetails,
-                                      textAlign: TextAlign.center,
-                                      style: TextStyle(
-                                        fontSize: 16,
-                                        fontWeight: FontWeight.w600,
-                                        color: AppColor.error,
-                                        height: 1.25,
+                            if(widget.isRegister)...[
+                              TextButton(
+                                style: TextButton.styleFrom(
+                                  padding: const EdgeInsets.symmetric(
+                                      horizontal: 8, vertical: 8),
+                                  minimumSize: Size.zero,
+                                  tapTargetSize: MaterialTapTargetSize.shrinkWrap,
+                                  foregroundColor: AppColor.error,
+                                ),
+                                onPressed: () => _proceedFreeIdleGoodsFlow(),
+                                child: IntrinsicWidth(
+                                  child: Column(
+                                    mainAxisSize: MainAxisSize.min,
+                                    crossAxisAlignment: CrossAxisAlignment.stretch,
+                                    children: [
+                                      Text(
+                                        L10n.of(context)!.freePlanLimitPostIdleItems,
+                                        textAlign: TextAlign.center,
+                                        style: TextStyle(
+                                          fontSize:  14,
+                                          fontWeight: FontWeight.w600,
+                                          color: AppColor.paragraph,
+                                          height: 1.25,
+                                        ),
                                       ),
-                                    ),
-                                    const SizedBox(height: 1),
-                                    Container(
-                                      height: 1,
-                                      color: AppColor.error,
-                                    ),
-                                  ],
+                                      const SizedBox(height: 1),
+                                      Container(
+                                        height: 1,
+                                        color:  AppColor.paragraph,
+                                      ),
+                                    ],
+                                  ),
                                 ),
                               ),
-                            ),
+                            ],
                             if (startTime != null && startTime!.isAfter(TimeManager.now)) ...[
                               const SizedBox(
                                 height: 10,
@@ -904,5 +941,40 @@ class _PlanSelectionPageState extends State<PlanSelectionPage> {
     }else if(payment.id ==16){
       _handleUnionWeChat(otpContext, payment);
     }
+  }
+
+  void _proceedFreeIdleGoodsFlow() {
+    String countryCode = widget.phone.countryCode.replaceAll(RegExp(r'\D'), '');
+    String number = widget.phone.number;
+      Navigator.of(context).push(
+        MaterialPageRoute(
+          builder: (context) => OtpInputScreen(
+            countryCode: countryCode,
+            number: number,
+            onCompleted: (pin) async {
+
+              var res_ = await Api().post(
+                path: '/api/auth/check-otp',
+                payload: {
+                  'phone': {
+                    'country': countryCode,
+                    'number': number,
+                  },
+                  'otp': pin,
+                },
+              );
+              return res_;
+            },
+            onSuccess: (completeRes) {
+
+              Navigator.of(context).pushReplacement(
+                MaterialPageRoute(
+                  builder: (_) => IdleGoodsRegisterPwdScreen(phone: widget.phone),
+                ),
+              );
+            },
+          ),
+        ),
+      );
   }
 }

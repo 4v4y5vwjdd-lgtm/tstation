@@ -56,7 +56,7 @@ class _NotificationTileState extends State<NotificationTile> {
     if(mNotification.type == 'deal'){
       final notification = mNotification.notification as DealNotification;
       final order = notification.order as Order;
-      final bool hasImage = order.imageUrls.isNotEmpty;
+      final bool hasImage = order.thumbUrls.isNotEmpty;
       final User user = GetIt.instance.get<User>();
       return Container(
         margin: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
@@ -160,7 +160,7 @@ class _NotificationTileState extends State<NotificationTile> {
     }else if(mNotification.type == 'mystery'){
       final notification = mNotification.notification as DealNotification;
       final order = notification.order as MysteryOrder?;
-      final bool hasImage = order?.imageUrls.isNotEmpty ?? false;
+      final bool hasImage = order?.thumbUrls.isNotEmpty ?? false;
       final User user = GetIt.instance.get<User>();
       return Container(
         margin: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),

@@ -493,6 +493,7 @@ class _DealAppState extends State<DealApp> with WidgetsBindingObserver {
             '/platform_guide': (context) => const DealAppLayout(index: 1,),
             '/product_profile': (context) => const IdleGoodsMainScreen(initTab: MainTab.profile,),
             '/product_home': (context) => const IdleGoodsMainScreen(initTab: MainTab.home,),
+            '/platform_guide_invite': (context) => const DealAppLayout(index: 1, initialAppIntroTab: 'invite',)
           },
         ),
       ),

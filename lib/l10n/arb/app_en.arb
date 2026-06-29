@@ -1307,5 +1307,6 @@
     }
   },
   "blockedListEmptyTitle": "Your block list is empty",
-  "blockedListEmptySubtitle": "Blocked users will appear here"
+  "blockedListEmptySubtitle": "Blocked users will appear here",
+  "freePlanLimitPostIdleItems": "Free plan limited to posting idle items only"
 }

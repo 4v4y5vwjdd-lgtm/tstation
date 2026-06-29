@@ -145,7 +145,7 @@ class MessageNotificationTabState extends State<MessageNotificationTab>
             bool isMystery = (_messageNotifs[index].type == OrderType.mystery.name);
             if(isMystery){
               final deal = _messageNotifs[index].deal as MysteryDeal;
-              final bool hasImage = deal.imageUrls.isNotEmpty;
+              final bool hasImage = deal.thumbUrls.isNotEmpty;
               final conversation = _messageNotifs[index];
 
               final unread = user.id == conversation.ownerId ? _messageNotifs[index].owner_unread : _messageNotifs[index].applicant_unread;
@@ -170,7 +170,7 @@ class MessageNotificationTabState extends State<MessageNotificationTab>
             }else{
               final conversation = _messageNotifs[index];
               final deal = _messageNotifs[index].deal as Order;
-              final bool hasImage = deal.imageUrls.isNotEmpty;
+              final bool hasImage = deal.thumbUrls.isNotEmpty;
               final User user = GetIt.instance.get<User>();
               final unread = user.id == conversation.ownerId ? _messageNotifs[index].owner_unread : _messageNotifs[index].applicant_unread;
               return  NotificationLayout(
