@@ -3292,4 +3292,7 @@ class L10nEn extends L10n {
 
   @override
   String get blockedListEmptySubtitle => 'Blocked users will appear here';
+
+  @override
+  String get freePlanLimitPostIdleItems => 'Free plan limited to posting idle items only';
 }

@@ -83,7 +83,7 @@ class DealRecord extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     User user = _getIt.get<User>();
-    bool noImage = order.imageUrls.isEmpty;
+    bool noImage = order.imageUrls.isEmpty && order.thumbUrls.isEmpty;
     if (partnerProfileVisitorMinimal) {
       final Partner? counterparty = partnerProfileIsPost
           ? order.finalApplicant
@@ -433,7 +433,7 @@ class DealRecord extends StatelessWidget {
                                       width: 100,
                                       decoration: BoxDecoration(
                                         image: DecorationImage(
-                                          image: order.imageUrls.isEmpty
+                                          image: noImage
                                               ? const AssetImage('assets/images/default_post_icon.png')
                                               : appNetworkImage(
                                             order.thumbUrls.isEmpty ? order.imageUrls[0].toString() : order.thumbUrls[0].toString(),

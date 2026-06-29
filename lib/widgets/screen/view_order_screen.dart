@@ -36,6 +36,7 @@ import '../../utils/common.dart';
 import '../../utils/dialog.dart';
 import '../../utils/location.dart';
 import '../../utils/misc.dart';
+import '../../utils/order_route_helper.dart';
 import '../../utils/package.dart';
 import '../../utils/security_guard.dart';
 import '../../utils/share_util.dart';
@@ -1420,12 +1421,16 @@ class _ViewOrderScreenState extends State<ViewOrderScreen> {
                                         );
                                       }
                                     } else {
-                                      Navigator.of(context).push(
-                                        MaterialPageRoute(
-                                          builder: (context) =>
-                                          const AuthenticationScreen(),
-                                        ),
-                                      );
+                                      if(!_user.isLoggedIn){
+                                        Navigator.of(context).push(
+                                          MaterialPageRoute(
+                                            builder: (context) =>
+                                            const AuthenticationScreen(),
+                                          ),
+                                        );
+                                      }else{
+                                        OrderRouteHelper.navigateToTimeTradingRegistration(context);
+                                      }
                                     }
                                   },
                                   text: L10n.of(context)!.dealer,
@@ -1455,12 +1460,16 @@ class _ViewOrderScreenState extends State<ViewOrderScreen> {
                                         isFavorite = !isFavorite;
                                       });
                                     } else {
-                                      Navigator.of(context).push(
+                                      if(!_user.isLoggedIn) {
+                                        Navigator.of(context).push(
                                         MaterialPageRoute(
                                           builder: (context) =>
                                           const AuthenticationScreen(),
                                         ),
                                       );
+                                      }else{
+                                        OrderRouteHelper.navigateToTimeTradingRegistration(context);
+                                      }
                                     }
                                   },
                                   text: isFavorite
@@ -1635,12 +1644,16 @@ class _ViewOrderScreenState extends State<ViewOrderScreen> {
   }
 
   Future<void> openChatScreen(BuildContext context) async {
-    if (!_user.isLoggedIn || !_user.isMembership) {
+    if (!_user.isLoggedIn) {
       Navigator.of(context).push(
         MaterialPageRoute(
           builder: (context) => const AuthenticationScreen(),
         ),
       );
+      return;
+    }
+    if(!_user.isMembership){
+      OrderRouteHelper.navigateToTimeTradingRegistration(context);
       return;
     }
 

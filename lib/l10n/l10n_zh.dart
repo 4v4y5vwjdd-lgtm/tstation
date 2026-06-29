@@ -3268,6 +3268,9 @@ class L10nZh extends L10n {
 
   @override
   String get blockedListEmptySubtitle => '被您封锁的用户将会显示在这里';
+
+  @override
+  String get freePlanLimitPostIdleItems => '免费计划限刊登闲置物品';
 }
 
 /// The translations for Chinese, as used in Hong Kong (`zh_HK`).
@@ -6531,4 +6534,7 @@ class L10nZhHk extends L10nZh {
 
   @override
   String get blockedListEmptySubtitle => '被您封鎖的用戶將會顯示在這裡';
+
+  @override
+  String get freePlanLimitPostIdleItems => '免費計劃限刊登閒置物品';
 }

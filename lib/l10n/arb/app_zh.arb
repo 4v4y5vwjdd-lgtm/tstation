@@ -1252,5 +1252,6 @@
     }
   },
   "blockedListEmptyTitle": "你的封锁名单空空如也",
-  "blockedListEmptySubtitle": "被您封锁的用户将会显示在这里"
+  "blockedListEmptySubtitle": "被您封锁的用户将会显示在这里",
+  "freePlanLimitPostIdleItems": "免费计划限刊登闲置物品"
 }

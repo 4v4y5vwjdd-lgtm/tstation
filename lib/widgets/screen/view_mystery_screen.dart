@@ -36,6 +36,7 @@ import '../../utils/action_guard_mixin.dart';
 import '../../utils/common.dart';
 import '../../utils/dialog.dart';
 import '../../utils/misc.dart';
+import '../../utils/order_route_helper.dart';
 import '../../utils/package.dart';
 import '../../utils/security_guard.dart';
 import '../../utils/share_util.dart';
@@ -901,11 +902,15 @@ class _ViewMysteryScreenState extends State<ViewMysteryScreen>
                           ),
                         );
                       } else {
-                        Navigator.of(context).push(
-                          MaterialPageRoute(
-                              builder: (context) =>
-                                  const AuthenticationScreen()),
-                        );
+                        if(!_user.isLoggedIn){
+                          Navigator.of(context).push(
+                            MaterialPageRoute(
+                                builder: (context) =>
+                                const AuthenticationScreen()),
+                          );
+                        }else{
+                          OrderRouteHelper.navigateToTimeTradingRegistration(context);
+                        }
                       }
                     },
                     text: L10n.of(context)!.doer,
@@ -947,11 +952,15 @@ class _ViewMysteryScreenState extends State<ViewMysteryScreen>
                           _isFavorite = !_isFavorite;
                         });
                       } else {
-                        Navigator.of(context).push(
-                          MaterialPageRoute(
-                              builder: (context) =>
-                                  const AuthenticationScreen()),
-                        );
+                        if(!_user.isLoggedIn){
+                          Navigator.of(context).push(
+                            MaterialPageRoute(
+                                builder: (context) =>
+                                const AuthenticationScreen()),
+                          );
+                        }else{
+                          OrderRouteHelper.navigateToTimeTradingRegistration(context);
+                        }
                       }
                     },
                     text: _isFavorite
@@ -1140,7 +1149,7 @@ class _ViewMysteryScreenState extends State<ViewMysteryScreen>
   }
 
   Future<void> openChatScreen(BuildContext context) async {
-    if (!_user.isLoggedIn || !_user.isMembership) {
+    if (!_user.isLoggedIn) {
       Navigator.of(context).push(
         MaterialPageRoute(
           builder: (context) => const AuthenticationScreen(),
@@ -1148,7 +1157,10 @@ class _ViewMysteryScreenState extends State<ViewMysteryScreen>
       );
       return;
     }
-
+    if(!_user.isMembership){
+      OrderRouteHelper.navigateToTimeTradingRegistration(context);
+      return;
+    }
     context.loaderOverlay.show();
     final conversation = await ChatConversation.getChatConversation(
         ownerId: widget.deal.owner!.id,
