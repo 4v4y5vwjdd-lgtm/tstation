@@ -84,10 +84,11 @@ class DealRecord extends StatelessWidget {
   Widget build(BuildContext context) {
     User user = _getIt.get<User>();
     bool noImage = order.imageUrls.isEmpty;
+    final Partner? headerCounterparty = partnerProfileIsPost
+        ? order.finalApplicant
+        : order.owner;
     if (partnerProfileVisitorMinimal) {
-      final Partner? counterparty = partnerProfileIsPost
-          ? order.finalApplicant
-          : order.owner;
+      final Partner? counterparty = headerCounterparty;
       final DateTime? ct = customTime;
       final bool noReviewPlaceholder = ct != null &&
           ct.year == 1980 &&
@@ -224,11 +225,16 @@ class DealRecord extends StatelessWidget {
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
                 Row(
-                  mainAxisAlignment: ([VerifyStatus.checking, VerifyStatus.warning].contains(order.verify) || displayStatus != null)
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  mainAxisAlignment: ([VerifyStatus.checking, VerifyStatus.warning].contains(order.verify) ||
+                      displayStatus != null ||
+                      showPartnerAvatar)
                       ? MainAxisAlignment.spaceBetween
                       : MainAxisAlignment.end,
                   children: [
-                    if ([VerifyStatus.checking, VerifyStatus.warning].contains(order.verify) && displayStatus == null)
+                    if ([VerifyStatus.checking, VerifyStatus.warning].contains(order.verify) &&
+                        displayStatus == null &&
+                        !showPartnerAvatar)
                       ExpandableInfoText(
                         text: order.verify == VerifyStatus.checking
                             ? L10n.of(context)!.underReview
@@ -244,7 +250,29 @@ class DealRecord extends StatelessWidget {
                         ),
                       ),
 
-                    if(!disableDate && !showPartnerAvatar)...[
+                    if (showPartnerAvatar)
+                      Expanded(
+                        child: Row(
+                          children: [
+                            CircleAvatar(
+                              radius: 16,
+                              backgroundImage: appNetworkImage(headerCounterparty?.avatar ?? ''),
+                              onBackgroundImageError: (_, __) {},
+                              backgroundColor: Colors.grey.shade200,
+                            ),
+                            const SizedBox(width: 8),
+                            Expanded(
+                              child: Text(
+                                headerCounterparty?.username ?? '',
+                                style: const TextStyle(fontSize: 14, fontWeight: FontWeight.bold),
+                                maxLines: 1,
+                                overflow: TextOverflow.ellipsis,
+                              ),
+                            ),
+                          ],
+                        ),
+                      )
+                    else if (!disableDate)
                       Text(
                         customTime != null
                             ? customTime == DateTime(1980, 1, 1, 0, 0)
@@ -258,35 +286,12 @@ class DealRecord extends StatelessWidget {
                           height: 1,
                         ),
                       ),
-                    ]
-                    else if(!disableDate && showPartnerAvatar) ...[
-                      // 🚀 核心优化区域：展开外层 Row 的剩余空间
-                      Expanded(
-                        child: Row(
-                          mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                          crossAxisAlignment: CrossAxisAlignment.center,
-                          children: [
-                            // 左侧：头像 + 名字
-                            CircleAvatar(
-                              radius: 16,
-                              backgroundImage: appNetworkImage(order.owner?.avatar ?? ''),
-                              onBackgroundImageError: (_, __) {},
-                              backgroundColor: Colors.grey.shade200,
-                            ),
-                            const SizedBox(width: 8),
 
-                            // 名字部分用 Expanded 包裹，这样当名字很长时会自动打省略号，同时把时间顶到最右边
-                            Expanded(
-                              child: Text(
-                                order.owner?.username ?? 'Unknown',
-                                style: const TextStyle(fontSize: 14, fontWeight: FontWeight.bold),
-                                maxLines: 1,
-                                overflow: TextOverflow.ellipsis,
-                              ),
-                            ),
-                            const SizedBox(width: 8),
-
-                            // 右侧：时间文本 (包括 noReview)
+                    if (showPartnerAvatar && (!disableDate || displayStatus != null))
+                      Column(
+                        crossAxisAlignment: CrossAxisAlignment.end,
+                        children: [
+                          if (!disableDate)
                             Text(
                               customTime != null
                                   ? customTime == DateTime(1980, 1, 1, 0, 0)
@@ -300,12 +305,18 @@ class DealRecord extends StatelessWidget {
                                 height: 1,
                               ),
                             ),
-                          ],
-                        ),
+                          if (displayStatus != null)
+                            UnderlineText(
+                              text: displayStatus!,
+                              style: TextStyle(
+                                color: AppColor.primary,
+                                fontSize: 16,
+                              ),
+                              color: AppColor.secondary,
+                            ),
+                        ],
                       )
-                    ],
-
-                    if (displayStatus != null)
+                    else if (displayStatus != null)
                       Padding(
                         padding: const EdgeInsets.only(left: 5),
                         child: UnderlineText(

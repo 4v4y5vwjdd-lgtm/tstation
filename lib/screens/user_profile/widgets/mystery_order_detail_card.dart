@@ -69,9 +69,7 @@ class MysteryOrderDetailCard extends StatelessWidget {
   }
 
   Widget _buildStandardCard(BuildContext context) {
-    final Partner? targetUser = isPublisher
-        ? (order.applicant ?? counterparty)
-        : (order.owner ?? counterparty);
+    final Partner? targetUser = _resolveCounterparty();
 
     return GestureDetector(
       onTap: onTap,
@@ -163,11 +161,22 @@ class MysteryOrderDetailCard extends StatelessWidget {
     );
   }
 
+  /// 对方合作者：买时间看发单方 owner，卖时间看接单方 applicant。
+  Partner? _resolveCounterparty() {
+    if (visitorSummaryMode) {
+      return partnerProfileIsPost ? order.owner : order.applicant;
+    }
+    if (isPublisher) {
+      return order.applicant ?? counterparty;
+    }
+    return partnerProfileIsPost
+        ? (order.owner ?? counterparty)
+        : (order.applicant ?? counterparty);
+  }
+
   /// 他人资料页：精简列表项（标题、对方用户、时间、成交价）。
   Widget _buildVisitorSummary(BuildContext context) {
-    final Partner? counterpartyUser = partnerProfileIsPost
-        ? order.owner
-        : order.applicant;
+    final Partner? counterpartyUser = _resolveCounterparty();
     final DateTime when = order.updatedAt ?? order.createdAt ?? DateTime.now();
 
     return GestureDetector(

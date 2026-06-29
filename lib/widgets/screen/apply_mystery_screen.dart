@@ -170,118 +170,34 @@ class _ApplyMysteryScreenState extends State<ApplyMysteryScreen> {
                   children: [
                     _buildSectionTitle(L10n.of(context)!.baseInfo),
                     const SizedBox(height: 16),
-                    // 参与人数
-                    if(!widget.order.isMystery)...[
-                      TextFormField(
-                        controller: _countController,
-                        keyboardType: TextInputType.number,
-                        inputFormatters: [FilteringTextInputFormatter.digitsOnly],
-                        decoration: InputDecoration(
-                          labelText: L10n.of(context)!.participants,
-                          helperText: widget.order.maxParticipants != null
-                              ? L10n.of(context)!.limitParticipantsHelper(widget.order.maxParticipants!)
-                              :  L10n.of(context)!.noLimit,
-                          suffixText: L10n.of(context)!.person,
-                          border: const OutlineInputBorder(),
-                        ),
-                        validator: (value) {
-                          if (value == null || value.isEmpty) return L10n.of(context)!.peopleTip;
-                          final int? val = int.tryParse(value);
-                          if (val == null) return L10n.of(context)!.formatError;
-                          if (val < 1) return L10n.of(context)!.minParticipantsTip(1);
-                          if (widget.order.maxParticipants != null && val > widget.order.maxParticipants!) {
-                            return L10n.of(context)!.maxParticipantsTip(widget.order.maxParticipants!);
-                          }
-                          return null;
-                        },
+                    if (!widget.order.isMystery) ...[
+                      Row(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: [
+                          Expanded(child: _buildParticipantsField()),
+                          const SizedBox(width: 12),
+                          Expanded(child: _buildExecutionFormField()),
+                        ],
                       ),
-                      const SizedBox(height: 24),
-                      // 服务时长
-                      TextFormField(
-                        controller: _timeController,
-                        keyboardType: TextInputType.number,
-                        inputFormatters: [ FilteringTextInputFormatter.digitsOnly],
-                        decoration: InputDecoration(
-                          labelText: L10n.of(context)!.serviceDuration,
-                          helperText: L10n.of(context)!.limitDurationHelper(widget.order.minServiceDuration),
-                          suffixText:  L10n.of(context)!.hour,
-                          border: const OutlineInputBorder(),
-                        ),
-                        validator: (value) {
-                          if (value == null || value.isEmpty) return L10n.of(context)!.durationTip;
-                          final int? val = int.tryParse(value);
-                          if (val == null) return L10n.of(context)!.formatError;
-                          if (val < widget.order.minServiceDuration) {
-                            return L10n.of(context)!
-                                .minDurationTip(widget.order.minServiceDuration);
-                          }
-                          return null;
-                        },
+                      const SizedBox(height: 16),
+                      Row(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: [
+                          Expanded(child: _buildDurationField()),
+                          const SizedBox(width: 12),
+                          Expanded(child: _buildAmountField()),
+                        ],
                       ),
-                      const SizedBox(height: 24),
+                    ] else ...[
+                      Row(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: [
+                          Expanded(child: _buildAmountField()),
+                          const SizedBox(width: 12),
+                          Expanded(child: _buildExecutionFormField()),
+                        ],
+                      ),
                     ],
-
-
-                    // 申请金额
-                    TextFormField(
-                      controller: _amountController,
-                      keyboardType: const TextInputType.numberWithOptions(decimal: true),
-                      inputFormatters: [
-                        FilteringTextInputFormatter.digitsOnly
-                        // FilteringTextInputFormatter.allow(RegExp(r'^\d+\.?\d{0,2}')),
-                      ],
-                      decoration: InputDecoration(
-                        labelText: '${L10n.of(context)!.purchaseAmount} (${dotenv.env['CURRENCY_SYMBOL']})',
-                        helperText: L10n.of(context)!.cantLess(formatPrice2(price: (widget.order.price *
-                            (int.tryParse(_timeController.text) ??
-                                widget.order.minServiceDuration)))),
-                        prefixText: '${dotenv.env['CURRENCY_SYMBOL']} ',
-                        border: const OutlineInputBorder(),
-                      ),
-                      validator: (value) {
-                        final amount = widget.order.price * int.parse(_timeController.text);
-                        if (value == null || value.isEmpty) return L10n.of(context)!.amountTip;
-                        final double? val = double.tryParse(value);
-                        if (val == null) return L10n.of(context)!.formatError;
-
-                        if (val < amount && !widget.order.isMystery) {
-                          return L10n.of(context)!.amountCantLess(formatPrice2(
-                            price: amount,
-                          ));
-                        }
-                        if(widget.order.isMystery && val < widget.order.price){
-                          return L10n.of(context)!.amountCantLess(formatPrice2(
-                            price: widget.order.price,
-                          ));
-                        }
-                        return null;
-                      },
-                    ),
-                    const SizedBox(height: 24),
-                    /*_buildSectionTitle('服务选项'),*/
-                    //  服务形式下拉列表
-                    DropdownButtonFormField<ServiceType>(
-                      decoration:  InputDecoration(
-                        labelText: L10n.of(context)!.executionForm,
-                        border: OutlineInputBorder(),
-                        contentPadding: EdgeInsets.symmetric(horizontal: 12, vertical: 16),
-                      ),
-                      value: _selectServiceType,
-
-                      items: ServiceType.values.map((type) {
-                        return DropdownMenuItem<ServiceType>(
-                          value: type,
-                          child: Text(type.getLocalizedLabel(context)),
-                        );
-                      }).toList(),
-                      onChanged: (ServiceType? newValue) {
-                        if (newValue != null) {
-                          setState(() {
-                            _selectServiceType = newValue;
-                          });
-                        }
-                      },
-                    ),
                     const SizedBox(height: 16),
 
                     // 申请类型 (个人/企业/公益) - 强制个人
@@ -487,6 +403,158 @@ class _ApplyMysteryScreenState extends State<ApplyMysteryScreen> {
             ),
           )
         ],
+      ),
+    );
+  }
+
+  static const EdgeInsets _fieldPadding =
+  EdgeInsets.symmetric(horizontal: 12, vertical: 16);
+  static const double _helperAreaHeight = 32;
+
+  InputDecoration _outlineDecoration({
+    required String labelText,
+    String? suffixText,
+    String? prefixText,
+  }) {
+    return InputDecoration(
+      labelText: labelText,
+      suffixText: suffixText,
+      prefixText: prefixText,
+      border: const OutlineInputBorder(),
+      contentPadding: _fieldPadding,
+      isDense: true,
+    );
+  }
+
+  Widget _buildFormCell({
+    required Widget field,
+    String? helperText,
+  }) {
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      mainAxisSize: MainAxisSize.min,
+      children: [
+        field,
+        const SizedBox(height: 4),
+        SizedBox(
+          height: _helperAreaHeight,
+          child: Align(
+            alignment: Alignment.topLeft,
+            child: Text(
+              helperText ?? '',
+              style: TextStyle(fontSize: 12, height: 1.3, color: Colors.grey[600]),
+              maxLines: 2,
+              overflow: TextOverflow.ellipsis,
+            ),
+          ),
+        ),
+      ],
+    );
+  }
+
+  Widget _buildParticipantsField() {
+    return _buildFormCell(
+      helperText: widget.order.maxParticipants != null
+          ? L10n.of(context)!.limitParticipantsHelper(widget.order.maxParticipants!)
+          : L10n.of(context)!.noLimit,
+      field: TextFormField(
+        controller: _countController,
+        keyboardType: TextInputType.number,
+        inputFormatters: [FilteringTextInputFormatter.digitsOnly],
+        decoration: _outlineDecoration(
+          labelText: L10n.of(context)!.participants,
+          suffixText: L10n.of(context)!.person,
+        ),
+        validator: (value) {
+          if (value == null || value.isEmpty) return L10n.of(context)!.peopleTip;
+          final int? val = int.tryParse(value);
+          if (val == null) return L10n.of(context)!.formatError;
+          if (val < 1) return L10n.of(context)!.minParticipantsTip(1);
+          if (widget.order.maxParticipants != null && val > widget.order.maxParticipants!) {
+            return L10n.of(context)!.maxParticipantsTip(widget.order.maxParticipants!);
+          }
+          return null;
+        },
+      ),
+    );
+  }
+
+  Widget _buildDurationField() {
+    return _buildFormCell(
+      helperText: L10n.of(context)!.limitDurationHelper(widget.order.minServiceDuration),
+      field: TextFormField(
+        controller: _timeController,
+        keyboardType: TextInputType.number,
+        inputFormatters: [FilteringTextInputFormatter.digitsOnly],
+        decoration: _outlineDecoration(
+          labelText: L10n.of(context)!.serviceDuration,
+          suffixText: L10n.of(context)!.hour,
+        ),
+        validator: (value) {
+          if (value == null || value.isEmpty) return L10n.of(context)!.durationTip;
+          final int? val = int.tryParse(value);
+          if (val == null) return L10n.of(context)!.formatError;
+          if (val < widget.order.minServiceDuration) {
+            return L10n.of(context)!.minDurationTip(widget.order.minServiceDuration);
+          }
+          return null;
+        },
+      ),
+    );
+  }
+
+  Widget _buildAmountField() {
+    final minAmount = widget.order.isMystery
+        ? widget.order.price
+        : widget.order.price *
+        (int.tryParse(_timeController.text) ?? widget.order.minServiceDuration);
+    return _buildFormCell(
+      helperText: L10n.of(context)!.cantLess(formatPrice2(price: minAmount)),
+      field: TextFormField(
+        controller: _amountController,
+        keyboardType: const TextInputType.numberWithOptions(decimal: true),
+        inputFormatters: [FilteringTextInputFormatter.digitsOnly],
+        decoration: _outlineDecoration(
+          labelText: '${L10n.of(context)!.purchaseAmount} (${dotenv.env['CURRENCY_SYMBOL']})',
+          prefixText: '${dotenv.env['CURRENCY_SYMBOL']} ',
+        ),
+        validator: (value) {
+          if (value == null || value.isEmpty) return L10n.of(context)!.amountTip;
+          final double? val = double.tryParse(value);
+          if (val == null) return L10n.of(context)!.formatError;
+          if (val < minAmount) {
+            return L10n.of(context)!.amountCantLess(formatPrice2(price: minAmount));
+          }
+          return null;
+        },
+      ),
+    );
+  }
+
+  Widget _buildExecutionFormField() {
+    return _buildFormCell(
+      field: DropdownButtonFormField<ServiceType>(
+        decoration: _outlineDecoration(
+          labelText: L10n.of(context)!.executionForm,
+        ),
+        isExpanded: true,
+        value: _selectServiceType,
+        items: ServiceType.values.map((type) {
+          return DropdownMenuItem<ServiceType>(
+            value: type,
+            child: Text(
+              type.getLocalizedLabel(context),
+              overflow: TextOverflow.ellipsis,
+            ),
+          );
+        }).toList(),
+        onChanged: (ServiceType? newValue) {
+          if (newValue != null) {
+            setState(() {
+              _selectServiceType = newValue;
+            });
+          }
+        },
       ),
     );
   }

@@ -34,45 +34,34 @@ class CancelRecord extends StatelessWidget {
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
             Row(
-              mainAxisAlignment: MainAxisAlignment.spaceBetween,
-              crossAxisAlignment: CrossAxisAlignment.center,
+              crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                Text(
-                  user.id == cancellation.cancelUser.id
-                      ? L10n.of(context)!.proposeCancelDeal
-                      : L10n.of(context)!.gotCancelled,
-                  style: TextStyle(
-                    fontSize: 15,
-                    color: AppColor.primary,
-                    fontWeight: FontWeight.w600,
+                Expanded(
+                  child: Wrap(
+                    spacing: 10,
+                    runSpacing: 4,
+                    children: [
+                      for (int i = 0; i < cancellation.reasons.length; i++)
+                        Text(
+                          '#${cancellation.reasons[i].get(AppLocalization.currentLocale!)}',
+                          style: TextStyle(
+                            color: AppColor.paragraph,
+                            fontSize: 13,
+                          ),
+                          strutStyle: const StrutStyle(
+                            height: 1.5,
+                          ),
+                        ),
+                    ],
                   ),
                 ),
+                const SizedBox(width: 8),
                 Text(
                   DateFormat('yyyy-MM-dd').format(cancellation.createTime!).toString(),
                   style: const TextStyle(
                     fontSize: 10,
                   ),
                 ),
-              ],
-            ),
-            const SizedBox(
-              height: 10,
-            ),
-            Wrap(
-              spacing: 10,
-              children: [
-                for (int i = 0; i < cancellation.reasons.length; i++) ...[
-                  Text(
-                    '#${cancellation.reasons[i].get(AppLocalization.currentLocale!)}',
-                    style: TextStyle(
-                      color: AppColor.paragraph,
-                      fontSize: 13,
-                    ),
-                    strutStyle: const StrutStyle(
-                      height: 1.5,
-                    ),
-                  ),
-                ],
               ],
             ),
             if (cancellation.comment != null) ...[

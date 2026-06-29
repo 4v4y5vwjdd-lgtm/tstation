@@ -2538,6 +2538,18 @@ abstract class L10n {
   /// **'Got Cancelled'**
   String get gotCancelled;
 
+  /// No description provided for @orderCancelled.
+  ///
+  /// In en, this message translates to:
+  /// **'Order Cancelled'**
+  String get orderCancelled;
+
+  /// No description provided for @proposeCancellation.
+  ///
+  /// In en, this message translates to:
+  /// **'Proposed Cancellation'**
+  String get proposeCancellation;
+
   /// No description provided for @completedDeal2.
   ///
   /// In en, this message translates to:
@@ -3203,6 +3215,12 @@ abstract class L10n {
   /// In en, this message translates to:
   /// **'Invite Center'**
   String get cvCenter;
+
+  /// No description provided for @inviteReward.
+  ///
+  /// In en, this message translates to:
+  /// **'Invite Rewards'**
+  String get inviteReward;
 
   /// No description provided for @buyTime2.
   ///
@@ -4445,6 +4463,12 @@ abstract class L10n {
   /// In en, this message translates to:
   /// **'certified'**
   String get confirmed;
+
+  /// No description provided for @jiebActivatedBadgeTip.
+  ///
+  /// In en, this message translates to:
+  /// **'JieB activated'**
+  String get jiebActivatedBadgeTip;
 
   /// No description provided for @rejected.
   ///

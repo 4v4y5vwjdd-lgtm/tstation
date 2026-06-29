@@ -19,6 +19,7 @@ abstract final class MaterialIconAssets {
   static const task =
       'assets/images/task_96dp_000000_FILL0_wght400_GRAD0_opsz48.png';
   static const verified = 'assets/images/verified_96dp_E53935.png';
+  static const jiebActivated = 'assets/images/b_circle.png';
 
   static const lightbulbActive =
       'assets/images/lightbulb_2_96dp_000000_FILL0_wght400_GRAD0_opsz48.png';

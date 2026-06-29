@@ -19,7 +19,7 @@ import '../partner_details_screen.dart';
 
 GetIt _getIt = GetIt.instance;
 
-class CancelledDealScreen extends StatelessWidget {
+class CancelledDealScreen extends StatefulWidget {
   final Order? order;
   final int userId;
   final Payment? payment;
@@ -37,16 +37,150 @@ class CancelledDealScreen extends StatelessWidget {
   });
 
   @override
+  State<CancelledDealScreen> createState() => _CancelledDealScreenState();
+}
+
+class _CancelledDealScreenState extends State<CancelledDealScreen> {
+  Refund? _refund;
+  bool _refundLoading = false;
+
+  @override
+  void initState() {
+    super.initState();
+    _refund = widget.refund;
+    _loadRefundIfNeeded();
+  }
+
+  Future<void> _loadRefundIfNeeded() async {
+    if (_refund != null || widget.payment?.refundedId == null) return;
+    setState(() => _refundLoading = true);
+    try {
+      final refund = await Refund.fetchRefund(id: widget.payment!.refundedId!);
+      if (mounted) {
+        setState(() {
+          _refund = refund;
+          _refundLoading = false;
+        });
+      }
+    } catch (_) {
+      if (mounted) setState(() => _refundLoading = false);
+    }
+  }
+
+  Widget _buildRefundRows(BuildContext context) {
+    if (_refundLoading) {
+      return const Padding(
+        padding: EdgeInsets.only(top: 5),
+        child: SizedBox(
+          height: 16,
+          width: 16,
+          child: CircularProgressIndicator(strokeWidth: 2),
+        ),
+      );
+    }
+    if (_refund != null) {
+      return Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          const SizedBox(height: 5),
+          Row(
+            children: [
+              Text(
+                '${L10n.of(context)!.refundAmount}: ',
+                style: TextStyle(
+                  color: AppColor.title,
+                  fontSize: 14,
+                ),
+              ),
+              Text(
+                formatPrice2(price: _refund?.refundAmount ?? 0),
+                style: TextStyle(
+                  color: AppColor.paragraph,
+                  fontSize: 14,
+                  height: 1.4,
+                ),
+              ),
+            ],
+          ),
+          if (_refund?.refundId == null ||
+              _refund?.refundStatus == null ||
+              _refund?.refundStatus != 'succeeded') ...[
+            const SizedBox(height: 5),
+            Text(
+              L10n.of(context)!.refundTip,
+              style: TextStyle(
+                color: AppColor.paragraph,
+                fontSize: 14,
+              ),
+            ),
+          ] else ...[
+            const SizedBox(height: 5),
+            Text.rich(
+              TextSpan(
+                children: [
+                  TextSpan(
+                    text: '${L10n.of(context)!.refundId}: ',
+                    style: TextStyle(color: AppColor.title, fontSize: 14),
+                  ),
+                  TextSpan(
+                    text: _refund?.refundId ?? '',
+                    style: TextStyle(
+                      color: AppColor.paragraph,
+                      fontSize: 14,
+                      height: 1.4,
+                    ),
+                  ),
+                ],
+              ),
+            ),
+            const SizedBox(height: 5),
+            Row(
+              children: [
+                Text(
+                  '${L10n.of(context)!.refundTime}: ',
+                  style: TextStyle(
+                    color: AppColor.title,
+                    fontSize: 14,
+                  ),
+                ),
+                Text(
+                  localTimezone(_refund?.createdTime) ?? '',
+                  style: TextStyle(
+                    color: AppColor.paragraph,
+                    fontSize: 14,
+                    height: 1.4,
+                  ),
+                ),
+              ],
+            ),
+          ],
+        ],
+      );
+    }
+    if (widget.payment != null) {
+      return Padding(
+        padding: const EdgeInsets.only(top: 5),
+        child: Text(
+          L10n.of(context)!.refundTip,
+          style: TextStyle(
+            color: AppColor.paragraph,
+            fontSize: 14,
+          ),
+        ),
+      );
+    }
+    return const SizedBox.shrink();
+  }
+
+  @override
   Widget build(BuildContext context) {
-    final Partner cancelUser = cancellation.cancelUser;
-    final Partner partner = cancellation.partner;
-    final bool isCancelUser = userId == cancelUser.id;
+    final Partner cancelUser = widget.cancellation.cancelUser;
     final User user = _getIt.get<User>();
     final bool isOwner =
-        order != null && order!.owner?.id == user.id;
+        widget.order != null && widget.order!.owner?.id == user.id;
     return CustomWillPopScope(
       onWillPop: () async {
-        onWillPop?.call();
+        widget.onWillPop?.call();
         return true;
       },
       child: Scaffold(
@@ -56,7 +190,9 @@ class CancelledDealScreen extends StatelessWidget {
           leading: IconButton(
             icon: const Icon(Icons.arrow_back_ios, color: Colors.white),
             onPressed: () {
-              onWillPop != null ? onWillPop?.call() : Navigator.of(context).pop();
+              widget.onWillPop != null
+                  ? widget.onWillPop?.call()
+                  : Navigator.of(context).pop();
             },
           ),
           title: Text(
@@ -73,9 +209,7 @@ class CancelledDealScreen extends StatelessWidget {
               child: Column(
                 children: [
                   LayoutBox(
-                    title: userId == cancellation.cancelUser.id
-                        ? L10n.of(context)!.proposeCancelDeal
-                        : L10n.of(context)!.gotCancelled,
+                    title: L10n.of(context)!.orderCancelled,
                     titleColor: AppColor.secondary,
                     child: Padding(
                       padding: const EdgeInsets.all(8.0),
@@ -86,7 +220,7 @@ class CancelledDealScreen extends StatelessWidget {
                             mainAxisSize: MainAxisSize.min,
                             children: [
                               Text(
-                                '${isCancelUser ? L10n.of(context)!.cancelledPartner : L10n.of(context)!.proposer}: ',
+                                '${L10n.of(context)!.proposeCancellation}: ',
                                 style: TextStyle(
                                   fontSize: 14,
                                   color: AppColor.primary,
@@ -102,7 +236,7 @@ class CancelledDealScreen extends StatelessWidget {
                                   Navigator.of(context).push(
                                     MaterialPageRoute(
                                       builder: (context) => PartnerDetailsScreen(
-                                        partner: isCancelUser ? partner : cancelUser,
+                                        partner: cancelUser,
                                       ),
                                     ),
                                   );
@@ -116,7 +250,7 @@ class CancelledDealScreen extends StatelessWidget {
                                       size: 18,
                                     ),
                                     Text(
-                                      isCancelUser ? partner.username : cancelUser.username,
+                                      cancelUser.username,
                                       style: TextStyle(
                                         color: AppColor.paragraph,
                                         fontSize: 14,
@@ -141,7 +275,9 @@ class CancelledDealScreen extends StatelessWidget {
                                 ),
                               ),
                               Text(
-                                localTimezone(cancellation.startTime ?? order?.startTime) ?? '',
+                                localTimezone(widget.cancellation.startTime ??
+                                    widget.order?.startTime) ??
+                                    '',
                                 style: TextStyle(
                                   fontSize: 14,
                                   color: AppColor.paragraph,
@@ -162,7 +298,8 @@ class CancelledDealScreen extends StatelessWidget {
                                 ),
                               ),
                               Text(
-                                localTimezone(cancellation.createTime) ?? '',
+                                localTimezone(widget.cancellation.createTime) ??
+                                    '',
                                 style: TextStyle(
                                   fontSize: 14,
                                   color: AppColor.paragraph,
@@ -188,7 +325,8 @@ class CancelledDealScreen extends StatelessWidget {
                                         color: AppColor.primary,
                                       ),
                                     ),
-                                    for (var reason in cancellation.reasons) ...[
+                                    for (var reason
+                                    in widget.cancellation.reasons) ...[
                                       Container(
                                         margin: const EdgeInsets.only(right: 5),
                                         child: Text(
@@ -219,7 +357,8 @@ class CancelledDealScreen extends StatelessWidget {
                                   ),
                                 ),
                                 TextSpan(
-                                  text: cancellation.comment ?? L10n.of(context)!.noDetail,
+                                  text: widget.cancellation.comment ??
+                                      L10n.of(context)!.noDetail,
                                   style: TextStyle(
                                     fontSize: 14,
                                     color: AppColor.paragraph,
@@ -232,7 +371,7 @@ class CancelledDealScreen extends StatelessWidget {
                       ),
                     ),
                   ),
-                  if (user.id == order?.owner?.id) ...[
+                  if (isOwner && widget.payment != null) ...[
                     const SizedBox(
                       height: 10,
                     ),
@@ -253,7 +392,9 @@ class CancelledDealScreen extends StatelessWidget {
                                   ),
                                 ),
                                 Text(
-                                  order?.dealId ?? payment?.orderId ?? '',
+                                  widget.order?.dealId ??
+                                      widget.payment?.orderId ??
+                                      '',
                                   style: TextStyle(
                                     color: AppColor.paragraph,
                                     fontSize: 14,
@@ -269,15 +410,17 @@ class CancelledDealScreen extends StatelessWidget {
                               TextSpan(
                                 children: [
                                   TextSpan(
-                                    text: '${L10n.of(context)!.paymentNumber}: ',
-                                    style: TextStyle(color: AppColor.title, fontSize: 14),
+                                    text:
+                                    '${L10n.of(context)!.paymentNumber}: ',
+                                    style: TextStyle(
+                                        color: AppColor.title, fontSize: 14),
                                   ),
                                   TextSpan(
-                                    text: payment?.orderId ?? '',
+                                    text: widget.payment?.orderId ?? '',
                                     style: TextStyle(
-                                        color: AppColor.paragraph,
-                                        fontSize: 14,
-                                        height: 1.4
+                                      color: AppColor.paragraph,
+                                      fontSize: 14,
+                                      height: 1.4,
                                     ),
                                   ),
                                 ],
@@ -296,7 +439,7 @@ class CancelledDealScreen extends StatelessWidget {
                                   ),
                                 ),
                                 Text(
-                                  payment?.paymentMethod ?? '',
+                                  widget.payment?.paymentMethod ?? '',
                                   style: TextStyle(
                                     color: AppColor.paragraph,
                                     fontSize: 14,
@@ -317,7 +460,9 @@ class CancelledDealScreen extends StatelessWidget {
                                   ),
                                 ),
                                 Text(
-                                  localTimezone(payment?.paidAt) ??  payment?.paymentTime ?? '',
+                                  localTimezone(widget.payment?.paidAt) ??
+                                      widget.payment?.paymentTime ??
+                                      '',
                                   style: TextStyle(
                                     color: AppColor.paragraph,
                                     fontSize: 14,
@@ -326,115 +471,7 @@ class CancelledDealScreen extends StatelessWidget {
                                 ),
                               ],
                             ),
-                            if (refund != null) ...[
-                              const SizedBox(
-                                height: 5,
-                              ),
-
-                              Row(
-                                children: [
-                                  Text(
-                                    '${L10n.of(context)!.refundAmount}: ',
-                                    style: TextStyle(
-                                      color: AppColor.title,
-                                      fontSize: 14,
-                                    ),
-                                  ),
-                                  Text(
-                                    formatPrice2(price: refund?.refundAmount ?? 0),
-                                    style: TextStyle(
-                                      color: AppColor.paragraph,
-                                      fontSize: 14,
-                                      height: 1.4,
-                                    ),
-                                  ),
-                                ],
-                              ),
-                              if (refund?.refundId == null || refund?.refundStatus == null || refund?.refundStatus != 'succeeded') ...[
-                                const SizedBox(
-                                  height: 5,
-                                ),
-                                Row(
-                                  children: [
-                                    Text(
-                                      L10n.of(context)!.refundTip,
-                                      style: TextStyle(
-                                        color: AppColor.paragraph,
-                                        fontSize: 14,
-                                      ),
-                                    ),
-                                  ],
-                                ),
-                              ] else ...[
-                                const SizedBox(
-                                  height: 5,
-                                ),
-                                Text.rich(
-                                  TextSpan(
-                                    children: [
-                                      TextSpan(
-                                        text: '${L10n.of(context)!.refundId}: ',
-                                        style: TextStyle(color: AppColor.title, fontSize: 14),
-                                      ),
-                                      TextSpan(
-                                        text: refund?.refundId ?? '',
-                                        style: TextStyle(
-                                            color: AppColor.paragraph,
-                                            fontSize: 14,
-                                            height: 1.4
-                                        ),
-                                      ),
-                                    ],
-                                  ),
-                                ),
-                                /*Row(
-                                  mainAxisAlignment: MainAxisAlignment.center,
-                                      children: [
-                                        Text(
-                                          '${L10n.of(context)!.refundId}: ',
-                                          style: TextStyle(
-                                            color: AppColor.title,
-                                            fontSize: 14,
-                                          ),
-                                        ),
-                                        Flexible(
-                                          fit: FlexFit.loose,
-                                          child: Text(
-                                            refund?.refundId ?? '',
-                                            style: TextStyle(
-                                              color: AppColor.paragraph,
-                                              fontSize: 14,
-                                              height: 1.4,
-                                            ),
-                                          ),
-                                        )
-
-                                      ],
-                                    ),*/
-                                const SizedBox(
-                                  height: 5,
-                                ),
-                                Row(
-                                  children: [
-                                    Text(
-                                      '${L10n.of(context)!.refundTime}: ',
-                                      style: TextStyle(
-                                        color: AppColor.title,
-                                        fontSize: 14,
-                                      ),
-                                    ),
-                                    Text(
-                                      localTimezone(refund?.createdTime) ?? '',
-                                      style: TextStyle(
-                                        color: AppColor.paragraph,
-                                        fontSize: 14,
-                                        height: 1.4,
-                                      ),
-                                    ),
-                                  ],
-                                ),
-                              ]
-                            ]
+                            _buildRefundRows(context),
                           ],
                         ),
                       ),
@@ -445,19 +482,21 @@ class CancelledDealScreen extends StatelessWidget {
                   ),
                   LayoutBox(
                     title: L10n.of(context)!.dealDetail,
-                    titleTrailing: order != null &&
-                        order!.finalApplicant != null &&
-                        order!.owner != null
+                    titleTrailing: widget.order != null &&
+                        widget.order!.finalApplicant != null &&
+                        widget.order!.owner != null
                         ? DealCounterpartyHeader(
-                      partner: isOwner ? order!.finalApplicant! : order!.owner!,
-                      order: order!,
+                      partner: isOwner
+                          ? widget.order!.finalApplicant!
+                          : widget.order!.owner!,
+                      order: widget.order!,
                       isOwner: isOwner,
                       opensProfile: true,
                     )
                         : null,
-                    child: order != null
+                    child: widget.order != null
                         ? DealRecord(
-                      order: order!,
+                      order: widget.order!,
                       disableDate: true,
                     )
                         : Container(),

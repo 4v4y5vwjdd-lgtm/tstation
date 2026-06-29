@@ -118,7 +118,7 @@ class _PartnerDoDealScreenState extends State<PartnerDoDealScreen> with SingleTi
             isPost: false,
             userId: widget.partnerId,
             page: _page[status]!,
-            filter: filter ?? 'all',
+            filter: filter ?? 'cancel',
           );
         } else if (status == OrderStatus.doerDone) {
           response = await User.getCompletedOrders(page: _page[status]!, isPost: false, userId: widget.partnerId);
@@ -366,6 +366,7 @@ class _PartnerDoDealScreenState extends State<PartnerDoDealScreen> with SingleTi
                             partnerProfileVisitorMinimal: !_canViewOrderDetails,
                             partnerProfileIsPost: false,
                             hideListingDetails: !_canViewOrderDetails,
+                            showPartnerAvatar: _canViewOrderDetails,
                             customTime: order.reviews.where((e) => e.recipientId == widget.partnerId).firstOrNull?.createTime ??
                                 DateTime(1980, 1, 1),
                             onTap: () => _openPartnerDoCompletedDeal(order),
@@ -419,6 +420,7 @@ class _PartnerDoDealScreenState extends State<PartnerDoDealScreen> with SingleTi
                             partnerProfileVisitorMinimal: !_canViewOrderDetails,
                             partnerProfileIsPost: false,
                             hideListingDetails: !_canViewOrderDetails,
+                            showPartnerAvatar: _canViewOrderDetails,
                             onTap: () async {
                               context.loaderOverlay.show();
                               NotCompleted? notCompleted;
@@ -498,15 +500,9 @@ class _PartnerDoDealScreenState extends State<PartnerDoDealScreen> with SingleTi
                     enablePullUp: true,
                     onRefresh: _refresh,
                     onLoading: () {
-                      String filter = 'all';
-                      if (_selected[1]) {
-                        filter = 'cancel';
-                      } else if (_selected[2]) {
-                        filter = 'gotCancelled';
-                      }
                       _fetch(
                         OrderStatus.doerCancelDealing,
-                        filter: filter,
+                        filter: 'cancel',
                       );
                     },
                     footer: customFooter(
@@ -518,7 +514,14 @@ class _PartnerDoDealScreenState extends State<PartnerDoDealScreen> with SingleTi
                         : ListView(
                       controller: _scrollController[2],
                       physics: const AlwaysScrollableScrollPhysics(),
+                      padding: EdgeInsets.fromLTRB(
+                        0,
+                        MysteryOrderDetailCard.listScreenTopPadding,
+                        0,
+                        8,
+                      ),
                       children: [
+                        /*
                         Container(
                           margin: const EdgeInsets.fromLTRB(8, 12, 8, 8),
                           child: Row(
@@ -630,6 +633,7 @@ class _PartnerDoDealScreenState extends State<PartnerDoDealScreen> with SingleTi
                             ],
                           ),
                         ),
+                        */
                         for (Cancellation cancellation in _records[OrderStatus.doerCancelDealing]!) ...[
                           partner != null
                               ? CancelRecord(
@@ -814,6 +818,10 @@ class _PartnerDoDealScreenState extends State<PartnerDoDealScreen> with SingleTi
           ? cancellation.cancelUser.id
           : cancellation.partner.id,
     );
+    Refund? refund;
+    if (payment != null && payment.refundedId != null) {
+      refund = await Refund.fetchRefund(id: payment.refundedId!);
+    }
     if (!context.mounted) return;
     Navigator.of(context).push(
       MaterialPageRoute(
@@ -822,6 +830,7 @@ class _PartnerDoDealScreenState extends State<PartnerDoDealScreen> with SingleTi
           payment: payment,
           cancellation: cancellation,
           userId: widget.partnerId,
+          refund: refund,
         ),
       ),
     );

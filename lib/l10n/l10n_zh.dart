@@ -1262,6 +1262,12 @@ class L10nZh extends L10n {
   String get gotCancelled => '被取消';
 
   @override
+  String get orderCancelled => '订单取消';
+
+  @override
+  String get proposeCancellation => '提出取消';
+
+  @override
   String get completedDeal2 => '完成';
 
   @override
@@ -1603,6 +1609,9 @@ class L10nZh extends L10n {
 
   @override
   String get cvCenter => '邀请中心';
+
+  @override
+  String get inviteReward => '邀请奖赏';
 
   @override
   String get buyTime2 => '买时间';
@@ -2262,6 +2271,9 @@ class L10nZh extends L10n {
 
   @override
   String get confirmed => '已认证';
+
+  @override
+  String get jiebActivatedBadgeTip => '接B已激活';
 
   @override
   String get rejected => '已驳回';
@@ -4528,6 +4540,12 @@ class L10nZhHk extends L10nZh {
   String get gotCancelled => '被取消';
 
   @override
+  String get orderCancelled => '訂單取消';
+
+  @override
+  String get proposeCancellation => '提出取消';
+
+  @override
   String get completedDeal2 => '完成';
 
   @override
@@ -4869,6 +4887,9 @@ class L10nZhHk extends L10nZh {
 
   @override
   String get cvCenter => '邀請中心';
+
+  @override
+  String get inviteReward => '邀請獎賞';
 
   @override
   String get buyTime2 => '買時間';
@@ -5528,6 +5549,9 @@ class L10nZhHk extends L10nZh {
 
   @override
   String get confirmed => '已認證';
+
+  @override
+  String get jiebActivatedBadgeTip => '接B已激活';
 
   @override
   String get rejected => '已駁回';

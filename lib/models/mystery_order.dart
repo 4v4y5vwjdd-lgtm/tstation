@@ -47,7 +47,7 @@ class MysteryOrder {
         required this.imageUrls,
         required this.thumbUrls,
         this.reviewedByMe = false,
-      this.orderNo});
+        this.orderNo});
 
   final int id;
   final int mysteryId;
@@ -84,52 +84,52 @@ class MysteryOrder {
   static MysteryOrder fromJson(Map<String, dynamic> json) {
     // GetIt.I.get<Logger>().i(json);
     return MysteryOrder(
-        id: json['id'],
-        mysteryId: json['mystery_id'],
-        applicantId: json['applicant_id'],
-        orderStatus: json['order_status'],
-        createdAt:
-        json['created_at'] == null ? null : toLocale(json['created_at']),
-        updatedAt:
-        json['updated_at'] == null ? null : toLocale(json['updated_at']),
-        completedAt: json['completed_at'] == null
-            ? null
-            : toLocale(json['completed_at']),
-        startAt: json['start_at'] == null ? null : toLocale(json['start_at']),
-        price: json['price'],
-        serviceType: json['service_type'],
-        applicantType: json['applicant_type'],
-        applicantContent: json['application_content'],
-        applicantRequire: json['application_require'],
-        applicantCount: json['applicant_count'],
-        applicantTime: json['applicant_time'],
-        mysteryTitle: json['mystery'] == null ? null : json['mystery']['title'],
-        applicant: json['applicant'] == null
-            ? null
-            : Partner.fromJson(json['applicant']),
-        owner: getOwnerJson(json) == null
-            ? null
-            : Partner.fromJson(getOwnerJson(json)!),
-        completedRemark: json['completed_remark'],
-        isMystery:
-        json['mystery'] == null ? true : json['mystery']['mystery'] == 1,
-        reviews: json['reviews'] != null && (json['reviews'] as List).isNotEmpty
-            ? [
-          for (var review in json['reviews'] as List)
-            Review.fromJson(review)
-        ]
-            : [],
-        evident: json['evident'] != null && (json['evident'] as List).isNotEmpty
-            ? (json['evident'] as List)[0]['url'].toString()
-            : null,
-        imageUrls: getImagesUrl(json, 'images'),
-        thumbUrls: getImagesUrl(json, 'thumb'),
-        disputeContent: json['dispute_content'],
-        reviewedByMe: json['reviewed_by_me'] == true,
-        payment:json['completed_payment'] == null ? null :  MysteryPayment.fromJson(json['completed_payment']),
-    statusName:   json['status'] == null ? null : Translation.fromFieldName('name', json['status']).get(AppLocalization.currentLocale ?? SupportedLocale.en),
+      id: json['id'],
+      mysteryId: json['mystery_id'],
+      applicantId: json['applicant_id'],
+      orderStatus: json['order_status'],
+      createdAt:
+      json['created_at'] == null ? null : toLocale(json['created_at']),
+      updatedAt:
+      json['updated_at'] == null ? null : toLocale(json['updated_at']),
+      completedAt: json['completed_at'] == null
+          ? null
+          : toLocale(json['completed_at']),
+      startAt: json['start_at'] == null ? null : toLocale(json['start_at']),
+      price: json['price'],
+      serviceType: json['service_type'],
+      applicantType: json['applicant_type'],
+      applicantContent: json['application_content'],
+      applicantRequire: json['application_require'],
+      applicantCount: json['applicant_count'],
+      applicantTime: json['applicant_time'],
+      mysteryTitle: json['mystery'] == null ? null : json['mystery']['title'],
+      applicant: json['applicant'] == null
+          ? null
+          : Partner.fromJson(json['applicant']),
+      owner: getOwnerJson(json) == null
+          ? null
+          : Partner.fromJson(getOwnerJson(json)!),
+      completedRemark: json['completed_remark'],
+      isMystery:
+      json['mystery'] == null ? true : json['mystery']['mystery'] == 1,
+      reviews: json['reviews'] != null && (json['reviews'] as List).isNotEmpty
+          ? [
+        for (var review in json['reviews'] as List)
+          Review.fromJson(review)
+      ]
+          : [],
+      evident: json['evident'] != null && (json['evident'] as List).isNotEmpty
+          ? (json['evident'] as List)[0]['url'].toString()
+          : null,
+      imageUrls: getImagesUrl(json, 'images'),
+      thumbUrls: getImagesUrl(json, 'thumb'),
+      disputeContent: json['dispute_content'],
+      reviewedByMe: json['reviewed_by_me'] == true,
+      payment:json['completed_payment'] == null ? null :  MysteryPayment.fromJson(json['completed_payment']),
+      statusName:   json['status'] == null ? null : Translation.fromFieldName('name', json['status']).get(AppLocalization.currentLocale ?? SupportedLocale.en),
       serviceName:   json['service'] == null ? null : Translation.fromFieldName('name', json['service']).get(AppLocalization.currentLocale ?? SupportedLocale.en),
-    orderNo: json['mystery_order_id'],);
+      orderNo: json['mystery_order_id'],);
   }
 
   MysteryOrder fillMissingFrom(MysteryOrder other) {
@@ -167,7 +167,7 @@ class MysteryOrder {
   static Map<String, dynamic>? getOwnerJson(Map<String, dynamic> json) {
     if (json['mystery'] == null) return null;
     if (json['mystery']['user'] == null) return null;
-    return json['mystery'];
+    return json['mystery']['user'] as Map<String, dynamic>;
   }
 
   static List<Uri?> getImagesUrl(Map<String, dynamic> json, String key) {

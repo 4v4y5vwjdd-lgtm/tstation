@@ -129,6 +129,25 @@ class UserProfileScreenState extends State<UserProfileScreen>
     );
   }
 
+  Widget _buildProfileStatusBadge({
+    required String asset,
+    required String tip,
+  }) {
+    return Padding(
+      padding: const EdgeInsets.only(left: 4),
+      child: GestureDetector(
+        onTap: () => AppToast.info(tip),
+        behavior: HitTestBehavior.opaque,
+        child: Image.asset(
+          asset,
+          width: 22,
+          height: 22,
+          fit: BoxFit.contain,
+        ),
+      ),
+    );
+  }
+
   Widget? _badgeContent(String status) {
     if (_user.statusCount[status] != 0 && _user.statusCount[status] != null) {
       int count = _user.statusCount[status];
@@ -515,22 +534,24 @@ class UserProfileScreenState extends State<UserProfileScreen>
                                           children: [
                                             TextSpan(
                                                 text: _user.username),
+                                            if (_user.isKycConfirmed)
+                                              WidgetSpan(
+                                                alignment:
+                                                PlaceholderAlignment
+                                                    .middle,
+                                                child: _buildProfileStatusBadge(
+                                                  asset: MaterialIconAssets.verified,
+                                                  tip: L10n.of(context)!.confirmed,
+                                                ),
+                                              ),
                                             if (_user.jiebRedCheckVerified)
                                               WidgetSpan(
                                                 alignment:
                                                 PlaceholderAlignment
                                                     .middle,
-                                                child: Padding(
-                                                  padding:
-                                                  const EdgeInsets
-                                                      .only(
-                                                      left: 4),
-                                                  child: Image.asset(
-                                                    MaterialIconAssets.verified,
-                                                    width: 22,
-                                                    height: 22,
-                                                    fit: BoxFit.contain,
-                                                  ),
+                                                child: _buildProfileStatusBadge(
+                                                  asset: MaterialIconAssets.jiebActivated,
+                                                  tip: L10n.of(context)!.jiebActivatedBadgeTip,
                                                 ),
                                               ),
                                           ],

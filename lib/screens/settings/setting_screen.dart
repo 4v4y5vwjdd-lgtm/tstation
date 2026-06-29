@@ -116,6 +116,25 @@ class _SettingScreenState extends State<SettingScreen> {
                             ],
                           ),
                         ),
+                        Divider(
+                          height: 0,
+                          color: AppColor.paragraph,
+                        ),
+                        CommonSettingTile(
+                          title: L10n.of(context)!.inviteReward,
+                          onTap: () {
+                            if (!context.mounted) return;
+                            Navigator.of(context).pushAndRemoveUntil(
+                              MaterialPageRoute(
+                                builder: (context) => const DealAppLayout(
+                                  index: 1,
+                                  initialAppIntroTab: 'invite',
+                                ),
+                              ),
+                                  (route) => false,
+                            );
+                          },
+                        ),
                         // 驿站礼物
                         Divider(
                           height: 0,
