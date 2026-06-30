@@ -46,30 +46,6 @@ class _MineScreenState extends State<MineScreen>
     });
   }
 
-  /// 统一样式的操作确认弹窗
-  Future<bool> _showConfirmDialog({
-    required BuildContext context,
-    required String title,
-    required String content,
-  }) async {
-    return await showDialog<bool>(
-      context: context,
-      builder: (ctx) => AlertDialog(
-        title: Text(title, style: const TextStyle(fontSize: 16, fontWeight: FontWeight.bold)),
-        content: Text(content),
-        actions: [
-          TextButton(
-            onPressed: () => Navigator.of(ctx).pop(false),
-            child: Text(L10n.of(context)!.cancel, style: TextStyle(color: Colors.grey.shade600)),
-          ),
-          TextButton(
-            onPressed: () => Navigator.of(ctx).pop(true),
-            child:  Text(L10n.of(context)!.confirm, style: TextStyle(color: Colors.red, fontWeight: FontWeight.bold)),
-          ),
-        ],
-      ),
-    ) ?? false;
-  }
   @override
   void dispose() {
     _tabController.dispose();
@@ -150,9 +126,9 @@ class _MineScreenState extends State<MineScreen>
   ///底部多选工具操作栏 (带弹窗拦截询问)
   Widget _buildBatchActionBar(BuildContext context, MineProvider provider, ProductStatus status) {
     final count = provider.selectedProductIds.length;
-
+    final isAllSelected = provider.isAllSelected(status);
     return Container(
-      padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 12),
+      padding: const EdgeInsets.symmetric(horizontal: 4, vertical: 12),
       decoration: BoxDecoration(
         color: Colors.white,
         boxShadow: [BoxShadow(color: Colors.black.withValues(alpha: 0.05), blurRadius: 10, offset: const Offset(0, -4))],
@@ -163,8 +139,31 @@ class _MineScreenState extends State<MineScreen>
             TextButton(
               onPressed: () => provider.exitMultiSelectMode(),
               style: TextButton.styleFrom(padding: const EdgeInsets.symmetric(horizontal: 4)),
-              child: Text(L10n.of(context)!.cancel, style: TextStyle(color: Colors.grey.shade600, fontSize: 14)),
+              child: Text(L10n.of(context)!.cancel, style: TextStyle(color: AppColor.paragraph, fontSize: 14)),
             ),
+            GestureDetector(
+              onTap: () => provider.toggleSelectAll(status),
+              child: Row(
+                mainAxisSize: MainAxisSize.min,
+                children: [
+                  SizedBox(
+                    width: 24,
+                    height: 24,
+                    child: Checkbox(
+                      activeColor: AppColor.primary,
+                      value: isAllSelected,
+                      onChanged: (_) => provider.toggleSelectAll(status),
+                    ),
+                  ),
+                  const SizedBox(width: 4),
+                  Text(
+                    isAllSelected ? L10n.of(context)!.cancelSelection : L10n.of(context)!.selectAll,
+                    style: const TextStyle(fontSize: 14, color: Colors.black87),
+                  ),
+                ],
+              ),
+            ),
+            const SizedBox(width: 8),
             Text(L10n.of(context)!.itemSelect(count), style: const TextStyle(fontWeight: FontWeight.bold, fontSize: 13)),
             const SizedBox(width: 8),
 

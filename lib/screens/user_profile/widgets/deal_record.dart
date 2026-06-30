@@ -1,5 +1,4 @@
 import 'package:flutter/material.dart';
-
 import 'package:get_it/get_it.dart';
 
 import '../../../enums/verify_status.dart';
@@ -13,8 +12,8 @@ import '../../../utils/common.dart';
 import '../../../utils/deal.dart';
 import '../../../utils/misc.dart';
 import '../../../utils/package.dart';
-import '../deal_record/partner_details_screen.dart';
 import '../../../widgets/composes/expand_info_text.dart';
+import '../deal_record/partner_details_screen.dart';
 import 'mystery_order_detail_card.dart';
 
 GetIt _getIt = GetIt.instance;

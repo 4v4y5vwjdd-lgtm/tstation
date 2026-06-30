@@ -50,6 +50,37 @@ class MineProvider with ChangeNotifier {
   bool isLoading(ProductStatus status) => _tabStates[status]!.isLoading;
   bool hasMore(ProductStatus status) => _tabStates[status]!.hasMore;
 
+  /// 判断当前 Tab 的商品是否已经全部勾选
+  bool isAllSelected(ProductStatus status) {
+    final items = getItems(status);
+    if (items.isEmpty) return false;
+    // 检查当前列表的所有商品 ID 是否都包含在 selectedProductIds 中
+    return items.every((item) => selectedProductIds.contains(item.id));
+  }
+
+  /// 全选 / 取消全选 当前 Tab 的所有商品
+  void toggleSelectAll(ProductStatus status) {
+    final items = getItems(status);
+    if (items.isEmpty) return;
+
+    if (isAllSelected(status)) {
+      // 如果已经全选了，则把当前列表的所有 ID 从选中集合中移除
+      for (var item in items) {
+        selectedProductIds.remove(item.id);
+      }
+      // 如果移除后集合空了，自动退出多选模式
+      if (selectedProductIds.isEmpty) {
+        isMultiSelectMode = false;
+      }
+    } else {
+      // 如果没有全选，则把当前列表的所有 ID 都加进去
+      for (var item in items) {
+        selectedProductIds.add(item.id);
+      }
+    }
+    notifyListeners();
+  }
+
 // 存储当前选中的商品 ID
   final Set<int> selectedProductIds = {};
   bool isMultiSelectMode = false;

@@ -3308,6 +3308,9 @@ class L10nZh extends L10n {
   String confirmDeleteItems(Object count) {
     return '确定要永久删除选中的 $count 个物品吗？该操作无法撤回！';
   }
+
+  @override
+  String get cancelSelection => '取消全选';
 }
 
 /// The translations for Chinese, as used in Hong Kong (`zh_HK`).
@@ -6594,21 +6597,24 @@ class L10nZhHk extends L10nZh {
 
   @override
   String confirmMarkSold(Object count) {
-    return '確定選中的 $count 個物品已售出嗎？';
+    return '确定将选中的$count个物品更新为已售出？\n此操作无法撤回！';
   }
 
   @override
   String confirmDelist(Object count) {
-    return '確定要將選中的 $count 個物品下架嗎？';
+    return '确定将选中的$count个物品更新为下架？';
   }
 
   @override
   String confirmRelist(Object count) {
-    return '確定要將選中的 $count 個物品重新上架嗎？';
+    return '确定将选中的$count个物品重新上架？';
   }
 
   @override
   String confirmDeleteItems(Object count) {
-    return '確定要永久刪除選中的 $count 個物品嗎？該操作無法撤回！';
+    return '确定将选中的$count个物品永久删除？\n此操作无法撤回！';
   }
+
+  @override
+  String get cancelSelection => '取消全選';
 }

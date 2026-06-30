@@ -1317,5 +1317,6 @@
   "confirmMarkSold": "Are you sure the selected {count} items have been sold?",
   "confirmDelist": "Are you sure you want to delist the selected {count} items?",
   "confirmRelist": "Are you sure you want to relist the selected {count} items?",
-  "confirmDeleteItems": "Are you sure you want to permanently delete the selected {count} items? This action cannot be undone!"
+  "confirmDeleteItems": "Are you sure you want to permanently delete the selected {count} items? This action cannot be undone!",
+  "cancelSelection": "Cancel Selection"
 }

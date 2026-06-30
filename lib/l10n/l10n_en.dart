@@ -3332,4 +3332,7 @@ class L10nEn extends L10n {
   String confirmDeleteItems(Object count) {
     return 'Are you sure you want to permanently delete the selected $count items? This action cannot be undone!';
   }
+
+  @override
+  String get cancelSelection => 'Cancel Selection';
 }

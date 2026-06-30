@@ -6401,6 +6401,12 @@ abstract class L10n {
   /// In en, this message translates to:
   /// **'Are you sure you want to permanently delete the selected {count} items? This action cannot be undone!'**
   String confirmDeleteItems(Object count);
+
+  /// No description provided for @cancelSelection.
+  ///
+  /// In en, this message translates to:
+  /// **'Cancel Selection'**
+  String get cancelSelection;
 }
 
 class _L10nDelegate extends LocalizationsDelegate<L10n> {

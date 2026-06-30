@@ -1260,8 +1260,9 @@
   "blockedListEmptySubtitle": "被您封鎖的用戶將會顯示在這裡",
   "freePlanLimitPostIdleItems": "免費計劃限刊登閒置物品",
   "itemSelect": "已選中{total}項",
-  "confirmMarkSold": "確定選中的 {count} 個物品已售出嗎？",
-  "confirmDelist": "確定要將選中的 {count} 個物品下架嗎？",
-  "confirmRelist": "確定要將選中的 {count} 個物品重新上架嗎？",
-  "confirmDeleteItems": "確定要永久刪除選中的 {count} 個物品嗎？該操作無法撤回！"
+  "confirmMarkSold": "确定将选中的{count}个物品更新为已售出？\n此操作无法撤回！",
+  "confirmDelist": "确定将选中的{count}个物品更新为下架？",
+  "confirmRelist": "确定将选中的{count}个物品重新上架？",
+  "confirmDeleteItems": "确定将选中的{count}个物品永久删除？\n此操作无法撤回！",
+  "cancelSelection": "取消全選"
 }
