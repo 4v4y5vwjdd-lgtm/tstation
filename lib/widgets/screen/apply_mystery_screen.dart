@@ -7,6 +7,7 @@ import 'package:get_it/get_it.dart';
 import '../../enums/applicant_type.dart';
 import '../../enums/mystery_deal_status.dart';
 import '../../enums/service_type.dart';
+import '../../styles/color.dart';
 import '../../l10n/l10n.dart';
 import '../../models/mystery_deal.dart';
 import '../../models/user.dart';
@@ -52,13 +53,14 @@ class _ApplyMysteryScreenState extends State<ApplyMysteryScreen> {
     // 初始化默认选中(无限制)
     _selectServiceType = ServiceType.noLimit;
 
-    // 默认填入最低金额（盲盒原价 * 最低时长）
-    _amountController.text = (widget.order.price * widget.order.minServiceDuration).toString();
+    // 默认填入订单时薪（购买金额最低值）
+    _amountController.text = widget.order.price.toString();
     // 默认填入1人
     _countController.text = '1';
     // 默认填入最低时长
     _timeController.text = widget.order.minServiceDuration.toString();
     _timeController.addListener(_onTimeChanged);
+    _amountController.addListener(_onAmountChanged);
   }
 
   @override
@@ -66,28 +68,25 @@ class _ApplyMysteryScreenState extends State<ApplyMysteryScreen> {
     _timeController.dispose();
     _timeController.removeListener(_onTimeChanged);
     _amountController.dispose();
+    _amountController.removeListener(_onAmountChanged);
     _countController.dispose();
     _contentController.dispose();
     _specialReqController.dispose();
     super.dispose();
   }
 
-  void _onTimeChanged(){
-    if (_timeController.text.isEmpty) {
-      _updateMinAmount(widget.order.minServiceDuration);
-    };
-    final int? duration = int.tryParse(_timeController.text);
-    if (duration != null && duration > 0) {
-      _updateMinAmount(duration);
-    }
+  void _onTimeChanged() {
+    setState(() {});
   }
 
-  void _updateMinAmount(int duration) {
-    final num minAmount = duration * widget.order.price;
-
-    _amountController.text = minAmount.toString();
+  void _onAmountChanged() {
     setState(() {});
+  }
 
+  double _calculateTotalAmount() {
+    final duration = int.tryParse(_timeController.text) ?? 0;
+    final purchaseAmount = double.tryParse(_amountController.text) ?? 0;
+    return duration * purchaseAmount;
   }
 
   // 提交逻辑
@@ -108,7 +107,7 @@ class _ApplyMysteryScreenState extends State<ApplyMysteryScreen> {
     final body = MysteryOrderApi.makeRequestForApply(
         widget.order.id,
         _user.id ?? 0,
-        double.parse(_amountController.text),
+        _calculateTotalAmount(),
         int.parse(_countController.text),
         _contentController.text,
         int.parse(_timeController.text),
@@ -169,35 +168,8 @@ class _ApplyMysteryScreenState extends State<ApplyMysteryScreen> {
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
                     _buildSectionTitle(L10n.of(context)!.baseInfo),
-                    const SizedBox(height: 16),
-                    if (!widget.order.isMystery) ...[
-                      Row(
-                        crossAxisAlignment: CrossAxisAlignment.start,
-                        children: [
-                          Expanded(child: _buildParticipantsField()),
-                          const SizedBox(width: 12),
-                          Expanded(child: _buildExecutionFormField()),
-                        ],
-                      ),
-                      const SizedBox(height: 16),
-                      Row(
-                        crossAxisAlignment: CrossAxisAlignment.start,
-                        children: [
-                          Expanded(child: _buildDurationField()),
-                          const SizedBox(width: 12),
-                          Expanded(child: _buildAmountField()),
-                        ],
-                      ),
-                    ] else ...[
-                      Row(
-                        crossAxisAlignment: CrossAxisAlignment.start,
-                        children: [
-                          Expanded(child: _buildAmountField()),
-                          const SizedBox(width: 12),
-                          Expanded(child: _buildExecutionFormField()),
-                        ],
-                      ),
-                    ],
+                    const SizedBox(height: 12),
+                    _buildBasicInfoGrid(),
                     const SizedBox(height: 16),
 
                     // 申请类型 (个人/企业/公益) - 强制个人
@@ -218,8 +190,8 @@ class _ApplyMysteryScreenState extends State<ApplyMysteryScreen> {
                         "* 当前仅支持个人申请",
                         style: TextStyle(fontSize: 12, color: Colors.grey),
                       ),
-                    ),*/
-                    const SizedBox(height: 24),
+                    ),
+                    const SizedBox(height: 24),*/
 
                     _buildSectionTitle(L10n.of(context)!.executionContent),
 
@@ -397,7 +369,7 @@ class _ApplyMysteryScreenState extends State<ApplyMysteryScreen> {
                 Text(
                   widget.order.isMystery ? '${L10n.of(this.context)!.minPrice}: ${formatPrice2(price: widget.order.price)}':
                   '${L10n.of(this.context)!.itemHourlyWage}: ${formatPrice2(price: widget.order.price)}',
-                  style: TextStyle(color: Colors.grey[600], fontSize: 12),
+                  style: TextStyle(color: Colors.grey[600], fontSize: 14),
                 ),
               ],
             ),
@@ -407,42 +379,120 @@ class _ApplyMysteryScreenState extends State<ApplyMysteryScreen> {
     );
   }
 
-  static const EdgeInsets _fieldPadding =
-  EdgeInsets.symmetric(horizontal: 12, vertical: 16);
-  static const double _helperAreaHeight = 32;
+  // --- 基本信息（标签在上、固定高度边框框）---
 
-  InputDecoration _outlineDecoration({
-    required String labelText,
-    String? suffixText,
-    String? prefixText,
-  }) {
-    return InputDecoration(
-      labelText: labelText,
-      suffixText: suffixText,
-      prefixText: prefixText,
-      border: const OutlineInputBorder(),
-      contentPadding: _fieldPadding,
-      isDense: true,
+  static const double _infoBoxHeight = 40;
+  static const TextStyle _infoLabelStyle =
+  TextStyle(fontSize: 11, color: Colors.black87);
+  static const TextStyle _infoInputStyle =
+  TextStyle(fontSize: 12, color: Colors.black87);
+  static const InputDecoration _infoInputDecoration = InputDecoration(
+    border: InputBorder.none,
+    enabledBorder: InputBorder.none,
+    focusedBorder: InputBorder.none,
+    errorBorder: InputBorder.none,
+    focusedErrorBorder: InputBorder.none,
+    isDense: true,
+    isCollapsed: true,
+    contentPadding: EdgeInsets.zero,
+    errorStyle: TextStyle(fontSize: 0, height: 0),
+  );
+
+  Widget _buildBasicInfoGrid() {
+    if (widget.order.isMystery) {
+      return Row(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Expanded(child: _buildAmountBox()),
+          const SizedBox(width: 12),
+          Expanded(child: _buildExecutionFormBox()),
+        ],
+      );
+    }
+    return Column(
+      children: [
+        Row(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            Expanded(child: _buildParticipantsBox()),
+            const SizedBox(width: 12),
+            Expanded(child: _buildExecutionFormBox()),
+          ],
+        ),
+        Row(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            Expanded(child: _buildDurationBox()),
+            const SizedBox(width: 12),
+            Expanded(child: _buildAmountBox()),
+          ],
+        ),
+        const SizedBox(height: 8),
+        _buildTotalAmountLine(),
+      ],
     );
   }
 
-  Widget _buildFormCell({
-    required Widget field,
+  Widget _infoField({
+    required String label,
+    required Widget child,
     String? helperText,
+    String? errorText,
   }) {
+    final hasError = errorText != null && errorText.isNotEmpty;
+    final errorColor = Theme.of(context).colorScheme.error;
+    final borderColor = hasError ? errorColor : AppColor.paragraph;
+    final labelColor = hasError ? errorColor : AppColor.paragraph;
+    final pageBackgroundColor = Theme.of(context).scaffoldBackgroundColor;
+
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       mainAxisSize: MainAxisSize.min,
       children: [
-        field,
+        Stack(
+          clipBehavior: Clip.none,
+          children: [
+            Padding(
+              padding: const EdgeInsets.only(top: 8),
+              child: Container(
+                height: _infoBoxHeight,
+                padding: const EdgeInsets.symmetric(horizontal: 12),
+                decoration: BoxDecoration(
+                  borderRadius: BorderRadius.circular(4),
+                  border: Border.all(color: borderColor),
+                ),
+                alignment: Alignment.centerLeft,
+                child: child,
+              ),
+            ),
+            Positioned(
+              left: 8,
+              top: 0,
+              child: Container(
+                padding: const EdgeInsets.symmetric(horizontal: 4),
+                color: pageBackgroundColor,
+                child: Text(
+                  label,
+                  style: _infoLabelStyle.copyWith(color: labelColor),
+                ),
+              ),
+            ),
+          ],
+        ),
         const SizedBox(height: 4),
         SizedBox(
-          height: _helperAreaHeight,
+          height: 22,
           child: Align(
             alignment: Alignment.topLeft,
             child: Text(
-              helperText ?? '',
-              style: TextStyle(fontSize: 12, height: 1.3, color: Colors.grey[600]),
+              hasError
+                  ? errorText!
+                  : (helperText ?? ''),
+              style: TextStyle(
+                fontSize: 11,
+                height: 1.3,
+                color: hasError ? errorColor : AppColor.paragraph,
+              ),
               maxLines: 2,
               overflow: TextOverflow.ellipsis,
             ),
@@ -452,109 +502,196 @@ class _ApplyMysteryScreenState extends State<ApplyMysteryScreen> {
     );
   }
 
-  Widget _buildParticipantsField() {
-    return _buildFormCell(
-      helperText: widget.order.maxParticipants != null
-          ? L10n.of(context)!.limitParticipantsHelper(widget.order.maxParticipants!)
-          : L10n.of(context)!.noLimit,
-      field: TextFormField(
-        controller: _countController,
-        keyboardType: TextInputType.number,
-        inputFormatters: [FilteringTextInputFormatter.digitsOnly],
-        decoration: _outlineDecoration(
-          labelText: L10n.of(context)!.participants,
-          suffixText: L10n.of(context)!.person,
-        ),
-        validator: (value) {
-          if (value == null || value.isEmpty) return L10n.of(context)!.peopleTip;
-          final int? val = int.tryParse(value);
-          if (val == null) return L10n.of(context)!.formatError;
-          if (val < 1) return L10n.of(context)!.minParticipantsTip(1);
-          if (widget.order.maxParticipants != null && val > widget.order.maxParticipants!) {
-            return L10n.of(context)!.maxParticipantsTip(widget.order.maxParticipants!);
-          }
-          return null;
-        },
-      ),
+  Widget _buildParticipantsBox() {
+    return FormField<String>(
+      autovalidateMode: AutovalidateMode.onUserInteraction,
+      validator: (_) {
+        final value = _countController.text;
+        if (value.isEmpty) return L10n.of(context)!.peopleTip;
+        final int? val = int.tryParse(value);
+        if (val == null) return L10n.of(context)!.formatError;
+        if (val < 1) return L10n.of(context)!.minParticipantsTip(1);
+        if (widget.order.maxParticipants != null &&
+            val > widget.order.maxParticipants!) {
+          return L10n.of(context)!
+              .maxParticipantsTip(widget.order.maxParticipants!);
+        }
+        return null;
+      },
+      builder: (state) {
+        return _infoField(
+          label: L10n.of(context)!.participants,
+          helperText: widget.order.maxParticipants != null
+              ? L10n.of(context)!
+              .limitParticipantsHelper(widget.order.maxParticipants!)
+              : null,
+          errorText: state.errorText,
+          child: Row(
+            children: [
+              Expanded(
+                child: TextField(
+                  controller: _countController,
+                  style: _infoInputStyle,
+                  keyboardType: TextInputType.number,
+                  inputFormatters: [FilteringTextInputFormatter.digitsOnly],
+                  decoration: _infoInputDecoration,
+                  onChanged: (value) {
+                    state.didChange(value);
+                    state.validate();
+                  },
+                ),
+              ),
+              Text(L10n.of(context)!.person, style: _infoInputStyle),
+            ],
+          ),
+        );
+      },
     );
   }
 
-  Widget _buildDurationField() {
-    return _buildFormCell(
-      helperText: L10n.of(context)!.limitDurationHelper(widget.order.minServiceDuration),
-      field: TextFormField(
-        controller: _timeController,
-        keyboardType: TextInputType.number,
-        inputFormatters: [FilteringTextInputFormatter.digitsOnly],
-        decoration: _outlineDecoration(
-          labelText: L10n.of(context)!.serviceDuration,
-          suffixText: L10n.of(context)!.hour,
-        ),
-        validator: (value) {
-          if (value == null || value.isEmpty) return L10n.of(context)!.durationTip;
-          final int? val = int.tryParse(value);
-          if (val == null) return L10n.of(context)!.formatError;
-          if (val < widget.order.minServiceDuration) {
-            return L10n.of(context)!.minDurationTip(widget.order.minServiceDuration);
-          }
-          return null;
-        },
-      ),
+  Widget _buildDurationBox() {
+    return FormField<String>(
+      autovalidateMode: AutovalidateMode.onUserInteraction,
+      validator: (_) {
+        final value = _timeController.text;
+        if (value.isEmpty) return L10n.of(context)!.durationTip;
+        final int? val = int.tryParse(value);
+        if (val == null) return L10n.of(context)!.formatError;
+        if (val < widget.order.minServiceDuration) {
+          return L10n.of(context)!
+              .minDurationTip(widget.order.minServiceDuration);
+        }
+        return null;
+      },
+      builder: (state) {
+        return _infoField(
+          label: L10n.of(context)!.serviceDuration,
+          helperText: L10n.of(context)!
+              .limitDurationHelper(widget.order.minServiceDuration),
+          errorText: state.errorText,
+          child: Row(
+            children: [
+              Expanded(
+                child: TextField(
+                  controller: _timeController,
+                  style: _infoInputStyle,
+                  keyboardType: TextInputType.number,
+                  inputFormatters: [FilteringTextInputFormatter.digitsOnly],
+                  decoration: _infoInputDecoration,
+                  onChanged: (value) {
+                    state.didChange(value);
+                    state.validate();
+                    setState(() {});
+                  },
+                ),
+              ),
+              Text(L10n.of(context)!.hour, style: _infoInputStyle),
+            ],
+          ),
+        );
+      },
     );
   }
 
-  Widget _buildAmountField() {
-    final minAmount = widget.order.isMystery
-        ? widget.order.price
-        : widget.order.price *
-        (int.tryParse(_timeController.text) ?? widget.order.minServiceDuration);
-    return _buildFormCell(
-      helperText: L10n.of(context)!.cantLess(formatPrice2(price: minAmount)),
-      field: TextFormField(
-        controller: _amountController,
-        keyboardType: const TextInputType.numberWithOptions(decimal: true),
-        inputFormatters: [FilteringTextInputFormatter.digitsOnly],
-        decoration: _outlineDecoration(
-          labelText: '${L10n.of(context)!.purchaseAmount} (${dotenv.env['CURRENCY_SYMBOL']})',
-          prefixText: '${dotenv.env['CURRENCY_SYMBOL']} ',
-        ),
-        validator: (value) {
-          if (value == null || value.isEmpty) return L10n.of(context)!.amountTip;
-          final double? val = double.tryParse(value);
-          if (val == null) return L10n.of(context)!.formatError;
-          if (val < minAmount) {
-            return L10n.of(context)!.amountCantLess(formatPrice2(price: minAmount));
-          }
-          return null;
-        },
-      ),
+  Widget _buildAmountBox() {
+    final minAmount = widget.order.price;
+    final currency = dotenv.env['CURRENCY_SYMBOL'] ?? '\$';
+
+    return FormField<String>(
+      autovalidateMode: AutovalidateMode.onUserInteraction,
+      validator: (_) {
+        final value = _amountController.text;
+        if (value.isEmpty) return L10n.of(context)!.amountTip;
+        final double? val = double.tryParse(value);
+        if (val == null) return L10n.of(context)!.formatError;
+        if (val < minAmount) {
+          return L10n.of(context)!
+              .amountCantLess(formatPrice2(price: minAmount));
+        }
+        return null;
+      },
+      builder: (state) {
+        return _infoField(
+          label: '${L10n.of(context)!.hourlyWage} ($currency)',
+          helperText: L10n.of(context)!.cantLess(formatPrice2(price: minAmount)),
+          errorText: state.errorText,
+          child: Row(
+            children: [
+              Text('$currency ', style: _infoInputStyle),
+              Expanded(
+                child: TextField(
+                  controller: _amountController,
+                  style: _infoInputStyle,
+                  keyboardType:
+                  const TextInputType.numberWithOptions(decimal: true),
+                  inputFormatters: [FilteringTextInputFormatter.digitsOnly],
+                  decoration: _infoInputDecoration,
+                  onChanged: (value) {
+                    state.didChange(value);
+                    state.validate();
+                    setState(() {});
+                  },
+                ),
+              ),
+            ],
+          ),
+        );
+      },
     );
   }
 
-  Widget _buildExecutionFormField() {
-    return _buildFormCell(
-      field: DropdownButtonFormField<ServiceType>(
-        decoration: _outlineDecoration(
-          labelText: L10n.of(context)!.executionForm,
-        ),
-        isExpanded: true,
-        value: _selectServiceType,
-        items: ServiceType.values.map((type) {
-          return DropdownMenuItem<ServiceType>(
-            value: type,
-            child: Text(
-              type.getLocalizedLabel(context),
-              overflow: TextOverflow.ellipsis,
+  Widget _buildTotalAmountLine() {
+    final totalAmount = _calculateTotalAmount();
+
+    return Align(
+      alignment: Alignment.centerRight,
+      child: Text.rich(
+        TextSpan(
+          style: _infoLabelStyle.copyWith(color: AppColor.paragraph),
+          children: [
+            TextSpan(text: '${L10n.of(context)!.purchaseAmount}：'),
+            TextSpan(
+              text: formatPrice2(price: totalAmount),
+              style: TextStyle(
+                fontSize: 18,
+                fontWeight: FontWeight.bold,
+                color: AppColor.error,
+              ),
             ),
-          );
-        }).toList(),
-        onChanged: (ServiceType? newValue) {
-          if (newValue != null) {
-            setState(() {
-              _selectServiceType = newValue;
-            });
-          }
-        },
+          ],
+        ),
+      ),
+    );
+  }
+
+  Widget _buildExecutionFormBox() {
+    return _infoField(
+      label: L10n.of(context)!.executionForm,
+      child: DropdownButtonHideUnderline(
+        child: DropdownButton<ServiceType>(
+          isExpanded: true,
+          isDense: true,
+          value: _selectServiceType,
+          style: _infoInputStyle,
+          dropdownColor: Colors.white,
+          icon: Icon(Icons.arrow_drop_down, color: Colors.grey[600]),
+          padding: EdgeInsets.zero,
+          items: ServiceType.values.map((type) {
+            return DropdownMenuItem<ServiceType>(
+              value: type,
+              child: Text(
+                type.getLocalizedLabel(context),
+                style: _infoInputStyle,
+                overflow: TextOverflow.ellipsis,
+              ),
+            );
+          }).toList(),
+          onChanged: (ServiceType? newValue) {
+            if (newValue != null) {
+              setState(() => _selectServiceType = newValue);
+            }
+          },
+        ),
       ),
     );
   }
