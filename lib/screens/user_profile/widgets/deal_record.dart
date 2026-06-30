@@ -444,9 +444,7 @@ class DealRecord extends StatelessWidget {
                                       width: 100,
                                       decoration: BoxDecoration(
                                         image: DecorationImage(
-                                          image: order.imageUrls.isEmpty
-                                              ? const AssetImage('assets/images/default_post_icon.png')
-                                              : appNetworkImage(
+                                          image: appNetworkImage(
                                             order.thumbUrls.isEmpty ? order.imageUrls[0].toString() : order.thumbUrls[0].toString(),
                                           ),
                                           fit: BoxFit.cover,
