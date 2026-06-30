@@ -73,7 +73,6 @@ const AndroidNotificationChannel channel = AndroidNotificationChannel(
   importance: Importance.max, // 必须是 max 才能弹横幅
   playSound: true,
 );
-Uri? _initUri;
 Future<void> main() async {
   WidgetsFlutterBinding.ensureInitialized();
 

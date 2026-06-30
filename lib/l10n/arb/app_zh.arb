@@ -1257,5 +1257,10 @@
   },
   "blockedListEmptyTitle": "你的封锁名单空空如也",
   "blockedListEmptySubtitle": "被您封锁的用户将会显示在这里",
-  "freePlanLimitPostIdleItems": "免费计划限刊登闲置物品"
+  "freePlanLimitPostIdleItems": "免费计划限刊登闲置物品",
+  "itemSelect": "已选中{total}项",
+  "confirmMarkSold": "确定选中的 {count} 个物品已售出吗？",
+  "confirmDelist": "确定要将选中的 {count} 个物品下架吗？",
+  "confirmRelist": "确定要将选中的 {count} 个物品重新上架吗？",
+  "confirmDeleteItems": "确定要永久删除选中的 {count} 个物品吗？该操作无法撤回！"
 }

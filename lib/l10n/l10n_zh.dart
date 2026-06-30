@@ -3283,6 +3283,31 @@ class L10nZh extends L10n {
 
   @override
   String get freePlanLimitPostIdleItems => '免费计划限刊登闲置物品';
+
+  @override
+  String itemSelect(Object total) {
+    return '已选中$total项';
+  }
+
+  @override
+  String confirmMarkSold(Object count) {
+    return '确定选中的 $count 个物品已售出吗？';
+  }
+
+  @override
+  String confirmDelist(Object count) {
+    return '确定要将选中的 $count 个物品下架吗？';
+  }
+
+  @override
+  String confirmRelist(Object count) {
+    return '确定要将选中的 $count 个物品重新上架吗？';
+  }
+
+  @override
+  String confirmDeleteItems(Object count) {
+    return '确定要永久删除选中的 $count 个物品吗？该操作无法撤回！';
+  }
 }
 
 /// The translations for Chinese, as used in Hong Kong (`zh_HK`).
@@ -6561,4 +6586,29 @@ class L10nZhHk extends L10nZh {
 
   @override
   String get freePlanLimitPostIdleItems => '免費計劃限刊登閒置物品';
+
+  @override
+  String itemSelect(Object total) {
+    return '已選中$total項';
+  }
+
+  @override
+  String confirmMarkSold(Object count) {
+    return '確定選中的 $count 個物品已售出嗎？';
+  }
+
+  @override
+  String confirmDelist(Object count) {
+    return '確定要將選中的 $count 個物品下架嗎？';
+  }
+
+  @override
+  String confirmRelist(Object count) {
+    return '確定要將選中的 $count 個物品重新上架嗎？';
+  }
+
+  @override
+  String confirmDeleteItems(Object count) {
+    return '確定要永久刪除選中的 $count 個物品嗎？該操作無法撤回！';
+  }
 }

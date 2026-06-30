@@ -167,11 +167,12 @@ class OrderNotificationTabState extends State<OrderNotificationTab> with Automat
                 return NotificationLayout(
                     title:  notification.text.get(AppLocalization.currentLocale!),
                     subtitle: order.title,
-                    time: timeAgoDisplay(notification.createdAt), unread: notification.readAt == null, imageUrl:  hasImage
-                    ? (order.thumbUrls.isEmpty
+                    time: timeAgoDisplay(notification.createdAt), unread: notification.readAt == null,
+                    imageUrl:  hasImage ? (order.thumbUrls.isEmpty
                     ? order.imageUrls[0].toString()
                     : order.thumbUrls[0].toString())
-                    : null, onTap: ()async{await handleDeal(notification, user);});
+                    : null,
+                    onTap: ()async{await handleDeal(notification, user);});
               }
             }else{
               final order = notification.order as MysteryOrder;
@@ -179,7 +180,8 @@ class OrderNotificationTabState extends State<OrderNotificationTab> with Automat
               return NotificationLayout(
                   title:  notification.text.get(AppLocalization.currentLocale!),
                   subtitle: order.mysteryTitle,
-                  time: timeAgoDisplay(notification.createdAt), unread: notification.readAt == null, imageUrl:  hasImage
+                  time: timeAgoDisplay(notification.createdAt), unread: notification.readAt == null,
+                  imageUrl:  hasImage
                   ? (order.thumbUrls.isEmpty
                   ? order.imageUrls[0].toString()
                   : order.thumbUrls[0].toString())

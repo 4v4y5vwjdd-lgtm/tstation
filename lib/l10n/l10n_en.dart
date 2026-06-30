@@ -3244,28 +3244,28 @@ class L10nEn extends L10n {
   String get dragTip => 'Long-press the image to drag left or right to adjust the order';
 
   @override
-  String get notificationSettings => '通知設定';
+  String get notificationSettings => 'notificationSettings';
 
   @override
-  String get receivePushNotifications => '接收推送通知';
+  String get receivePushNotifications => 'receivePushNotifications';
 
   @override
-  String get receivePushDesc => '關閉後您將不會收到任何設備的Push提醒';
+  String get receivePushDesc => 'receivePushDesc';
 
   @override
-  String get quietMode => '免打擾模式';
+  String get quietMode => 'quietMode';
 
   @override
-  String get enableQuietMode => '開啟免打擾時段';
+  String get enableQuietMode => 'enableQuietMode';
 
   @override
-  String get quietModeActiveDesc => '在設定時段內將不會收到推送';
+  String get quietModeActiveDesc => 'quietModeActiveDesc';
 
   @override
-  String get quietModeInactiveDesc => '未設定，全天接收通知';
+  String get quietModeInactiveDesc => 'quietModeInactiveDesc';
 
   @override
-  String get endTime => '結束時間';
+  String get endTime => 'endTime';
 
   @override
   String get orderFinished => 'Order continues to be issued';
@@ -3307,4 +3307,29 @@ class L10nEn extends L10n {
 
   @override
   String get freePlanLimitPostIdleItems => 'Free plan limited to posting idle items only';
+
+  @override
+  String itemSelect(Object total) {
+    return '$total items selected';
+  }
+
+  @override
+  String confirmMarkSold(Object count) {
+    return 'Are you sure the selected $count items have been sold?';
+  }
+
+  @override
+  String confirmDelist(Object count) {
+    return 'Are you sure you want to delist the selected $count items?';
+  }
+
+  @override
+  String confirmRelist(Object count) {
+    return 'Are you sure you want to relist the selected $count items?';
+  }
+
+  @override
+  String confirmDeleteItems(Object count) {
+    return 'Are you sure you want to permanently delete the selected $count items? This action cannot be undone!';
+  }
 }

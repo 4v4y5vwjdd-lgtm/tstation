@@ -7,6 +7,7 @@ import '../../../models/idle/product_model.dart';
 import '../../../models/listing_blind_box_summary.dart';
 import '../../../models/user.dart';
 import '../../../styles/color.dart';
+import '../../../utils/dialog.dart';
 import '../widget/product_screen.dart';
 import 'listing_blind_box_banner.dart';
 import 'mine_provider.dart';
@@ -31,18 +32,44 @@ class _MineScreenState extends State<MineScreen>
     super.initState();
     _tabController = TabController(length: 3, vsync: this);
     _provider = GetIt.instance.get<MineProvider>();
-    if(_user.isLoggedIn){
+    if (_user.isLoggedIn) {
       _provider.loadCounts();
       _provider.loadBlindBoxSummary();
       _provider.loadPage(ProductStatus.selling);
     }
     _tabController.addListener(() {
       if (!_tabController.indexIsChanging) {
+        //  切 Tab 自动关闭多选，规避跨页面误操作
+        _provider.exitMultiSelectMode();
         _provider.handleTabSwitch(_tabController.index);
       }
     });
   }
 
+  /// 统一样式的操作确认弹窗
+  Future<bool> _showConfirmDialog({
+    required BuildContext context,
+    required String title,
+    required String content,
+  }) async {
+    return await showDialog<bool>(
+      context: context,
+      builder: (ctx) => AlertDialog(
+        title: Text(title, style: const TextStyle(fontSize: 16, fontWeight: FontWeight.bold)),
+        content: Text(content),
+        actions: [
+          TextButton(
+            onPressed: () => Navigator.of(ctx).pop(false),
+            child: Text(L10n.of(context)!.cancel, style: TextStyle(color: Colors.grey.shade600)),
+          ),
+          TextButton(
+            onPressed: () => Navigator.of(ctx).pop(true),
+            child:  Text(L10n.of(context)!.confirm, style: TextStyle(color: Colors.red, fontWeight: FontWeight.bold)),
+          ),
+        ],
+      ),
+    ) ?? false;
+  }
   @override
   void dispose() {
     _tabController.dispose();
@@ -51,58 +78,59 @@ class _MineScreenState extends State<MineScreen>
 
   @override
   Widget build(BuildContext context) {
-    // 使用 ChangeNotifierProvider 包裹，使子组件共享状态
     return ChangeNotifierProvider.value(
       value: _provider,
       child: Consumer<MineProvider>(
         builder: (context, provider, _) {
+          final currentStatus = ProductStatus.values[_tabController.index];
+
           return Scaffold(
             backgroundColor: const Color(0xfff5f5f5),
+            bottomNavigationBar: provider.isMultiSelectMode
+                ? _buildBatchActionBar(context, provider, currentStatus)
+                : null,
             body: SafeArea(
               child: NestedScrollView(
                 headerSliverBuilder: (context, innerBoxIsScrolled) {
                   return [
-                    // 🚀 第一部分：分离出去的顶部用户基础信息与计数面板
                     SliverToBoxAdapter(
-                        child: Column(
-                          children: [
-                            UserInfoCard(onPostItem: () => onPost(context)),
-                            if (_user.isLoggedIn)
-                              ListingBlindBoxBanner(
-                                summary: provider.blindBoxSummary ?? ListingBlindBoxSummary.empty,
-                                onReturned: provider.loadBlindBoxSummary,
-                              ),
-                            const SizedBox(height: 10),
-                          ],
-                        )
-
+                      child: Column(
+                        children: [
+                          UserInfoCard(onPostItem: () => onPost(context)),
+                          if (_user.isLoggedIn)
+                            ListingBlindBoxBanner(
+                              summary: provider.blindBoxSummary ?? ListingBlindBoxSummary.empty,
+                              onReturned: provider.loadBlindBoxSummary,
+                            ),
+                          const SizedBox(height: 10),
+                        ],
+                      ),
                     ),
-
-                    // 🚀 第二部分：分离出去的 TabBar 控制夹片
-                    SliverOverlapAbsorber(handle: NestedScrollView.sliverOverlapAbsorberHandleFor(context),
+                    SliverOverlapAbsorber(
+                      handle: NestedScrollView.sliverOverlapAbsorberHandleFor(context),
                       sliver: SliverPersistentHeader(
                         pinned: true,
                         delegate: _TabBarDelegate(
                           TabBar(
                             controller: _tabController,
-                            dividerColor: AppColor.paragraph.withOpacity(0.2),
+                            dividerColor: AppColor.paragraph.withValues(alpha: 0.2),
                             tabAlignment: TabAlignment.fill,
                             indicatorSize: TabBarIndicatorSize.tab,
                             labelPadding: EdgeInsets.zero,
                             indicatorColor: AppColor.secondary,
                             labelColor: AppColor.secondary,
                             unselectedLabelColor: AppColor.paragraph,
-                            tabs:  [
-                              Tab(child: Text(L10n.of(context)!.publishing, style: TextStyle(fontSize: 14), softWrap: false, overflow: TextOverflow.fade)),
-                              Tab(child: Text(L10n.of(context)!.soldOut, style: TextStyle(fontSize: 14), softWrap: false, overflow: TextOverflow.fade)),
-                              Tab(child: Text(L10n.of(context)!.delisted, style: TextStyle(fontSize: 14), softWrap: false, overflow: TextOverflow.fade)),
+                            tabs: [
+                              Tab(child: Text(L10n.of(context)!.publishing, style: const TextStyle(fontSize: 14), softWrap: false, overflow: TextOverflow.fade)),
+                              Tab(child: Text(L10n.of(context)!.soldOut, style: const TextStyle(fontSize: 14), softWrap: false, overflow: TextOverflow.fade)),
+                              Tab(child: Text(L10n.of(context)!.delisted, style: const TextStyle(fontSize: 14), softWrap: false, overflow: TextOverflow.fade)),
                             ],
                           ),
                         ),
-                      ),)
+                      ),
+                    )
                   ];
                 },
-                // 🚀 下方联动的主内容区
                 body: TabBarView(
                   controller: _tabController,
                   children: const [
@@ -118,6 +146,100 @@ class _MineScreenState extends State<MineScreen>
       ),
     );
   }
+
+  ///底部多选工具操作栏 (带弹窗拦截询问)
+  Widget _buildBatchActionBar(BuildContext context, MineProvider provider, ProductStatus status) {
+    final count = provider.selectedProductIds.length;
+
+    return Container(
+      padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 12),
+      decoration: BoxDecoration(
+        color: Colors.white,
+        boxShadow: [BoxShadow(color: Colors.black.withValues(alpha: 0.05), blurRadius: 10, offset: const Offset(0, -4))],
+      ),
+      child: SafeArea(
+        child: Row(
+          children: [
+            TextButton(
+              onPressed: () => provider.exitMultiSelectMode(),
+              style: TextButton.styleFrom(padding: const EdgeInsets.symmetric(horizontal: 4)),
+              child: Text(L10n.of(context)!.cancel, style: TextStyle(color: Colors.grey.shade600, fontSize: 14)),
+            ),
+            Text(L10n.of(context)!.itemSelect(count), style: const TextStyle(fontWeight: FontWeight.bold, fontSize: 13)),
+            const SizedBox(width: 8),
+
+            Expanded(
+              child: SingleChildScrollView(
+                scrollDirection: Axis.horizontal,
+                reverse: true,
+                child: Row(
+                  mainAxisAlignment: MainAxisAlignment.end,
+                  children: [
+                    if (status == ProductStatus.selling) ...[
+                      ElevatedButton(
+                        style: ElevatedButton.styleFrom(backgroundColor: AppColor.secondary, foregroundColor: Colors.white, elevation: 0, padding: const EdgeInsets.symmetric(horizontal: 10)),
+                        onPressed: count == 0 ? null : () async {
+                          await twoBtnDialog(context: context, title: L10n.of(context)!.friendlyReminder, msg:L10n.of(context)!.confirmMarkSold(count), submitText: L10n.of(context)!.confirm,
+                              onSubmit: () async {
+                                Navigator.of(context).pop();
+                                await provider.batchUpdateProductStatus(ProductStatus.sold);
+                              });
+                        },
+                        child: Text(L10n.of(context)!.soldOut, style: const TextStyle(fontSize: 13)),
+                      ),
+                      const SizedBox(width: 6),
+                      ElevatedButton(
+                        style: ElevatedButton.styleFrom(backgroundColor: AppColor.primary, foregroundColor: Colors.white, elevation: 0, padding: const EdgeInsets.symmetric(horizontal: 10)),
+                        onPressed: count == 0 ? null : () async {
+                          await twoBtnDialog(context: context, title: L10n.of(context)!.friendlyReminder, msg: L10n.of(context)!.confirmDelist(count), submitText: L10n.of(context)!.confirm,
+                              onSubmit: () async {
+                                Navigator.of(context).pop();
+                                await provider.batchUpdateProductStatus(ProductStatus.off);
+                              });
+                        },
+                        child: Text(L10n.of(context)!.delist, style: const TextStyle(fontSize: 13)),
+                      ),
+                      const SizedBox(width: 6),
+                    ],
+                    if (status == ProductStatus.off) ...[
+                      ElevatedButton(
+                        style: ElevatedButton.styleFrom(backgroundColor: AppColor.primary, foregroundColor: Colors.white, elevation: 0, padding: const EdgeInsets.symmetric(horizontal: 10)),
+                        onPressed: count == 0 ? null : () async {
+                          await twoBtnDialog(context: context, title: L10n.of(context)!.friendlyReminder, msg: L10n.of(context)!.confirmRelist(count), submitText: L10n.of(context)!.confirm,
+                              onSubmit: () async {
+                                Navigator.of(context).pop();
+                                await provider.batchUpdateProductStatus(ProductStatus.selling);
+                              });
+                        },
+                        child: Text(L10n.of(context)!.relist, style: const TextStyle(fontSize: 13)),
+                      ),
+                      const SizedBox(width: 6),
+                    ],
+
+                    //  通用删除
+                    if(status != ProductStatus.selling)...[
+                      ElevatedButton(
+                        style: ElevatedButton.styleFrom(backgroundColor: AppColor.secondary, foregroundColor: Colors.white, elevation: 0, padding: const EdgeInsets.symmetric(horizontal: 10)),
+                        onPressed: count == 0 ? null : () async {
+                          await twoBtnDialog(context: context, title: L10n.of(context)!.friendlyReminder, msg: L10n.of(context)!.confirmDeleteItems(count), submitText: L10n.of(context)!.confirm,
+                              onSubmit: () async {
+                                Navigator.of(context).pop();
+                                await provider.batchUpdateProductStatus(ProductStatus.off);
+                              });
+                        },
+                        child: Text(L10n.of(context)!.delete, style: const TextStyle(fontSize: 13)),
+                      ),
+                    ]
+                  ],
+                ),
+              ),
+            ),
+          ],
+        ),
+      ),
+    );
+  }
+
 
   void onPost(BuildContext context) async {
     final hasChanged = await Navigator.of(context).push<bool>(

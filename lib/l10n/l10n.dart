@@ -6249,49 +6249,49 @@ abstract class L10n {
   /// No description provided for @notificationSettings.
   ///
   /// In en, this message translates to:
-  /// **'通知設定'**
+  /// **'notificationSettings'**
   String get notificationSettings;
 
   /// No description provided for @receivePushNotifications.
   ///
   /// In en, this message translates to:
-  /// **'接收推送通知'**
+  /// **'receivePushNotifications'**
   String get receivePushNotifications;
 
   /// No description provided for @receivePushDesc.
   ///
   /// In en, this message translates to:
-  /// **'關閉後您將不會收到任何設備的Push提醒'**
+  /// **'receivePushDesc'**
   String get receivePushDesc;
 
   /// No description provided for @quietMode.
   ///
   /// In en, this message translates to:
-  /// **'免打擾模式'**
+  /// **'quietMode'**
   String get quietMode;
 
   /// No description provided for @enableQuietMode.
   ///
   /// In en, this message translates to:
-  /// **'開啟免打擾時段'**
+  /// **'enableQuietMode'**
   String get enableQuietMode;
 
   /// No description provided for @quietModeActiveDesc.
   ///
   /// In en, this message translates to:
-  /// **'在設定時段內將不會收到推送'**
+  /// **'quietModeActiveDesc'**
   String get quietModeActiveDesc;
 
   /// No description provided for @quietModeInactiveDesc.
   ///
   /// In en, this message translates to:
-  /// **'未設定，全天接收通知'**
+  /// **'quietModeInactiveDesc'**
   String get quietModeInactiveDesc;
 
   /// No description provided for @endTime.
   ///
   /// In en, this message translates to:
-  /// **'結束時間'**
+  /// **'endTime'**
   String get endTime;
 
   /// No description provided for @orderFinished.
@@ -6371,6 +6371,36 @@ abstract class L10n {
   /// In en, this message translates to:
   /// **'Free plan limited to posting idle items only'**
   String get freePlanLimitPostIdleItems;
+
+  /// No description provided for @itemSelect.
+  ///
+  /// In en, this message translates to:
+  /// **'{total} items selected'**
+  String itemSelect(Object total);
+
+  /// No description provided for @confirmMarkSold.
+  ///
+  /// In en, this message translates to:
+  /// **'Are you sure the selected {count} items have been sold?'**
+  String confirmMarkSold(Object count);
+
+  /// No description provided for @confirmDelist.
+  ///
+  /// In en, this message translates to:
+  /// **'Are you sure you want to delist the selected {count} items?'**
+  String confirmDelist(Object count);
+
+  /// No description provided for @confirmRelist.
+  ///
+  /// In en, this message translates to:
+  /// **'Are you sure you want to relist the selected {count} items?'**
+  String confirmRelist(Object count);
+
+  /// No description provided for @confirmDeleteItems.
+  ///
+  /// In en, this message translates to:
+  /// **'Are you sure you want to permanently delete the selected {count} items? This action cannot be undone!'**
+  String confirmDeleteItems(Object count);
 }
 
 class _L10nDelegate extends LocalizationsDelegate<L10n> {

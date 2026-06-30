@@ -50,6 +50,39 @@ class MineProvider with ChangeNotifier {
   bool isLoading(ProductStatus status) => _tabStates[status]!.isLoading;
   bool hasMore(ProductStatus status) => _tabStates[status]!.hasMore;
 
+// 存储当前选中的商品 ID
+  final Set<int> selectedProductIds = {};
+  bool isMultiSelectMode = false;
+
+  /// 进入多选模式并勾选当前长按的商品
+  void enterMultiSelectMode(int initialId) {
+    isMultiSelectMode = true;
+    selectedProductIds.clear();
+    selectedProductIds.add(initialId);
+    notifyListeners();
+  }
+
+  /// 退出多选模式
+  void exitMultiSelectMode() {
+    isMultiSelectMode = false;
+    selectedProductIds.clear();
+    notifyListeners();
+  }
+
+  /// 切换选中状态
+  void toggleSelectProduct(int id) {
+    if (selectedProductIds.contains(id)) {
+      selectedProductIds.remove(id);
+      // 如果全部取消勾选了，自动退出多选模式
+      if (selectedProductIds.isEmpty) {
+        isMultiSelectMode = false;
+      }
+    } else {
+      selectedProductIds.add(id);
+    }
+    notifyListeners();
+  }
+
   void reset() {
     _sellingCount = 0;
     _soldCount = 0;
@@ -66,7 +99,7 @@ class MineProvider with ChangeNotifier {
     notifyListeners();
   }
 
-  /// 📥 核心方法 1：获取顶部数量看板
+  /// 获取顶部数量看板
   Future<void> loadCounts() async {
     _isCountLoading = true;
     notifyListeners();
@@ -98,7 +131,7 @@ class MineProvider with ChangeNotifier {
     }
   }
 
-  /// 📥 核心方法 2：根据 Tab 状态进行分页请求
+  ///根据 Tab 状态进行分页请求
   Future<void> loadPage(ProductStatus status, {bool isRefresh = false}) async {
     final state = _tabStates[status]!;
 
@@ -143,17 +176,14 @@ class MineProvider with ChangeNotifier {
     }
   }
 
-  /// 🟢 全量刷新（外部编辑/发布商品成功回传后调用）
+  ///  全量刷新（外部编辑/发布商品成功回传后调用）
   Future<void> refreshCurrentTabAndCounts(ProductStatus currentStatus) async {
-    // 同时发起计数刷新和当前激活列表的刷新
     await Future.wait([
       loadCounts(),
       loadBlindBoxSummary(),
       loadPage(currentStatus, isRefresh: true),
     ]);
 
-    // ✨ 体验优化：除当前 Tab 之外，其他 Tab 全部标记为未加载状态，当切过去的时候自动重新请求，
-    // 能够彻底避免由于在 A 表单操作了数据，B 表单还留着缓存导致数字和列表对不上的现象。
     _tabStates.forEach((status, state) {
       if (status != currentStatus) {
         state.isFirstLoaded = false;
@@ -161,7 +191,7 @@ class MineProvider with ChangeNotifier {
     });
   }
 
-  /// 📥 切换 Tab 懒加载触发器
+  /// 切换 Tab 懒加载触发器
   void handleTabSwitch(int index) {
     final status = ProductStatus.values[index];
     final state = _tabStates[status]!;
@@ -171,14 +201,12 @@ class MineProvider with ChangeNotifier {
     }
   }
 
-  /// 🔧 业务操作：上架 / 下架 / 标记已售出
+  ///  业务操作：上架 / 下架 / 标记已售出
   Future<bool> updateProductStatus(ProductModel product, ProductStatus newStatus) async {
     try {
       if (newStatus == ProductStatus.sold) {
         final context = navigatorKey.currentContext;
         if (context == null || !context.mounted) return false;
-
-        // ✨ 修复弹窗阻塞逻辑：使用 Completer 将 Dialog 弹窗里的按钮操作异步拦截返回
         final completer = Completer<bool>();
 
         await twoBtnDialog(
@@ -226,8 +254,6 @@ class MineProvider with ChangeNotifier {
       } else {
         _tabStates[newStatus]!.isFirstLoaded = false;
       }
-
-      // 同步刷新数量看板，告别 microtask 造成的微延迟，让 UserInfoCard 的数字无缝刷新
       await loadCounts();
       return true;
     } catch (e) {
@@ -250,6 +276,65 @@ class MineProvider with ChangeNotifier {
       return true;
     } catch (e, s) {
       _logger.e(e, stackTrace: s);
+    }
+    return false;
+  }
+
+  Future<bool> batchUpdateProductStatus(ProductStatus newStatus) async {
+    if (selectedProductIds.isEmpty) return false;
+
+    final idList = selectedProductIds.toList();
+
+    try {
+
+      final List<ProductModel>? updatedProducts = await ProductRepository.batchUpdateStatus(
+        productIds: idList,
+        status: newStatus.index,
+      );
+
+      if (updatedProducts == null) return false;
+
+
+      _tabStates.forEach((status, state) {
+        state.items.removeWhere((item) => idList.contains(item.id));
+      });
+
+
+      if (_tabStates[newStatus]!.isFirstLoaded) {
+        _tabStates[newStatus]!.items.insertAll(0, updatedProducts);
+      } else {
+        _tabStates[newStatus]!.isFirstLoaded = false;
+      }
+      await loadCounts();
+      exitMultiSelectMode();
+      return true;
+    } catch (e, s) {
+      _logger.e('批量更新状态失败: $e', stackTrace: s);
+    }
+    return false;
+  }
+
+  /// 批量删除商品（如果后端后续有实现 batchDelete 也可以无缝调用）
+  Future<bool> batchDeleteProducts() async {
+    if (selectedProductIds.isEmpty) return false;
+
+    final idList = selectedProductIds.toList();
+
+    try {
+      // 调用 Repository 发起批量删除网络请求
+      final success = await ProductRepository.batchDelete(productIds: idList);
+      if (!success) return false;
+
+      // 从本地列表中移除
+      _tabStates.forEach((status, state) {
+        state.items.removeWhere((item) => idList.contains(item.id));
+      });
+
+      await loadCounts();
+      exitMultiSelectMode();
+      return true;
+    } catch (e, s) {
+      _logger.e('批量删除商品失败: $e', stackTrace: s);
     }
     return false;
   }
