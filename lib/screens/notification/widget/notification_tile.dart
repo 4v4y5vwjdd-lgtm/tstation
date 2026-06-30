@@ -9,8 +9,6 @@ import '../../../l10n/l10n.dart';
 import '../../../models/app_notification.dart';
 import '../../../models/cancellation.dart';
 import '../../../models/deal_notification.dart';
-import '../../../models/mystery_deal.dart';
-import '../../../models/mystery_not_complete.dart';
 import '../../../models/mystery_order.dart';
 import '../../../models/mystery_payment.dart';
 import '../../../models/order.dart';
@@ -22,18 +20,16 @@ import '../../../styles/color.dart';
 import '../../../utils/common.dart';
 import '../../../utils/deal.dart';
 import '../../../utils/dialog.dart';
+import '../../../utils/order_route_helper.dart';
 import '../../../utils/package.dart';
 import '../../../utils/toast.dart';
 import '../../../widgets/layout_box.dart';
 import '../../../widgets/navigation.dart';
-import '../../order/apis/mystery_api.dart';
-import '../../order/apis/mystery_debate_api.dart';
 import '../../user_profile/deal_record/do_mystery_screen.dart';
 import '../../user_profile/deal_record/post_mystery_screen.dart';
 import '../../user_profile/deal_record/review_screen.dart';
 import '../../user_profile/deal_record/static_records/closed_deal_screen.dart';
 import '../../user_profile/mystery_deal_record/cancelled_mystery_screen.dart';
-import '../../jury/jury_dispute_entry.dart';
 import '../../user_profile/user_inactive_screen.dart';
 
 class NotificationTile extends StatefulWidget {
@@ -214,27 +210,7 @@ class _NotificationTileState extends State<NotificationTile> {
             //未完成待回应
               case 10:
               case 12:
-
-                final res = await Future.wait([
-                  MysteryDebateApi.getDebate(orderId: order!.id),
-                  MysteryApi.getDealById(id: order.mysteryId),
-                  MysteryPayment.fetchPaymentDetails(orderId: order.id)
-                ]);
-
-                final notCompleted = res[0] as MysteryNotComplete;
-                final deal = res[1] as MysteryDeal;
-                final payment = res[2] as MysteryPayment?;
-                if (payment == null) break;
-                final isOwner = order.owner!.id == user.id;
-                final replyPage = await JuryDisputeEntry.buildMysteryReplyOrJuryProgress(
-                  order: order,
-                  partner: isOwner ? order.applicant! : order.owner!,
-                  notCompleted: notCompleted,
-                  isOwner: isOwner,
-                  deal: deal,
-                  payment: payment,
-                );
-                _pushPage(replyPage);
+                await OrderRouteHelper.navigatorByStatus(orderId: order!.id);
                 break;
 
               case 16:

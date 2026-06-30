@@ -1836,7 +1836,7 @@ class L10nEn extends L10n {
 
   @override
   String limitDurationHelper(Object count) {
-    return 'Limit: minimum $count hours';
+    return 'minimum $count hours';
   }
 
   @override

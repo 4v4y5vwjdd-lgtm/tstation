@@ -663,7 +663,7 @@
   "minParticipantsTip": "至少{count}人参与",
   "maxParticipantsTip": "最多{count}人参与",
   "limitParticipantsHelper": "限制: 1-{count}人",
-  "limitDurationHelper": "限制: 最低{count}小时",
+  "limitDurationHelper": "最低{count}小时",
   "priceDesc": "价格 (高至低)",
   "priceAsc": "价格 (低至高)",
   "durationDesc": "时长 (高至低)",

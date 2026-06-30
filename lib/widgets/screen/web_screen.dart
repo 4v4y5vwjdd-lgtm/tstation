@@ -74,7 +74,7 @@ Future<void> _openAppNativeLogin(BuildContext context) async {
   );
 }
 
-Future<void> _handleAppInvite(BuildContext context) async {
+Future<void> _handleAppInvite(BuildContext context, {String? message}) async {
   if (!context.mounted) return;
   final user = GetIt.instance.get<User>();
   if (!user.isLoggedIn) {
@@ -90,11 +90,28 @@ Future<void> _handleAppInvite(BuildContext context) async {
     return;
   }
 
+  String? inviteSharePrefix;
+  if (message != null && message.isNotEmpty && message != 'invite') {
+    try {
+      final parsed = jsonDecode(message);
+      if (parsed is Map<String, dynamic>) {
+        inviteSharePrefix = parsed['inviteSharePrefix']?.toString();
+      }
+    } catch (_) {
+      /* ignore */
+    }
+  }
+
+  final url = res.data!['url']?.toString() ?? '';
   ShareUtil.shareRegister(
     context,
-    json: {
+    json: inviteSharePrefix != null &&
+        inviteSharePrefix.isNotEmpty &&
+        url.contains('/register/')
+        ? {'text': '$inviteSharePrefix$url', 'url': ''}
+        : {
       'text': res.data!['text'] ?? '快啲註冊成為「接不接」用戶！',
-      'url': res.data!['url'] ?? '',
+      'url': url,
     },
   );
 }
@@ -103,6 +120,8 @@ WebViewController createAppIntroWebViewController(
     BuildContext context,
     String approvalUrl, {
       void Function(String url)? onPageFinished,
+      Future<NavigationDecision?> Function(NavigationRequest request)?
+      appIntroNavigationHandler,
     })  {
   late final PlatformWebViewControllerCreationParams params;
 
@@ -171,6 +190,13 @@ WebViewController createAppIntroWebViewController(
             return NavigationDecision.prevent;
           }
 
+          if (appIntroNavigationHandler != null) {
+            final handled = await appIntroNavigationHandler(request);
+            if (handled != null) {
+              return handled;
+            }
+          }
+
           return NavigationDecision.navigate;
         },
       ),
@@ -180,10 +206,10 @@ WebViewController createAppIntroWebViewController(
       _handleAppShare(context, message.message);
     })
     ..addJavaScriptChannel('FlutterInvite', onMessageReceived: (JavaScriptMessage message) {
-      _handleAppInvite(context);
+      _handleAppInvite(context, message: message.message);
     })
     ..addJavaScriptChannel('FlutterLogin', onMessageReceived: (JavaScriptMessage message) {
-      _handleAppInvite(context);
+      _handleAppInvite(context, message: message.message);
     })
     ..loadRequest(Uri.parse(approvalUrl));
 

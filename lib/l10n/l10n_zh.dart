@@ -1824,7 +1824,7 @@ class L10nZh extends L10n {
 
   @override
   String limitDurationHelper(Object count) {
-    return '限制: 最低$count小时';
+    return '最低$count小时';
   }
 
   @override
@@ -5105,7 +5105,7 @@ class L10nZhHk extends L10nZh {
 
   @override
   String limitDurationHelper(Object count) {
-    return '限制: 最低$count小時';
+    return '最低$count小時';
   }
 
   @override

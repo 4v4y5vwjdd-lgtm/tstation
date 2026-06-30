@@ -56,6 +56,7 @@ import '../screens/user_profile/mystery_deal_record/failed_mystery_screen.dart';
 import '../screens/user_profile/mystery_deal_record/mystery_all_record.dart';
 import '../screens/user_profile/mystery_deal_record/mystery_failed_order_screen.dart';
 import '../screens/user_profile/mystery_deal_record/mystery_not_complete_screen.dart';
+import '../screens/user_profile/mystery_deal_record/mystery_review_screen.dart';
 import '../screens/user_profile/mystery_deal_record/waiting_mystery_screen.dart';
 import '../services/api.dart';
 import '../services/local_storage.dart';
@@ -1043,12 +1044,12 @@ void Function()? finishDealDialog({
                 }
                 context.loaderOverlay.show();
                 await Order.getDealById(
-                        context: context, ids: order.id, cancelled: true)
+                    context: context, ids: order.id, cancelled: true)
                     .then(
-                  (deal) async {
+                      (deal) async {
                     if ((deal as Order).acceptStatusId == null) {
                       Cancellation? cancellation =
-                          await Cancellation.fetchById(id: deal.cancelId!);
+                      await Cancellation.fetchById(id: deal.cancelId!);
                       if (!context.mounted) return;
                       context.loaderOverlay.hide();
                       Navigator.of(context).pop();
@@ -1075,8 +1076,8 @@ void Function()? finishDealDialog({
                                   Navigator.of(context).pushReplacement(
                                     MaterialPageRoute(
                                       builder: (context) =>
-                                          const PostDealRecordsScreen(
-                                              tabIndex: 1),
+                                      const PostDealRecordsScreen(
+                                          tabIndex: 1),
                                     ),
                                   );
                                 },
@@ -3208,41 +3209,41 @@ void acceptReplyDialog({
                     ).then((notCompleted) async {
                       await Order.getDealById(context: context, ids: order.id)
                           .then((deal) async{
-                            if(!deal.continuous){
-                              if(!context.mounted)return;
-                              context.loaderOverlay.hide();
-                              await twoBtnDialog(
-                                  context: context,
-                                  title: L10n.of(context)!.orderFinished,
-                                  msg: L10n.of(context)!.orderFinishedTip,
-                                  submitText: L10n.of(context)!.contPublish,
-                                  buttonText: L10n.of(context)!.notNeed,
-                                  submitColor: AppColor.secondary,
-                                  onSubmit: () async {
-                                    Navigator.of(context).pop();
-                                    try{
-                                      context.loaderOverlay.show();
-                                      await  Order.continuePublished(deal.id, true);
-                                    }finally{
-                                      if(context.mounted){
-                                        context.loaderOverlay.hide();
-                                      }
-                                    }
+                        if(!deal.continuous){
+                          if(!context.mounted)return;
+                          context.loaderOverlay.hide();
+                          await twoBtnDialog(
+                              context: context,
+                              title: L10n.of(context)!.orderFinished,
+                              msg: L10n.of(context)!.orderFinishedTip,
+                              submitText: L10n.of(context)!.contPublish,
+                              buttonText: L10n.of(context)!.notNeed,
+                              submitColor: AppColor.secondary,
+                              onSubmit: () async {
+                                Navigator.of(context).pop();
+                                try{
+                                  context.loaderOverlay.show();
+                                  await  Order.continuePublished(deal.id, true);
+                                }finally{
+                                  if(context.mounted){
+                                    context.loaderOverlay.hide();
+                                  }
+                                }
 
-                                  },
-                                  onDismissed: () async {
-                                    try{
-                                      context.loaderOverlay.show();
-                                      await  Order.continuePublished(deal.id, false);
-                                    }finally {
-                                      if (context.mounted) {
-                                        context.loaderOverlay.hide();
-                                      }
-                                    }
-                                  });
-                            }
-                            if(!context.mounted)return;
-                            context.loaderOverlay.hide();
+                              },
+                              onDismissed: () async {
+                                try{
+                                  context.loaderOverlay.show();
+                                  await  Order.continuePublished(deal.id, false);
+                                }finally {
+                                  if (context.mounted) {
+                                    context.loaderOverlay.hide();
+                                  }
+                                }
+                              });
+                        }
+                        if(!context.mounted)return;
+                        context.loaderOverlay.hide();
                         Navigator.of(context)
                             .popUntil((route) => route.isFirst);
                         Navigator.of(context).push(
@@ -3401,6 +3402,8 @@ void mysteryAcceptReplyDialog({
                       agree: 1,
                       password: controller.text,
                     ).then((notCompleted) async {
+                      final updatedOrder =
+                      await MysteryOrderApi.getOrderById(orderId: order.id);
                       final payment = await MysteryPayment.fetchPaymentDetails(
                           orderId: order.id);
                       final deal =
@@ -3416,16 +3419,26 @@ void mysteryAcceptReplyDialog({
                             .popUntil((route) => route.isFirst);
                         Navigator.of(context).push(
                           MaterialPageRoute(
-                            builder: (context) => isOwner
-                                ? PostMysteryScreen(tabIndex: 3)
-                                : MysteryFailedOrderScreen(
-                              deal: deal,
-                              order: order,
-                              isOwner: isOwner,
-                              notCompleted: notCompleted,
-                              payment: payment,
-                              refund: refund,
-                            ),
+                            builder: (context) {
+                              // isOwner = 服务发布方（卖家）；与后端 dealer_id 一致。
+                              // 卖家接受 → 订单失败；买家接受 → 订单完成待评价。
+                              if (isOwner) {
+                                return MysteryFailedOrderScreen(
+                                  deal: deal,
+                                  order: updatedOrder,
+                                  isOwner: isOwner,
+                                  notCompleted: notCompleted,
+                                  payment: payment,
+                                  refund: refund,
+                                );
+                              }
+                              return MysteryReviewScreen(
+                                order: updatedOrder,
+                                partner: updatedOrder.owner ?? order.owner!,
+                                payment: payment,
+                                isOwner: false,
+                              );
+                            },
                           ),
                         );
                       }

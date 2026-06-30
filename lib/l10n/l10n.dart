@@ -3591,7 +3591,7 @@ abstract class L10n {
   /// No description provided for @limitDurationHelper.
   ///
   /// In en, this message translates to:
-  /// **'Limit: minimum {count} hours'**
+  /// **'minimum {count} hours'**
   String limitDurationHelper(Object count);
 
   /// No description provided for @priceDesc.

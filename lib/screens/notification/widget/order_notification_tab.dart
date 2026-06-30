@@ -10,8 +10,6 @@ import '../../../exceptions/no_internet_exception.dart';
 import '../../../l10n/l10n.dart';
 import '../../../models/cancellation.dart';
 import '../../../models/deal_notification.dart';
-import '../../../models/mystery_deal.dart';
-import '../../../models/mystery_not_complete.dart';
 import '../../../models/mystery_order.dart';
 import '../../../models/mystery_payment.dart';
 import '../../../models/order.dart';
@@ -27,10 +25,6 @@ import '../../../utils/package.dart';
 import '../../../utils/toast.dart';
 import '../../../widgets/navigation.dart';
 import '../../authentication/authentication_screen.dart';
-import '../../jury/jury_dispute_entry.dart';
-import '../../order/apis/mystery_api.dart';
-import '../../order/apis/mystery_debate_api.dart';
-import '../../user_profile/deal_record/do_mystery_screen.dart';
 import '../../user_profile/deal_record/review_screen.dart';
 import '../../user_profile/deal_record/static_records/closed_deal_screen.dart';
 import '../../user_profile/mystery_deal_record/cancelled_mystery_screen.dart';
@@ -239,29 +233,7 @@ class OrderNotificationTabState extends State<OrderNotificationTab> with Automat
     //未完成待回应
       case 10:
       case 12:
-        context.loaderOverlay.show();
-        final res = await Future.wait([
-          MysteryDebateApi.getDebate(orderId: order!.id),
-          MysteryApi.getDealById(id: order.mysteryId),
-          MysteryPayment.fetchPaymentDetails(orderId: order.id)
-        ]);
-
-        final notCompleted = res[0] as MysteryNotComplete;
-        final deal = res[1] as MysteryDeal;
-        final payment = res[2] as MysteryPayment?;
-        if (payment == null) break;
-        final isOwner = order.owner!.id == user.id;
-        final replyPage = await JuryDisputeEntry.buildMysteryReplyOrJuryProgress(
-          order: order,
-          partner: isOwner ? order.applicant! : order.owner!,
-          notCompleted: notCompleted,
-          isOwner: isOwner,
-          deal: deal,
-          payment: payment,
-        );
-        if(!mounted)break;
-        context.loaderOverlay.hide();
-        _pushPage(replyPage);
+        await OrderRouteHelper.navigatorByStatus(orderId: order!.id);
         break;
 
       case 16:

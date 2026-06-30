@@ -136,26 +136,7 @@ class NotificationHandler {
       //未完成待回应
         case 10:
         case 12:
-          final res = await Future.wait([
-            MysteryDebateApi.getDebate(orderId: order!.id),
-            MysteryApi.getDealById(id: order.mysteryId),
-            MysteryPayment.fetchPaymentDetails(orderId: order.id)
-          ]);
-          final notCompleted = res[0] as MysteryNotComplete;
-          final deal = res[1] as MysteryDeal;
-          final payment = res[2] as MysteryPayment?;
-          if (payment == null) break;
-          final isOwner = order.owner!.id == _user.id;
-          final replyPage =
-          await JuryDisputeEntry.buildMysteryReplyOrJuryProgress(
-            order: order,
-            partner: isOwner ? order.applicant! : order.owner!,
-            notCompleted: notCompleted,
-            isOwner: isOwner,
-            deal: deal,
-            payment: payment,
-          );
-          _pushPage(replyPage);
+          await OrderRouteHelper.navigatorByStatus(orderId: order!.id);
           break;
 
         case 16:
