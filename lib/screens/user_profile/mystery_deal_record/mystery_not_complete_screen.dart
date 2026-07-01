@@ -239,8 +239,7 @@ class _MysteryNotCompleteScreenState extends State<MysteryNotCompleteScreen> {
             order: widget.order,
             isOwner: isOwner,
             showBackground: false,
-            showContent: false,
-            titleAlignedWithPrice: true,
+            showOrderTitle: false,
           ),
           const SizedBox(
             height: 10,

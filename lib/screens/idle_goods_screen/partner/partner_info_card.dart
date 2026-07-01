@@ -5,6 +5,7 @@ import 'package:provider/provider.dart';
 import '../../../l10n/l10n.dart';
 import '../../../styles/color.dart';
 import '../../../utils/common.dart';
+import '../widget/idle_profile_verify_badge.dart';
 import '../widget/product_screen.dart';
 import 'partner_detail_provider.dart';
 
@@ -66,6 +67,12 @@ class PartnerInfoCard extends StatelessWidget {
                               children: [
                                 TextSpan(
                                   text: partner.username,
+                                ),
+                                WidgetSpan(
+                                  alignment: PlaceholderAlignment.middle,
+                                  child: IdleProfileVerifyBadge(
+                                    isKycConfirmed: partner.isKycConfirmed,
+                                  ),
                                 ),
                               ],
                             ),

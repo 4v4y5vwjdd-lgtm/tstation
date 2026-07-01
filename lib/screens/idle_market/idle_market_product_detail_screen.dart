@@ -11,7 +11,6 @@ import '../../utils/common.dart';
 import '../../utils/misc.dart';
 import '../../utils/package.dart';
 import '../../utils/share_util.dart';
-import '../../widgets/composes/zoomable_preview_image.dart';
 import '../../utils/product_repository.dart';
 import '../idle_goods_screen/auth/idle_goods_auth_screen.dart';
 import '../idle_goods_screen/partner/partner_detail_screen.dart';
@@ -100,7 +99,7 @@ class _IdleMarketProductDetailScreenState
             color: AppColor.primary,
             colorBlendMode: BlendMode.srcIn,
           ), iconSize: 22,
-          tooltip: l10n.doer,)
+            tooltip: l10n.doer,)
         ],
       ),
       body: _loading
@@ -134,7 +133,8 @@ class _IdleMarketProductDetailScreenState
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
         _DetailImageGallery(
-          urls: detail.images.map((e)=>e.url).toList(),
+          previewUrls: detail.images.map((e) => e.displayUrl).toList(),
+          fullUrls: detail.images.map((e) => e.url).toList(),
           index: _imageIndex,
           onPageChanged: (i) => setState(() => _imageIndex = i),
         ),
@@ -164,7 +164,7 @@ class _IdleMarketProductDetailScreenState
                   ),
                   const SizedBox(width: 8),
                   Text(
-                  timeAgoDisplay(detail.publishedAt ?? detail.createdAt),
+                    timeAgoDisplay(detail.publishedAt ?? detail.createdAt),
                     maxLines: 1,
                     overflow: TextOverflow.ellipsis,
                     style: TextStyle(
@@ -269,12 +269,14 @@ class _IdleMarketProductDetailScreenState
 
 class _DetailImageGallery extends StatefulWidget {
   const _DetailImageGallery({
-    required this.urls,
+    required this.previewUrls,
+    required this.fullUrls,
     required this.index,
     required this.onPageChanged,
   });
 
-  final List<String> urls;
+  final List<String> previewUrls;
+  final List<String> fullUrls;
   final int index;
   final ValueChanged<int> onPageChanged;
 
@@ -312,7 +314,7 @@ class _DetailImageGalleryState extends State<_DetailImageGallery> {
         barrierColor: Colors.black,
         pageBuilder: (context, animation, secondaryAnimation) {
           return _FullscreenImagePager(
-            urls: widget.urls,
+            urls: widget.fullUrls,
             initialIndex: initialIndex,
           );
         },
@@ -323,7 +325,7 @@ class _DetailImageGalleryState extends State<_DetailImageGallery> {
   @override
   Widget build(BuildContext context) {
     final width = MediaQuery.sizeOf(context).width;
-    if (widget.urls.isEmpty) {
+    if (widget.previewUrls.isEmpty) {
       return SizedBox(
         width: width,
         height: width,
@@ -347,7 +349,7 @@ class _DetailImageGalleryState extends State<_DetailImageGallery> {
             height: width,
             child: PageView.builder(
               controller: _pageController,
-              itemCount: widget.urls.length,
+              itemCount: widget.previewUrls.length,
               onPageChanged: (i) {
                 widget.onPageChanged(i);
               },
@@ -355,7 +357,7 @@ class _DetailImageGalleryState extends State<_DetailImageGallery> {
                 return Hero(
                   tag: 'image_$i',
                   child: appImage(
-                    widget.urls[i],
+                    widget.previewUrls[i],
                     fit: BoxFit.cover,
                   ),
                 );
@@ -363,12 +365,12 @@ class _DetailImageGalleryState extends State<_DetailImageGallery> {
             ),
           ),
         ),
-        if (widget.urls.length > 1)
+        if (widget.previewUrls.length > 1)
           Padding(
             padding: const EdgeInsets.only(top: 10, bottom: 4),
             child: Row(
               mainAxisAlignment: MainAxisAlignment.center,
-              children: List.generate(widget.urls.length, (i) {
+              children: List.generate(widget.previewUrls.length, (i) {
                 final active = i == widget.index;
                 return Container(
                   width: active ? 8 : 6,
@@ -426,34 +428,34 @@ class _FullscreenImagePagerState extends State<_FullscreenImagePager> {
       body: Stack(
         children: [
           Padding(padding: const EdgeInsets.only(top: 100, bottom: 40, left: 24, right: 24),
-          child: GestureDetector(
-            onTap: () => Navigator.of(context).pop(),
-            behavior: HitTestBehavior.opaque,
-            child: PageView.builder(
-              controller: _pageController,
-              itemCount: widget.urls.length,
-              onPageChanged: (index) {
-                setState(() {
-                  _currentIndex = index;
-                });
-              },
-              itemBuilder: (context, index) {
-                return InteractiveViewer(
-                  minScale: 0.8,
-                  maxScale: 4.0,
-                  child: Center(
-                    child: Hero(
-                      tag: 'image_$index',
-                      child: Image.network(
-                        widget.urls[index],
-                        fit: BoxFit.contain,
+            child: GestureDetector(
+              onTap: () => Navigator.of(context).pop(),
+              behavior: HitTestBehavior.opaque,
+              child: PageView.builder(
+                controller: _pageController,
+                itemCount: widget.urls.length,
+                onPageChanged: (index) {
+                  setState(() {
+                    _currentIndex = index;
+                  });
+                },
+                itemBuilder: (context, index) {
+                  return InteractiveViewer(
+                    minScale: 0.8,
+                    maxScale: 4.0,
+                    child: Center(
+                      child: Hero(
+                        tag: 'image_$index',
+                        child: Image.network(
+                          widget.urls[index],
+                          fit: BoxFit.contain,
+                        ),
                       ),
                     ),
-                  ),
-                );
-              },
-            ),
-          ),),
+                  );
+                },
+              ),
+            ),),
           Positioned(
             top: MediaQuery.paddingOf(context).top + 16,
             right: 16,

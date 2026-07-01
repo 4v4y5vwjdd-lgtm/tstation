@@ -147,28 +147,6 @@ class _ReviewScreenState extends State<ReviewScreen> {
                             crossAxisAlignment: CrossAxisAlignment.start,
                             children: [
                               Text(
-                                '${L10n.of(context)!.finishTime}: ',
-                                style: TextStyle(color: AppColor.title, fontSize: 14),
-                              ),
-                              Expanded(
-                                child: Text(
-                                  localTimezone(widget.order.completeTime) ?? '',
-                                  style: TextStyle(
-                                    color: AppColor.paragraph,
-                                    fontSize: 14,
-                                    height: 1.4,
-                                  ),
-                                ),
-                              ),
-                            ],
-                          ),
-                        ),
-                        Padding(
-                          padding: const EdgeInsets.only(top: 5),
-                          child: Row(
-                            crossAxisAlignment: CrossAxisAlignment.start,
-                            children: [
-                              Text(
                                 '${L10n.of(context)!.confirmTime}: ',
                                 style: TextStyle(color: AppColor.title, fontSize: 14),
                               ),

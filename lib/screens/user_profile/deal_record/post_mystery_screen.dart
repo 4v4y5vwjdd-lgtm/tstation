@@ -85,18 +85,18 @@ class _PostMysteryRecordsScreenState extends State<PostMysteryScreen>
   final Map<int, List<dynamic>> _dataSources = {
     for (var i = 0; i < 5; i++) i: [],
   };
-  
+
   final Map<int, int> _pages = {
     for (var i = 0; i < 5; i++) i: 1,
   };
 
-  
+
   late final Map<int, ptr.RefreshController> _refreshControllers = {
     for (var i = 0; i < 5; i++) i: ptr.RefreshController(initialRefresh: false),
   };
 
-  
-   final Map<int, bool> _isFetching = {
+
+  final Map<int, bool> _isFetching = {
     for (var i = 0; i < 5; i++) i:  false,
   };
 
@@ -422,6 +422,7 @@ class _PostMysteryRecordsScreenState extends State<PostMysteryScreen>
         MysteryDealRecord(
           deal: deal,
           showBorder: true,
+          disableUsername: true,
           buttonsOnPressed: [
             //  删除按钮
                 () {
@@ -516,6 +517,7 @@ class _PostMysteryRecordsScreenState extends State<PostMysteryScreen>
         MysteryDealRecord(
           deal: deal,
           showBorder: true,
+          disableUsername: true,
           buttonsTexts: [
             locked ? L10n.of(context)!.closeItem : L10n.of(context)!.unpublish,
             '',

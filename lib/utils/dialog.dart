@@ -61,6 +61,7 @@ import '../screens/user_profile/mystery_deal_record/waiting_mystery_screen.dart'
 import '../services/api.dart';
 import '../services/local_storage.dart';
 import '../styles/color.dart';
+import '../widgets/deal/applicant_requirements.dart';
 import '../widgets/navigation.dart';
 import '../widgets/screen/view_order_screen.dart';
 import 'common.dart';
@@ -1209,6 +1210,28 @@ void showKmToEnterRangeStaticDialog(BuildContext context, String km,
   ).then((_) => onDismissed?.call());
 }
 
+String? _applyDealMismatchNotice(BuildContext context, Order order) {
+  return ApplicantRequirementsData.fromOrder(order)
+      .mismatchWarningForApplicant(L10n.of(context)!, GetIt.instance.get<User>());
+}
+
+Widget? _applyDealConfirmCustomView(BuildContext context, Order order) {
+  final mismatch = _applyDealMismatchNotice(context, order);
+  if (mismatch == null) return null;
+  return Padding(
+    padding: const EdgeInsets.fromLTRB(20, 0, 20, 0),
+    child: Text(
+      mismatch,
+      style: TextStyle(
+        color: AppColor.error,
+        fontSize: 14,
+        height: 1.4,
+      ),
+      textAlign: TextAlign.center,
+    ),
+  );
+}
+
 void applyConfirmationDialog({
   required BuildContext context,
   required Order order,
@@ -1294,6 +1317,8 @@ void applyConfirmationDialog({
     } else {
       if (context.mounted) {
         context.loaderOverlay.hide();
+        final applyConfirmCustomView =
+        _applyDealConfirmCustomView(context, order);
         Dialogs.materialDialog(
           context: context,
           titleStyle: const TextStyle(
@@ -1304,8 +1329,12 @@ void applyConfirmationDialog({
             color: AppColor.paragraph,
           ),
           title: L10n.of(context)!.apply,
-          msg: L10n.of(context)!.sureApply,
+          msg: applyConfirmCustomView == null
+              ? L10n.of(context)!.sureApply
+              : null,
           msgAlign: TextAlign.center,
+          customView: applyConfirmCustomView ?? const SizedBox.shrink(),
+          customViewPosition: CustomViewPosition.BEFORE_ACTION,
           actions: [
             Row(
               mainAxisAlignment: MainAxisAlignment.spaceAround,
@@ -1477,6 +1506,8 @@ void applyConfirmationDialog({
     }
   } else {
     if (context.mounted) {
+      final applyConfirmCustomView =
+      _applyDealConfirmCustomView(context, order);
       Dialogs.materialDialog(
         context: context,
         titleStyle: const TextStyle(
@@ -1487,8 +1518,12 @@ void applyConfirmationDialog({
           color: AppColor.paragraph,
         ),
         title: L10n.of(context)!.apply,
-        msg: L10n.of(context)!.sureApply,
+        msg: applyConfirmCustomView == null
+            ? L10n.of(context)!.sureApply
+            : null,
         msgAlign: TextAlign.center,
+        customView: applyConfirmCustomView ?? const SizedBox.shrink(),
+        customViewPosition: CustomViewPosition.BEFORE_ACTION,
         actions: [
           Row(
             mainAxisAlignment: MainAxisAlignment.spaceAround,

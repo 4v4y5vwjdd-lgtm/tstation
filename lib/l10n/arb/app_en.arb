@@ -1318,5 +1318,34 @@
   "confirmDelist": "Are you sure you want to delist the selected {count} items?",
   "confirmRelist": "Are you sure you want to relist the selected {count} items?",
   "confirmDeleteItems": "Are you sure you want to permanently delete the selected {count} items? This action cannot be undone!",
-  "cancelSelection": "Cancel Selection"
+  "cancelSelection": "Cancel Selection",
+  "applicantRequirements": "Applicant requirements",
+  "applicantRequirementsOptionalHint": "Optional — helps you find the right applicants",
+  "applicantRequirementsNote": "Requirements",
+  "applicantRequirementsNoteHint": "Experience/years, skills, tools or materials provided",
+  "applicantRequirementsAgeMin": "Min",
+  "applicantRequirementsAgeMax": "Max",
+  "applicantRequirementsAgeRange": "{min}–{max} years old",
+  "@applicantRequirementsAgeRange": {
+    "placeholders": {
+      "min": {"type": "int"},
+      "max": {"type": "int"}
+    }
+  },
+  "applicantRequirementsAgeMinOnly": "{min}+ years old",
+  "@applicantRequirementsAgeMinOnly": {
+    "placeholders": {
+      "min": {"type": "int"}
+    }
+  },
+  "applicantRequirementsAgeMaxOnly": "Under {max} years old",
+  "@applicantRequirementsAgeMaxOnly": {
+    "placeholders": {
+      "max": {"type": "int"}
+    }
+  },
+  "applicantRequirementsAgeRangeInvalid": "Maximum age must be greater than or equal to minimum age",
+  "applicantRequirementsApplyMismatch": "Your age/gender does not fully meet the requirements. Your chance of being selected is lower. Continue applying?",
+  "applicantRequirementsNotMet": "Requirements not met",
+  "applicantRequirementsMet": "Meets requirements"
 }

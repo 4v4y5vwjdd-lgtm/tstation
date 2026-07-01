@@ -1260,9 +1260,38 @@
   "blockedListEmptySubtitle": "被您封鎖的用戶將會顯示在這裡",
   "freePlanLimitPostIdleItems": "免費計劃限刊登閒置物品",
   "itemSelect": "已選中{total}項",
-  "confirmMarkSold": "确定将选中的{count}个物品更新为已售出？\n此操作无法撤回！",
-  "confirmDelist": "确定将选中的{count}个物品更新为下架？",
-  "confirmRelist": "确定将选中的{count}个物品重新上架？",
-  "confirmDeleteItems": "确定将选中的{count}个物品永久删除？\n此操作无法撤回！",
-  "cancelSelection": "取消全選"
+  "confirmMarkSold": "確定將選中的{count}個物品更新為已售出？\n此操作無法撤回！",
+  "confirmDelist": "確定將選中的{count}個物品更新為下架？",
+  "confirmRelist": "確定將選中的{count}個物品重新上架？",
+  "confirmDeleteItems": "確定將選中的{count}個物品永久刪除？\n此操作無法撤回！",
+  "cancelSelection": "取消全選",
+  "applicantRequirements": "申請者要求",
+  "applicantRequirementsOptionalHint": "選填，幫助篩選合適的接單者",
+  "applicantRequirementsNote": "需求說明",
+  "applicantRequirementsNoteHint": "經驗/工作年限、擅長技能、自帶工具/物料",
+  "applicantRequirementsAgeMin": "最低",
+  "applicantRequirementsAgeMax": "最高",
+  "applicantRequirementsAgeRange": "{min}–{max}歲",
+  "@applicantRequirementsAgeRange": {
+    "placeholders": {
+      "min": {"type": "int"},
+      "max": {"type": "int"}
+    }
+  },
+  "applicantRequirementsAgeMinOnly": "{min}歲以上",
+  "@applicantRequirementsAgeMinOnly": {
+    "placeholders": {
+      "min": {"type": "int"}
+    }
+  },
+  "applicantRequirementsAgeMaxOnly": "{max}歲以下",
+  "@applicantRequirementsAgeMaxOnly": {
+    "placeholders": {
+      "max": {"type": "int"}
+    }
+  },
+  "applicantRequirementsAgeRangeInvalid": "最高年齡不能低於最低年齡",
+  "applicantRequirementsApplyMismatch": "您的年齡/性別未完全符合要求，獲選機會較低，是否繼續申請？",
+  "applicantRequirementsNotMet": "未符合要求",
+  "applicantRequirementsMet": "符合要求"
 }

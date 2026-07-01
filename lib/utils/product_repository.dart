@@ -51,8 +51,13 @@ List<String> _parseIdleMarketImageUrls(dynamic raw) {
     if (entry is String && entry.isNotEmpty) {
       urls.add(entry);
     } else if (entry is Map) {
+      final thumb = entry['thumbnail_url']?.toString();
       final url = entry['url']?.toString();
-      if (url != null && url.isNotEmpty) urls.add(url);
+      if (thumb != null && thumb.isNotEmpty) {
+        urls.add(thumb);
+      } else if (url != null && url.isNotEmpty) {
+        urls.add(url);
+      }
     }
   }
   return urls;

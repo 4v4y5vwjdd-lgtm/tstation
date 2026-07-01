@@ -3335,4 +3335,49 @@ class L10nEn extends L10n {
 
   @override
   String get cancelSelection => 'Cancel Selection';
+
+  @override
+  String get applicantRequirements => 'Applicant requirements';
+
+  @override
+  String get applicantRequirementsOptionalHint => 'Optional — helps you find the right applicants';
+
+  @override
+  String get applicantRequirementsNote => 'Requirements';
+
+  @override
+  String get applicantRequirementsNoteHint => 'Experience/years, skills, tools or materials provided';
+
+  @override
+  String get applicantRequirementsAgeMin => 'Min';
+
+  @override
+  String get applicantRequirementsAgeMax => 'Max';
+
+  @override
+  String applicantRequirementsAgeRange(int min, int max) {
+    return '$min–$max years old';
+  }
+
+  @override
+  String applicantRequirementsAgeMinOnly(int min) {
+    return '$min+ years old';
+  }
+
+  @override
+  String applicantRequirementsAgeMaxOnly(int max) {
+    return 'Under $max years old';
+  }
+
+  @override
+  String get applicantRequirementsAgeRangeInvalid => 'Maximum age must be greater than or equal to minimum age';
+
+  @override
+  String get applicantRequirementsApplyMismatch => 'Your age/gender does not fully meet the requirements. Your chance of being selected is lower. Continue applying?';
+
+  @override
+  String get applicantRequirementsNotMet => 'Requirements not met';
+
+  @override
+  String get applicantRequirementsMet => 'Meets requirements';
 }

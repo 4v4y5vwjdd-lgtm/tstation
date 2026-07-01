@@ -548,7 +548,11 @@ class _ProductScreenState extends State<ProductScreen> {
                       ),
                       field: PhotoFormField(
                         keyboardController: _keyboardController,
-                        thumbnails: (widget.product?.images.isNotEmpty ?? false) ? widget.product?.images.map((e)=>Uri.parse(e.url)).toList() : null,
+                        thumbnails: (widget.product?.images.isNotEmpty ?? false)
+                            ? widget.product?.images
+                            .map((e) => Uri.parse(e.displayUrl))
+                            .toList()
+                            : null,
                         initialValues: widget.product?.images != null
                             ? {
                           'imageUrls': widget.product?.images.map((e)=>e.url).toList(),

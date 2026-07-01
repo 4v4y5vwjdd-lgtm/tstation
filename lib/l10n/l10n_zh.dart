@@ -3311,6 +3311,51 @@ class L10nZh extends L10n {
 
   @override
   String get cancelSelection => '取消全选';
+
+  @override
+  String get applicantRequirements => '申请者要求';
+
+  @override
+  String get applicantRequirementsOptionalHint => '选填，帮助筛选合适的接单者';
+
+  @override
+  String get applicantRequirementsNote => '需求说明';
+
+  @override
+  String get applicantRequirementsNoteHint => '经验/工作年限、擅长技能、自带工具/物料';
+
+  @override
+  String get applicantRequirementsAgeMin => '最低';
+
+  @override
+  String get applicantRequirementsAgeMax => '最高';
+
+  @override
+  String applicantRequirementsAgeRange(int min, int max) {
+    return '$min–$max岁';
+  }
+
+  @override
+  String applicantRequirementsAgeMinOnly(int min) {
+    return '$min岁以上';
+  }
+
+  @override
+  String applicantRequirementsAgeMaxOnly(int max) {
+    return '$max岁以下';
+  }
+
+  @override
+  String get applicantRequirementsAgeRangeInvalid => '最高年龄不能低于最低年龄';
+
+  @override
+  String get applicantRequirementsApplyMismatch => '您的年龄/性别未完全符合要求，获选机会较低，是否继续申请？';
+
+  @override
+  String get applicantRequirementsNotMet => '未符合要求';
+
+  @override
+  String get applicantRequirementsMet => '符合要求';
 }
 
 /// The translations for Chinese, as used in Hong Kong (`zh_HK`).
@@ -6597,24 +6642,69 @@ class L10nZhHk extends L10nZh {
 
   @override
   String confirmMarkSold(Object count) {
-    return '确定将选中的$count个物品更新为已售出？\n此操作无法撤回！';
+    return '確定將選中的$count個物品更新為已售出？\n此操作無法撤回！';
   }
 
   @override
   String confirmDelist(Object count) {
-    return '确定将选中的$count个物品更新为下架？';
+    return '確定將選中的$count個物品更新為下架？';
   }
 
   @override
   String confirmRelist(Object count) {
-    return '确定将选中的$count个物品重新上架？';
+    return '確定將選中的$count個物品重新上架？';
   }
 
   @override
   String confirmDeleteItems(Object count) {
-    return '确定将选中的$count个物品永久删除？\n此操作无法撤回！';
+    return '確定將選中的$count個物品永久刪除？\n此操作無法撤回！';
   }
 
   @override
   String get cancelSelection => '取消全選';
+
+  @override
+  String get applicantRequirements => '申請者要求';
+
+  @override
+  String get applicantRequirementsOptionalHint => '選填，幫助篩選合適的接單者';
+
+  @override
+  String get applicantRequirementsNote => '需求說明';
+
+  @override
+  String get applicantRequirementsNoteHint => '經驗/工作年限、擅長技能、自帶工具/物料';
+
+  @override
+  String get applicantRequirementsAgeMin => '最低';
+
+  @override
+  String get applicantRequirementsAgeMax => '最高';
+
+  @override
+  String applicantRequirementsAgeRange(int min, int max) {
+    return '$min–$max歲';
+  }
+
+  @override
+  String applicantRequirementsAgeMinOnly(int min) {
+    return '$min歲以上';
+  }
+
+  @override
+  String applicantRequirementsAgeMaxOnly(int max) {
+    return '$max歲以下';
+  }
+
+  @override
+  String get applicantRequirementsAgeRangeInvalid => '最高年齡不能低於最低年齡';
+
+  @override
+  String get applicantRequirementsApplyMismatch => '您的年齡/性別未完全符合要求，獲選機會較低，是否繼續申請？';
+
+  @override
+  String get applicantRequirementsNotMet => '未符合要求';
+
+  @override
+  String get applicantRequirementsMet => '符合要求';
 }

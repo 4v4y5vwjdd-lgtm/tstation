@@ -8,6 +8,7 @@ import '../../../models/user.dart';
 import '../../../styles/color.dart';
 import '../../../utils/common.dart';
 import '../../../utils/order_route_helper.dart';
+import '../widget/idle_profile_verify_badge.dart';
 import 'idle_user_info_screen.dart';
 import 'mine_provider.dart';
 
@@ -79,6 +80,12 @@ class _UserInfoCardState extends State<UserInfoCard> {
                               children: [
                                 TextSpan(
                                   text: _user.username,
+                                ),
+                                WidgetSpan(
+                                  alignment: PlaceholderAlignment.middle,
+                                  child: IdleProfileVerifyBadge(
+                                    isKycConfirmed: _user.isKycConfirmed,
+                                  ),
                                 ),
                               ],
                             ),

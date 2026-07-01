@@ -183,26 +183,28 @@ class _CompletedMysteryScreenState extends State<CompletedMysteryScreen> {
             ],
           ),
           const SizedBox(height: 5),
-          Row(
-            children: [
-              Text(
-                '${L10n.of(context)!.finishTime}: ',
-                style: TextStyle(
-                  color: AppColor.title,
-                  fontSize: 14,
+          if (widget.order.completedAt != null) ...[
+            Row(
+              children: [
+                Text(
+                  '${L10n.of(context)!.finishTime}: ',
+                  style: TextStyle(
+                    color: AppColor.title,
+                    fontSize: 14,
+                  ),
                 ),
-              ),
-              Text(
-                localTimezone(widget.order.completedAt) ?? '',
-                style: TextStyle(
-                  color: AppColor.paragraph,
-                  fontSize: 14,
-                  height: 1.4,
+                Text(
+                  localTimezone(widget.order.completedAt)!,
+                  style: TextStyle(
+                    color: AppColor.paragraph,
+                    fontSize: 14,
+                    height: 1.4,
+                  ),
                 ),
-              ),
-            ],
-          ),
-          const SizedBox(height: 5),
+              ],
+            ),
+            const SizedBox(height: 5),
+          ],
           Row(
             children: [
               Text(

@@ -3,8 +3,8 @@ import 'package:flutter/cupertino.dart';
 import '../l10n/l10n.dart';
 
 enum ServiceType {
-  online(2, 'Online'),
-  offline(1, 'Offline'),
+  online(1, 'Online'),
+  offline(2, 'Offline'),
   noLimit(3, 'NoLimit');
   final int id;
   final String label;

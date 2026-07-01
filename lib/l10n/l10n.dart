@@ -6407,6 +6407,84 @@ abstract class L10n {
   /// In en, this message translates to:
   /// **'Cancel Selection'**
   String get cancelSelection;
+
+  /// No description provided for @applicantRequirements.
+  ///
+  /// In en, this message translates to:
+  /// **'Applicant requirements'**
+  String get applicantRequirements;
+
+  /// No description provided for @applicantRequirementsOptionalHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Optional — helps you find the right applicants'**
+  String get applicantRequirementsOptionalHint;
+
+  /// No description provided for @applicantRequirementsNote.
+  ///
+  /// In en, this message translates to:
+  /// **'Requirements'**
+  String get applicantRequirementsNote;
+
+  /// No description provided for @applicantRequirementsNoteHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Experience/years, skills, tools or materials provided'**
+  String get applicantRequirementsNoteHint;
+
+  /// No description provided for @applicantRequirementsAgeMin.
+  ///
+  /// In en, this message translates to:
+  /// **'Min'**
+  String get applicantRequirementsAgeMin;
+
+  /// No description provided for @applicantRequirementsAgeMax.
+  ///
+  /// In en, this message translates to:
+  /// **'Max'**
+  String get applicantRequirementsAgeMax;
+
+  /// No description provided for @applicantRequirementsAgeRange.
+  ///
+  /// In en, this message translates to:
+  /// **'{min}–{max} years old'**
+  String applicantRequirementsAgeRange(int min, int max);
+
+  /// No description provided for @applicantRequirementsAgeMinOnly.
+  ///
+  /// In en, this message translates to:
+  /// **'{min}+ years old'**
+  String applicantRequirementsAgeMinOnly(int min);
+
+  /// No description provided for @applicantRequirementsAgeMaxOnly.
+  ///
+  /// In en, this message translates to:
+  /// **'Under {max} years old'**
+  String applicantRequirementsAgeMaxOnly(int max);
+
+  /// No description provided for @applicantRequirementsAgeRangeInvalid.
+  ///
+  /// In en, this message translates to:
+  /// **'Maximum age must be greater than or equal to minimum age'**
+  String get applicantRequirementsAgeRangeInvalid;
+
+  /// No description provided for @applicantRequirementsApplyMismatch.
+  ///
+  /// In en, this message translates to:
+  /// **'Your age/gender does not fully meet the requirements. Your chance of being selected is lower. Continue applying?'**
+  String get applicantRequirementsApplyMismatch;
+
+  /// No description provided for @applicantRequirementsNotMet.
+  ///
+  /// In en, this message translates to:
+  /// **'Requirements not met'**
+  String get applicantRequirementsNotMet;
+
+  /// No description provided for @applicantRequirementsMet.
+  ///
+  /// In en, this message translates to:
+  /// **'Meets requirements'**
+  String get applicantRequirementsMet;
 }
 
 class _L10nDelegate extends LocalizationsDelegate<L10n> {

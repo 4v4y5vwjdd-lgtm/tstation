@@ -186,19 +186,19 @@ class _MineScreenState extends State<MineScreen>
                         },
                         child: Text(L10n.of(context)!.soldOut, style: const TextStyle(fontSize: 13)),
                       ),
-                      const SizedBox(width: 6),
-                      ElevatedButton(
-                        style: ElevatedButton.styleFrom(backgroundColor: AppColor.primary, foregroundColor: Colors.white, elevation: 0, padding: const EdgeInsets.symmetric(horizontal: 10)),
-                        onPressed: count == 0 ? null : () async {
-                          await twoBtnDialog(context: context, title: L10n.of(context)!.friendlyReminder, msg: L10n.of(context)!.confirmDelist(count), submitText: L10n.of(context)!.confirm,
-                              onSubmit: () async {
-                                Navigator.of(context).pop();
-                                await provider.batchUpdateProductStatus(ProductStatus.off);
-                              });
-                        },
-                        child: Text(L10n.of(context)!.delist, style: const TextStyle(fontSize: 13)),
-                      ),
-                      const SizedBox(width: 6),
+                      // const SizedBox(width: 6),
+                      // ElevatedButton(
+                      //   style: ElevatedButton.styleFrom(backgroundColor: AppColor.primary, foregroundColor: Colors.white, elevation: 0, padding: const EdgeInsets.symmetric(horizontal: 10)),
+                      //   onPressed: count == 0 ? null : () async {
+                      //     await twoBtnDialog(context: context, title: L10n.of(context)!.friendlyReminder, msg: L10n.of(context)!.confirmDelist(count), submitText: L10n.of(context)!.confirm,
+                      //         onSubmit: () async {
+                      //           Navigator.of(context).pop();
+                      //           await provider.batchUpdateProductStatus(ProductStatus.off);
+                      //         });
+                      //   },
+                      //   child: Text(L10n.of(context)!.delist, style: const TextStyle(fontSize: 13)),
+                      // ),
+                      // const SizedBox(width: 6),
                     ],
                     if (status == ProductStatus.off) ...[
                       ElevatedButton(
@@ -223,7 +223,7 @@ class _MineScreenState extends State<MineScreen>
                           await twoBtnDialog(context: context, title: L10n.of(context)!.friendlyReminder, msg: L10n.of(context)!.confirmDeleteItems(count), submitText: L10n.of(context)!.confirm,
                               onSubmit: () async {
                                 Navigator.of(context).pop();
-                                await provider.batchUpdateProductStatus(ProductStatus.off);
+                                await provider.batchDeleteProducts();
                               });
                         },
                         child: Text(L10n.of(context)!.delete, style: const TextStyle(fontSize: 13)),

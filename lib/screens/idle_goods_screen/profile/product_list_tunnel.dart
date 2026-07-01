@@ -148,7 +148,7 @@ class _ProductListTunnelState extends State<ProductListTunnel> {
   Widget _buildProductItem(BuildContext context, ProductModel product, ProductStatus currentStatus, MineProvider provider) {
     String imageUrl = 'https://images.unsplash.com/photo-1511707171634-5f897ff02aa9';
     if (product.images.isNotEmpty) {
-      imageUrl = product.images.first.thumbnailUrl;
+      imageUrl = product.images.first.displayUrl;
     }
 
     final isSelected = provider.selectedProductIds.contains(product.id);

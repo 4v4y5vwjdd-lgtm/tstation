@@ -24,6 +24,7 @@ import '../../../../utils/package.dart';
 import '../../../../utils/security_guard.dart';
 import '../../../../utils/toast.dart';
 import '../../../../widgets/composes/dialog/membership_fee_dialog.dart';
+import '../../../../widgets/deal/applicant_requirements.dart';
 import '../../../../widgets/layout_box.dart';
 import '../../../../widgets/network_aware.dart';
 import '../../../../widgets/screen/order_chat_screen.dart';
@@ -48,42 +49,120 @@ class _ApplicationSelectionScreenState extends State<ApplicationSelectionScreen>
   bool _isFetching = false;
   int? _acceptLoadingIndex;
   late int applicantListLength = widget.order.applicantsId?.length ?? 0;
+  late Order _order = widget.order;
 
   PaginatedData<List<Partner>>? _response;
 
   final ptr.RefreshController _refreshController = ptr.RefreshController(initialRefresh: false);
   final ScrollController _scrollController = ScrollController();
   bool canScroll = true;
+  ApplicantRequirementFilter _requirementFilter = ApplicantRequirementFilter.all;
 
-  Future<void> _fetch() async {
+  List<Partner> get _filteredApplicants {
+    final requirements = ApplicantRequirementsData.fromOrder(_order);
+    return _applicants
+        .where((applicant) => requirements.passesRequirementFilter(
+      _requirementFilter,
+      genderId: applicant.title.id,
+      dob: applicant.dob,
+    ))
+        .toList();
+  }
+
+  Widget _buildRequirementFilterMenu() {
+    final l10n = L10n.of(context)!;
+    return PopupMenuButton<ApplicantRequirementFilter>(
+      onSelected: (value) {
+        if (_requirementFilter == value) return;
+        setState(() => _requirementFilter = value);
+      },
+      initialValue: _requirementFilter,
+      itemBuilder: (context) => [
+        PopupMenuItem(
+          value: ApplicantRequirementFilter.all,
+          child: Text(l10n.all),
+        ),
+        PopupMenuItem(
+          value: ApplicantRequirementFilter.meets,
+          child: Text(l10n.applicantRequirementsMet),
+        ),
+        PopupMenuItem(
+          value: ApplicantRequirementFilter.notMeets,
+          child: Text(l10n.applicantRequirementsNotMet),
+        ),
+      ],
+      child: Row(
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          Text(
+            _requirementFilter.localizedName(l10n),
+            style: TextStyle(color: AppColor.paragraph, fontSize: 13),
+          ),
+          Icon(Icons.filter_list, size: 18, color: AppColor.paragraph),
+        ],
+      ),
+    );
+  }
+
+  Future<void> _fetch({bool initial = false}) async {
     if (_isFetching) return;
     _isFetching = true;
     PaginatedData<List<Partner>>? response;
     try {
-      if (context.mounted) {
-        response = await Order.fetchApplicantsData(
-          id: widget.order.id,
-          page: _page,
-        );
+      if (initial) {
+        Order? refreshedOrder;
+        await Future.wait<void>([
+          Order.getDealById(
+            ids: widget.order.id,
+            context: context,
+          ).then((deal) {
+            if (deal is Order) refreshedOrder = deal;
+          }),
+          Order.fetchApplicantsData(
+            id: widget.order.id,
+            page: _page,
+          ).then((value) => response = value),
+        ]);
+        if (!mounted) {
+          _isFetching = false;
+          return;
+        }
+        _response = response;
+        if (_response != null) _applicants.addAll(_response!.data);
+        setState(() {
+          if (refreshedOrder != null) _order = refreshedOrder!;
+          _page++;
+          _isFetching = false;
+        });
+      } else {
+        if (context.mounted) {
+          response = await Order.fetchApplicantsData(
+            id: widget.order.id,
+            page: _page,
+          );
+        }
+        _response = response;
+        if (_response != null) _applicants.addAll(_response!.data);
+        setState(() {
+          _page++;
+          _isFetching = false;
+        });
       }
-      _response = response;
-      if (_response != null) _applicants.addAll(_response!.data);
-      setState(() {
-        _page++;
-        _isFetching = false;
-      });
+      if (_response == null) return;
       if (!_response!.hasNextPage()) {
         _refreshController.loadNoData();
       } else {
         _refreshController.loadComplete();
       }
-      // Wait for scroll controller to get the max extent of the page
       await Future.delayed(const Duration(milliseconds: 50));
       _scrollListener();
     } on InternetConnectionException catch (_) {
-      // Handled by NetworkAware widget
+      if (mounted) setState(() => _isFetching = false);
     } catch (e) {
-      if (mounted) AppToast.warn(L10n.of(context)!.noResult);
+      if (mounted) {
+        setState(() => _isFetching = false);
+        AppToast.warn(L10n.of(context)!.noResult);
+      }
     }
   }
 
@@ -109,7 +188,7 @@ class _ApplicationSelectionScreenState extends State<ApplicationSelectionScreen>
   void initState() {
     WidgetsBinding.instance.addPostFrameCallback((_) async {
       context.loaderOverlay.show();
-      await _fetch();
+      await _fetch(initial: true);
       if (mounted) context.loaderOverlay.hide();
     });
     super.initState();
@@ -142,7 +221,7 @@ class _ApplicationSelectionScreenState extends State<ApplicationSelectionScreen>
               child: LayoutBox(
                 title: L10n.of(context)!.dealDetail,
                 child: DealRecord(
-                  order: widget.order,
+                  order: _order,
                   disableDate: true,
                 ),
               ),
@@ -154,6 +233,7 @@ class _ApplicationSelectionScreenState extends State<ApplicationSelectionScreen>
                 child: LayoutBox(
                   fillRemaining: true,
                   title: L10n.of(context)!.totalApplication(applicantListLength),
+                  titleTrailing: _buildRequirementFilterMenu(),
                   child: StreamProvider<NetworkStatus>(
                     create: (context) => NetworkStatusService.instance.networkStream,
                     initialData: NetworkStatus.online,
@@ -170,7 +250,7 @@ class _ApplicationSelectionScreenState extends State<ApplicationSelectionScreen>
                         ),
                         child: _isFetching
                             ? Container()
-                            : _applicants.isEmpty
+                            : _filteredApplicants.isEmpty
                             ? Center(
                           child: Text(
                             L10n.of(context)!.noApplicants,
@@ -183,10 +263,19 @@ class _ApplicationSelectionScreenState extends State<ApplicationSelectionScreen>
                             : ListView.builder(
                           controller: _scrollController,
                           padding: const EdgeInsets.fromLTRB(8, 0, 8, 8),
-                          itemCount: _applicants.length,
+                          itemCount: _filteredApplicants.length,
                           itemBuilder: (context, index) {
 
-                            final applicant = _applicants[index];
+                            final applicant = _filteredApplicants[index];
+                            final l10n = L10n.of(context)!;
+                            final requirements =
+                            ApplicantRequirementsData.fromOrder(_order);
+                            final mismatchLabel = requirements
+                                .publisherMismatchLabel(
+                              l10n,
+                              genderId: applicant.title.id,
+                              dob: applicant.dob,
+                            );
 
                             return Padding(
                               padding: const EdgeInsets.symmetric(vertical: 14),
@@ -428,6 +517,17 @@ class _ApplicationSelectionScreenState extends State<ApplicationSelectionScreen>
                                                     ),
                                                   ],
                                                 ),
+
+                                                if (mismatchLabel != null) ...[
+                                                  const SizedBox(height: 2),
+                                                  Text(
+                                                    mismatchLabel,
+                                                    style: TextStyle(
+                                                      color: AppColor.error,
+                                                      fontSize: 11,
+                                                    ),
+                                                  ),
+                                                ],
 
                                                 /*const SizedBox(height: 5),
 

@@ -1263,5 +1263,34 @@
   "confirmDelist": "确定要将选中的 {count} 个物品下架吗？",
   "confirmRelist": "确定要将选中的 {count} 个物品重新上架吗？",
   "confirmDeleteItems": "确定要永久删除选中的 {count} 个物品吗？该操作无法撤回！",
-  "cancelSelection": "取消全选"
+  "cancelSelection": "取消全选",
+  "applicantRequirements": "申请者要求",
+  "applicantRequirementsOptionalHint": "选填，帮助筛选合适的接单者",
+  "applicantRequirementsNote": "需求说明",
+  "applicantRequirementsNoteHint": "经验/工作年限、擅长技能、自带工具/物料",
+  "applicantRequirementsAgeMin": "最低",
+  "applicantRequirementsAgeMax": "最高",
+  "applicantRequirementsAgeRange": "{min}–{max}岁",
+  "@applicantRequirementsAgeRange": {
+    "placeholders": {
+      "min": {"type": "int"},
+      "max": {"type": "int"}
+    }
+  },
+  "applicantRequirementsAgeMinOnly": "{min}岁以上",
+  "@applicantRequirementsAgeMinOnly": {
+    "placeholders": {
+      "min": {"type": "int"}
+    }
+  },
+  "applicantRequirementsAgeMaxOnly": "{max}岁以下",
+  "@applicantRequirementsAgeMaxOnly": {
+    "placeholders": {
+      "max": {"type": "int"}
+    }
+  },
+  "applicantRequirementsAgeRangeInvalid": "最高年龄不能低于最低年龄",
+  "applicantRequirementsApplyMismatch": "您的年龄/性别未完全符合要求，获选机会较低，是否继续申请？",
+  "applicantRequirementsNotMet": "未符合要求",
+  "applicantRequirementsMet": "符合要求"
 }

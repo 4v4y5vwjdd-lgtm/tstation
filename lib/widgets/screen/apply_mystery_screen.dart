@@ -167,8 +167,7 @@ class _ApplyMysteryScreenState extends State<ApplyMysteryScreen> {
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
-                    _buildSectionTitle(L10n.of(context)!.baseInfo),
-                    const SizedBox(height: 12),
+                    _buildSectionTitle(L10n.of(context)!.baseInfo, bottomGap: 4),
                     _buildBasicInfoGrid(),
                     const SizedBox(height: 16),
 
@@ -611,9 +610,14 @@ class _ApplyMysteryScreenState extends State<ApplyMysteryScreen> {
         return null;
       },
       builder: (state) {
+        final label = widget.order.isMystery
+            ? L10n.of(context)!.purchaseAmount
+            : '${L10n.of(context)!.hourlyWage} ($currency)';
         return _infoField(
-          label: '${L10n.of(context)!.hourlyWage} ($currency)',
-          helperText: L10n.of(context)!.cantLess(formatPrice2(price: minAmount)),
+          label: label,
+          helperText: widget.order.isMystery
+              ? null
+              : L10n.of(context)!.cantLess(formatPrice2(price: minAmount)),
           errorText: state.errorText,
           child: Row(
             children: [
@@ -696,9 +700,9 @@ class _ApplyMysteryScreenState extends State<ApplyMysteryScreen> {
     );
   }
 
-  Widget _buildSectionTitle(String title) {
+  Widget _buildSectionTitle(String title, {double bottomGap = 8}) {
     return Padding(
-      padding: const EdgeInsets.only(bottom: 12),
+      padding: EdgeInsets.only(bottom: bottomGap),
       child: Row(
         children: [
           const SizedBox(width: 8),

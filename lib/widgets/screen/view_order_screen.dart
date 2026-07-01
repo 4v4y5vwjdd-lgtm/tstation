@@ -42,6 +42,7 @@ import '../../utils/security_guard.dart';
 import '../../utils/share_util.dart';
 import '../../utils/toast.dart';
 import '../composes/expand_info_text.dart';
+import '../deal/applicant_requirements.dart';
 import '../navigation.dart';
 import '../popup_menu.dart';
 import '../rule_detail_screen.dart';
@@ -1086,6 +1087,11 @@ class _ViewOrderScreenState extends State<ViewOrderScreen> {
                               ],
                             ),
                           ),
+                          ApplicantRequirementsDisplay(
+                            data: ApplicantRequirementsData.fromOrder(
+                              widget.order,
+                            ),
+                          ),
                           widget.order.imageUrls.isNotEmpty
                               ? Padding(
                             padding: const EdgeInsets.fromLTRB(12, 20, 12, 0),
@@ -1462,11 +1468,11 @@ class _ViewOrderScreenState extends State<ViewOrderScreen> {
                                     } else {
                                       if(!_user.isLoggedIn) {
                                         Navigator.of(context).push(
-                                        MaterialPageRoute(
-                                          builder: (context) =>
-                                          const AuthenticationScreen(),
-                                        ),
-                                      );
+                                          MaterialPageRoute(
+                                            builder: (context) =>
+                                            const AuthenticationScreen(),
+                                          ),
+                                        );
                                       }else{
                                         OrderRouteHelper.navigateToTimeTradingRegistration(context);
                                       }
