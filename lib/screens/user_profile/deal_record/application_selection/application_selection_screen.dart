@@ -49,7 +49,6 @@ class _ApplicationSelectionScreenState extends State<ApplicationSelectionScreen>
   bool _isFetching = false;
   int? _acceptLoadingIndex;
   late int applicantListLength = widget.order.applicantsId?.length ?? 0;
-  late Order _order = widget.order;
 
   PaginatedData<List<Partner>>? _response;
 
@@ -59,7 +58,7 @@ class _ApplicationSelectionScreenState extends State<ApplicationSelectionScreen>
   ApplicantRequirementFilter _requirementFilter = ApplicantRequirementFilter.all;
 
   List<Partner> get _filteredApplicants {
-    final requirements = ApplicantRequirementsData.fromOrder(_order);
+    final requirements = ApplicantRequirementsData.fromOrder(widget.order);
     return _applicants
         .where((applicant) => requirements.passesRequirementFilter(
       _requirementFilter,
@@ -104,56 +103,34 @@ class _ApplicationSelectionScreenState extends State<ApplicationSelectionScreen>
     );
   }
 
-  Future<void> _fetch({bool initial = false}) async {
+  Future<void> _fetch() async {
     if (_isFetching) return;
     _isFetching = true;
     PaginatedData<List<Partner>>? response;
     try {
-      if (initial) {
-        Order? refreshedOrder;
-        await Future.wait<void>([
-          Order.getDealById(
-            ids: widget.order.id,
-            context: context,
-          ).then((deal) {
-            if (deal is Order) refreshedOrder = deal;
-          }),
-          Order.fetchApplicantsData(
-            id: widget.order.id,
-            page: _page,
-          ).then((value) => response = value),
-        ]);
-        if (!mounted) {
-          _isFetching = false;
-          return;
-        }
-        _response = response;
-        if (_response != null) _applicants.addAll(_response!.data);
-        setState(() {
-          if (refreshedOrder != null) _order = refreshedOrder!;
-          _page++;
-          _isFetching = false;
-        });
-      } else {
-        if (context.mounted) {
-          response = await Order.fetchApplicantsData(
-            id: widget.order.id,
-            page: _page,
-          );
-        }
-        _response = response;
-        if (_response != null) _applicants.addAll(_response!.data);
-        setState(() {
-          _page++;
-          _isFetching = false;
-        });
+      if (context.mounted) {
+        response = await Order.fetchApplicantsData(
+          id: widget.order.id,
+          page: _page,
+        );
       }
+      _response = response;
+      if (!mounted) {
+        _isFetching = false;
+        return;
+      }
+      if (_response != null) _applicants.addAll(_response!.data);
+      setState(() {
+        _page++;
+        _isFetching = false;
+      });
       if (_response == null) return;
       if (!_response!.hasNextPage()) {
         _refreshController.loadNoData();
       } else {
         _refreshController.loadComplete();
       }
+      // Wait for scroll controller to get the max extent of the page
       await Future.delayed(const Duration(milliseconds: 50));
       _scrollListener();
     } on InternetConnectionException catch (_) {
@@ -188,7 +165,7 @@ class _ApplicationSelectionScreenState extends State<ApplicationSelectionScreen>
   void initState() {
     WidgetsBinding.instance.addPostFrameCallback((_) async {
       context.loaderOverlay.show();
-      await _fetch(initial: true);
+      await _fetch();
       if (mounted) context.loaderOverlay.hide();
     });
     super.initState();
@@ -221,7 +198,7 @@ class _ApplicationSelectionScreenState extends State<ApplicationSelectionScreen>
               child: LayoutBox(
                 title: L10n.of(context)!.dealDetail,
                 child: DealRecord(
-                  order: _order,
+                  order: widget.order,
                   disableDate: true,
                 ),
               ),
@@ -268,9 +245,8 @@ class _ApplicationSelectionScreenState extends State<ApplicationSelectionScreen>
 
                             final applicant = _filteredApplicants[index];
                             final l10n = L10n.of(context)!;
-                            final requirements =
-                            ApplicantRequirementsData.fromOrder(_order);
-                            final mismatchLabel = requirements
+                            final mismatchLabel =
+                            ApplicantRequirementsData.fromOrder(widget.order)
                                 .publisherMismatchLabel(
                               l10n,
                               genderId: applicant.title.id,
