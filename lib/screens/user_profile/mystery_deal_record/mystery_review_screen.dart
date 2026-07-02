@@ -143,28 +143,29 @@ class _ReviewScreenState extends State<MysteryReviewScreen> {
                       isApplicant: !widget.isOwner,
                       payment: widget.payment,
                       expandedTrailingChildren: [
-                        Padding(
-                          padding: const EdgeInsets.only(top: 5),
-                          child: Row(
-                            crossAxisAlignment: CrossAxisAlignment.start,
-                            children: [
-                              Text(
-                                '${L10n.of(context)!.confirmTime}: ',
-                                style: TextStyle(color: AppColor.title, fontSize: 14),
-                              ),
-                              Expanded(
-                                child: Text(
-                                  localTimezone(widget.order.createdAt) ?? '',
-                                  style: TextStyle(
-                                    color: AppColor.paragraph,
-                                    fontSize: 14,
-                                    height: 1.4,
+                        if (widget.order.confirmedAt != null)
+                          Padding(
+                            padding: const EdgeInsets.only(top: 5),
+                            child: Row(
+                              crossAxisAlignment: CrossAxisAlignment.start,
+                              children: [
+                                Text(
+                                  '${L10n.of(context)!.confirmTime}: ',
+                                  style: TextStyle(color: AppColor.title, fontSize: 14),
+                                ),
+                                Expanded(
+                                  child: Text(
+                                    localTimezone(widget.order.confirmedAt) ?? '',
+                                    style: TextStyle(
+                                      color: AppColor.paragraph,
+                                      fontSize: 14,
+                                      height: 1.4,
+                                    ),
                                   ),
                                 ),
-                              ),
-                            ],
+                              ],
+                            ),
                           ),
-                        ),
                       ],
                     ),
                     const SizedBox(

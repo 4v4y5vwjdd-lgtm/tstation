@@ -106,10 +106,7 @@ class _MysteryExpandableInfoState extends State<MysteryExpandableInfo> {
                 L10n.of(context)!.startTime,
                 localTimezone(widget.order.startAt),
               ),
-              if (widget.isApplicant &&
-                  widget.order.evident == null &&
-                  widget.order.completedRemark == null &&
-                  widget.order.completedAt != null)
+              if (widget.order.completedAt != null)
                 _buildRow(
                   L10n.of(context)!.finishTime,
                   localTimezone(widget.order.completedAt)!,

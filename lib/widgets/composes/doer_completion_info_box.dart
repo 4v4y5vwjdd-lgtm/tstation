@@ -3,6 +3,7 @@ import 'package:flutter/material.dart';
 import '../../l10n/l10n.dart';
 import '../../styles/color.dart';
 import '../../utils/misc.dart';
+import '../../utils/remote_image_urls.dart';
 import '../expandable_label_body_text.dart';
 import '../layout_box.dart';
 import 'zoomable_preview_image.dart';
@@ -16,6 +17,7 @@ class DoerCompletionInfoBox extends StatelessWidget {
     this.remarks,
     this.evidentUrl,
     this.evidentUrls,
+    this.images,
     this.needZoom = false,
     this.borderRadius,
     this.showShadow = true,
@@ -26,20 +28,26 @@ class DoerCompletionInfoBox extends StatelessWidget {
   final String? remarks;
   final String? evidentUrl;
   final List<String>? evidentUrls;
+  /// API `completion_evidence.images` 或同等结构。
+  final List<dynamic>? images;
   final bool needZoom;
 
-  /// 外框圆角；未传时 [LayoutBox] 默认 5。
   final double? borderRadius;
-
-  /// 外框阴影；陪審頁可设 false，与同页其它卡片一致。
   final bool showShadow;
 
-  List<String> get _imageUrls {
+  List<Map<dynamic, dynamic>> get _imageMaps {
+    final fromApi = remoteImageMapsFromList(images);
+    if (fromApi.isNotEmpty) return fromApi;
     if (evidentUrls != null && evidentUrls!.isNotEmpty) {
-      return evidentUrls!.where((u) => u.trim().isNotEmpty).toList();
+      return [
+        for (final u in evidentUrls!)
+          if (u.trim().isNotEmpty) {'url': u.trim()},
+      ];
     }
     if (evidentUrl != null && evidentUrl!.trim().isNotEmpty) {
-      return [evidentUrl!.trim()];
+      return [
+        {'url': evidentUrl!.trim()},
+      ];
     }
     return const [];
   }
@@ -47,7 +55,7 @@ class DoerCompletionInfoBox extends StatelessWidget {
   bool get _hasContent =>
       finishTime != null ||
           (remarks != null && remarks!.trim().isNotEmpty) ||
-          _imageUrls.isNotEmpty;
+          _imageMaps.isNotEmpty;
 
   @override
   Widget build(BuildContext context) {
@@ -57,6 +65,7 @@ class DoerCompletionInfoBox extends StatelessWidget {
 
     final l = L10n.of(context)!;
     final finishTimeLabel = finishTime == null ? null : localTimezone(finishTime);
+    final imageMaps = _imageMaps;
 
     return LayoutBox(
       title: title ?? l.completionInfo,
@@ -102,7 +111,7 @@ class DoerCompletionInfoBox extends StatelessWidget {
                   fontSize: 14,
                 ),
               ),
-            if (_imageUrls.isNotEmpty) ...[
+            if (imageMaps.isNotEmpty) ...[
               const SizedBox(height: 5),
               Text(
                 '${l.finishImage}: ',
@@ -115,10 +124,10 @@ class DoerCompletionInfoBox extends StatelessWidget {
               Wrap(
                 spacing: 8,
                 runSpacing: 8,
-                children: _imageUrls
+                children: imageMaps
                     .map(
-                      (url) => ZoomablePreviewImage(
-                    imageUrl: url,
+                      (map) => ZoomablePreviewImage.fromMap(
+                    map,
                     height: 100,
                     width: 100,
                     needZoom: needZoom,

@@ -6414,7 +6414,7 @@ class L10nZhHk extends L10nZh {
   String get editItem => '編輯物品';
 
   @override
-  String get postItem2 => '發布物品';
+  String get postItem2 => '刊登物品';
 
   @override
   String get contactInfo => '聯繫方式';

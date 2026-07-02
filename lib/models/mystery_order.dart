@@ -37,6 +37,7 @@ class MysteryOrder {
         required this.owner,
         required this.disputeContent,
         required this.completedAt,
+        required this.confirmedAt,
         required this.reviews,
         required this.completedRemark,
         required this.isMystery,
@@ -56,6 +57,7 @@ class MysteryOrder {
   final DateTime? createdAt;
   final DateTime? updatedAt;
   final DateTime? completedAt;
+  final DateTime? confirmedAt;
   final DateTime? startAt;
   final String? applicantContent;
   final num price;
@@ -95,6 +97,9 @@ class MysteryOrder {
       completedAt: json['completed_at'] == null
           ? null
           : toLocale(json['completed_at']),
+      confirmedAt: json['confirmed_at'] == null
+          ? null
+          : toLocale(json['confirmed_at']),
       startAt: json['start_at'] == null ? null : toLocale(json['start_at']),
       price: json['price'],
       serviceType: json['service_type'],
@@ -153,6 +158,7 @@ class MysteryOrder {
       owner: owner ?? other.owner,
       disputeContent: disputeContent,
       completedAt: completedAt,
+      confirmedAt: confirmedAt ?? other.confirmedAt,
       reviews: reviews,
       completedRemark: completedRemark,
       isMystery: isMystery,

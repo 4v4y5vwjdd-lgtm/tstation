@@ -36,6 +36,7 @@ import '../../utils/common.dart';
 import '../../utils/dialog.dart';
 import '../../utils/location.dart';
 import '../../utils/misc.dart';
+import '../../utils/remote_image_urls.dart';
 import '../../utils/order_route_helper.dart';
 import '../../utils/package.dart';
 import '../../utils/security_guard.dart';
@@ -477,6 +478,10 @@ class _ViewOrderScreenState extends State<ViewOrderScreen> {
     super.initState();
   }
 
+  /// 列表/预览用缩略图；无缩略图时 fallback 原图。
+  String _orderPreviewImageUrl(int index) =>
+      remoteImagePreviewFromOrder(widget.order, index);
+
   @override
   Widget build(BuildContext context) {
     final ruleTitle = Global.settings['deal_rules']?[PageComponent.title]
@@ -661,8 +666,7 @@ class _ViewOrderScreenState extends State<ViewOrderScreen> {
                                       },
                                       child: CachedNetworkImage(
                                         httpHeaders: getImageHeaders(),
-                                        imageUrl:
-                                        widget.order.imageUrls[0].toString(),
+                                        imageUrl: _orderPreviewImageUrl(0),
                                         fit: BoxFit.cover,
                                         placeholder: (context, url) => const Center(
                                           child: CircularProgressIndicator(),
@@ -1205,13 +1209,7 @@ class _ViewOrderScreenState extends State<ViewOrderScreen> {
                                           height: 100,
                                           width: 100,
                                           child: appImage(
-                                            widget.order.thumbUrls.isEmpty ||
-                                                widget.order.thumbUrls ==
-                                                    []
-                                                ? img.value.toString()
-                                                : widget
-                                                .order.thumbUrls[img.key]
-                                                .toString(),
+                                            _orderPreviewImageUrl(img.key),
                                             loadingBuilder: (context, child,
                                                 loadingProgress) {
                                               if (loadingProgress == null)

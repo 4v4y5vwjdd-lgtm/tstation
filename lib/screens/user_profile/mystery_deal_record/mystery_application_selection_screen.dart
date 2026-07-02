@@ -155,7 +155,6 @@ class _MysteryApplicationSelectionScreenState extends State<MysteryApplicationSe
                   widget.deal.title,
                   style: TextStyle(
                     fontSize: 18,
-                    fontWeight: FontWeight.bold,
                     color: AppColor.primary,
                   ),
                 ),
@@ -260,20 +259,20 @@ class _MysteryApplicationSelectionScreenState extends State<MysteryApplicationSe
                         );
                       }
                       return MysteryApplicantCard(applicant: applicant, onTap: ()async=>onDetailTap(context, applicant),onContact: ()async=>onContact(applicant),
-                      actions: [
-                        CustomDealButton(
-                          text: L10n.of(context)!.contact2,
-                          onPressed: () => onContact(applicant),
-                          color: AppColor.primary,
-                          isOutlined: false,
-                        ),
-                        CustomDealButton(
-                          text: L10n.of(context)!.details,
-                          onPressed: ()async => onDetailTap(context, applicant),
-                          color: AppColor.secondary,
-                          isOutlined: false,
-                        ),
-                      ],);
+                        actions: [
+                          CustomDealButton(
+                            text: L10n.of(context)!.contact2,
+                            onPressed: () => onContact(applicant),
+                            color: AppColor.primary,
+                            isOutlined: false,
+                          ),
+                          CustomDealButton(
+                            text: L10n.of(context)!.details,
+                            onPressed: ()async => onDetailTap(context, applicant),
+                            color: AppColor.secondary,
+                            isOutlined: false,
+                          ),
+                        ],);
                     },
                   ),
                 ),
@@ -327,7 +326,6 @@ class _MysteryApplicationSelectionScreenState extends State<MysteryApplicationSe
               initialValue: _currentExecutionType,     // 你需要定义这个变量
               itemBuilder: (context) => [
                 PopupMenuItem(value: ExecutionType.all, child: Text(L10n.of(context)!.all)),
-                PopupMenuItem(value: ExecutionType.noLimit, child: Text(L10n.of(context)!.noLimit2)),
                 PopupMenuItem(value: ExecutionType.online, child: Text(L10n.of(context)!.online)),
                 PopupMenuItem(value: ExecutionType.offline, child: Text(L10n.of(context)!.offline)),
               ],
@@ -416,7 +414,7 @@ class _MysteryApplicationSelectionScreenState extends State<MysteryApplicationSe
           )));
     }
   }
-  
+
   Future<void> onDetailTap(BuildContext context, MysteryApplicant applicant)async{
     context.loaderOverlay.show();
     final deal = await MysteryApi.getDealById(id: applicant.order.mysteryId);

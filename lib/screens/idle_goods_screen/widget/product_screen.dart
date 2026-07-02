@@ -230,28 +230,38 @@ class _ProductScreenState extends State<ProductScreen> {
     );
   }
 
+  Widget _sectionTitle(String text) {
+    return Text(
+      text,
+      style: TextStyle(
+        fontSize: 15,
+        color: AppColor.title,
+      ),
+    );
+  }
+
   // 胶囊组件
   Widget _buildCapsuleButton({required String title, required bool isSelected, required VoidCallback onTap}) {
     final themeColor = AppColor.secondary;
     return InkWell(
       onTap: onTap,
-      borderRadius: BorderRadius.circular(20),
+      borderRadius: BorderRadius.circular(16),
       child: Container(
-        padding: const EdgeInsets.symmetric(horizontal: 22, vertical: 8),
+        padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 4),
         decoration: BoxDecoration(
           color: isSelected ? themeColor.withValues(alpha: 0.12) : Colors.white,
-          borderRadius: BorderRadius.circular(20),
+          borderRadius: BorderRadius.circular(16),
           border: Border.all(
             color: isSelected ? themeColor : AppColor.paragraph,
-            width: 1.5,
+            width: 1,
           ),
         ),
         child: Text(
           title,
           style: TextStyle(
             color: isSelected ? themeColor : AppColor.paragraph,
-            fontWeight: isSelected ? FontWeight.bold : FontWeight.normal,
-            fontSize: 14,
+            fontWeight: isSelected ? FontWeight.w600 : FontWeight.normal,
+            fontSize: 13,
           ),
         ),
       ),
@@ -285,7 +295,7 @@ class _ProductScreenState extends State<ProductScreen> {
               },
             ),
             title: Text(
-              widget.product != null ? L10n.of(context)!.editItem : L10n.of(context)!.postItem2,
+              widget.product != null ? L10n.of(context)!.editItem : L10n.of(context)!.postItem,
               style: const TextStyle(fontSize: 18.0, color: Colors.white),
             ),
             centerTitle: true,
@@ -299,7 +309,7 @@ class _ProductScreenState extends State<ProductScreen> {
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
-                    // 标题
+                    // 標題
                     TitledTextFormField(
                       title: Text(
                         L10n.of(context)!.title,
@@ -313,14 +323,8 @@ class _ProductScreenState extends State<ProductScreen> {
                         controller: _titleController,
                         autovalidateMode: AutovalidateMode.onUserInteraction,
                         textInputAction: TextInputAction.done,
-                        onChanged: (_) => setState(() {
-                          // to update the counterText
-                        }),
                         decoration: OlDealInputDecoration(
-                          counterText: '${_titleController.text.length} / 30',
-                          counterStyle: TextStyle(
-                            color: AppColor.paragraph,
-                          ),
+                          counterText: '',
                           isDense: true,
                           contentPadding: const EdgeInsets.symmetric(
                             vertical: 10.0,
@@ -338,110 +342,121 @@ class _ProductScreenState extends State<ProductScreen> {
                     ),
                     const SizedBox(height: 12),
 
-                    //  价格部分连带 For Sale / For Free 胶囊切换
-                    Text(
-                      L10n.of(context)!.price,
-                      style: TextStyle(fontSize: 15, color: AppColor.title, fontWeight: FontWeight.w500),
-                    ),
-                    const SizedBox(height: 8),
-                    Row(
-                      children: [
-                        _buildCapsuleButton(title:l10n.forSaleCapsule, isSelected: !_isPriceFree, onTap: () {
-                          setState(() {
-                            _isPriceFree = false;
-                            _priceController.clear();
-                          });
-                        }),
-                        const SizedBox(width: 12),
-                        _buildCapsuleButton(title:l10n.forFreeCapsule, isSelected: _isPriceFree, onTap: () {
-                          setState(() {
-                            _isPriceFree = true;
-                            _priceController.text = '0';
-                          });
-                        }),
-                      ],
-                    ),
-                    const SizedBox(height: 10),
-                    if (!_isPriceFree) ...[
-                      TextFormField(
-                        controller: _priceController,
-                        keyboardType: const TextInputType.numberWithOptions(decimal: true),
-                        inputFormatters: [
-                          FilteringTextInputFormatter.allow(RegExp(r'^\d+\.?\d{0,2}')),
-                        ],
-                        autovalidateMode: AutovalidateMode.onUserInteraction,
-                        textInputAction: TextInputAction.done,
-                        decoration: OlDealInputDecoration(
-                          label: Text(L10n.of(context)!.hkd),
-                          isDense: true,
-                          contentPadding: const EdgeInsets.symmetric(
-                            vertical: 10.0,
-                            horizontal: 10.0,
-                          ),
-                        ),
-                        validator: (String? value) {
-                          if (_isPriceFree) return null;
-                          if (value == '' || value == null) {
-                            return L10n.of(context)!.required;
-                          }
-                          if (!isNumeric(value)) {
-                            return L10n.of(context)!.inputNumber;
-                          }
-                          final parsed = double.parse(value);
-                          if ( parsed < 0) {
-                            return L10n.of(context)!.validAmountTip;
-                          }
-                          if (parsed > DealPriceLimits.maxHkd) {
-                            return L10n.of(context)!.dealPriceTooHigh(DealPriceLimits.maxHkdDisplay);
-                          }
-                          return null;
-                        },
-                      ),
-                      const SizedBox(height: 32),
-                    ]else ...[
-                      const SizedBox(height: 22),
-                    ],
-
-                    //  状态
-                    TitledFormRow(
-                      title: l10n.condition,
-                      child: InkWell(
-                        onTap: _showConditionPicker,
-                        child: Container(
-                          padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 14),
-                          decoration: BoxDecoration(
-                            color: Colors.grey.shade100,
-                            borderRadius: BorderRadius.circular(6),
-                            border: Border.all(color: Colors.grey.shade300, width: 0.5),
-                          ),
-                          child: Row(
-                            mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                    // 價格
+                    TitledTextFormField(
+                      title: _sectionTitle(l10n.price),
+                      field: Column(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: [
+                          Row(
                             children: [
-                              Text(
-                                _selectedCondition != null ? _selectedCondition!.label : l10n.selectCondition,
-                                style: TextStyle(
-                                  fontSize: 15,
-                                  fontWeight: FontWeight.w500,
-                                  color: _selectedCondition != null ? Colors.black : Colors.grey.shade500,
+                              _buildCapsuleButton(
+                                title: l10n.forSaleCapsule,
+                                isSelected: !_isPriceFree,
+                                onTap: () {
+                                  setState(() {
+                                    _isPriceFree = false;
+                                    _priceController.clear();
+                                  });
+                                },
+                              ),
+                              const SizedBox(width: 10),
+                              _buildCapsuleButton(
+                                title: l10n.forFreeCapsule,
+                                isSelected: _isPriceFree,
+                                onTap: () {
+                                  setState(() {
+                                    _isPriceFree = true;
+                                    _priceController.text = '0';
+                                  });
+                                },
+                              ),
+                            ],
+                          ),
+                          if (!_isPriceFree) ...[
+                            const SizedBox(height: 10),
+                            TextFormField(
+                              controller: _priceController,
+                              keyboardType: const TextInputType.numberWithOptions(decimal: true),
+                              inputFormatters: [
+                                FilteringTextInputFormatter.allow(RegExp(r'^\d+\.?\d{0,2}')),
+                              ],
+                              autovalidateMode: AutovalidateMode.onUserInteraction,
+                              textInputAction: TextInputAction.done,
+                              decoration: OlDealInputDecoration(
+                                label: Text(L10n.of(context)!.hkd),
+                                isDense: true,
+                                contentPadding: const EdgeInsets.symmetric(
+                                  vertical: 10.0,
+                                  horizontal: 10.0,
                                 ),
                               ),
-                              Icon(Icons.arrow_forward_ios, size: 15, color: Colors.grey.shade500),
+                              validator: (String? value) {
+                                if (_isPriceFree) return null;
+                                if (value == '' || value == null) {
+                                  return L10n.of(context)!.required;
+                                }
+                                if (!isNumeric(value)) {
+                                  return L10n.of(context)!.inputNumber;
+                                }
+                                final parsed = double.parse(value);
+                                if (parsed < 0) {
+                                  return L10n.of(context)!.validAmountTip;
+                                }
+                                if (parsed > DealPriceLimits.maxHkd) {
+                                  return L10n.of(context)!.dealPriceTooHigh(DealPriceLimits.maxHkdDisplay);
+                                }
+                                return null;
+                              },
+                            ),
+                          ],
+                        ],
+                      ),
+                      padding: const EdgeInsets.symmetric(vertical: 6.0),
+                    ),
+                    const SizedBox(height: 12),
+
+                    // 物品狀況
+                    TitledTextFormField(
+                      title: _sectionTitle(l10n.condition),
+                      field: InkWell(
+                        onTap: _showConditionPicker,
+                        borderRadius: BorderRadius.circular(4),
+                        child: InputDecorator(
+                          decoration: const OlDealInputDecoration(
+                            isDense: true,
+                            contentPadding: EdgeInsets.symmetric(
+                              vertical: 10.0,
+                              horizontal: 10.0,
+                            ),
+                          ),
+                          child: Row(
+                            children: [
+                              Expanded(
+                                child: Text(
+                                  _selectedCondition != null
+                                      ? _selectedCondition!.label
+                                      : l10n.selectCondition,
+                                  style: TextStyle(
+                                    fontSize: 15,
+                                    color: _selectedCondition != null
+                                        ? AppColor.title
+                                        : AppColor.paragraph,
+                                  ),
+                                ),
+                              ),
+                              Icon(Icons.arrow_forward_ios, size: 14, color: AppColor.paragraph),
                             ],
                           ),
                         ),
                       ),
+                      padding: const EdgeInsets.symmetric(vertical: 6.0),
                     ),
-                    const SizedBox(height: 32),
+                    const SizedBox(height: 12),
 
                     // 内容
                     TitledTextFormField(
-                      title: Text(
-                        L10n.of(context)!.content,
-                        style: TextStyle(
-                          fontSize: 15,
-                          color: AppColor.title,
-                        ),
-                      ),
+                      title: _sectionTitle(L10n.of(context)!.content),
                       field: TextFormField(
                         maxLength: 500,
                         controller: _contentController,
@@ -468,26 +483,21 @@ class _ProductScreenState extends State<ProductScreen> {
                     const SizedBox(height: 12),
                     // 交收
                     TitledTextFormField(
-                      title: Text(
-                        l10n.deliveryMethod,
-                        style: TextStyle(
-                          fontSize: 15,
-                          color: AppColor.title,
-                        ),
-                      ),
+                      title: _sectionTitle(l10n.deliveryMethod),
 
                       field: TextFormField(
                         controller: _deliveryController,
+                        maxLength: 15,
                         textInputAction: TextInputAction.done,
                         decoration: OlDealInputDecoration(
                           label: Text(l10n.deliveryHint),
                           isDense: true,
+                          counterText: '',
                           contentPadding: const EdgeInsets.symmetric(
                             vertical: 10.0,
                             horizontal: 10.0,
                           ),
                         ),
-                        maxLines: 2,
                         validator: (String? value) => null,
                       ),
                       padding: const EdgeInsets.only(bottom: 6),
@@ -495,20 +505,16 @@ class _ProductScreenState extends State<ProductScreen> {
                     const SizedBox(height: 32),
                     // 联络
                     TitledTextFormField(
-                      title: Text(
-                        L10n.of(context)!.contactInfo,
-                        style: TextStyle(
-                          fontSize: 15,
-                          color: AppColor.title,
-                        ),
-                      ),
+                      title: _sectionTitle(L10n.of(context)!.contactInfo),
                       field: TextFormField(
                         controller: _contactController,
+                        maxLength: 15,
                         autovalidateMode: AutovalidateMode.onUserInteraction,
                         textInputAction: TextInputAction.done,
                         decoration: OlDealInputDecoration(
                           label: Text('WhatsApp / IG / Facebook / Email'),
                           isDense: true,
+                          counterText: '',
                           contentPadding: const EdgeInsets.symmetric(
                             vertical: 10.0,
                             horizontal: 10.0,
@@ -728,23 +734,5 @@ class _ProductScreenState extends State<ProductScreen> {
         setState(() => _isLoading = false);
       }
     }
-  }
-}
-
-class TitledFormRow extends StatelessWidget {
-  const TitledFormRow({super.key, required this.title, required this.child});
-  final String title;
-  final Widget child;
-
-  @override
-  Widget build(BuildContext context) {
-    return Column(
-      crossAxisAlignment: CrossAxisAlignment.start,
-      children: [
-        Text(title, style: TextStyle(fontSize: 15, color: AppColor.title, fontWeight: FontWeight.w500)),
-        const SizedBox(height: 6),
-        child,
-      ],
-    );
   }
 }

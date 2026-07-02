@@ -173,7 +173,7 @@ class _CompletedMysteryScreenState extends State<CompletedMysteryScreen> {
                 ),
               ),
               Text(
-                localTimezone(widget.order.createdAt) ?? '',
+                localTimezone(widget.order.startAt ?? widget.order.createdAt) ?? '',
                 style: TextStyle(
                   color: AppColor.paragraph,
                   fontSize: 14,
@@ -205,25 +205,27 @@ class _CompletedMysteryScreenState extends State<CompletedMysteryScreen> {
             ),
             const SizedBox(height: 5),
           ],
-          Row(
-            children: [
-              Text(
-                '${L10n.of(context)!.confirmTime}: ',
-                style: TextStyle(
-                  color: AppColor.title,
-                  fontSize: 14,
+          if (widget.order.confirmedAt != null) ...[
+            Row(
+              children: [
+                Text(
+                  '${L10n.of(context)!.confirmTime}: ',
+                  style: TextStyle(
+                    color: AppColor.title,
+                    fontSize: 14,
+                  ),
                 ),
-              ),
-              Text(
-                localTimezone(widget.order.completedAt) ?? '',
-                style: TextStyle(
-                  color: AppColor.paragraph,
-                  fontSize: 14,
-                  height: 1.4,
+                Text(
+                  localTimezone(widget.order.confirmedAt) ?? '',
+                  style: TextStyle(
+                    color: AppColor.paragraph,
+                    fontSize: 14,
+                    height: 1.4,
+                  ),
                 ),
-              ),
-            ],
-          ),
+              ],
+            ),
+          ],
         ],
       ),
     );
