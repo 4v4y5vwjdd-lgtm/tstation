@@ -59,6 +59,7 @@ class ProductScreen extends StatefulWidget {
 
 class _ProductScreenState extends State<ProductScreen> {
   final _formKey = GlobalKey<FormState>();
+  final _categoryFieldKey = GlobalKey<FormFieldState<ProductCategoryNode?>>();
   final User user = GetIt.instance.get<User>();
   final TextEditingController _titleController = TextEditingController();
   final TextEditingController _priceController = TextEditingController();
@@ -118,6 +119,12 @@ class _ProductScreenState extends State<ProductScreen> {
     final categoryId = widget.product?.categoryId;
     if (categoryId == null) return;
     _selectedCategory = ProductCategoryNode.findById(_categories, categoryId);
+    _categoryFieldKey.currentState?.didChange(_selectedCategory);
+  }
+
+  void _syncCategoryField() {
+    _categoryFieldKey.currentState?.didChange(_selectedCategory);
+    _categoryFieldKey.currentState?.validate();
   }
 
   Future<void> _showCategoryPicker() async {
@@ -131,6 +138,7 @@ class _ProductScreenState extends State<ProductScreen> {
     );
     if (picked != null && mounted) {
       setState(() => _selectedCategory = picked);
+      _syncCategoryField();
     }
   }
 
@@ -459,44 +467,58 @@ class _ProductScreenState extends State<ProductScreen> {
                     // 分类
                     TitledTextFormField(
                       title: _sectionTitle(l10n.category),
-                      field: InkWell(
-                        onTap: _showCategoryPicker,
-                        borderRadius: BorderRadius.circular(4),
-                        child: InputDecorator(
-                          decoration: const OlDealInputDecoration(
-                            isDense: true,
-                            contentPadding: EdgeInsets.symmetric(
-                              vertical: 10.0,
-                              horizontal: 10.0,
-                            ),
-                          ),
-                          child: Row(
-                            children: [
-                              Expanded(
-                                child: Text(
-                                  _selectedCategory != null
-                                      ? _selectedCategory!.localizedPath(
-                                    _categories,
-                                  )
-                                      : l10n.category,
-                                  maxLines: 2,
-                                  overflow: TextOverflow.ellipsis,
-                                  style: TextStyle(
-                                    fontSize: 15,
-                                    color: _selectedCategory != null
-                                        ? AppColor.title
-                                        : AppColor.paragraph,
-                                  ),
+                      field: FormField<ProductCategoryNode?>(
+                        key: _categoryFieldKey,
+                        initialValue: _selectedCategory,
+                        autovalidateMode: AutovalidateMode.onUserInteraction,
+                        validator: (value) {
+                          if (value == null) {
+                            return L10n.of(context)!.required;
+                          }
+                          return null;
+                        },
+                        builder: (state) {
+                          return InkWell(
+                            onTap: _showCategoryPicker,
+                            borderRadius: BorderRadius.circular(4),
+                            child: InputDecorator(
+                              decoration: OlDealInputDecoration(
+                                isDense: true,
+                                errorText: state.errorText,
+                                contentPadding: const EdgeInsets.symmetric(
+                                  vertical: 10.0,
+                                  horizontal: 10.0,
                                 ),
                               ),
-                              Icon(
-                                Icons.arrow_forward_ios,
-                                size: 14,
-                                color: AppColor.paragraph,
+                              child: Row(
+                                children: [
+                                  Expanded(
+                                    child: Text(
+                                      _selectedCategory != null
+                                          ? _selectedCategory!.localizedPath(
+                                        _categories,
+                                      )
+                                          : l10n.category,
+                                      maxLines: 2,
+                                      overflow: TextOverflow.ellipsis,
+                                      style: TextStyle(
+                                        fontSize: 15,
+                                        color: _selectedCategory != null
+                                            ? AppColor.title
+                                            : AppColor.paragraph,
+                                      ),
+                                    ),
+                                  ),
+                                  Icon(
+                                    Icons.arrow_forward_ios,
+                                    size: 14,
+                                    color: AppColor.paragraph,
+                                  ),
+                                ],
                               ),
-                            ],
-                          ),
-                        ),
+                            ),
+                          );
+                        },
                       ),
                       padding: const EdgeInsets.symmetric(vertical: 6.0),
                     ),
@@ -726,12 +748,6 @@ class _ProductScreenState extends State<ProductScreen> {
     if (!(_formKey.currentState?.validate() ?? false)) return;
     if (_selectedCondition == null) {
       ScaffoldMessenger.of(context).showSnackBar(const SnackBar(content: Text('Please select item condition')));
-      return;
-    }
-    if (_effectiveCategoryId == null) {
-      ScaffoldMessenger.of(context).showSnackBar(
-        SnackBar(content: Text('${L10n.of(context)!.category}: ${L10n.of(context)!.required}')),
-      );
       return;
     }
 
