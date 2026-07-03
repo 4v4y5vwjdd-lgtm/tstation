@@ -32,6 +32,7 @@ class ProductModel {
   final String conditionTitle;   // 后端翻译好的状况标题
   final String conditionDesc;    // 后端翻译好的状况描述
   final String deliveryMethod;   // 交收方式
+  final int? categoryId;
   const ProductModel({
     required this.id,
     required this.title,
@@ -50,6 +51,7 @@ class ProductModel {
     required this.conditionTitle,
     required this.conditionDesc,
     required this.deliveryMethod,
+    this.categoryId,
     this.rejectionReason
   });
   bool get isFree => price == 0;
@@ -85,6 +87,9 @@ class ProductModel {
       conditionTitle: json['condition_detail']?['title'] ?? '',
       conditionDesc: json['condition_detail']?['description'] ?? '',
       deliveryMethod: json['delivery_method'] ?? '',
+      categoryId: json['category_id'] == null
+          ? null
+          : (json['category_id'] as num).toInt(),
       rejectionReason: json['reject_reason'],
     );
   }
@@ -128,6 +133,7 @@ class ProductModel {
     String? conditionDesc,
     String? deliveryMethod,
     String? rejectionReason,
+    int? categoryId,
   }) {
     return ProductModel(
       id: id ?? this.id,
@@ -150,6 +156,7 @@ class ProductModel {
       conditionDesc: conditionDesc ?? this.conditionDesc,
       deliveryMethod: deliveryMethod ?? this.deliveryMethod,
       rejectionReason: rejectionReason ?? this.rejectionReason,
+      categoryId: categoryId ?? this.categoryId,
     );
   }
 }

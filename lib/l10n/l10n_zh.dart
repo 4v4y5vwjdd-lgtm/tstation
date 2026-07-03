@@ -3423,7 +3423,7 @@ class L10nZhHk extends L10nZh {
   String get keyword => '關鍵字';
 
   @override
-  String get category => '類別';
+  String get category => '分類';
 
   @override
   String get categoryAndTags => '類別/標簽';

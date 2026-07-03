@@ -183,7 +183,8 @@ class _IdleGoodsMainScreenState extends State<IdleGoodsMainScreen> {
                 Positioned(
                   left: itemWidth * 2,
                   width: itemWidth,
-                  bottom: 8,
+                  // 与 BottomNavigationBar 其它 label 对齐，需加上系统底部安全区
+                  bottom: 8 + MediaQuery.paddingOf(context).bottom,
                   child: IgnorePointer(
                     child: Text(
                       publishLabel,

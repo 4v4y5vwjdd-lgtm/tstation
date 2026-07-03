@@ -12,6 +12,8 @@ import 'package:requests/requests.dart';
 
 import '../../../config/definition.dart';
 import '../../../l10n/l10n.dart';
+import '../../../models/idle/product_category_node.dart';
+import 'product_category_picker_sheet.dart';
 import '../../../models/idle/editable_product_image.dart';
 import '../../../models/idle/product_model.dart';
 import '../../../models/user.dart';
@@ -72,6 +74,9 @@ class _ProductScreenState extends State<ProductScreen> {
   DynamicConditionItem? _selectedCondition;          // 当前选中的状态对象
   bool _isPriceFree = false;                         // 是否免费状态
 
+  List<ProductCategoryNode> _categories = [];
+  ProductCategoryNode? _selectedCategory;
+
   final _keyboardController = KeyboardDetectionController();
 
   @override
@@ -103,35 +108,70 @@ class _ProductScreenState extends State<ProductScreen> {
 
     super.initState();
 
-    //  页面初始化时拉取后端状态列表
-    _fetchRemoteConditions();
+    //  页面初始化时拉取后端配置
+    _fetchInitialData();
   }
 
-  //  从后端动态拉取物品状态列表
-  Future<void> _fetchRemoteConditions() async {
-    try {
-      final response = await Api().get(path: 'api/idle/product/conditions');
-      if (response?.success ?? false) {
-        final resData = response?.data?['conditions'];
-        final List<dynamic> list = resData ?? [];
-        setState(() {
-          _remoteConditions = list.map((e) => DynamicConditionItem.fromJson(e)).toList();
+  int? get _effectiveCategoryId => _selectedCategory?.id;
 
-          if (widget.product != null) {
-            _selectedCondition = _remoteConditions.firstWhere(
-                  (item) => item.id == widget.product!.condition,
-            );
-          } else if (_remoteConditions.isNotEmpty) {
-            _selectedCondition = _remoteConditions.first;
-          }
-          _isLoading = false; // 加载完成，解锁页面
-        });
-        return;
+  void _initCategorySelection() {
+    final categoryId = widget.product?.categoryId;
+    if (categoryId == null) return;
+    _selectedCategory = ProductCategoryNode.findById(_categories, categoryId);
+  }
+
+  Future<void> _showCategoryPicker() async {
+    closeKeyboard();
+    if (_categories.isEmpty) return;
+
+    final picked = await ProductCategoryPickerSheet.show(
+      context: context,
+      roots: _categories,
+      initialSelection: _selectedCategory,
+    );
+    if (picked != null && mounted) {
+      setState(() => _selectedCategory = picked);
+    }
+  }
+
+  Future<void> _fetchInitialData() async {
+    try {
+      final conditionsRes = await Api().get(path: 'api/idle/product/conditions');
+      final categoriesRes = await Api().get(path: 'api/idle/product/categories');
+
+      if (conditionsRes?.success ?? false) {
+        final resData = conditionsRes?.data?['conditions'];
+        final List<dynamic> list = resData ?? [];
+        _remoteConditions =
+            list.map((e) => DynamicConditionItem.fromJson(e)).toList();
+
+        if (widget.product != null) {
+          _selectedCondition = _remoteConditions.firstWhere(
+                (item) => item.id == widget.product!.condition,
+            orElse: () => _remoteConditions.isNotEmpty
+                ? _remoteConditions.first
+                : DynamicConditionItem(id: 1, label: '', description: ''),
+          );
+        } else if (_remoteConditions.isNotEmpty) {
+          _selectedCondition = _remoteConditions.first;
+        }
+      }
+
+      if (categoriesRes?.success ?? false) {
+        final list = categoriesRes?.data?['categories'] as List<dynamic>? ?? [];
+        _categories = [
+          for (final item in list)
+            ProductCategoryNode.fromJson(item as Map<String, dynamic>),
+        ];
+        _initCategorySelection();
       }
     } catch (e) {
-      debugPrint('Fetch conditions error: $e');
+      debugPrint('Fetch product form data error: $e');
+    } finally {
+      if (mounted) {
+        setState(() => _isLoading = false);
+      }
     }
-    setState(() => _isLoading = false);
   }
 
   @override
@@ -272,7 +312,7 @@ class _ProductScreenState extends State<ProductScreen> {
   Widget build(BuildContext context) {
     final l10n = L10n.of(context)!;
     // 状态接口还未返回时，整页优雅骨架等待
-    if (_isLoading && _remoteConditions.isEmpty) {
+    if (_isLoading && _remoteConditions.isEmpty && _categories.isEmpty) {
       return Scaffold(
         body: Center(child: CircularProgressIndicator(color: AppColor.primary)),
       );
@@ -416,6 +456,52 @@ class _ProductScreenState extends State<ProductScreen> {
                     ),
                     const SizedBox(height: 12),
 
+                    // 分类
+                    TitledTextFormField(
+                      title: _sectionTitle(l10n.category),
+                      field: InkWell(
+                        onTap: _showCategoryPicker,
+                        borderRadius: BorderRadius.circular(4),
+                        child: InputDecorator(
+                          decoration: const OlDealInputDecoration(
+                            isDense: true,
+                            contentPadding: EdgeInsets.symmetric(
+                              vertical: 10.0,
+                              horizontal: 10.0,
+                            ),
+                          ),
+                          child: Row(
+                            children: [
+                              Expanded(
+                                child: Text(
+                                  _selectedCategory != null
+                                      ? _selectedCategory!.localizedPath(
+                                    _categories,
+                                  )
+                                      : l10n.category,
+                                  maxLines: 2,
+                                  overflow: TextOverflow.ellipsis,
+                                  style: TextStyle(
+                                    fontSize: 15,
+                                    color: _selectedCategory != null
+                                        ? AppColor.title
+                                        : AppColor.paragraph,
+                                  ),
+                                ),
+                              ),
+                              Icon(
+                                Icons.arrow_forward_ios,
+                                size: 14,
+                                color: AppColor.paragraph,
+                              ),
+                            ],
+                          ),
+                        ),
+                      ),
+                      padding: const EdgeInsets.symmetric(vertical: 6.0),
+                    ),
+                    const SizedBox(height: 12),
+
                     // 物品狀況
                     TitledTextFormField(
                       title: _sectionTitle(l10n.condition),
@@ -487,7 +573,7 @@ class _ProductScreenState extends State<ProductScreen> {
 
                       field: TextFormField(
                         controller: _deliveryController,
-                        maxLength: 15,
+                        maxLength: 30,
                         textInputAction: TextInputAction.done,
                         decoration: OlDealInputDecoration(
                           label: Text(l10n.deliveryHint),
@@ -508,7 +594,7 @@ class _ProductScreenState extends State<ProductScreen> {
                       title: _sectionTitle(L10n.of(context)!.contactInfo),
                       field: TextFormField(
                         controller: _contactController,
-                        maxLength: 15,
+                        maxLength: 30,
                         autovalidateMode: AutovalidateMode.onUserInteraction,
                         textInputAction: TextInputAction.done,
                         decoration: OlDealInputDecoration(
@@ -642,6 +728,12 @@ class _ProductScreenState extends State<ProductScreen> {
       ScaffoldMessenger.of(context).showSnackBar(const SnackBar(content: Text('Please select item condition')));
       return;
     }
+    if (_effectiveCategoryId == null) {
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(content: Text('${L10n.of(context)!.category}: ${L10n.of(context)!.required}')),
+      );
+      return;
+    }
 
     setState(() => _isLoading = true);
 
@@ -676,6 +768,7 @@ class _ProductScreenState extends State<ProductScreen> {
       // ✨ 将当前选中的动态 id 传给后端
       request.fields['condition'] = _selectedCondition!.id.toString();
       request.fields['delivery_method'] = _deliveryController.text.trim();
+      request.fields['category_id'] = _effectiveCategoryId!.toString();
 
       if (widget.product?.id != null) {
         request.fields['id'] = widget.product!.id.toString();
