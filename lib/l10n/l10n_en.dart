@@ -3036,6 +3036,12 @@ class L10nEn extends L10n {
   String get idleMarketSortPublishTime => 'Publish time';
 
   @override
+  String get idleMarketFilterIdentity => 'Identity verified';
+
+  @override
+  String get idleMarketFilterNotVerified => 'Not verified';
+
+  @override
   String get idleMarketItemDetail => 'Item details';
 
   @override

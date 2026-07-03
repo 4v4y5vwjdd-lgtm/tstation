@@ -4,6 +4,8 @@ import 'package:flutter/services.dart';
 import 'package:custom_will_pop_scope/custom_will_pop_scope.dart';
 import 'package:loader_overlay/loader_overlay.dart';
 
+import 'package:material_symbols_icons/symbols.dart';
+
 import '../../enums/user_member_status.dart';
 import '../../l10n/l10n.dart';
 import '../../models/user.dart';
@@ -12,6 +14,7 @@ import '../../utils/common.dart';
 import '../../utils/misc.dart';
 import '../../utils/toast.dart';
 import '../../widgets/navigation.dart';
+import '../idle_market/idle_market_category_screen.dart';
 import '../idle_market/idle_market_home_screen.dart';
 import '../idle_market/idle_market_search_screen.dart';
 import '../user_profile/user_inactive_screen.dart';
@@ -41,10 +44,10 @@ class _IdleGoodsMainScreenState extends State<IdleGoodsMainScreen> {
         return 1;
       case MainTab.publish:
         return 0;
-      case MainTab.profile:
+      case MainTab.category:
         return 2;
-      case MainTab.timeTrade:
-        return 0; // 兜底保护，实际上会被 onTap 拦截
+      case MainTab.profile:
+        return 3;
     }
   }
 
@@ -107,6 +110,7 @@ class _IdleGoodsMainScreenState extends State<IdleGoodsMainScreen> {
             children: [
               IdleMarketHomeScreen(), // 產品首页
               IdleMarketSearchScreen(), // 搜尋物品
+              IdleMarketCategoryScreen(), // 分類
               MineScreen(), // 我的
             ],
           ),
@@ -158,9 +162,9 @@ class _IdleGoodsMainScreenState extends State<IdleGoodsMainScreen> {
                           colorFilter: ColorFilter.mode(
                               AppColor.paragraph, BlendMode.srcIn),
                           child: Image.asset(
-                            'assets/images/more_time_108dp_FFFFFF.png',
-                            width: 26,
-                            height: 26,
+                            'assets/images/Widgets_757575.png',
+                            width: 22,
+                            height: 22,
                             fit: BoxFit.contain,
                           ),
                         ),
@@ -168,13 +172,13 @@ class _IdleGoodsMainScreenState extends State<IdleGoodsMainScreen> {
                           colorFilter: ColorFilter.mode(
                               AppColor.primary, BlendMode.srcIn),
                           child: Image.asset(
-                            'assets/images/more_time_96dp_000000.png',
-                            width: 24,
-                            height: 24,
+                            'assets/images/Widgets_000000.png',
+                            width: 22,
+                            height: 22,
                             fit: BoxFit.contain,
                           ),
                         ),
-                        label: L10n.of(context)!.timeTrading),
+                        label: L10n.of(context)!.category),
                     BottomNavigationBarItem(
                         icon: Icon(Icons.person_outline_rounded, size: 24),
                         label: L10n.of(context)!.profile2),
@@ -250,11 +254,6 @@ class _IdleGoodsMainScreenState extends State<IdleGoodsMainScreen> {
       }
     }
     if (!mounted) return;
-    if (clickTab == MainTab.timeTrade) {
-      Navigator.of(context).push(
-          MaterialPageRoute(builder: (_) => DealAppLayout(index: 0)));
-      return;
-    }
     if (clickTab == MainTab.profile) {
       if (!user.isLoggedIn) {
         pushScreen(context, IdleGoodsAuthScreen());

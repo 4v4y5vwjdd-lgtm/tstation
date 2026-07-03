@@ -3012,6 +3012,12 @@ class L10nZh extends L10n {
   String get idleMarketSortPublishTime => '发布时间';
 
   @override
+  String get idleMarketFilterIdentity => '用户认证';
+
+  @override
+  String get idleMarketFilterNotVerified => '未实名';
+
+  @override
   String get idleMarketItemDetail => '物品详情';
 
   @override
@@ -6361,6 +6367,12 @@ class L10nZhHk extends L10nZh {
 
   @override
   String get idleMarketSortPublishTime => '發佈時間';
+
+  @override
+  String get idleMarketFilterIdentity => '用戶認證';
+
+  @override
+  String get idleMarketFilterNotVerified => '未實名';
 
   @override
   String get idleMarketItemDetail => '物品詳情';

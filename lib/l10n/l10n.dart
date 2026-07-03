@@ -5838,6 +5838,18 @@ abstract class L10n {
   /// **'Publish time'**
   String get idleMarketSortPublishTime;
 
+  /// No description provided for @idleMarketFilterIdentity.
+  ///
+  /// In en, this message translates to:
+  /// **'Identity verified'**
+  String get idleMarketFilterIdentity;
+
+  /// No description provided for @idleMarketFilterNotVerified.
+  ///
+  /// In en, this message translates to:
+  /// **'Not verified'**
+  String get idleMarketFilterNotVerified;
+
   /// No description provided for @idleMarketItemDetail.
   ///
   /// In en, this message translates to:

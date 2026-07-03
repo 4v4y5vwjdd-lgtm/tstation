@@ -197,21 +197,28 @@ class ProductRepository {
     );
   }
 
-  /// 关键词搜索。
+  /// 关键词 / 分类搜索。
   static Future<PaginatedData<List<IdleMarketItem>>?> search({
     required int page,
-    required String keywords,
+    String keywords = '',
+    int? categoryId,
     int? limit,
     SortingOrder sortPrice = SortingOrder.none,
     SortingOrder sortTime = SortingOrder.none,
+    bool? sellerKycVerified,
+    Set<int> conditions = const {},
   }) {
+    final trimmed = keywords.trim();
     return _fetchProductPages(
       path: _searchPath,
       page: page,
       limit: limit,
-      keywords: keywords.trim(),
+      keywords: trimmed.isEmpty ? null : trimmed,
+      categoryId: categoryId,
       sortPrice: sortPrice,
       sortTime: sortTime,
+      sellerKycVerified: sellerKycVerified,
+      conditions: conditions,
       parseRow: idleMarketItemFromJson,
     );
   }
@@ -221,20 +228,31 @@ class ProductRepository {
     required int page,
     int? limit,
     String? keywords,
+    int? categoryId,
     int? status,
     SortingOrder sortPrice = SortingOrder.none,
     SortingOrder sortTime = SortingOrder.none,
+    bool? sellerKycVerified,
+    Set<int> conditions = const {},
     int? userId,
     required T Function(Map<String, dynamic> json) parseRow,
   }) async {
+    final conditionCsv = conditions.isEmpty
+        ? null
+        : (conditions.toList()..sort()).join(',');
     final queries = <String, String?>{
       'page': page.toString(),
       'random_seed': Global.globalIdleProductSeed.toString(),
       if (limit != null) 'limit': limit.toString(),
       if (keywords != null && keywords.isNotEmpty) 'keywords': keywords,
+      if (categoryId != null) 'category_id': categoryId.toString(),
       if (status != null) 'status': status.toString(),
       if (sortPrice != SortingOrder.none) 'sort_price': sortPrice.queryText,
       if (sortTime != SortingOrder.none) 'sort_time': sortTime.queryText,
+      if (sellerKycVerified != null)
+        'seller_kyc': sellerKycVerified ? '1' : '0',
+      if (conditionCsv != null && conditionCsv.isNotEmpty)
+        'conditions': conditionCsv,
       if(userId != null) 'user_id': userId.toString(),
     };
 

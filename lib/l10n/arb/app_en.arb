@@ -1204,6 +1204,8 @@
   "idleMarketSearchEmpty": "No matching idle items found",
   "idleMarketSortItemPrice": "Item price",
   "idleMarketSortPublishTime": "Publish time",
+  "idleMarketFilterIdentity": "Identity verified",
+  "idleMarketFilterNotVerified": "Not verified",
   "idleMarketItemDetail": "Item details",
   "idleMarketDescription": "Description",
   "idleMarketContact": "Contact",

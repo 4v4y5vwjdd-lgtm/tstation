@@ -178,16 +178,36 @@ class PlatformGuideTabState extends State<PlatformGuideTab> {
     });
   }
 
-  /// 攔截 H5 跳 activate：記錄來源 Tab 並由 App loadRequest，避免 WebView 歷史堆疊。
+  /// 攔截 H5 跳 activate / services / jiebplan：留在 appintro 四 Tab 內導航。
   Future<NavigationDecision?> _handleAppIntroNavigation(
       NavigationRequest request,
       ) async {
-    if (!_isActivateAppIntroUrl(request.url)) return null;
-
     final c = _controller;
     if (c == null) return null;
 
     final current = await c.currentUrl();
+
+    if (current != null &&
+        _isAppIntroFourTabUrl(current) &&
+        (_isJiebplanUrl(request.url) ||
+            _isPromotersRewardsUrl(request.url))) {
+      _lastFourTabUrl = current;
+      return null;
+    }
+
+    final inlineTarget = _inAppIntroInlineNavTarget(request.url);
+    if (inlineTarget != null &&
+        current != null &&
+        (_isAppIntroFourTabUrl(current) || _isServicesPlanUrl(current))) {
+      if (_isAppIntroFourTabUrl(current)) {
+        _lastFourTabUrl = current;
+      }
+      await _runAppIntroQaNavigate(inlineTarget);
+      return NavigationDecision.prevent;
+    }
+
+    if (!_isActivateAppIntroUrl(request.url)) return null;
+
     if (current == null || _isActivateAppIntroUrl(current)) {
       return null;
     }
@@ -203,6 +223,31 @@ class PlatformGuideTabState extends State<PlatformGuideTab> {
     _isActivateView = true;
     await c.loadRequest(Uri.parse(request.url));
     return NavigationDecision.prevent;
+  }
+
+  Future<void> _runAppIntroQaNavigate(String target) async {
+    final c = _controller;
+    if (c == null) return;
+    final escaped = target.replaceAll('\\', '\\\\').replaceAll('"', '\\"');
+    await c.runJavaScript(
+      '(function(){if(typeof window.appintroQaNavigate==="function"){window.appintroQaNavigate("$escaped");return;}if(typeof window.appintroGoToCategory==="function"&&"$escaped"==="qa"){window.appintroGoToCategory("qa");}})();',
+    );
+  }
+
+  Future<void> _restoreFourTabAppIntro({String? tab}) async {
+    final c = _controller;
+    if (c == null || _baseIntroUrl == null) return;
+    final backUrl = _lastFourTabUrl ?? _mainAppIntroUrl();
+    _isActivateView = false;
+    _appliedPendingH5Tab = false;
+    _lastFourTabUrl = backUrl;
+    await c.loadRequest(Uri.parse(backUrl));
+    if (tab != null && tab.isNotEmpty) {
+      final escapedTab = tab.replaceAll('\\', '\\\\').replaceAll('"', '\\"');
+      await c.runJavaScript(
+        '(function(){var b=document.querySelector(".category-btn[data-category=\\"$escapedTab\\"]");if(b)b.click();})();',
+      );
+    }
   }
 
   /// 系統返回：activate → loadRequest 回四 Tab；四 Tab → 交給外層回首页。
@@ -229,11 +274,65 @@ class PlatformGuideTabState extends State<PlatformGuideTab> {
       return false;
     }
 
+    if (currentUrl != null && _isPromotersRewardsUrl(currentUrl)) {
+      await _restoreFourTabAppIntro(tab: 'invite');
+      return true;
+    }
+
+    if (currentUrl != null && _isServicesPlanUrl(currentUrl)) {
+      await _restoreFourTabAppIntro(tab: 'invite');
+      return true;
+    }
+
+    if (currentUrl != null && _isJiebplanUrl(currentUrl)) {
+      await _restoreFourTabAppIntro(tab: 'invite');
+      return true;
+    }
+
     if (await c.canGoBack()) {
       await c.goBack();
+      final after = await c.currentUrl();
+      if (after != null && _isServicesPlanUrl(after)) {
+        await _restoreFourTabAppIntro(tab: 'invite');
+      }
       return true;
     }
     return false;
+  }
+
+  static String? _inAppIntroInlineNavTarget(String url) {
+    final uri = Uri.tryParse(url);
+    if (uri == null) return null;
+    final path = uri.path;
+    if (RegExp(r'/services(/|$)').hasMatch(path)) {
+      if (RegExp(r'/services/promoters/rewards/?$').hasMatch(path)) {
+        return null;
+      }
+      if (uri.fragment == 'common-prosperity' ||
+          path.contains('user-plans') ||
+          path == '/services' ||
+          path.endsWith('/services/')) {
+        return 'common-prosperity';
+      }
+      return 'common-prosperity';
+    }
+    return null;
+  }
+
+  static bool _isJiebplanUrl(String url) {
+    final path = Uri.tryParse(url)?.path ?? '';
+    return RegExp(r'/jiebplan/?$').hasMatch(path);
+  }
+
+  static bool _isPromotersRewardsUrl(String url) {
+    final path = Uri.tryParse(url)?.path ?? '';
+    return RegExp(r'/services/promoters/rewards/?$').hasMatch(path);
+  }
+
+  static bool _isServicesPlanUrl(String url) {
+    if (_isPromotersRewardsUrl(url)) return false;
+    final path = Uri.tryParse(url)?.path ?? '';
+    return RegExp(r'/services(/|$)').hasMatch(path);
   }
 
   static bool _isActivateAppIntroUrl(String url) {

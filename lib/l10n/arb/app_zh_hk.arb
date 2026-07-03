@@ -1147,6 +1147,8 @@
 
   "idleMarketSortItemPrice": "物品價格",
   "idleMarketSortPublishTime": "發佈時間",
+  "idleMarketFilterIdentity": "用戶認證",
+  "idleMarketFilterNotVerified": "未實名",
 
   "postItem2": "刊登物品",
   "idleGoodsNavLine1": "閒置",
