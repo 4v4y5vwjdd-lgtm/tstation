@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 
 import '../../l10n/l10n.dart';
 import '../../models/idle/product_category_node.dart';
@@ -77,54 +78,66 @@ class _IdleMarketCategoryScreenState extends State<IdleMarketCategoryScreen> {
   Widget build(BuildContext context) {
     final l10n = L10n.of(context)!;
 
-    return Scaffold(
-      backgroundColor: Colors.white,
-      appBar: AppBar(
-        backgroundColor: Colors.white,
-        elevation: 0,
-        scrolledUnderElevation: 0,
-        automaticallyImplyLeading: false,
-        centerTitle: true,
-        title: Text(
-          l10n.category,
-          style: TextStyle(
-            color: AppColor.title,
-            fontSize: 16,
-            fontWeight: FontWeight.bold,
-          ),
-        ),
+    return AnnotatedRegion<SystemUiOverlayStyle>(
+      value: SystemUiOverlayStyle.light.copyWith(
+        statusBarColor: AppColor.primary,
       ),
-      body: _buildBody(l10n),
+      child: Scaffold(
+        backgroundColor: Colors.white,
+        body: _buildBody(l10n),
+      ),
+    );
+  }
+
+  Widget _buildTabTopBar(BuildContext context) {
+    return ColoredBox(
+      color: AppColor.primary,
+      child: SizedBox(height: MediaQuery.paddingOf(context).top + 16),
     );
   }
 
   Widget _buildBody(L10n l10n) {
     if (_loading) {
-      return const Center(child: CircularProgressIndicator());
+      return Column(
+        children: [
+          _buildTabTopBar(context),
+          const Expanded(
+            child: Center(child: CircularProgressIndicator()),
+          ),
+        ],
+      );
     }
 
     if (_errorMessage != null || _categories.isEmpty) {
-      return Center(
-        child: Column(
-          mainAxisSize: MainAxisSize.min,
-          children: [
-            Text(
-              _errorMessage ?? l10n.loadFailed,
-              style: TextStyle(color: AppColor.paragraph),
+      return Column(
+        children: [
+          _buildTabTopBar(context),
+          Expanded(
+            child: Center(
+              child: Column(
+                mainAxisSize: MainAxisSize.min,
+                children: [
+                  Text(
+                    _errorMessage ?? l10n.loadFailed,
+                    style: TextStyle(color: AppColor.paragraph),
+                  ),
+                  const SizedBox(height: 12),
+                  TextButton(
+                    onPressed: _loadCategories,
+                    child: Text(l10n.retry),
+                  ),
+                ],
+              ),
             ),
-            const SizedBox(height: 12),
-            TextButton(
-              onPressed: _loadCategories,
-              child: Text(l10n.retry),
-            ),
-          ],
-        ),
+          ),
+        ],
       );
     }
 
     return ProductCategoryPickerContent(
       roots: _categories,
       showHeader: false,
+      showTabHeader: true,
       onConfirmed: _openCategoryResult,
     );
   }

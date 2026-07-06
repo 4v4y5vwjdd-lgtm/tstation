@@ -72,6 +72,9 @@ class L10nEn extends L10n {
   String get category => 'Category';
 
   @override
+  String get searchCategory => 'Search categories';
+
+  @override
   String get categoryAndTags => 'Category/Tags';
 
   @override
@@ -3037,6 +3040,12 @@ class L10nEn extends L10n {
 
   @override
   String get idleMarketFilterIdentity => 'Identity verified';
+
+  @override
+  String get idleMarketFilterVerified => 'Verified';
+
+  @override
+  String get idleMarketFilterUnverified => 'Unverified';
 
   @override
   String get idleMarketFilterNotVerified => 'Not verified';

@@ -22,6 +22,7 @@
   "search": "搜寻",
   "keyword": "关键字",
   "category": "类别",
+  "searchCategory": "搜索分类",
   "categoryAndTags": "类别/标签",
   "specifyRange": "指定范围",
   "filterRange": "任务范围",
@@ -1148,6 +1149,8 @@
   "idleMarketSortItemPrice": "物品价格",
   "idleMarketSortPublishTime": "发布时间",
   "idleMarketFilterIdentity": "用户认证",
+  "idleMarketFilterVerified": "已认证",
+  "idleMarketFilterUnverified": "未认证",
   "idleMarketFilterNotVerified": "未实名",
 
   "idleGoodsNavLine1": "闲置",

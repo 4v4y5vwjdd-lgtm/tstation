@@ -222,6 +222,12 @@ abstract class L10n {
   /// **'Category'**
   String get category;
 
+  /// No description provided for @searchCategory.
+  ///
+  /// In en, this message translates to:
+  /// **'Search categories'**
+  String get searchCategory;
+
   /// No description provided for @categoryAndTags.
   ///
   /// In en, this message translates to:
@@ -5843,6 +5849,18 @@ abstract class L10n {
   /// In en, this message translates to:
   /// **'Identity verified'**
   String get idleMarketFilterIdentity;
+
+  /// No description provided for @idleMarketFilterVerified.
+  ///
+  /// In en, this message translates to:
+  /// **'Verified'**
+  String get idleMarketFilterVerified;
+
+  /// No description provided for @idleMarketFilterUnverified.
+  ///
+  /// In en, this message translates to:
+  /// **'Unverified'**
+  String get idleMarketFilterUnverified;
 
   /// No description provided for @idleMarketFilterNotVerified.
   ///

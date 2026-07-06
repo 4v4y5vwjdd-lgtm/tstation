@@ -408,12 +408,12 @@ class IdleMarketSearchFilterPanelState extends State<IdleMarketSearchFilterPanel
       runSpacing: 8,
       children: [
         _chipButton(
-          label: l10n.completedVerify,
+          label: l10n.idleMarketFilterVerified,
           selected: _pendingSellerKycVerified == true,
           onTap: () => _toggleSellerKyc(true),
         ),
         _chipButton(
-          label: l10n.idleMarketFilterNotVerified,
+          label: l10n.idleMarketFilterUnverified,
           selected: _pendingSellerKycVerified == false,
           onTap: () => _toggleSellerKyc(false),
         ),
@@ -465,14 +465,14 @@ class IdleMarketSearchFilterPanelState extends State<IdleMarketSearchFilterPanel
         child: _buildCategoryContent(l10n),
       ),
       _FilterSection(
-        title: l10n.idleMarketFilterIdentity,
-        hasSelection: _hasPendingIdentity,
-        child: _buildIdentityContent(l10n),
-      ),
-      _FilterSection(
         title: l10n.condition,
         hasSelection: _hasPendingCondition,
         child: _buildConditionContent(l10n),
+      ),
+      _FilterSection(
+        title: l10n.idleMarketFilterIdentity,
+        hasSelection: _hasPendingIdentity,
+        child: _buildIdentityContent(l10n),
       ),
     ];
   }

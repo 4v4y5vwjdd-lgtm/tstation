@@ -22,6 +22,7 @@
   "search": "搜尋",
   "keyword": "關鍵字",
   "category": "分類",
+  "searchCategory": "搜尋分類",
   "categoryAndTags": "類別/標簽",
   "specifyRange": "指定範圍",
   "filterRange": "任務範圍",
@@ -1148,6 +1149,8 @@
   "idleMarketSortItemPrice": "物品價格",
   "idleMarketSortPublishTime": "發佈時間",
   "idleMarketFilterIdentity": "用戶認證",
+  "idleMarketFilterVerified": "已認證",
+  "idleMarketFilterUnverified": "未認證",
   "idleMarketFilterNotVerified": "未實名",
 
   "postItem2": "刊登物品",

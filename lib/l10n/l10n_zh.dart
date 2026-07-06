@@ -72,6 +72,9 @@ class L10nZh extends L10n {
   String get category => '类别';
 
   @override
+  String get searchCategory => '搜索分类';
+
+  @override
   String get categoryAndTags => '类别/标签';
 
   @override
@@ -3015,6 +3018,12 @@ class L10nZh extends L10n {
   String get idleMarketFilterIdentity => '用户认证';
 
   @override
+  String get idleMarketFilterVerified => '已认证';
+
+  @override
+  String get idleMarketFilterUnverified => '未认证';
+
+  @override
   String get idleMarketFilterNotVerified => '未实名';
 
   @override
@@ -3430,6 +3439,9 @@ class L10nZhHk extends L10nZh {
 
   @override
   String get category => '分類';
+
+  @override
+  String get searchCategory => '搜尋分類';
 
   @override
   String get categoryAndTags => '類別/標簽';
@@ -6370,6 +6382,12 @@ class L10nZhHk extends L10nZh {
 
   @override
   String get idleMarketFilterIdentity => '用戶認證';
+
+  @override
+  String get idleMarketFilterVerified => '已認證';
+
+  @override
+  String get idleMarketFilterUnverified => '未認證';
 
   @override
   String get idleMarketFilterNotVerified => '未實名';
