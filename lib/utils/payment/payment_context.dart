@@ -9,6 +9,7 @@ import '../../screens/authentication/authentication_screen.dart';
 import '../loading_dialog.dart';
 import 'PaymentStrategy.dart';
 import 'payment_handler.dart';
+import 'union_pay_disclosure.dart';
 
 const String STATUS_CANCEL = 'cancel';
 const String STATUS_SUCCESS = 'success';
@@ -22,6 +23,14 @@ class PaymentContext {
 
 
     try {
+      if (requiresUnionPayDisclosure(strategy)) {
+        final agreed = await ensureUnionPayDisclosureConsent(context);
+        if (!agreed) {
+          if (context.mounted) handler.onPaymentCancel();
+          return;
+        }
+      }
+
       _showLoading();
       final payData = await strategy.createPayment(method, registerData);
 
