@@ -28,6 +28,7 @@ PreferredSizeWidget buildAppBar(
     List<PopupMenuEntry<dynamic>> popupMenuItems,
     Map<String, dynamic> currentCountry, {
       int? lastIndex,
+      VoidCallback? onPlatformGuideBack,
     }) {
   final ctx = navigatorKey.currentContext!;
   if (index == 1 && lastIndex == null) {
@@ -35,6 +36,15 @@ PreferredSizeWidget buildAppBar(
       backgroundColor: AppColor.primary,
       titleSpacing: 0,
       automaticallyImplyLeading: false,
+      leading: IconButton(
+        icon: const Icon(
+          Icons.arrow_back_ios_new,
+          color: Colors.white,
+          size: 20,
+        ),
+        onPressed: onPlatformGuideBack,
+      ),
+      leadingWidth: 40,
       title: Text(
         L10n.of(ctx)!.platformGuide,
         style: const TextStyle(

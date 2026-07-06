@@ -23,13 +23,13 @@ class PaymentContext {
 
 
     try {
-      if (requiresUnionPayDisclosure(strategy)) {
-        final agreed = await ensureUnionPayDisclosureConsent(context);
-        if (!agreed) {
-          if (context.mounted) handler.onPaymentCancel();
-          return;
-        }
-      }
+      // if (requiresUnionPayDisclosure(strategy)) {
+      //   final agreed = await ensureUnionPayDisclosureConsent(context);
+      //   if (!agreed) {
+      //     if (context.mounted) handler.onPaymentCancel();
+      //     return;
+      //   }
+      // }
 
       _showLoading();
       final payData = await strategy.createPayment(method, registerData);

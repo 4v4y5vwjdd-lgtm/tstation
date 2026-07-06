@@ -334,6 +334,25 @@ class _PayPalPaymentScreenState extends State<WebScreen> {
     return checker(currentUrl);
   }
 
+  Future<void> _handleWebBack(BuildContext context) async {
+    if (await _shouldExitInsteadOfWebBack()) {
+      if (context.mounted) {
+        _handleReturn(context);
+      }
+      return;
+    }
+    if (await _controller.canGoBack()) {
+      await _controller.goBack();
+      return;
+    }
+    if (!context.mounted) return;
+    if (Navigator.of(context).canPop()) {
+      Navigator.of(context).pop();
+    } else {
+      _handleReturn(context);
+    }
+  }
+
   @override
   Widget build(BuildContext context) {
     final controller = _controller;
@@ -347,17 +366,7 @@ class _PayPalPaymentScreenState extends State<WebScreen> {
       canPop: false,
       onPopInvokedWithResult: (didPop, result) async {
         if (didPop) return;
-        if (await _shouldExitInsteadOfWebBack()) {
-          if (context.mounted) {
-            _handleReturn(context);
-          }
-          return;
-        }
-        if (await controller.canGoBack()) {
-          await controller.goBack();
-        } else if (context.mounted) {
-          _handleReturn(context);
-        }
+        await _handleWebBack(context);
       },
       child: SafeArea(
         child: Scaffold(
@@ -367,6 +376,15 @@ class _PayPalPaymentScreenState extends State<WebScreen> {
               backgroundColor: Colors.black,
               elevation: 0.0,
               automaticallyImplyLeading: false,
+              leading: IconButton(
+                icon: const Icon(
+                  Icons.arrow_back_ios_new,
+                  color: Colors.white,
+                  size: 20,
+                ),
+                onPressed: () => _handleWebBack(context),
+              ),
+              leadingWidth: 40,
               actions: [
                 Padding(
                   padding: const EdgeInsets.only(right: 10.0),

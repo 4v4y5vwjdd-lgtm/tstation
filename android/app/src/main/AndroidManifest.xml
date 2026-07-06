@@ -14,13 +14,13 @@
     <uses-permission android:name="android.permission.VIBRATE" />
 
     <!--銀聯商務支付-->
-    <uses-permission android:name="android.permission.MODIFY_AUDIO_SETTINGS"/>
+    <!-- <uses-permission android:name="android.permission.MODIFY_AUDIO_SETTINGS"/>
     <uses-permission android:name="android.permission.CHANGE_NETWORK_STATE"/>
     <uses-permission android:name="android.permission.READ_PHONE_STATE"/>
     <uses-permission android:name="android.permission.ACCESS_WIFI_STATE"/>
     <uses-permission android:name="android.permission.NFC" />
     <uses-feature android:name="android.hardware.nfc.hce"/>
-    <uses-permission android:name="org.simalliance.openmobileapi.SMARTCARD" />
+    <uses-permission android:name="org.simalliance.openmobileapi.SMARTCARD" /> -->
 
     <!--发送通知-->
     <uses-permission android:name="android.permission.POST_NOTIFICATIONS"/>
@@ -103,7 +103,7 @@
         </activity>
 
         <!--銀聯商務支付AAR形式集成全民付移动支付-->
-        <meta-data
+        <!-- <meta-data
             android:name="PPPaySDK"
             android:value="true" />
         <meta-data
@@ -116,7 +116,7 @@
             android:name="com.unionpay.UPPayWapActivity"
             android:configChanges="orientation|keyboardHidden"
             android:screenOrientation="portrait"
-            android:windowSoftInputMode="adjustResize"/>
+            android:windowSoftInputMode="adjustResize"/> -->
         <!--云闪付SDK需求-->
 
         <!--中消金
@@ -150,12 +150,12 @@
             android:exported="true"
             tools:replace="android:exported" />-->
 
-        <activity
+        <!-- <activity
             android:name="com.sicpay.sicpaysdk.thridpay.cpay.CPayCallbackActivity"
             tools:node="remove" />
         <activity
             android:name="com.sicpay.sicpaysdk.thridpay.tng.TngCallbackActivity"
-            tools:node="remove" />
+            tools:node="remove" /> -->
 
 
         <!-- Don't delete the meta-data below.
