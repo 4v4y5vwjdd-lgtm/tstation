@@ -248,7 +248,7 @@ class _DealAppLayoutState extends State<DealAppLayout> {
         }
 
         await Future.wait([
-          ()async{
+              ()async{
             if(!mounted)return;
             await NoticeManager.checkAndShowNotice(context);
           }(),
@@ -305,6 +305,18 @@ class _DealAppLayoutState extends State<DealAppLayout> {
     super.didChangeDependencies();
   }
 
+  Future<void> _handlePlatformGuideBack() async {
+    if (_currentIndex != 1 || widget.lastIndex != null) return;
+    final st = _platformGuideKey.currentState;
+    if (st != null && await st.tryGoBackInWebView()) {
+      return;
+    }
+    if (!mounted) return;
+    setState(() {
+      _currentIndex = 0;
+    });
+  }
+
   @override
   Widget build(BuildContext context) {
     bool keyboardIsOpened = MediaQuery.of(context).viewInsets.bottom >= 25.0;
@@ -323,13 +335,7 @@ class _DealAppLayoutState extends State<DealAppLayout> {
           return true;
         }
         if (_currentIndex == 1 && widget.lastIndex == null) {
-          final st = _platformGuideKey.currentState;
-          if (st != null && await st.tryGoBackInWebView()) {
-            return false;
-          }
-          setState(() {
-            _currentIndex = 0;
-          });
+          await _handlePlatformGuideBack();
           return false;
         } else {
           DateTime now = DateTime.now();
@@ -351,6 +357,7 @@ class _DealAppLayoutState extends State<DealAppLayout> {
           popupMenuItems,
           currentCountry,
           lastIndex: widget.lastIndex,
+          onPlatformGuideBack: _handlePlatformGuideBack,
         ),
         floatingActionButton: keyboardIsOpened
             ? Container()
