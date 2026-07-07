@@ -22,6 +22,7 @@
   "search": "搜寻",
   "keyword": "关键字",
   "category": "类别",
+  "searchCategory": "搜索分类",
   "categoryAndTags": "类别/标签",
   "specifyRange": "指定范围",
   "filterRange": "任务范围",
@@ -1147,6 +1148,10 @@
 
   "idleMarketSortItemPrice": "物品价格",
   "idleMarketSortPublishTime": "发布时间",
+  "idleMarketFilterIdentity": "用户认证",
+  "idleMarketFilterVerified": "已认证",
+  "idleMarketFilterUnverified": "未认证",
+  "idleMarketFilterNotVerified": "未实名",
 
   "idleGoodsNavLine1": "闲置",
   "idleGoodsNavLine2": "物品",
@@ -1157,6 +1162,8 @@
   "idleMarketItemDetail": "物品详情",
   "idleMarketDescription": "详细描述",
   "idleMarketContact": "联系方式",
+  "idleMarketSellerVerified": "用户已认证",
+  "idleMarketSellerUnverified": "用户未认证",
   "idleMarketNoDescription": "暂无描述",
   "idleMarketNoContact": "暂无联系方式",
   "withdrawMessage": "提现讯息",

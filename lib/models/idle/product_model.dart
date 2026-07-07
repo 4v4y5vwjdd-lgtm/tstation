@@ -33,6 +33,7 @@ class ProductModel {
   final String conditionDesc;    // 后端翻译好的状况描述
   final String deliveryMethod;   // 交收方式
   final int? categoryId;
+  final bool sellerKycVerified;
   const ProductModel({
     required this.id,
     required this.title,
@@ -52,7 +53,8 @@ class ProductModel {
     required this.conditionDesc,
     required this.deliveryMethod,
     this.categoryId,
-    this.rejectionReason
+    this.rejectionReason,
+    this.sellerKycVerified = false,
   });
   bool get isFree => price == 0;
   factory ProductModel.fromJson(
@@ -91,6 +93,7 @@ class ProductModel {
           ? null
           : (json['category_id'] as num).toInt(),
       rejectionReason: json['reject_reason'],
+      sellerKycVerified: json['seller_kyc_verified'] == true,
     );
   }
   static String parseVerifyStatus(dynamic verify) {
@@ -134,6 +137,7 @@ class ProductModel {
     String? deliveryMethod,
     String? rejectionReason,
     int? categoryId,
+    bool? sellerKycVerified,
   }) {
     return ProductModel(
       id: id ?? this.id,
@@ -157,6 +161,7 @@ class ProductModel {
       deliveryMethod: deliveryMethod ?? this.deliveryMethod,
       rejectionReason: rejectionReason ?? this.rejectionReason,
       categoryId: categoryId ?? this.categoryId,
+      sellerKycVerified: sellerKycVerified ?? this.sellerKycVerified,
     );
   }
 }

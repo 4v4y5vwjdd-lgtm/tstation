@@ -72,6 +72,9 @@ class L10nZh extends L10n {
   String get category => '类别';
 
   @override
+  String get searchCategory => '搜索分类';
+
+  @override
   String get categoryAndTags => '类别/标签';
 
   @override
@@ -3012,6 +3015,18 @@ class L10nZh extends L10n {
   String get idleMarketSortPublishTime => '发布时间';
 
   @override
+  String get idleMarketFilterIdentity => '用户认证';
+
+  @override
+  String get idleMarketFilterVerified => '已认证';
+
+  @override
+  String get idleMarketFilterUnverified => '未认证';
+
+  @override
+  String get idleMarketFilterNotVerified => '未实名';
+
+  @override
   String get idleMarketItemDetail => '物品详情';
 
   @override
@@ -3019,6 +3034,12 @@ class L10nZh extends L10n {
 
   @override
   String get idleMarketContact => '联系方式';
+
+  @override
+  String get idleMarketSellerVerified => '用户已认证';
+
+  @override
+  String get idleMarketSellerUnverified => '用户未认证';
 
   @override
   String get idleMarketNoDescription => '暂无描述';
@@ -3424,6 +3445,9 @@ class L10nZhHk extends L10nZh {
 
   @override
   String get category => '分類';
+
+  @override
+  String get searchCategory => '搜尋分類';
 
   @override
   String get categoryAndTags => '類別/標簽';
@@ -6363,6 +6387,18 @@ class L10nZhHk extends L10nZh {
   String get idleMarketSortPublishTime => '發佈時間';
 
   @override
+  String get idleMarketFilterIdentity => '用戶認證';
+
+  @override
+  String get idleMarketFilterVerified => '已認證';
+
+  @override
+  String get idleMarketFilterUnverified => '未認證';
+
+  @override
+  String get idleMarketFilterNotVerified => '未實名';
+
+  @override
   String get idleMarketItemDetail => '物品詳情';
 
   @override
@@ -6370,6 +6406,12 @@ class L10nZhHk extends L10nZh {
 
   @override
   String get idleMarketContact => '聯絡方式';
+
+  @override
+  String get idleMarketSellerVerified => '用戶已認證';
+
+  @override
+  String get idleMarketSellerUnverified => '用戶未認證';
 
   @override
   String get idleMarketNoDescription => '暫無描述';

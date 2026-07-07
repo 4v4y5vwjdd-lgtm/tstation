@@ -22,6 +22,7 @@
   "search": "搜尋",
   "keyword": "關鍵字",
   "category": "分類",
+  "searchCategory": "搜尋分類",
   "categoryAndTags": "類別/標簽",
   "specifyRange": "指定範圍",
   "filterRange": "任務範圍",
@@ -1147,6 +1148,10 @@
 
   "idleMarketSortItemPrice": "物品價格",
   "idleMarketSortPublishTime": "發佈時間",
+  "idleMarketFilterIdentity": "用戶認證",
+  "idleMarketFilterVerified": "已認證",
+  "idleMarketFilterUnverified": "未認證",
+  "idleMarketFilterNotVerified": "未實名",
 
   "postItem2": "刊登物品",
   "idleGoodsNavLine1": "閒置",
@@ -1158,6 +1163,8 @@
   "idleMarketItemDetail": "物品詳情",
   "idleMarketDescription": "詳細描述",
   "idleMarketContact": "聯絡方式",
+  "idleMarketSellerVerified": "用戶已認證",
+  "idleMarketSellerUnverified": "用戶未認證",
   "idleMarketNoDescription": "暫無描述",
   "noRelatedItems": "暫無相關物品",
   "noMoreData": "沒有更多數據了",

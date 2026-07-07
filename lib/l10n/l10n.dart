@@ -222,6 +222,12 @@ abstract class L10n {
   /// **'Category'**
   String get category;
 
+  /// No description provided for @searchCategory.
+  ///
+  /// In en, this message translates to:
+  /// **'Search categories'**
+  String get searchCategory;
+
   /// No description provided for @categoryAndTags.
   ///
   /// In en, this message translates to:
@@ -5838,6 +5844,30 @@ abstract class L10n {
   /// **'Publish time'**
   String get idleMarketSortPublishTime;
 
+  /// No description provided for @idleMarketFilterIdentity.
+  ///
+  /// In en, this message translates to:
+  /// **'Identity verified'**
+  String get idleMarketFilterIdentity;
+
+  /// No description provided for @idleMarketFilterVerified.
+  ///
+  /// In en, this message translates to:
+  /// **'Verified'**
+  String get idleMarketFilterVerified;
+
+  /// No description provided for @idleMarketFilterUnverified.
+  ///
+  /// In en, this message translates to:
+  /// **'Unverified'**
+  String get idleMarketFilterUnverified;
+
+  /// No description provided for @idleMarketFilterNotVerified.
+  ///
+  /// In en, this message translates to:
+  /// **'Not verified'**
+  String get idleMarketFilterNotVerified;
+
   /// No description provided for @idleMarketItemDetail.
   ///
   /// In en, this message translates to:
@@ -5855,6 +5885,18 @@ abstract class L10n {
   /// In en, this message translates to:
   /// **'Contact'**
   String get idleMarketContact;
+
+  /// No description provided for @idleMarketSellerVerified.
+  ///
+  /// In en, this message translates to:
+  /// **'Verified seller'**
+  String get idleMarketSellerVerified;
+
+  /// No description provided for @idleMarketSellerUnverified.
+  ///
+  /// In en, this message translates to:
+  /// **'Unverified seller'**
+  String get idleMarketSellerUnverified;
 
   /// No description provided for @idleMarketNoDescription.
   ///
