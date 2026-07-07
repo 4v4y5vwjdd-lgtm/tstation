@@ -6,39 +6,40 @@
     <uses-permission android:name="android.permission.INTERNET" />
     <uses-permission android:name="android.permission.ACCESS_FINE_LOCATION" />
     <uses-permission android:name="android.permission.ACCESS_NETWORK_STATE" />
-
+    <uses-permission android:name="android.permission.CHANGE_WIFI_STATE" />
     <uses-permission android:name="android.permission.READ_EXTERNAL_STORAGE" android:maxSdkVersion="32"/>
     <uses-permission android:name="android.permission.WRITE_EXTERNAL_STORAGE" android:maxSdkVersion="32"/>
     <uses-permission android:name="android.permission.CAMERA"/>
     <uses-permission android:name="android.permission.RECORD_AUDIO" />
     <uses-permission android:name="android.permission.VIBRATE" />
 
-    <!--
-        Storage permission for Android 13 or higher
-        See: https://github.com/flutter-package/images_picker/issues/92#issuecomment-1291927993
-     -->
-    <uses-permission android:name="com.google.android.gms.permission.AD_ID"/>
-    <!--<uses-permission android:name="android.permission.READ_MEDIA_IMAGES"/>
-    <uses-permission android:name="android.permission.READ_MEDIA_VIDEO"/>
-    <uses-permission android:name="android.permission.READ_MEDIA_AUDIO"/>
-    <uses-permission android:name="android.permission.MANAGE_EXTERNAL_STORAGE"/>-->
-
     <!--銀聯商務支付-->
-    <uses-permission android:name="android.permission.MODIFY_AUDIO_SETTINGS"/>
+    <!-- <uses-permission android:name="android.permission.MODIFY_AUDIO_SETTINGS"/>
     <uses-permission android:name="android.permission.CHANGE_NETWORK_STATE"/>
     <uses-permission android:name="android.permission.READ_PHONE_STATE"/>
     <uses-permission android:name="android.permission.ACCESS_WIFI_STATE"/>
     <uses-permission android:name="android.permission.NFC" />
     <uses-feature android:name="android.hardware.nfc.hce"/>
-    <uses-permission android:name="org.simalliance.openmobileapi.SMARTCARD" />
+    <uses-permission android:name="org.simalliance.openmobileapi.SMARTCARD" /> -->
 
-    <!--    发送通知-->
+    <!--发送通知-->
     <uses-permission android:name="android.permission.POST_NOTIFICATIONS"/>
     <queries>
         <package android:name="com.eg.android.AlipayGphone" />
         <package android:name="com.unionpay" />
         <package android:name="com.tencent.mm" />
         <package android:name="com.ecitic.bank.mobile" />
+        <!--中消金
+        <intent>
+            <action android:name="android.intent.action.VIEW" />
+            <category android:name="android.category.BROWSABLE" />
+            <data android:scheme="upwrp" />
+        </intent>
+        <intent>
+            <action android:name="android.intent.action.VIEW" />
+            <category android:name="android.category.BROWSABLE" />
+            <data android:scheme="uppaywallet" />
+        </intent>-->
     </queries>
     <!--銀聯商務支付-->
 
@@ -47,7 +48,10 @@
         android:name="${applicationName}"
         android:icon="@mipmap/ic_launcher"
         android:requestLegacyExternalStorage="true"
+        android:networkSecurityConfig="@xml/network_security_config"
+        android:usesCleartextTraffic="true"
         >
+
         <activity
             android:name=".MainActivity"
             android:exported="true"
@@ -72,7 +76,7 @@
 
             <intent-filter android:autoVerify="true">
                 <action android:name="android.intent.action.VIEW" />
-                <category android:name="android.intent.category.DEFAULT" />f
+                <category android:name="android.intent.category.DEFAULT" />
                 <category android:name="android.intent.category.BROWSABLE" />
                 <data android:scheme="https" android:host="tstation.hk" android:pathPrefix="/app"/>
                 <data android:scheme="https" android:host="jbjhk.deal5deal.com" android:pathPrefix="/app"/>
@@ -92,7 +96,6 @@
                 <data android:scheme="jbjalipaymini"/>
             </intent-filter>
 
-            <!--            点击-->
             <intent-filter>
                 <action android:name="FLUTTER_NOTIFICATION_CLICK" />
                 <category android:name="android.intent.category.DEFAULT" />
@@ -100,7 +103,7 @@
         </activity>
 
         <!--銀聯商務支付AAR形式集成全民付移动支付-->
-        <meta-data
+        <!-- <meta-data
             android:name="PPPaySDK"
             android:value="true" />
         <meta-data
@@ -113,9 +116,46 @@
             android:name="com.unionpay.UPPayWapActivity"
             android:configChanges="orientation|keyboardHidden"
             android:screenOrientation="portrait"
-            android:windowSoftInputMode="adjustResize"/>
+            android:windowSoftInputMode="adjustResize"/> -->
         <!--云闪付SDK需求-->
 
+        <!--中消金
+        <activity
+            android:name="com.unionpay.uppay.PayActivity"
+            android:screenOrientation="portrait"
+            android:configChanges="orientation|keyboardHidden"
+            android:excludeFromRecents="true"
+            android:windowSoftInputMode="adjustResize"/>
+
+        <activity
+            android:name="com.sicpay.base.SicpayActivity"
+            android:configChanges="orientation|keyboardHidden|screenSize|keyboard"
+            android:hardwareAccelerated="true"
+            android:screenOrientation="portrait"
+            android:windowSoftInputMode="stateAlwaysHidden|adjustResize" />
+
+        <activity
+            android:name="com.sicpay.base.zxing.CaptureActivity"
+            android:configChanges="orientation|keyboardHidden|screenSize|keyboard"
+            android:screenOrientation="portrait"
+            android:windowSoftInputMode="stateAlwaysHidden" />
+
+        <activity
+            android:name="com.sicpay.sicpaysdk.thridpay.cpay.CPayCallbackActivity"
+            android:exported="true"
+            tools:replace="android:exported" />
+
+        <activity
+            android:name="com.sicpay.sicpaysdk.thridpay.tng.TngCallbackActivity"
+            android:exported="true"
+            tools:replace="android:exported" />-->
+
+        <!-- <activity
+            android:name="com.sicpay.sicpaysdk.thridpay.cpay.CPayCallbackActivity"
+            tools:node="remove" />
+        <activity
+            android:name="com.sicpay.sicpaysdk.thridpay.tng.TngCallbackActivity"
+            tools:node="remove" /> -->
 
 
         <!-- Don't delete the meta-data below.
@@ -140,5 +180,4 @@
             android:resource="@color/notification_color" />
 
     </application>
-
 </manifest>

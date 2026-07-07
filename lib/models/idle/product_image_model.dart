@@ -17,18 +17,22 @@ class ProductImageModel {
     final url =  json['url'] ?? '';
     final path=json['path'] ?? '';
     return ProductImageModel(
-      url: url,
-      path: path,
-      thumbnailUrl: (json['thumbnail_url'] != null && json['thumbnail_url'].toString().isNotEmpty)
-          ? json['thumbnail_url']
-          : url,
-      thumbnailPath: (json['thumbnail_path'] != null && json['thumbnail_path'].toString().isNotEmpty)
-          ? json['thumbnail_path']
-          : path,
+        url: url,
+        path: path,
+        thumbnailUrl: (json['thumbnail_url'] != null && json['thumbnail_url'].toString().isNotEmpty)
+            ? json['thumbnail_url']
+            : url,
+        thumbnailPath: (json['thumbnail_path'] != null && json['thumbnail_path'].toString().isNotEmpty)
+            ? json['thumbnail_path']
+            : path,
 
-      sort: json['sort']
+        sort: json['sort']
     );
   }
+
+  /// 列表/预览等非放大场景使用的图片地址。
+  String get displayUrl =>
+      thumbnailUrl.isNotEmpty ? thumbnailUrl : url;
 
   Map<String, dynamic> toJson() {
     return {

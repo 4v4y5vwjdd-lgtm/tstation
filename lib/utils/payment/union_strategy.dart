@@ -1,12 +1,17 @@
 import 'dart:async';
+import 'dart:convert';
 
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
+import 'package:get_it/get_it.dart';
+import 'package:logger/logger.dart';
 
 import '../../main.dart';
 import '../../models/payment_method.dart';
 import '../../services/api.dart';
 import '../../widgets/screen/union_pay_screen.dart';
 import 'PaymentStrategy.dart';
+import 'payment_context.dart';
 
 ///
 /// 银联支付(银联支付, 中消金支付)
@@ -47,7 +52,7 @@ class UnionStrategy implements PaymentStrategy{
     final context = navigatorKey.currentContext;
     if (context == null) return null;
     final String? approvalUrl = payData['url'];
-
+    GetIt.instance.get<Logger>().d(payData);
     if (approvalUrl != null) {
       if (!context.mounted) {
         return null;
@@ -63,6 +68,50 @@ class UnionStrategy implements PaymentStrategy{
     }
     return null;
   }
+  // static const MethodChannel _sicpayChannel = MethodChannel('com.sicpay.plugin/pay');
+  // @override
+  // Future<String?> jumpToPay(Map<String, dynamic> payData) async {
+  //   GetIt.instance.get<Logger>().d(payData);
+  //
+  //   final Map<String, dynamic>? orderData = payData['data'];
+  //   if (orderData == null) return null;
+  //
+  //   try {
+  //     final Map<String, dynamic> sdkParams = {
+  //       'busi_code': 'PRE_PAY',
+  //       'merchant_no': orderData['agencyId']?.toString() ?? '',
+  //       'terminal_no': orderData['terminal_no']?.toString() ?? '',
+  //       'token_id': orderData['token_id']?.toString() ?? '',
+  //       'access_type': '2',
+  //       'bank_code': payData['bank_code']?.toString() ?? '',
+  //       'version': '2.0.0'
+  //     };
+  //     GetIt.instance.get<Logger>().d(sdkParams);
+  //
+  //     final String? nativeResultString = await _sicpayChannel.invokeMethod('startPay', {
+  //       'orderData': sdkParams,
+  //       'title': '银联安全支付',
+  //     });
+  //
+  //     if (nativeResultString != null) {
+  //       final Map<String, dynamic> resultJson = jsonDecode(nativeResultString);
+  //       String respCode = resultJson['resp_code']?.toString() ?? '';
+  //       GetIt.instance.get<Logger>().d('resultJson: $resultJson');
+  //       if (respCode == '00') {
+  //         return STATUS_SUCCESS;
+  //       } else {
+  //         return STATUS_FAIL;
+  //       }
+  //     }
+  //   } on PlatformException catch (e) {
+  //     GetIt.instance.get<Logger>().e("唤起原生云闪付SDK失败: ${e.message}");
+  //   }
+  //
+  //   return null;
+  // }
+  /*
+
+   */
 
   @override
   Future<Map<String, dynamic>?> verifyPayment(Map<String, dynamic> payData) async{

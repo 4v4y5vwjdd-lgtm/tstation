@@ -18,6 +18,7 @@ import '../../models/payment_method.dart';
 import '../../models/plan.dart';
 import '../../models/user.dart';
 import '../../screens/authentication/register_pwd_screen.dart';
+import '../../screens/idle_goods_screen/auth/idle_goods_register_pwd_screen.dart';
 import '../../services/api.dart';
 import '../../services/unipay_api.dart';
 import '../../styles/color.dart';
@@ -25,12 +26,14 @@ import '../../styles/input_decorations.dart';
 import '../../utils/dialog.dart';
 import '../../utils/misc.dart';
 import '../../utils/payment/PaymentStrategy.dart';
+import '../../utils/payment/alipay_hk_app_strategy.dart';
 import '../../utils/payment/alipay_hk_strategy.dart';
 import '../../utils/payment/credit_card_strategy.dart';
 import '../../utils/payment/payment_context.dart';
 import '../../utils/payment/paypal_strategy.dart';
 import '../../utils/payment/union_strategy.dart';
 import '../../utils/payment/user_register_handler.dart';
+import '../../utils/payment/wechat_app_strategy.dart';
 import '../../utils/payment/wechat_fpay_strategy.dart';
 import '../../utils/payment_manager.dart';
 import '../../utils/price_hike_timer.dart';
@@ -103,7 +106,7 @@ class _PlanSelectionPageState extends State<PlanSelectionPage> {
                         children: [
                           const SizedBox(height: 20),
                           Text(
-                            L10n.of(context)!.registerUser,
+                            widget.isRegister ? L10n.of(context)!.registerUser : L10n.of(context)!.activateTimeTradingAccount,
                             style: TextStyle(
                               fontSize: 26,
                               fontWeight: FontWeight.bold,
@@ -111,6 +114,40 @@ class _PlanSelectionPageState extends State<PlanSelectionPage> {
                             ),
                           ),
                           const SizedBox(height: 40),
+                          TextButton(
+                            style: TextButton.styleFrom(
+                              padding: const EdgeInsets.symmetric(
+                                  horizontal: 8, vertical: 8),
+                              minimumSize: Size.zero,
+                              tapTargetSize: MaterialTapTargetSize.shrinkWrap,
+                              foregroundColor: AppColor.error,
+                            ),
+                            onPressed: () => _openUserPlanDetails(context),
+                            child: IntrinsicWidth(
+                              child: Column(
+                                mainAxisSize: MainAxisSize.min,
+                                crossAxisAlignment: CrossAxisAlignment.stretch,
+                                children: [
+                                  Text(
+                                    L10n.of(context)!.viewUserPlanDetails,
+                                    textAlign: TextAlign.center,
+                                    style: TextStyle(
+                                      fontSize: 16,
+                                      fontWeight: FontWeight.w600,
+                                      color: AppColor.error,
+                                      height: 1.25,
+                                    ),
+                                  ),
+                                  const SizedBox(height: 1),
+                                  Container(
+                                    height: 1,
+                                    color: AppColor.error,
+                                  ),
+                                ],
+                              ),
+                            ),
+                          ),
+
                           // 计划卡片容器
                           Container(
                             padding: const EdgeInsets.all(20),
@@ -146,39 +183,41 @@ class _PlanSelectionPageState extends State<PlanSelectionPage> {
                           // 加载中显示圆圈,
                           if (_isLoaded) ...[
                             const SizedBox(height: 10),
-                            TextButton(
-                              style: TextButton.styleFrom(
-                                padding: const EdgeInsets.symmetric(
-                                    horizontal: 8, vertical: 8),
-                                minimumSize: Size.zero,
-                                tapTargetSize: MaterialTapTargetSize.shrinkWrap,
-                                foregroundColor: AppColor.error,
-                              ),
-                              onPressed: () => _openUserPlanDetails(context),
-                              child: IntrinsicWidth(
-                                child: Column(
-                                  mainAxisSize: MainAxisSize.min,
-                                  crossAxisAlignment: CrossAxisAlignment.stretch,
-                                  children: [
-                                    Text(
-                                      L10n.of(context)!.viewUserPlanDetails,
-                                      textAlign: TextAlign.center,
-                                      style: TextStyle(
-                                        fontSize: 16,
-                                        fontWeight: FontWeight.w600,
-                                        color: AppColor.error,
-                                        height: 1.25,
+                            if(widget.isRegister)...[
+                              TextButton(
+                                style: TextButton.styleFrom(
+                                  padding: const EdgeInsets.symmetric(
+                                      horizontal: 8, vertical: 8),
+                                  minimumSize: Size.zero,
+                                  tapTargetSize: MaterialTapTargetSize.shrinkWrap,
+                                  foregroundColor: AppColor.error,
+                                ),
+                                onPressed: () => _proceedFreeIdleGoodsFlow(),
+                                child: IntrinsicWidth(
+                                  child: Column(
+                                    mainAxisSize: MainAxisSize.min,
+                                    crossAxisAlignment: CrossAxisAlignment.stretch,
+                                    children: [
+                                      Text(
+                                        L10n.of(context)!.freePlanLimitPostIdleItems,
+                                        textAlign: TextAlign.center,
+                                        style: TextStyle(
+                                          fontSize:  14,
+                                          fontWeight: FontWeight.w600,
+                                          color: AppColor.paragraph,
+                                          height: 1.25,
+                                        ),
                                       ),
-                                    ),
-                                    const SizedBox(height: 1),
-                                    Container(
-                                      height: 1,
-                                      color: AppColor.error,
-                                    ),
-                                  ],
+                                      const SizedBox(height: 1),
+                                      Container(
+                                        height: 1,
+                                        color:  AppColor.paragraph,
+                                      ),
+                                    ],
+                                  ),
                                 ),
                               ),
-                            ),
+                            ],
                             if (startTime != null && startTime!.isAfter(TimeManager.now)) ...[
                               const SizedBox(
                                 height: 10,
@@ -576,6 +615,28 @@ class _PlanSelectionPageState extends State<PlanSelectionPage> {
 
     await payCtx.pay(context, payment, registerData);
   }
+  // Future<void> _handleUnionAlipay(
+  //     BuildContext context, PaymentMethod payment) async {
+  //   final registerData = buildRegisterData();
+
+  //   final payCtx = PaymentContext(
+  //     strategy: AliPayHKAppStrategy(PaymentBusinessType.register),
+  //     handler: UserRegisterHandler(isRegister: widget.isRegister),
+  //   );
+
+  //   await payCtx.pay(context, payment, registerData);
+  // }
+  Future<void> _handleUnionWeChat(
+      BuildContext context, PaymentMethod payment) async {
+    final registerData = buildRegisterData();
+
+    final payCtx = PaymentContext(
+      strategy: WechatAppStrategy(PaymentBusinessType.register),
+      handler: UserRegisterHandler(isRegister: widget.isRegister),
+    );
+
+    await payCtx.pay(context, payment, registerData);
+  }
   Future<void> _handleFpayWeChat(
       BuildContext context, PaymentMethod payment) async {
     final registerData = buildRegisterData();
@@ -684,99 +745,99 @@ class _PlanSelectionPageState extends State<PlanSelectionPage> {
     }
   }
 
-  Future<void> _handleAliPay(
-      BuildContext context, PaymentMethod payment) async {
-    final Map<String, dynamic> registerData = buildRegisterData();
-    try {
-      showDialog(
-        context: context,
-        barrierDismissible: false,
-        builder: (_) => PopScope(
-          canPop: false,
-          child: Center(
-            child: Material(
-              color: Colors.transparent,
-              child: Column(
-                mainAxisSize: MainAxisSize.min,
-                children: [
-                  const CircularProgressIndicator(color: Colors.white),
-                  const SizedBox(height: 15),
-                  Text(
-                    L10n.of(context)!.jumpPaymentPage,
-                    style: const TextStyle(
-                      color: Colors.white,
-                      fontSize: 16,
-                      fontWeight: FontWeight.bold,
-                      decoration: TextDecoration.none,
-                    ),
-                  ),
-                ],
-              ),
-            ),
-          ),
-        ),
-      );
+  // Future<void> _handleAliPay(
+  //     BuildContext context, PaymentMethod payment) async {
+  //   final Map<String, dynamic> registerData = buildRegisterData();
+  //   try {
+  //     showDialog(
+  //       context: context,
+  //       barrierDismissible: false,
+  //       builder: (_) => PopScope(
+  //         canPop: false,
+  //         child: Center(
+  //           child: Material(
+  //             color: Colors.transparent,
+  //             child: Column(
+  //               mainAxisSize: MainAxisSize.min,
+  //               children: [
+  //                 const CircularProgressIndicator(color: Colors.white),
+  //                 const SizedBox(height: 15),
+  //                 Text(
+  //                   L10n.of(context)!.jumpPaymentPage,
+  //                   style: const TextStyle(
+  //                     color: Colors.white,
+  //                     fontSize: 16,
+  //                     fontWeight: FontWeight.bold,
+  //                     decoration: TextDecoration.none,
+  //                   ),
+  //                 ),
+  //               ],
+  //             ),
+  //           ),
+  //         ),
+  //       ),
+  //     );
 
-      Map<String, dynamic>? res = await UnipayApi.createPayData(
-          paymentURL: payment.path.toString(), payload: registerData);
-      /*String? data = '{"miniuser":"2019010762862511","msgType":"trade.appPreOrder","package":"Sign=ALI",'
-                        '"minipath":"pages\/appPay\/index\/index",'
-    '"sign":"YhlnKvfuveDwdmQfEVeCYEabZlvbTTGDINMGcfUSVdhWmggCxcNWUWPINXYpbWUS","prepayid":"ori=3BP820241126145052",'
-                            '"noncestr":"qbVMfsQylObZGbTDwjUzmxjrSEzcOSci","timestamp":"20241126145054"}';*/
+  //     Map<String, dynamic>? res = await UnipayApi.createPayData(
+  //         paymentURL: payment.path.toString(), payload: registerData);
+  //     /*String? data = '{"miniuser":"2019010762862511","msgType":"trade.appPreOrder","package":"Sign=ALI",'
+  //                       '"minipath":"pages\/appPay\/index\/index",'
+  //   '"sign":"YhlnKvfuveDwdmQfEVeCYEabZlvbTTGDINMGcfUSVdhWmggCxcNWUWPINXYpbWUS","prepayid":"ori=3BP820241126145052",'
+  //                           '"noncestr":"qbVMfsQylObZGbTDwjUzmxjrSEzcOSci","timestamp":"20241126145054"}';*/
 
-      String? data = res?['payData'];
-      if (data != null) {
-        // 2. 拿到响应后，第一时间关闭转圈（要在跳转之前关闭）
-        if (context.mounted) Navigator.of(context, rootNavigator: true).pop();
-        print(data);
-        final result = await _startAliPay(data);
-        if (result == 'success') {
-          String orderId = res!['order_id'];
-          _verifyPaymentStatus(orderId);
-        } else if (result == 'cancel') {
-          if (context.mounted) AppToast.alert(L10n.of(context)!.paymentCancel);
-        }
-      }
-    } catch (e) {
-      if (context.mounted) Navigator.of(context, rootNavigator: true).pop();
-      _logger.e(e.toString());
-    }
-  }
+  //     String? data = res?['payData'];
+  //     if (data != null) {
+  //       // 2. 拿到响应后，第一时间关闭转圈（要在跳转之前关闭）
+  //       if (context.mounted) Navigator.of(context, rootNavigator: true).pop();
+  //       print(data);
+  //       final result = await _startAliPay(data);
+  //       if (result == 'success') {
+  //         String orderId = res!['order_id'];
+  //         _verifyPaymentStatus(orderId);
+  //       } else if (result == 'cancel') {
+  //         if (context.mounted) AppToast.alert(L10n.of(context)!.paymentCancel);
+  //       }
+  //     }
+  //   } catch (e) {
+  //     if (context.mounted) Navigator.of(context, rootNavigator: true).pop();
+  //     _logger.e(e.toString());
+  //   }
+  // }
 
-  Future<String> _startAliPay(String orderString) async {
-    final completer = Completer<String>();
+  // Future<String> _startAliPay(String orderString) async {
+  //   final completer = Completer<String>();
 
-    late StreamSubscription sub;
-    // 监听支付宝支付返回
-    sub = PaymentManager.instance.stream.listen((data) {
-      Uri deepLink = data['uri'];
-      if (deepLink.scheme == 'jbjalipaymini' &&
-          deepLink.host == 'backfromalipay') {
-        Map<String, String> queryParams = deepLink.queryParameters;
+  //   late StreamSubscription sub;
+  //   // 监听支付宝支付返回
+  //   sub = PaymentManager.instance.stream.listen((data) {
+  //     Uri deepLink = data['uri'];
+  //     if (deepLink.scheme == 'jbjalipaymini' &&
+  //         deepLink.host == 'backfromalipay') {
+  //       Map<String, String> queryParams = deepLink.queryParameters;
 
-        List<int> codeArray = [1000, 1001, 1002, 1003, 2001, 2002, 2003];
-        int errCode = int.parse(queryParams['errCode']!);
-        if (codeArray.contains(errCode)) {
-          _logger.d('errCode: $errCode');
-          String? errStr = queryParams['errStr'];
-          if (errCode == 1000) {
-            completer.complete('cancel');
-          } else {
-            completer.complete('error');
-          }
-        } else {
-          completer.complete('success');
-        }
-      }
-      sub.cancel();
-    });
+  //       List<int> codeArray = [1000, 1001, 1002, 1003, 2001, 2002, 2003];
+  //       int errCode = int.parse(queryParams['errCode']!);
+  //       if (codeArray.contains(errCode)) {
+  //         _logger.d('errCode: $errCode');
+  //         String? errStr = queryParams['errStr'];
+  //         if (errCode == 1000) {
+  //           completer.complete('cancel');
+  //         } else {
+  //           completer.complete('error');
+  //         }
+  //       } else {
+  //         completer.complete('success');
+  //       }
+  //     }
+  //     sub.cancel();
+  //   });
 
-    // 调用支付宝 SDK
-    const _channel = MethodChannel('UnipayChannel');
-    await _channel.invokeMethod("payAliPayMiniPro", {"data": orderString});
+  //   // 调用支付宝 SDK
+  //   const _channel = MethodChannel('UnipayChannel');
+  //   await _channel.invokeMethod("payAliPayMiniPro", {"data": orderString});
 
-    return completer.future;
-  }
+  //   return completer.future;
+  // }
 
   void _verifyPaymentStatus(String orderId) {
     context.loaderOverlay.show(
@@ -864,19 +925,56 @@ class _PlanSelectionPageState extends State<PlanSelectionPage> {
       if (context.mounted) {
         _handlePayment(otpContext, payment);
       }
-    } else if (payment.id == 12) {
+      // } else if (payment.id == 12) {
       // 执行 AliPay 逻辑
-      _handleAliPay(context, payment);
+      // _handleUnionAlipay(context, payment);
     } else if (payment.id == 6) {
       _handlePayMe(otpContext, payment);
     } else if (payment.id == 7) {
       _handleFPayAlipay(otpContext, payment);
     } else if (payment.id == 8) {
       _handleFPayCNP(otpContext, payment);
-    } else if (payment.id == 10) {
+    } else if ([10, 11, 17, 18].contains(payment.id)) {
       _handleUnionPay(context, payment);
     }else if(payment.id == 9){
       _handleFpayWeChat(otpContext, payment);
+    }else if(payment.id ==16){
+      _handleUnionWeChat(otpContext, payment);
     }
+  }
+
+  void _proceedFreeIdleGoodsFlow() {
+    String countryCode = widget.phone.countryCode.replaceAll(RegExp(r'\D'), '');
+    String number = widget.phone.number;
+    Navigator.of(context).push(
+      MaterialPageRoute(
+        builder: (context) => OtpInputScreen(
+          countryCode: countryCode,
+          number: number,
+          onCompleted: (pin) async {
+
+            var res_ = await Api().post(
+              path: '/api/auth/check-otp',
+              payload: {
+                'phone': {
+                  'country': countryCode,
+                  'number': number,
+                },
+                'otp': pin,
+              },
+            );
+            return res_;
+          },
+          onSuccess: (completeRes) {
+
+            Navigator.of(context).pushReplacement(
+              MaterialPageRoute(
+                builder: (_) => IdleGoodsRegisterPwdScreen(phone: widget.phone),
+              ),
+            );
+          },
+        ),
+      ),
+    );
   }
 }

@@ -1,5 +1,3 @@
-import 'dart:math' as math;
-
 import 'package:expandable_page_view/expandable_page_view.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_dotenv/flutter_dotenv.dart';
@@ -8,13 +6,10 @@ import 'package:google_fonts/google_fonts.dart';
 import 'package:info_popup/info_popup.dart';
 import 'package:intl/intl.dart';
 import 'package:loader_overlay/loader_overlay.dart';
-import 'package:photo_view/photo_view.dart';
 import 'package:pull_to_refresh_flutter3/pull_to_refresh_flutter3.dart';
-import 'package:share_plus/share_plus.dart';
 
 import '../../../config/definition.dart';
 import '../../../enums/mystery_deal_status.dart';
-import '../../../enums/order_status.dart';
 import '../../../enums/supported_locale.dart';
 import '../../../exceptions/no_internet_exception.dart';
 import '../../../l10n/l10n.dart';
@@ -30,6 +25,7 @@ import '../../../styles/color.dart';
 import '../../../styles/material_icon_assets.dart';
 import '../../../styles/scroll_behavior.dart';
 import '../../../utils/action_guard_mixin.dart';
+import '../../../utils/block_repository.dart';
 import '../../../utils/common.dart';
 import '../../../utils/deal.dart';
 import '../../../utils/dialog.dart';
@@ -73,6 +69,7 @@ class _PartnerDetailsScreenState extends State<PartnerDetailsScreen> with Single
     vsync: this,
   );
   late final PageController _pageController = PageController();
+  late Partner _partner;
   int _currentPage = 0;
   final User user = _getIt.get<User>();
   int _activeTab = 0; // 0: 服务 1: 任务
@@ -90,7 +87,7 @@ class _PartnerDetailsScreenState extends State<PartnerDetailsScreen> with Single
   PaginatedData<List<dynamic>>? _response;
   final ScrollController _scrollController = ScrollController();
   bool _canScroll = true;
-
+  bool isBlocked = false;
   Future<void> _refresh() async {
     setState(() {
       _orders.clear();
@@ -108,7 +105,7 @@ class _PartnerDetailsScreenState extends State<PartnerDetailsScreen> with Single
     try {
       if (context.mounted) {
         response = await User.fetchUserOrderHistory(
-            userId: widget.partner.id,
+            userId: _partner.id,
             page: _page,
             type: _activeTab == 0 ? 'mystery' : 'deal'
         );
@@ -135,29 +132,45 @@ class _PartnerDetailsScreenState extends State<PartnerDetailsScreen> with Single
 
   @override
   void initState() {
+    _partner = widget.partner;
     WidgetsBinding.instance.addPostFrameCallback((_) async {
       context.loaderOverlay.show();
-      await _fetch();
-      if (!mounted) return;
-      Map<String, List<dynamic>> criteria = Review.criteriaNames!;
-      for (var reason in criteria['post'] ?? []) {
-        postCriteria.add(
-          Translation.fromFieldName('name', reason).get(AppLocalization.currentLocale ?? SupportedLocale.en),
-        );
+
+      try{
+        final results = await Future.wait([
+          _fetch(),
+          User.getStatusCount(id: _partner.id),
+          Partner.fetchPartnerScores(context, id: _partner.id),
+          User.getBlockStatus(_partner.id),
+          Partner.fetchPartnerById(_partner.id),
+        ]);
+        if(!mounted)return;
+        Map<String, List<dynamic>> criteria = Review.criteriaNames!;
+        for (var reason in criteria['post'] ?? []) {
+          postCriteria.add(
+            Translation.fromFieldName('name', reason).get(AppLocalization.currentLocale ?? SupportedLocale.en),
+          );
+        }
+        for (var reason in criteria['do'] ?? []) {
+          doCriteria.add(
+            Translation.fromFieldName('name', reason).get(AppLocalization.currentLocale ?? SupportedLocale.en),
+          );
+        }
+        setState(() {
+          count = results[1] as Map<String, dynamic>;
+          score = results[2] as Map<String, dynamic>;
+          isBlocked = results[3] as bool;
+          final fetched = results[4] as Partner?;
+          if (fetched != null) {
+            _partner = fetched;
+          }
+          isFetching = false;
+        });
+      }catch(e){
+
+      }finally{
+        if(mounted) context.loaderOverlay.hide();
       }
-      for (var reason in criteria['do'] ?? []) {
-        doCriteria.add(
-          Translation.fromFieldName('name', reason).get(AppLocalization.currentLocale ?? SupportedLocale.en),
-        );
-      }
-      await Future.delayed(Duration.zero, () async {
-        count = await User.getStatusCount(id: widget.partner.id);
-        if (mounted) score = await Partner.fetchPartnerScores(context, id: widget.partner.id);
-      });
-      if (mounted) context.loaderOverlay.hide();
-      setState(() {
-        isFetching = false;
-      });
     });
     _tabController.addListener(() {
       if (_tabController.index != _currentPage) {
@@ -205,47 +218,41 @@ class _PartnerDetailsScreenState extends State<PartnerDetailsScreen> with Single
         actions: widget.isUser
             ? null
             : <Widget>[
-              IconButton(onPressed: ()=> ShareUtil.shareUser(partner: widget.partner), icon: Icon(
-                Icons.share,
-                color: Colors.white,
-                size: 20,
-              )),
+          IconButton(onPressed: ()=> ShareUtil.shareUser(partner: _partner), icon: Icon(
+            Icons.share,
+            color: Colors.white,
+            size: 20,
+          )),
           PopupMenu(
             items: [
-              /*PopupMenuItem(
-                      value: 0,
-                      onTap: () async {
-                        await Share.shareUri(
-                          Uri(
-                            scheme: 'https',
-                            host: AppConnectivity.shareUrl,
-                            path: '/app/user/${widget.partner.id}',
-                          ),
-                        );
-                      },
-                      child: Row(
-                        children: [
-                          Text(
-                            L10n.of(context)!.share,
-                            style: const TextStyle(
-                              color: Colors.black,
-                              fontSize: 13,
-                              fontWeight: FontWeight.w400,
-                            ),
-                          ),
-                        ],
+              if(!isBlocked)...[
+                PopupMenuItem(
+                  value: 0,
+                  onTap: _onBlock,
+                  child: Row(
+                    children: [
+                      Text(
+                        L10n.of(context)!.block,
+                        style: const TextStyle(
+                          color: Colors.black,
+                          fontSize: 13,
+                          fontWeight: FontWeight.w400,
+                        ),
                       ),
-                    ),
-                    const PopupMenuDivider(
-                      height: 5,
-                    ),*/
+                    ],
+                  ),
+                ),
+                const PopupMenuDivider(
+                  height: 5,
+                ),
+              ],
               PopupMenuItem(
                 value: 1,
                 onTap: () {
                   Navigator.of(context).push(
                     MaterialPageRoute(
                       builder: (context) => ReportScreen(
-                        partner: widget.partner,
+                        partner: _partner,
                         type: ReportType.user,
                       ),
                     ),
@@ -282,7 +289,7 @@ class _PartnerDetailsScreenState extends State<PartnerDetailsScreen> with Single
       // Dismiss popup when tap anywhere on screen other than the popup content
       body: SafeArea(child: GestureDetector(
         onTap: () {
-          if (widget.partner.description != null) {
+          if (_partner.description != null) {
             _controller.dismissInfoPopup();
           }
         },
@@ -312,7 +319,7 @@ class _PartnerDetailsScreenState extends State<PartnerDetailsScreen> with Single
                                       maxScale: 3.5,
                                       child: Center(
                                         child: appImage(
-                                          widget.partner.avatar,
+                                          _partner.avatar,
                                         ),
                                       ),
                                     ),
@@ -340,13 +347,13 @@ class _PartnerDetailsScreenState extends State<PartnerDetailsScreen> with Single
                           },
                           child: CircleAvatar(
                             radius: 50.0,
-                            backgroundImage: appNetworkImage(widget.partner.avatar),
+                            backgroundImage: appNetworkImage(_partner.avatar),
                             backgroundColor: Colors.transparent,
                           ),
                         ),
                       ),*/
                       ZoomablePreviewImage(
-                        imageUrl: widget.partner.avatar,
+                        imageUrl: _partner.avatar,
                         height: 100,
                         width: 100,
                         protectScreenOnPreview: false,
@@ -361,76 +368,77 @@ class _PartnerDetailsScreenState extends State<PartnerDetailsScreen> with Single
                             mainAxisSize: MainAxisSize.min,
                             crossAxisAlignment: CrossAxisAlignment.start,
                             children: [
-                              LayoutBuilder(
-                                builder: (context, constraints) {
-                                  const double genderIconWidth = 20;
-                                  final bool showGender = widget.partner.showTitle;
-                                  final double maxTextWidth = math.max(
-                                    0,
-                                    constraints.maxWidth - (showGender ? genderIconWidth : 0),
-                                  );
-                                  return Row(
-                                    crossAxisAlignment: CrossAxisAlignment.center,
-                                    children: [
-                                      ConstrainedBox(
-                                        constraints: BoxConstraints(maxWidth: maxTextWidth),
-                                        child: Text(
-                                          widget.partner.username,
-                                          style: TextStyle(
-                                            height: 1.3,
-                                            fontSize: 18,
-                                            color: AppColor.primary,
-                                          ),
-                                          maxLines: 1,
-                                          overflow: TextOverflow.ellipsis,
-                                        ),
+                              Row(
+                                crossAxisAlignment: CrossAxisAlignment.center,
+                                children: [
+                                  Expanded(
+                                    child: Text.rich(
+                                      TextSpan(
+                                        children: [
+                                          TextSpan(text: _partner.username),
+                                          if (_partner.isKycConfirmed)
+                                            WidgetSpan(
+                                              alignment: PlaceholderAlignment.middle,
+                                              child: _buildProfileStatusBadge(
+                                                asset: MaterialIconAssets.verified,
+                                                tip: L10n.of(context)!.confirmed,
+                                              ),
+                                            ),
+                                        ],
                                       ),
-                                      if (showGender)
-                                        widget.partner.title.id == 1
-                                            ? Image.asset(
-                                          MaterialIconAssets.genderMale,
-                                          width: 20,
-                                          height: 20,
-                                        )
-                                            : Image.asset(
-                                          MaterialIconAssets.genderFemale,
-                                          width: 20,
-                                          height: 20,
-                                        ),
-                                    ],
-                                  );
-                                },
+                                      style: TextStyle(
+                                        height: 1.3,
+                                        fontSize: 18,
+                                        color: AppColor.primary,
+                                      ),
+                                      maxLines: 1,
+                                      overflow: TextOverflow.ellipsis,
+                                    ),
+                                  ),
+                                ],
                               ),
-                              // 更改年龄显示
-                              if (widget.partner.dob != null)
+                              if (_partner.showTitle || _partner.dob != null)
                                 Row(
                                   children: [
-                                    Text(
-                                      L10n.of(context)!.ageTitle,
-                                      style: TextStyle(
-                                        color: AppColor.primary,
-                                        fontSize: 11,
+                                    if (_partner.showTitle) ...[
+                                      Image.asset(
+                                        _partner.title.id == 1
+                                            ? MaterialIconAssets.genderMale
+                                            : MaterialIconAssets.genderFemale,
+                                        width: 18,
+                                        height: 18,
+                                        fit: BoxFit.contain,
                                       ),
-                                      strutStyle: AppLocalization.currentLocale == SupportedLocale.en
-                                          ? const StrutStyle(
-                                        height: 1.4,
-                                      )
-                                          : null,
-                                    ),
-                                    const SizedBox(
-                                      width: 3,
-                                    ),
-                                    Text(
-                                      widget.partner.showAge
-                                          ? '${calculateAge(DateTime.parse(widget.partner.dob!))}${L10n.of(context)!.age}'
-                                          : getAgeRangeString(calculateAge(DateTime.parse(widget.partner.dob!)), context),
-                                      style: const TextStyle(
-                                        fontSize: 14,
+                                      const SizedBox(width: 3),
+                                    ],
+                                    if (_partner.dob != null) ...[
+                                      Text(
+                                        L10n.of(context)!.ageTitle,
+                                        style: TextStyle(
+                                          color: AppColor.primary,
+                                          fontSize: 11,
+                                        ),
+                                        strutStyle: AppLocalization.currentLocale == SupportedLocale.en
+                                            ? const StrutStyle(
+                                          height: 1.4,
+                                        )
+                                            : null,
                                       ),
-                                      strutStyle: const StrutStyle(
-                                        height: 1.4,
+                                      const SizedBox(
+                                        width: 3,
                                       ),
-                                    ),
+                                      Text(
+                                        _partner.showAge
+                                            ? '${calculateAge(DateTime.parse(_partner.dob!))}${L10n.of(context)!.age}'
+                                            : getAgeRangeString(calculateAge(DateTime.parse(_partner.dob!)), context),
+                                        style: const TextStyle(
+                                          fontSize: 14,
+                                        ),
+                                        strutStyle: const StrutStyle(
+                                          height: 1.4,
+                                        ),
+                                      ),
+                                    ],
                                   ],
                                 ),
                               Row(
@@ -451,7 +459,7 @@ class _PartnerDetailsScreenState extends State<PartnerDetailsScreen> with Single
                                     width: 3,
                                   ),
                                   Text(
-                                    DateFormat('yyyy-MM-dd').format(DateTime.parse(widget.partner.registerDate)).toString(),
+                                    DateFormat('yyyy-MM-dd').format(DateTime.parse(_partner.registerDate)).toString(),
                                     style: const TextStyle(
                                       fontSize: 14,
                                     ),
@@ -461,7 +469,7 @@ class _PartnerDetailsScreenState extends State<PartnerDetailsScreen> with Single
                                   ),
                                 ],
                               ),
-                              widget.partner.description == null || (widget.partner.description?.isEmpty ?? true)
+                              _partner.description == null || (_partner.description?.isEmpty ?? true)
                                   ? Container()
                                   : InfoPopupWidget(
                                 onControllerCreated: (controller) {
@@ -488,7 +496,7 @@ class _PartnerDetailsScreenState extends State<PartnerDetailsScreen> with Single
                                     ),
                                   ),
                                   padding: const EdgeInsets.all(8),
-                                  child: Text(widget.partner.description!,
+                                  child: Text(_partner.description!,
                                       style: const TextStyle(
                                         fontSize: 14,
                                       )),
@@ -504,7 +512,7 @@ class _PartnerDetailsScreenState extends State<PartnerDetailsScreen> with Single
                                     children: [
                                       Expanded(
                                         child: Text(
-                                          widget.partner.description!,
+                                          _partner.description!,
                                           style: const TextStyle(
                                             fontSize: 14,
                                           ),
@@ -669,7 +677,7 @@ class _PartnerDetailsScreenState extends State<PartnerDetailsScreen> with Single
                                                 MaterialPageRoute(
                                                   builder: (context) => RatingRecordsScreen(
                                                     tabIndex: 0,
-                                                    userId: widget.partner.id,
+                                                    userId: _partner.id,
                                                     isPost: true,
                                                   ),
                                                 ),
@@ -717,7 +725,7 @@ class _PartnerDetailsScreenState extends State<PartnerDetailsScreen> with Single
                                                 MaterialPageRoute(
                                                   builder: (context) => RatingRecordsScreen(
                                                     tabIndex: 1,
-                                                    userId: widget.partner.id,
+                                                    userId: _partner.id,
                                                     isPost: true,
                                                   ),
                                                 ),
@@ -765,7 +773,7 @@ class _PartnerDetailsScreenState extends State<PartnerDetailsScreen> with Single
                                                 MaterialPageRoute(
                                                   builder: (context) => RatingRecordsScreen(
                                                     tabIndex: 2,
-                                                    userId: widget.partner.id,
+                                                    userId: _partner.id,
                                                     isPost: true,
                                                   ),
                                                 ),
@@ -848,7 +856,7 @@ class _PartnerDetailsScreenState extends State<PartnerDetailsScreen> with Single
                                               MaterialPageRoute(
                                                 builder: (context) => PartnerPostDealScreen(
                                                   tabIndex: 0,
-                                                  partnerId: widget.partner.id,
+                                                  partnerId: _partner.id,
                                                 ),
                                               ),
                                             );
@@ -894,7 +902,7 @@ class _PartnerDetailsScreenState extends State<PartnerDetailsScreen> with Single
                                               MaterialPageRoute(
                                                 builder: (context) => PartnerPostDealScreen(
                                                   tabIndex: 1,
-                                                  partnerId: widget.partner.id,
+                                                  partnerId: _partner.id,
                                                 ),
                                               ),
                                             );
@@ -976,7 +984,7 @@ class _PartnerDetailsScreenState extends State<PartnerDetailsScreen> with Single
                                               MaterialPageRoute(
                                                 builder: (context) => RatingRecordsScreen(
                                                   tabIndex: 0,
-                                                  userId: widget.partner.id,
+                                                  userId: _partner.id,
                                                   isPost: false,
                                                 ),
                                               ),
@@ -1024,7 +1032,7 @@ class _PartnerDetailsScreenState extends State<PartnerDetailsScreen> with Single
                                               MaterialPageRoute(
                                                 builder: (context) => RatingRecordsScreen(
                                                   tabIndex: 1,
-                                                  userId: widget.partner.id,
+                                                  userId: _partner.id,
                                                   isPost: false,
                                                 ),
                                               ),
@@ -1072,7 +1080,7 @@ class _PartnerDetailsScreenState extends State<PartnerDetailsScreen> with Single
                                               MaterialPageRoute(
                                                 builder: (context) => RatingRecordsScreen(
                                                   tabIndex: 2,
-                                                  userId: widget.partner.id,
+                                                  userId: _partner.id,
                                                   isPost: false,
                                                 ),
                                               ),
@@ -1154,7 +1162,7 @@ class _PartnerDetailsScreenState extends State<PartnerDetailsScreen> with Single
                                               MaterialPageRoute(
                                                 builder: (context) => PartnerDoDealScreen(
                                                   tabIndex: 0,
-                                                  partnerId: widget.partner.id,
+                                                  partnerId: _partner.id,
                                                 ),
                                               ),
                                             );
@@ -1201,7 +1209,7 @@ class _PartnerDetailsScreenState extends State<PartnerDetailsScreen> with Single
                                               MaterialPageRoute(
                                                 builder: (context) => PartnerDoDealScreen(
                                                   tabIndex: 1,
-                                                  partnerId: widget.partner.id,
+                                                  partnerId: _partner.id,
                                                 ),
                                               ),
                                             );
@@ -1247,7 +1255,7 @@ class _PartnerDetailsScreenState extends State<PartnerDetailsScreen> with Single
                                               MaterialPageRoute(
                                                 builder: (context) => PartnerDoDealScreen(
                                                   tabIndex: 2,
-                                                  partnerId: widget.partner.id,
+                                                  partnerId: _partner.id,
                                                 ),
                                               ),
                                             );
@@ -1501,6 +1509,25 @@ class _PartnerDetailsScreenState extends State<PartnerDetailsScreen> with Single
     }
   }
 
+  Widget _buildProfileStatusBadge({
+    required String asset,
+    required String tip,
+  }) {
+    return Padding(
+      padding: const EdgeInsets.only(left: 4),
+      child: GestureDetector(
+        onTap: () => AppToast.info(tip),
+        behavior: HitTestBehavior.opaque,
+        child: Image.asset(
+          asset,
+          width: 22,
+          height: 22,
+          fit: BoxFit.contain,
+        ),
+      ),
+    );
+  }
+
   Widget _buildTopSwitcher() {
     return Container(
       padding: const EdgeInsets.symmetric(horizontal: 15, vertical: 10),
@@ -1554,5 +1581,33 @@ class _PartnerDetailsScreenState extends State<PartnerDetailsScreen> with Single
         ),
       ),
     );
+  }
+
+  Future<void> _onBlock()async{
+    await twoBtnDialog(
+        context: context,
+        title: L10n.of(context)!.blockConfirmTitle,
+        msg: L10n.of(context)!.blockConfirmMsg,
+        submitText: L10n.of(context)!.confirm,
+        onSubmit: ()async{
+          Navigator.of(context).pop();
+          context.loaderOverlay.show();
+          try {
+            final res =
+            await BlockRepository.block(_partner.id);
+            if (res && mounted) {
+              AppToast.success(L10n.of(context)!.saveSuccess);
+              setState(() {
+                isBlocked = true;
+              });
+            }
+          } catch (e) {
+            if (mounted) {
+              AppToast.warn(L10n.of(context)!.unknownError);
+            }
+          } finally {
+            if (mounted) context.loaderOverlay.hide();
+          }
+        });
   }
 }

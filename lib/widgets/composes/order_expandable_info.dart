@@ -136,6 +136,9 @@ class _OrderExpandableInfoState extends State<OrderExpandableInfo> {
   }
 
   Widget _buildRow(String label, String? value) {
+    if (value == null || value.trim().isEmpty) {
+      return const SizedBox.shrink();
+    }
     return Padding(
       padding: const EdgeInsets.only(top: 5),
       child: Row(
@@ -144,7 +147,7 @@ class _OrderExpandableInfoState extends State<OrderExpandableInfo> {
           Text('$label: ', style: TextStyle(color: AppColor.title, fontSize: 14)),
           Expanded(
             child: Text(
-              value ?? '',
+              value,
               style: TextStyle(color: AppColor.paragraph, fontSize: 14, height: 1.4),
             ),
           ),

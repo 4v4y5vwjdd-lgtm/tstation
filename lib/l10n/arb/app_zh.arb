@@ -452,6 +452,8 @@
   "goToSettings": "前往设置",
   "cancelledPartner": "被取消者",
   "gotCancelled": "被取消",
+  "orderCancelled": "订单取消",
+  "proposeCancellation": "提出取消",
   "completedDeal2": "完成",
   "cancelDeal2": "取消",
   "failedDeal2": "失败",
@@ -592,6 +594,7 @@
   "participants": "参与人数",
   "pendingPayment": "待支付",
   "cvCenter": "邀请中心",
+  "inviteReward": "邀请奖赏",
   "buyTime2": "买时间",
   "takeTime": "卖时间",
   "buyService": "买服务",
@@ -660,7 +663,7 @@
   "minParticipantsTip": "至少{count}人参与",
   "maxParticipantsTip": "最多{count}人参与",
   "limitParticipantsHelper": "限制: 1-{count}人",
-  "limitDurationHelper": "限制: 最低{count}小时",
+  "limitDurationHelper": "最低{count}小时",
   "priceDesc": "价格 (高至低)",
   "priceAsc": "价格 (低至高)",
   "durationDesc": "时长 (高至低)",
@@ -799,6 +802,7 @@
   "ageShowModel": "年龄显示方式",
   "verify": "审核中",
   "confirmed": "已认证",
+  "jiebActivatedBadgeTip": "接B已激活",
   "rejected": "已驳回",
   "selfie": "个人近照",
   "rejectedTip": "审核未通过，请重新填写",
@@ -1226,7 +1230,67 @@
   "totalEarned": "累计变现",
   "checkPayment": "查看账目",
   "dragTip": "长按图片可左右拖拽调整顺序",
+  "notificationSettings": "通知设置",
+  "receivePushNotifications": "接收推送通知",
+  "receivePushDesc": "关闭后您将不会收到任何设备的Push提醒",
+  "quietMode": "免打扰模式",
+  "enableQuietMode": "开启免打扰时段",
+  "quietModeActiveDesc": "在设置时段内将不会收到推送",
+  "quietModeInactiveDesc": "未设置，全天接收通知",
+  "endTime": "结束时间",
   "orderFinished": "订单完成，要重新发布需求？",
   "orderFinishedTip": "系统将复制本订单内容建立全新需求，原有申请者会为您保留。",
-  "notNeed": "不需要"
+  "notNeed": "不需要",
+  "block": "封锁",
+  "blockConfirmTitle": "确认封锁此用户",
+  "blockConfirmMsg": "一旦封锁该用户，对方将无法再发送任何消息给您。日后若想解锁恢复沟通，可前往「设置」→「通知设置」内操作解锁。",
+  "blockedUsersTitle": "封锁管理",
+  "unblock": "解除",
+  "unblockConfirmTitle": "解除封锁",
+  "unblockConfirmMsg": "确定要将 \"{username}\" 移出封锁名单吗？移出后对方将可以重新给您发送消息。",
+  "@unblockConfirmMsg": {
+    "placeholders": {
+      "username": {
+        "type": "String"
+      }
+    }
+  },
+  "blockedListEmptyTitle": "你的封锁名单空空如也",
+  "blockedListEmptySubtitle": "被您封锁的用户将会显示在这里",
+  "freePlanLimitPostIdleItems": "免费计划限刊登闲置物品",
+  "itemSelect": "已选中{total}项",
+  "confirmMarkSold": "确定选中的 {count} 个物品已售出吗？",
+  "confirmDelist": "确定要将选中的 {count} 个物品下架吗？",
+  "confirmRelist": "确定要将选中的 {count} 个物品重新上架吗？",
+  "confirmDeleteItems": "确定要永久删除选中的 {count} 个物品吗？该操作无法撤回！",
+  "cancelSelection": "取消全选",
+  "applicantRequirements": "申请者要求",
+  "applicantRequirementsOptionalHint": "选填，帮助筛选合适的接单者",
+  "applicantRequirementsNote": "需求说明",
+  "applicantRequirementsNoteHint": "经验/工作年限、擅长技能、自带工具/物料",
+  "applicantRequirementsAgeMin": "最低",
+  "applicantRequirementsAgeMax": "最高",
+  "applicantRequirementsAgeRange": "{min}–{max}岁",
+  "@applicantRequirementsAgeRange": {
+    "placeholders": {
+      "min": {"type": "int"},
+      "max": {"type": "int"}
+    }
+  },
+  "applicantRequirementsAgeMinOnly": "{min}岁以上",
+  "@applicantRequirementsAgeMinOnly": {
+    "placeholders": {
+      "min": {"type": "int"}
+    }
+  },
+  "applicantRequirementsAgeMaxOnly": "{max}岁以下",
+  "@applicantRequirementsAgeMaxOnly": {
+    "placeholders": {
+      "max": {"type": "int"}
+    }
+  },
+  "applicantRequirementsAgeRangeInvalid": "最高年龄不能低于最低年龄",
+  "applicantRequirementsApplyMismatch": "您的年龄/性别未完全符合要求，获选机会较低，是否继续申请？",
+  "applicantRequirementsNotMet": "未符合要求",
+  "applicantRequirementsMet": "符合要求"
 }

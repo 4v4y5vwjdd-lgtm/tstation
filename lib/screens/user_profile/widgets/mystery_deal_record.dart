@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 
 import 'package:get_it/get_it.dart';
+import 'package:logger/logger.dart';
 
 import '../../../config/definition.dart';
 import '../../../enums/verify_status.dart';
@@ -59,7 +60,7 @@ class MysteryDealRecord extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     User user = _getIt.get<User>();
-    bool noImage = deal.imageUrls.isEmpty;
+    bool noImage = deal.thumbUrls.isEmpty && deal.imageUrls.isEmpty;
     return Opacity(
       opacity: inactive ? 0.6 : 1,
       child: GestureDetector(
@@ -168,19 +169,21 @@ class MysteryDealRecord extends StatelessWidget {
                         children: [
 
                           if (!disableDate)
-                            Text(
-                              customTime != null
-                                  ? customTime == DateTime(1980, 1, 1, 0, 0)
-                                  ? L10n.of(context)!.noReview
-                                  : timeAgoDisplay(customTime!)
-                                  : timeAgoDisplay(deal.updateTime),
-                              style: const TextStyle(
-                                fontSize: 10,
+
+                            if (customTime != null || JBJSettings.displayOrderDate)
+                              Text(
+                                customTime != null
+                                    ? customTime == DateTime(1980, 1, 1, 0, 0)
+                                    ? L10n.of(context)!.noReview
+                                    : timeAgoDisplay(customTime!)
+                                    : timeAgoDisplay(deal.updateTime),
+                                style: const TextStyle(
+                                  fontSize: 10,
+                                ),
+                                strutStyle: const StrutStyle(
+                                  height: 1,
+                                ),
                               ),
-                              strutStyle: const StrutStyle(
-                                height: 1,
-                              ),
-                            ),
                           if (displayStatus != null)
                             Padding(
                               padding: const EdgeInsets.only(left: 5),
@@ -363,7 +366,7 @@ class MysteryDealRecord extends StatelessWidget {
                                             width: 100,
                                             decoration: BoxDecoration(
                                               image: DecorationImage(
-                                                image: deal.imageUrls.isEmpty
+                                                image: deal.thumbUrls.isEmpty
                                                     ? const AssetImage(
                                                         'assets/images/default_post_icon.png')
                                                     : appNetworkImage(

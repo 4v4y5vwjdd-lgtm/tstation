@@ -73,7 +73,6 @@ const AndroidNotificationChannel channel = AndroidNotificationChannel(
   importance: Importance.max, // 必须是 max 才能弹横幅
   playSound: true,
 );
-Uri? _initUri;
 Future<void> main() async {
   WidgetsFlutterBinding.ensureInitialized();
 
@@ -493,6 +492,7 @@ class _DealAppState extends State<DealApp> with WidgetsBindingObserver {
             '/platform_guide': (context) => const DealAppLayout(index: 1,),
             '/product_profile': (context) => const IdleGoodsMainScreen(initTab: MainTab.profile,),
             '/product_home': (context) => const IdleGoodsMainScreen(initTab: MainTab.home,),
+            '/platform_guide_invite': (context) => const DealAppLayout(index: 1, initialAppIntroTab: 'invite',)
           },
         ),
       ),

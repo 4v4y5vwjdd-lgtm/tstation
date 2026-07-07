@@ -1262,6 +1262,12 @@ class L10nZh extends L10n {
   String get gotCancelled => '被取消';
 
   @override
+  String get orderCancelled => '订单取消';
+
+  @override
+  String get proposeCancellation => '提出取消';
+
+  @override
   String get completedDeal2 => '完成';
 
   @override
@@ -1605,6 +1611,9 @@ class L10nZh extends L10n {
   String get cvCenter => '邀请中心';
 
   @override
+  String get inviteReward => '邀请奖赏';
+
+  @override
   String get buyTime2 => '买时间';
 
   @override
@@ -1815,7 +1824,7 @@ class L10nZh extends L10n {
 
   @override
   String limitDurationHelper(Object count) {
-    return '限制: 最低$count小时';
+    return '最低$count小时';
   }
 
   @override
@@ -2262,6 +2271,9 @@ class L10nZh extends L10n {
 
   @override
   String get confirmed => '已认证';
+
+  @override
+  String get jiebActivatedBadgeTip => '接B已激活';
 
   @override
   String get rejected => '已驳回';
@@ -3208,6 +3220,30 @@ class L10nZh extends L10n {
   String get dragTip => '长按图片可左右拖拽调整顺序';
 
   @override
+  String get notificationSettings => '通知设置';
+
+  @override
+  String get receivePushNotifications => '接收推送通知';
+
+  @override
+  String get receivePushDesc => '关闭后您将不会收到任何设备的Push提醒';
+
+  @override
+  String get quietMode => '免打扰模式';
+
+  @override
+  String get enableQuietMode => '开启免打扰时段';
+
+  @override
+  String get quietModeActiveDesc => '在设置时段内将不会收到推送';
+
+  @override
+  String get quietModeInactiveDesc => '未设置，全天接收通知';
+
+  @override
+  String get endTime => '结束时间';
+
+  @override
   String get orderFinished => '订单完成，要重新发布需求？';
 
   @override
@@ -3215,6 +3251,111 @@ class L10nZh extends L10n {
 
   @override
   String get notNeed => '不需要';
+
+  @override
+  String get block => '封锁';
+
+  @override
+  String get blockConfirmTitle => '确认封锁此用户';
+
+  @override
+  String get blockConfirmMsg => '一旦封锁该用户，对方将无法再发送任何消息给您。日后若想解锁恢复沟通，可前往「设置」→「通知设置」内操作解锁。';
+
+  @override
+  String get blockedUsersTitle => '封锁管理';
+
+  @override
+  String get unblock => '解除';
+
+  @override
+  String get unblockConfirmTitle => '解除封锁';
+
+  @override
+  String unblockConfirmMsg(String username) {
+    return '确定要将 \"$username\" 移出封锁名单吗？移出后对方将可以重新给您发送消息。';
+  }
+
+  @override
+  String get blockedListEmptyTitle => '你的封锁名单空空如也';
+
+  @override
+  String get blockedListEmptySubtitle => '被您封锁的用户将会显示在这里';
+
+  @override
+  String get freePlanLimitPostIdleItems => '免费计划限刊登闲置物品';
+
+  @override
+  String itemSelect(Object total) {
+    return '已选中$total项';
+  }
+
+  @override
+  String confirmMarkSold(Object count) {
+    return '确定选中的 $count 个物品已售出吗？';
+  }
+
+  @override
+  String confirmDelist(Object count) {
+    return '确定要将选中的 $count 个物品下架吗？';
+  }
+
+  @override
+  String confirmRelist(Object count) {
+    return '确定要将选中的 $count 个物品重新上架吗？';
+  }
+
+  @override
+  String confirmDeleteItems(Object count) {
+    return '确定要永久删除选中的 $count 个物品吗？该操作无法撤回！';
+  }
+
+  @override
+  String get cancelSelection => '取消全选';
+
+  @override
+  String get applicantRequirements => '申请者要求';
+
+  @override
+  String get applicantRequirementsOptionalHint => '选填，帮助筛选合适的接单者';
+
+  @override
+  String get applicantRequirementsNote => '需求说明';
+
+  @override
+  String get applicantRequirementsNoteHint => '经验/工作年限、擅长技能、自带工具/物料';
+
+  @override
+  String get applicantRequirementsAgeMin => '最低';
+
+  @override
+  String get applicantRequirementsAgeMax => '最高';
+
+  @override
+  String applicantRequirementsAgeRange(int min, int max) {
+    return '$min–$max岁';
+  }
+
+  @override
+  String applicantRequirementsAgeMinOnly(int min) {
+    return '$min岁以上';
+  }
+
+  @override
+  String applicantRequirementsAgeMaxOnly(int max) {
+    return '$max岁以下';
+  }
+
+  @override
+  String get applicantRequirementsAgeRangeInvalid => '最高年龄不能低于最低年龄';
+
+  @override
+  String get applicantRequirementsApplyMismatch => '您的年龄/性别未完全符合要求，获选机会较低，是否继续申请？';
+
+  @override
+  String get applicantRequirementsNotMet => '未符合要求';
+
+  @override
+  String get applicantRequirementsMet => '符合要求';
 }
 
 /// The translations for Chinese, as used in Hong Kong (`zh_HK`).
@@ -3282,7 +3423,7 @@ class L10nZhHk extends L10nZh {
   String get keyword => '關鍵字';
 
   @override
-  String get category => '類別';
+  String get category => '分類';
 
   @override
   String get categoryAndTags => '類別/標簽';
@@ -4475,6 +4616,12 @@ class L10nZhHk extends L10nZh {
   String get gotCancelled => '被取消';
 
   @override
+  String get orderCancelled => '訂單取消';
+
+  @override
+  String get proposeCancellation => '提出取消';
+
+  @override
   String get completedDeal2 => '完成';
 
   @override
@@ -4818,6 +4965,9 @@ class L10nZhHk extends L10nZh {
   String get cvCenter => '邀請中心';
 
   @override
+  String get inviteReward => '邀請獎賞';
+
+  @override
   String get buyTime2 => '買時間';
 
   @override
@@ -5028,7 +5178,7 @@ class L10nZhHk extends L10nZh {
 
   @override
   String limitDurationHelper(Object count) {
-    return '限制: 最低$count小時';
+    return '最低$count小時';
   }
 
   @override
@@ -5475,6 +5625,9 @@ class L10nZhHk extends L10nZh {
 
   @override
   String get confirmed => '已認證';
+
+  @override
+  String get jiebActivatedBadgeTip => '接B已激活';
 
   @override
   String get rejected => '已駁回';
@@ -6261,7 +6414,7 @@ class L10nZhHk extends L10nZh {
   String get editItem => '編輯物品';
 
   @override
-  String get postItem2 => '發布物品';
+  String get postItem2 => '刊登物品';
 
   @override
   String get contactInfo => '聯繫方式';
@@ -6418,6 +6571,30 @@ class L10nZhHk extends L10nZh {
   String get dragTip => '長按圖片可左右拖拽調整順序';
 
   @override
+  String get notificationSettings => '通知設定';
+
+  @override
+  String get receivePushNotifications => '接收推送通知';
+
+  @override
+  String get receivePushDesc => '關閉後您將不會收到任何設備的Push提醒';
+
+  @override
+  String get quietMode => '免打擾模式';
+
+  @override
+  String get enableQuietMode => '開啟免打擾時段';
+
+  @override
+  String get quietModeActiveDesc => '在設定時段內將不會收到推送';
+
+  @override
+  String get quietModeInactiveDesc => '未設定，全天接收通知';
+
+  @override
+  String get endTime => '結束時間';
+
+  @override
   String get orderFinished => '訂單完成，要重新發布需求？';
 
   @override
@@ -6425,4 +6602,109 @@ class L10nZhHk extends L10nZh {
 
   @override
   String get notNeed => '不需要';
+
+  @override
+  String get block => '封鎖';
+
+  @override
+  String get blockConfirmTitle => '確認封鎖此用戶';
+
+  @override
+  String get blockConfirmMsg => '一旦封鎖該用戶，對方將無法再發送任何訊息給您。日後若想解鎖恢復溝通，可前往「設置」→「通知設定」內操作解鎖。';
+
+  @override
+  String get blockedUsersTitle => '封鎖管理';
+
+  @override
+  String get unblock => '解除';
+
+  @override
+  String get unblockConfirmTitle => '解除封鎖';
+
+  @override
+  String unblockConfirmMsg(String username) {
+    return '確定要將「$username」移出封鎖名單嗎？移出後對方將可以重新給您發送消息。';
+  }
+
+  @override
+  String get blockedListEmptyTitle => '你的封鎖名單空空如也';
+
+  @override
+  String get blockedListEmptySubtitle => '被您封鎖的用戶將會顯示在這裡';
+
+  @override
+  String get freePlanLimitPostIdleItems => '免費計劃限刊登閒置物品';
+
+  @override
+  String itemSelect(Object total) {
+    return '已選中$total項';
+  }
+
+  @override
+  String confirmMarkSold(Object count) {
+    return '確定將選中的$count個物品更新為已售出？\n此操作無法撤回！';
+  }
+
+  @override
+  String confirmDelist(Object count) {
+    return '確定將選中的$count個物品更新為下架？';
+  }
+
+  @override
+  String confirmRelist(Object count) {
+    return '確定將選中的$count個物品重新上架？';
+  }
+
+  @override
+  String confirmDeleteItems(Object count) {
+    return '確定將選中的$count個物品永久刪除？\n此操作無法撤回！';
+  }
+
+  @override
+  String get cancelSelection => '取消全選';
+
+  @override
+  String get applicantRequirements => '申請者要求';
+
+  @override
+  String get applicantRequirementsOptionalHint => '選填，幫助篩選合適的接單者';
+
+  @override
+  String get applicantRequirementsNote => '需求說明';
+
+  @override
+  String get applicantRequirementsNoteHint => '經驗/工作年限、擅長技能、自帶工具/物料';
+
+  @override
+  String get applicantRequirementsAgeMin => '最低';
+
+  @override
+  String get applicantRequirementsAgeMax => '最高';
+
+  @override
+  String applicantRequirementsAgeRange(int min, int max) {
+    return '$min–$max歲';
+  }
+
+  @override
+  String applicantRequirementsAgeMinOnly(int min) {
+    return '$min歲以上';
+  }
+
+  @override
+  String applicantRequirementsAgeMaxOnly(int max) {
+    return '$max歲以下';
+  }
+
+  @override
+  String get applicantRequirementsAgeRangeInvalid => '最高年齡不能低於最低年齡';
+
+  @override
+  String get applicantRequirementsApplyMismatch => '您的年齡/性別未完全符合要求，獲選機會較低，是否繼續申請？';
+
+  @override
+  String get applicantRequirementsNotMet => '未符合要求';
+
+  @override
+  String get applicantRequirementsMet => '符合要求';
 }

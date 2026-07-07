@@ -1,6 +1,7 @@
 import 'dart:convert';
 import 'dart:io';
 
+import 'package:flutter/cupertino.dart';
 import 'package:get_it/get_it.dart';
 import 'package:http/http.dart' as http;
 import 'package:logger/logger.dart';
@@ -50,8 +51,13 @@ List<String> _parseIdleMarketImageUrls(dynamic raw) {
     if (entry is String && entry.isNotEmpty) {
       urls.add(entry);
     } else if (entry is Map) {
+      final thumb = entry['thumbnail_url']?.toString();
       final url = entry['url']?.toString();
-      if (url != null && url.isNotEmpty) urls.add(url);
+      if (thumb != null && thumb.isNotEmpty) {
+        urls.add(thumb);
+      } else if (url != null && url.isNotEmpty) {
+        urls.add(url);
+      }
     }
   }
   return urls;
@@ -260,6 +266,43 @@ class ProductRepository {
     if (res?.success ?? false) {
       return true;
     }
+    AppToast.alert(res?.message ?? '');
+    return false;
+  }
+
+  static Future<List<ProductModel>?> batchUpdateStatus({
+    required List<int> productIds,
+    required int status,
+  }) async {
+    try {
+      final response = await Api().post(path: 'api/idle/product/batch-update-status', payload: {
+        'ids': productIds,
+        'status': status,
+      });
+
+      if (response?.success ?? false) {
+        final List list = response!.data!['products'] ?? [];
+        return list.map((e) => ProductModel.fromJson(e)).toList();
+      }
+    } catch (e) {
+      debugPrint('批量修改状态网络请求失败: $e');
+    }
+    return null;
+  }
+
+  static Future<bool> batchDelete({required List<int> productIds}) async {
+    if (productIds.isEmpty) return false;
+    final res = await Api().post(
+      path: 'api/idle/product/batch-destroy',
+      payload: {
+        'ids': productIds,
+      },
+    );
+
+    if (res?.success ?? false) {
+      return true;
+    }
+
     AppToast.alert(res?.message ?? '');
     return false;
   }

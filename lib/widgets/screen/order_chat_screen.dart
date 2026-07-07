@@ -344,15 +344,15 @@ class _OrderChatScreenState extends State<OrderChatScreen> with ActionGuardMixin
           }
         });
       }else{
-        _handleSendError(msgId);
+        _handleSendError(msgId, errorMsg: res?.message);
       }
     }catch(e){
       getIt.get<Logger>().e(e);
-      _handleSendError(msgId);
+      _handleSendError(msgId, errorMsg: e.toString());
     }
 
   }
-  void _handleSendError(String localMsgId) {
+  void _handleSendError(String localMsgId, {String? errorMsg}) {
     setState(() {
       int index = _messages.indexWhere((m) => m.id == localMsgId);
       if (index != -1) {
@@ -362,6 +362,14 @@ class _OrderChatScreenState extends State<OrderChatScreen> with ActionGuardMixin
         );
       }
     });
+
+
+    if (errorMsg != null && errorMsg.isNotEmpty) {
+      AppToast.alert(errorMsg);
+    } else {
+      // 降级话术
+      AppToast.alert(L10n.of(context)!.unknownError);
+    }
   }
   Future<void> _navigatorToDetails()async{
 
@@ -602,7 +610,7 @@ class _OrderChatScreenState extends State<OrderChatScreen> with ActionGuardMixin
         });
       }
     } catch (e) {
-      GetIt.instance.get<Logger>().e("后台下载完整消息失败: $e");
+      GetIt.instance.get<Logger>().e('后台下载完整消息失败: $e');
       // 可选：如果下载失败，把状态改成 partialText 或者是 failed，让用户知道没加载出来
     }
   }

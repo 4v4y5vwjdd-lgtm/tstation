@@ -1,14 +1,16 @@
 import 'package:flutter/cupertino.dart';
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
+import 'package:custom_will_pop_scope/custom_will_pop_scope.dart';
 import 'package:loader_overlay/loader_overlay.dart';
 
 import '../../enums/user_member_status.dart';
 import '../../l10n/l10n.dart';
 import '../../models/user.dart';
 import '../../styles/color.dart';
-import '../../styles/material_icon_assets.dart';
 import '../../utils/common.dart';
 import '../../utils/misc.dart';
+import '../../utils/toast.dart';
 import '../../widgets/navigation.dart';
 import '../idle_market/idle_market_home_screen.dart';
 import '../idle_market/idle_market_search_screen.dart';
@@ -29,6 +31,7 @@ class IdleGoodsMainScreen extends StatefulWidget {
 
 class _IdleGoodsMainScreenState extends State<IdleGoodsMainScreen> {
   MainTab _currentTab = MainTab.home;
+  DateTime? _currentBackPressTime;
 
   int _getStackIndex(MainTab tab) {
     switch (tab) {
@@ -76,76 +79,128 @@ class _IdleGoodsMainScreenState extends State<IdleGoodsMainScreen> {
 
   @override
   Widget build(BuildContext context) {
-    return Scaffold(
-      backgroundColor: const Color(0xFFF9F9F9),
-      body: SafeArea(
-        child: IndexedStack(
-          index: _getStackIndex(_currentTab),
-          children: [
-            IdleMarketHomeScreen(), // 產品首页
-            IdleMarketSearchScreen(), // 搜尋物品
-            MineScreen(), // 我的
-          ],
+    return CustomWillPopScope(
+      canReturn: false,
+      onWillPop: () async {
+        if (Navigator.of(context).canPop()) {
+          Navigator.of(context).pop();
+          return true;
+        }
+        final now = DateTime.now();
+        if (_currentBackPressTime == null ||
+            now.difference(_currentBackPressTime!) > const Duration(seconds: 2)) {
+          _currentBackPressTime = now;
+          AppToast.warn(L10n.of(context)!.pressAgainToQuit);
+          return false;
+        }
+        setState(() {
+          _currentBackPressTime = null;
+        });
+        SystemNavigator.pop();
+        return true;
+      },
+      child: Scaffold(
+        backgroundColor: const Color(0xFFF9F9F9),
+        body: SafeArea(
+          child: IndexedStack(
+            index: _getStackIndex(_currentTab),
+            children: [
+              IdleMarketHomeScreen(), // 產品首页
+              IdleMarketSearchScreen(), // 搜尋物品
+              MineScreen(), // 我的
+            ],
+          ),
         ),
-      ),
-      bottomNavigationBar: BottomNavigationBar(
-        currentIndex: _currentTab.index,
-        type: BottomNavigationBarType.fixed,
-        selectedItemColor: const Color(0xFF111111),
-        // 极简黑
-        unselectedItemColor: Colors.grey,
-        selectedFontSize: 12,
-        unselectedFontSize: 12,
-        onTap: onTap,
-        items: [
-          BottomNavigationBarItem(
-              icon: Image.asset(
-                'assets/images/btn/home_inactive.png',
-                height: 24,
-                width: 24,
-              ),
-              activeIcon: ColorFiltered(
-                colorFilter:
-                ColorFilter.mode(AppColor.primary, BlendMode.srcIn),
-                child: Image.asset(
-                  'assets/images/btn/home.png',
-                  width: 24,
-                  height: 24,
-                  fit: BoxFit.contain,
+        bottomNavigationBar: LayoutBuilder(
+          builder: (context, constraints) {
+            final publishLabel = L10n.of(context)!.postItem;
+            final itemWidth = constraints.maxWidth / 5;
+            return Stack(
+              clipBehavior: Clip.none,
+              children: [
+                BottomNavigationBar(
+                  currentIndex: _currentTab.index,
+                  type: BottomNavigationBarType.fixed,
+                  selectedItemColor: const Color(0xFF111111),
+                  unselectedItemColor: Colors.grey,
+                  selectedFontSize: 12,
+                  unselectedFontSize: 12,
+                  onTap: onTap,
+                  items: [
+                    BottomNavigationBarItem(
+                        icon: Image.asset(
+                          'assets/images/btn/home_inactive.png',
+                          height: 24,
+                          width: 24,
+                        ),
+                        activeIcon: ColorFiltered(
+                          colorFilter: ColorFilter.mode(
+                              AppColor.primary, BlendMode.srcIn),
+                          child: Image.asset(
+                            'assets/images/btn/home.png',
+                            width: 24,
+                            height: 24,
+                            fit: BoxFit.contain,
+                          ),
+                        ),
+                        label: L10n.of(context)!.idleGoodsHome),
+                    BottomNavigationBarItem(
+                        icon: Icon(Icons.search_rounded, size: 24),
+                        label: L10n.of(context)!.searchItems),
+                    BottomNavigationBarItem(
+                        icon: Icon(Icons.add,
+                            size: 24, color: AppColor.secondary),
+                        activeIcon: Icon(Icons.add,
+                            size: 24, color: AppColor.secondary),
+                        label: ''),
+                    BottomNavigationBarItem(
+                        icon: ColorFiltered(
+                          colorFilter: ColorFilter.mode(
+                              AppColor.paragraph, BlendMode.srcIn),
+                          child: Image.asset(
+                            'assets/images/more_time_108dp_FFFFFF.png',
+                            width: 26,
+                            height: 26,
+                            fit: BoxFit.contain,
+                          ),
+                        ),
+                        activeIcon: ColorFiltered(
+                          colorFilter: ColorFilter.mode(
+                              AppColor.primary, BlendMode.srcIn),
+                          child: Image.asset(
+                            'assets/images/more_time_96dp_000000.png',
+                            width: 24,
+                            height: 24,
+                            fit: BoxFit.contain,
+                          ),
+                        ),
+                        label: L10n.of(context)!.timeTrading),
+                    BottomNavigationBarItem(
+                        icon: Icon(Icons.person_outline_rounded, size: 24),
+                        label: L10n.of(context)!.profile2),
+                  ],
                 ),
-              ),
-              label: L10n.of(context)!.idleGoodsHome),
-          BottomNavigationBarItem(
-              icon: Icon(Icons.search_rounded, size: 24),
-              label: L10n.of(context)!.searchItems),
-          BottomNavigationBarItem(
-              icon: Icon(Icons.add, size: 24), label: L10n.of(context)!.postItem),
-          BottomNavigationBarItem(
-              icon: ColorFiltered(
-                colorFilter:
-                ColorFilter.mode(AppColor.paragraph, BlendMode.srcIn),
-                child: Image.asset(
-                  'assets/images/more_time_108dp_FFFFFF.png',
-                  width: 26,
-                  height: 26,
-                  fit: BoxFit.contain,
+                Positioned(
+                  left: itemWidth * 2,
+                  width: itemWidth,
+                  // 与 BottomNavigationBar 其它 label 对齐，需加上系统底部安全区
+                  bottom: 8 + MediaQuery.paddingOf(context).bottom,
+                  child: IgnorePointer(
+                    child: Text(
+                      publishLabel,
+                      textAlign: TextAlign.center,
+                      style: TextStyle(
+                        fontSize: 12,
+                        height: 1.2,
+                        color: AppColor.secondary,
+                      ),
+                    ),
+                  ),
                 ),
-              ),
-              activeIcon: ColorFiltered(
-                colorFilter:
-                ColorFilter.mode(AppColor.primary, BlendMode.srcIn),
-                child: Image.asset(
-                  'assets/images/more_time_96dp_000000.png',
-                  width: 24,
-                  height: 24,
-                  fit: BoxFit.contain,
-                ),
-              ),
-              label: L10n.of(context)!.timeTrading),
-          BottomNavigationBarItem(
-              icon: Icon(Icons.person_outline_rounded, size: 24,),
-              label: L10n.of(context)!.profile2),
-        ],
+              ],
+            );
+          },
+        ),
       ),
     );
   }

@@ -155,12 +155,16 @@ String webAppIntroLangCode(Locale locale) {
   return 'zh-Hant';
 }
 
-/// 將 API 回傳的 `/appintro` 基底 URL 加上語種路徑段（如 `/appintro/zh-Hant`）
-String appendAppIntroWebLang(String baseUrl, String langCode) {
+/// 將 API 回傳的 `/appintro` 基底 URL 加上語種路徑段（如 `/appintro/zh-Hant`）。
+/// [tab] 為 `activate` 等獨立分頁時拼成 `/appintro/activate/zh-Hant`。
+String appendAppIntroWebLang(String baseUrl, String langCode, {String? tab}) {
   final u = Uri.parse(baseUrl);
   var path = u.path;
   if (path.endsWith('/')) {
     path = path.substring(0, path.length - 1);
+  }
+  if (tab != null && tab.isNotEmpty) {
+    return u.replace(path: '$path/$tab/$langCode').toString();
   }
   return u.replace(path: '$path/$langCode').toString();
 }

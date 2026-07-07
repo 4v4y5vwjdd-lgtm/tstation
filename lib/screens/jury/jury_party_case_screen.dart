@@ -8,10 +8,11 @@ import '../../models/user.dart';
 import '../../styles/color.dart';
 import '../../styles/scroll_behavior.dart';
 import '../../utils/jury_date_format.dart';
+import '../../utils/remote_image_urls.dart';
 import '../../utils/misc.dart';
 import '../../widgets/expandable_plain_text.dart';
+import '../../widgets/composes/zoomable_image_strip.dart';
 import '../../widgets/composes/doer_completion_info_box.dart';
-import '../../widgets/composes/zoomable_preview_image.dart';
 import 'jury_dispute_api.dart';
 /// 當事人查看陪審進度：謎團訂單或開團訂單。
 class JuryPartyCaseScreen extends StatefulWidget {
@@ -275,12 +276,13 @@ class _JuryPartyCaseScreenState extends State<JuryPartyCaseScreen> {
     }
   }
 
-  ({DateTime? finishTime, String? remarks, List<String> evidentUrls}) _parseCompletionEvidence(
+  ({DateTime? finishTime, String? remarks, List<dynamic>? images})
+  _parseCompletionEvidence(
       Map<String, dynamic>? caseMap,
       ) {
     final ce = caseMap?['completion_evidence'];
     if (ce is! Map) {
-      return (finishTime: null, remarks: null, evidentUrls: const []);
+      return (finishTime: null, remarks: null, images: null);
     }
     final remarksRaw = ce['remarks']?.toString().trim() ?? '';
     final remarks = remarksRaw.isEmpty ? null : remarksRaw;
@@ -289,19 +291,11 @@ class _JuryPartyCaseScreenState extends State<JuryPartyCaseScreen> {
     if (completedAt != null && completedAt.isNotEmpty) {
       finishTime = DateTime.tryParse(completedAt);
     }
-    final evidentUrls = <String>[];
-    final imgs = ce['images'];
-    if (imgs is List) {
-      for (final row in imgs) {
-        if (row is Map && row['url'] != null) {
-          final u = row['url'].toString();
-          if (u.isNotEmpty) {
-            evidentUrls.add(u);
-          }
-        }
-      }
-    }
-    return (finishTime: finishTime, remarks: remarks, evidentUrls: evidentUrls);
+    return (
+    finishTime: finishTime,
+    remarks: remarks,
+    images: ce['images'] as List<dynamic>?,
+    );
   }
 
   Widget _buildPartyDisputeTimeline(L10n l, List<dynamic> rawList) {
@@ -322,17 +316,6 @@ class _JuryPartyCaseScreenState extends State<JuryPartyCaseScreen> {
         final at = e['at']?.toString() ?? '';
         final text = e['text']?.toString() ?? '';
         final imgsRaw = e['images'];
-        final timelineUrls = <String>[];
-        if (imgsRaw is List) {
-          for (final row in imgsRaw) {
-            if (row is Map && row['url'] != null) {
-              final u = row['url'].toString();
-              if (u.isNotEmpty) {
-                timelineUrls.add(u);
-              }
-            }
-          }
-        }
         return Padding(
           padding: const EdgeInsets.only(bottom: 12),
           child: Container(
@@ -364,9 +347,12 @@ class _JuryPartyCaseScreenState extends State<JuryPartyCaseScreen> {
                     style: TextStyle(color: AppColor.paragraph, fontSize: 14, height: 1.4),
                     l: l,
                   ),
-                if (timelineUrls.isNotEmpty) ...[
+                if (remoteImageListHasAny(imgsRaw is List ? imgsRaw : null)) ...[
                   if (text.isNotEmpty) const SizedBox(height: 8),
-                  _PartyTimelineImageGrid(urls: timelineUrls, l: l),
+                  ZoomableImageStrip(
+                    images: imgsRaw is List ? imgsRaw : null,
+                    l: l,
+                  ),
                 ],
               ],
             ),
@@ -645,7 +631,7 @@ class _JuryPartyCaseScreenState extends State<JuryPartyCaseScreen> {
                       final completion = _parseCompletionEvidence(_case);
                       final hasCompletion = completion.finishTime != null ||
                           (completion.remarks != null && completion.remarks!.isNotEmpty) ||
-                          completion.evidentUrls.isNotEmpty;
+                          remoteImageListHasAny(completion.images);
                       final hasOrderDetail = (showOrderTitle && titleForCard.isNotEmpty) ||
                           listing.isNotEmpty ||
                           ac.isNotEmpty ||
@@ -723,7 +709,7 @@ class _JuryPartyCaseScreenState extends State<JuryPartyCaseScreen> {
                               title: l.jurySectionCompletionHeading,
                               finishTime: completion.finishTime,
                               remarks: completion.remarks,
-                              evidentUrls: completion.evidentUrls,
+                              images: completion.images,
                               borderRadius: 12,
                               showShadow: false,
                             ),
@@ -820,67 +806,6 @@ class _JuryPartyCaseScreenState extends State<JuryPartyCaseScreen> {
           ),
         ),
       ),
-    );
-  }
-}
-
-class _PartyTimelineImageGrid extends StatefulWidget {
-  const _PartyTimelineImageGrid({required this.urls, required this.l});
-
-  final List<String> urls;
-  final L10n l;
-
-  @override
-  State<_PartyTimelineImageGrid> createState() => _PartyTimelineImageGridState();
-}
-
-class _PartyTimelineImageGridState extends State<_PartyTimelineImageGrid> {
-  bool _expanded = false;
-  static const int _collapsedCount = 2;
-
-  @override
-  Widget build(BuildContext context) {
-    final urls = widget.urls;
-    if (urls.isEmpty) {
-      return const SizedBox.shrink();
-    }
-    final showToggle = urls.length > _collapsedCount;
-    final visible = (!showToggle || _expanded) ? urls : urls.take(_collapsedCount).toList();
-
-    final imageWidgets = visible.map<Widget>((url) {
-      return ZoomablePreviewImage(
-        imageUrl: url,
-        height: 88,
-        width: 88,
-        borderRadius: 6,
-        needZoom: false,
-        protectScreenOnPreview: false,
-      );
-    }).toList();
-    return Column(
-      crossAxisAlignment: CrossAxisAlignment.start,
-      children: [
-        Wrap(
-          spacing: 8,
-          runSpacing: 8,
-          children: imageWidgets,
-        ),
-        if (showToggle)
-          Align(
-            alignment: Alignment.centerRight,
-            child: TextButton.icon(
-              onPressed: () => setState(() => _expanded = !_expanded),
-              icon: Icon(_expanded ? Icons.expand_less : Icons.expand_more, size: 20),
-              label: Text(_expanded ? widget.l.juryCollapse : widget.l.juryExpand),
-              style: TextButton.styleFrom(
-                foregroundColor: AppColor.primary,
-                padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
-                minimumSize: Size.zero,
-                tapTargetSize: MaterialTapTargetSize.shrinkWrap,
-              ),
-            ),
-          ),
-      ],
     );
   }
 }

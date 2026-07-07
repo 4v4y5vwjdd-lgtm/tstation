@@ -13,7 +13,6 @@ class MysteryDetailsBox extends StatelessWidget {
   final Partner? counterparty;
   final bool showBackground;
   final bool showContent;
-  final bool titleAlignedWithPrice;
   final bool showOrderTitle;
   final Widget? childWidget;
 
@@ -25,7 +24,6 @@ class MysteryDetailsBox extends StatelessWidget {
     this.childWidget,
     this.showBackground = true,
     this.showContent = true,
-    this.titleAlignedWithPrice = false,
     this.showOrderTitle = true,
   });
 
@@ -40,7 +38,6 @@ class MysteryDetailsBox extends StatelessWidget {
             counterparty: counterparty,
             showBackground: showBackground,
             showContent: showContent,
-            titleAlignedWithPrice: titleAlignedWithPrice,
             showOrderTitle: showOrderTitle,
           ),
     );

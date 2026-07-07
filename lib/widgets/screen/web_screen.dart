@@ -13,6 +13,7 @@ import 'package:webview_flutter_wkwebview/webview_flutter_wkwebview.dart';
 import '../../l10n/l10n.dart';
 import '../../models/user.dart';
 import '../../screens/authentication/authentication_screen.dart';
+import '../../services/api.dart';
 import '../../utils/file_pick_util.dart';
 import '../../utils/image_picker_util.dart';
 import '../../utils/share_util.dart';
@@ -46,10 +47,81 @@ bool isAppIntroRegisterNavigationUrl(String url) {
   return false;
 }
 
+/// App 內 WebView 攔截 H5 `/login`，改走原生登入頁（避免 Web 登入頁「請用瀏覽器開啟」占位圖）。
+bool isAppIntroLoginNavigationUrl(String url) {
+  try {
+    final u = Uri.parse(url);
+    if (u.scheme != 'https' && u.scheme != 'http') {
+      return false;
+    }
+    var p = u.path;
+    if (p.endsWith('/') && p.length > 1) {
+      p = p.substring(0, p.length - 1);
+    }
+    return p.endsWith('/login');
+  } catch (_) {
+    /* ignore */
+  }
+  return false;
+}
+
+Future<void> _openAppNativeLogin(BuildContext context) async {
+  if (!context.mounted) return;
+  await Navigator.of(context).push(
+    MaterialPageRoute(
+      builder: (context) => const AuthenticationScreen(),
+    ),
+  );
+}
+
+Future<void> _handleAppInvite(BuildContext context, {String? message}) async {
+  if (!context.mounted) return;
+  final user = GetIt.instance.get<User>();
+  if (!user.isLoggedIn) {
+    await _openAppNativeLogin(context);
+    if (!context.mounted || !user.isLoggedIn) {
+      return;
+    }
+  }
+
+  final res = await Api().get(path: '/api/user/invite-share');
+  if (!context.mounted) return;
+  if (res == null || !res.success || res.data == null) {
+    return;
+  }
+
+  String? inviteSharePrefix;
+  if (message != null && message.isNotEmpty && message != 'invite') {
+    try {
+      final parsed = jsonDecode(message);
+      if (parsed is Map<String, dynamic>) {
+        inviteSharePrefix = parsed['inviteSharePrefix']?.toString();
+      }
+    } catch (_) {
+      /* ignore */
+    }
+  }
+
+  final url = res.data!['url']?.toString() ?? '';
+  ShareUtil.shareRegister(
+    context,
+    json: inviteSharePrefix != null &&
+        inviteSharePrefix.isNotEmpty &&
+        url.contains('/register/')
+        ? {'text': '$inviteSharePrefix$url', 'url': ''}
+        : {
+      'text': res.data!['text'] ?? '快啲註冊成為「接不接」用戶！',
+      'url': url,
+    },
+  );
+}
+
 WebViewController createAppIntroWebViewController(
     BuildContext context,
     String approvalUrl, {
       void Function(String url)? onPageFinished,
+      Future<NavigationDecision?> Function(NavigationRequest request)?
+      appIntroNavigationHandler,
     })  {
   late final PlatformWebViewControllerCreationParams params;
 
@@ -96,6 +168,14 @@ WebViewController createAppIntroWebViewController(
             return NavigationDecision.prevent;
           }
 
+          if (isAppIntroLoginNavigationUrl(url)) {
+            final user = GetIt.instance.get<User>();
+            if (!user.isLoggedIn) {
+              await _openAppNativeLogin(context);
+            }
+            return NavigationDecision.prevent;
+          }
+
           if (url.startsWith('whatsapp://')) {
             try {
               final uri = Uri.parse(url);
@@ -110,6 +190,13 @@ WebViewController createAppIntroWebViewController(
             return NavigationDecision.prevent;
           }
 
+          if (appIntroNavigationHandler != null) {
+            final handled = await appIntroNavigationHandler(request);
+            if (handled != null) {
+              return handled;
+            }
+          }
+
           return NavigationDecision.navigate;
         },
       ),
@@ -117,6 +204,12 @@ WebViewController createAppIntroWebViewController(
     ..addJavaScriptChannel('FlutterShare', onMessageReceived: (JavaScriptMessage message) {
       // 接收來自網頁的 JSON 字符串
       _handleAppShare(context, message.message);
+    })
+    ..addJavaScriptChannel('FlutterInvite', onMessageReceived: (JavaScriptMessage message) {
+      _handleAppInvite(context, message: message.message);
+    })
+    ..addJavaScriptChannel('FlutterLogin', onMessageReceived: (JavaScriptMessage message) {
+      _handleAppInvite(context, message: message.message);
     })
     ..loadRequest(Uri.parse(approvalUrl));
 
@@ -241,6 +334,25 @@ class _PayPalPaymentScreenState extends State<WebScreen> {
     return checker(currentUrl);
   }
 
+  Future<void> _handleWebBack(BuildContext context) async {
+    if (await _shouldExitInsteadOfWebBack()) {
+      if (context.mounted) {
+        _handleReturn(context);
+      }
+      return;
+    }
+    if (await _controller.canGoBack()) {
+      await _controller.goBack();
+      return;
+    }
+    if (!context.mounted) return;
+    if (Navigator.of(context).canPop()) {
+      Navigator.of(context).pop();
+    } else {
+      _handleReturn(context);
+    }
+  }
+
   @override
   Widget build(BuildContext context) {
     final controller = _controller;
@@ -254,17 +366,7 @@ class _PayPalPaymentScreenState extends State<WebScreen> {
       canPop: false,
       onPopInvokedWithResult: (didPop, result) async {
         if (didPop) return;
-        if (await _shouldExitInsteadOfWebBack()) {
-          if (context.mounted) {
-            _handleReturn(context);
-          }
-          return;
-        }
-        if (await controller.canGoBack()) {
-          await controller.goBack();
-        } else if (context.mounted) {
-          _handleReturn(context);
-        }
+        await _handleWebBack(context);
       },
       child: SafeArea(
         child: Scaffold(
@@ -274,6 +376,15 @@ class _PayPalPaymentScreenState extends State<WebScreen> {
               backgroundColor: Colors.black,
               elevation: 0.0,
               automaticallyImplyLeading: false,
+              leading: IconButton(
+                icon: const Icon(
+                  Icons.arrow_back_ios_new,
+                  color: Colors.white,
+                  size: 20,
+                ),
+                onPressed: () => _handleWebBack(context),
+              ),
+              leadingWidth: 40,
               actions: [
                 Padding(
                   padding: const EdgeInsets.only(right: 10.0),

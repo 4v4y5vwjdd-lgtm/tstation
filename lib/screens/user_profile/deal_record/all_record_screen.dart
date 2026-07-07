@@ -165,6 +165,8 @@ class _AllRecordScreenState extends State<AllRecordScreen> {
                               DealRecord(
                                 order: order,
                                 showBorder: true,
+                                showPartnerAvatar: !widget.isPost,
+                                partnerProfileIsPost: false,
                                 displayStatus: widget.isPost
                                     ? order.cancelId != null
                                     ? L10n.of(context)!.cancelDeal

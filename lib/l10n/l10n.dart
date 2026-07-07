@@ -2538,6 +2538,18 @@ abstract class L10n {
   /// **'Got Cancelled'**
   String get gotCancelled;
 
+  /// No description provided for @orderCancelled.
+  ///
+  /// In en, this message translates to:
+  /// **'Order Cancelled'**
+  String get orderCancelled;
+
+  /// No description provided for @proposeCancellation.
+  ///
+  /// In en, this message translates to:
+  /// **'Proposed Cancellation'**
+  String get proposeCancellation;
+
   /// No description provided for @completedDeal2.
   ///
   /// In en, this message translates to:
@@ -3204,6 +3216,12 @@ abstract class L10n {
   /// **'Invite Center'**
   String get cvCenter;
 
+  /// No description provided for @inviteReward.
+  ///
+  /// In en, this message translates to:
+  /// **'Invite Rewards'**
+  String get inviteReward;
+
   /// No description provided for @buyTime2.
   ///
   /// In en, this message translates to:
@@ -3573,7 +3591,7 @@ abstract class L10n {
   /// No description provided for @limitDurationHelper.
   ///
   /// In en, this message translates to:
-  /// **'Limit: minimum {count} hours'**
+  /// **'minimum {count} hours'**
   String limitDurationHelper(Object count);
 
   /// No description provided for @priceDesc.
@@ -4445,6 +4463,12 @@ abstract class L10n {
   /// In en, this message translates to:
   /// **'certified'**
   String get confirmed;
+
+  /// No description provided for @jiebActivatedBadgeTip.
+  ///
+  /// In en, this message translates to:
+  /// **'JieB activated'**
+  String get jiebActivatedBadgeTip;
 
   /// No description provided for @rejected.
   ///
@@ -6222,6 +6246,54 @@ abstract class L10n {
   /// **'Long-press the image to drag left or right to adjust the order'**
   String get dragTip;
 
+  /// No description provided for @notificationSettings.
+  ///
+  /// In en, this message translates to:
+  /// **'notificationSettings'**
+  String get notificationSettings;
+
+  /// No description provided for @receivePushNotifications.
+  ///
+  /// In en, this message translates to:
+  /// **'receivePushNotifications'**
+  String get receivePushNotifications;
+
+  /// No description provided for @receivePushDesc.
+  ///
+  /// In en, this message translates to:
+  /// **'receivePushDesc'**
+  String get receivePushDesc;
+
+  /// No description provided for @quietMode.
+  ///
+  /// In en, this message translates to:
+  /// **'quietMode'**
+  String get quietMode;
+
+  /// No description provided for @enableQuietMode.
+  ///
+  /// In en, this message translates to:
+  /// **'enableQuietMode'**
+  String get enableQuietMode;
+
+  /// No description provided for @quietModeActiveDesc.
+  ///
+  /// In en, this message translates to:
+  /// **'quietModeActiveDesc'**
+  String get quietModeActiveDesc;
+
+  /// No description provided for @quietModeInactiveDesc.
+  ///
+  /// In en, this message translates to:
+  /// **'quietModeInactiveDesc'**
+  String get quietModeInactiveDesc;
+
+  /// No description provided for @endTime.
+  ///
+  /// In en, this message translates to:
+  /// **'endTime'**
+  String get endTime;
+
   /// No description provided for @orderFinished.
   ///
   /// In en, this message translates to:
@@ -6239,6 +6311,180 @@ abstract class L10n {
   /// In en, this message translates to:
   /// **'Not Need'**
   String get notNeed;
+
+  /// No description provided for @block.
+  ///
+  /// In en, this message translates to:
+  /// **'Block'**
+  String get block;
+
+  /// No description provided for @blockConfirmTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Confirm block this user'**
+  String get blockConfirmTitle;
+
+  /// No description provided for @blockConfirmMsg.
+  ///
+  /// In en, this message translates to:
+  /// **'Once blocked, the user will not be able to send you any messages. You can unblock them later in Settings → Notification Settings to restore communication.'**
+  String get blockConfirmMsg;
+
+  /// No description provided for @blockedUsersTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Blocked users'**
+  String get blockedUsersTitle;
+
+  /// No description provided for @unblock.
+  ///
+  /// In en, this message translates to:
+  /// **'Unblock'**
+  String get unblock;
+
+  /// No description provided for @unblockConfirmTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Unblock user'**
+  String get unblockConfirmTitle;
+
+  /// No description provided for @unblockConfirmMsg.
+  ///
+  /// In en, this message translates to:
+  /// **'Are you sure you want to remove \"{username}\" from your block list? They will be able to send you messages again.'**
+  String unblockConfirmMsg(String username);
+
+  /// No description provided for @blockedListEmptyTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Your block list is empty'**
+  String get blockedListEmptyTitle;
+
+  /// No description provided for @blockedListEmptySubtitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Blocked users will appear here'**
+  String get blockedListEmptySubtitle;
+
+  /// No description provided for @freePlanLimitPostIdleItems.
+  ///
+  /// In en, this message translates to:
+  /// **'Free plan limited to posting idle items only'**
+  String get freePlanLimitPostIdleItems;
+
+  /// No description provided for @itemSelect.
+  ///
+  /// In en, this message translates to:
+  /// **'{total} items selected'**
+  String itemSelect(Object total);
+
+  /// No description provided for @confirmMarkSold.
+  ///
+  /// In en, this message translates to:
+  /// **'Are you sure the selected {count} items have been sold?'**
+  String confirmMarkSold(Object count);
+
+  /// No description provided for @confirmDelist.
+  ///
+  /// In en, this message translates to:
+  /// **'Are you sure you want to delist the selected {count} items?'**
+  String confirmDelist(Object count);
+
+  /// No description provided for @confirmRelist.
+  ///
+  /// In en, this message translates to:
+  /// **'Are you sure you want to relist the selected {count} items?'**
+  String confirmRelist(Object count);
+
+  /// No description provided for @confirmDeleteItems.
+  ///
+  /// In en, this message translates to:
+  /// **'Are you sure you want to permanently delete the selected {count} items? This action cannot be undone!'**
+  String confirmDeleteItems(Object count);
+
+  /// No description provided for @cancelSelection.
+  ///
+  /// In en, this message translates to:
+  /// **'Cancel Selection'**
+  String get cancelSelection;
+
+  /// No description provided for @applicantRequirements.
+  ///
+  /// In en, this message translates to:
+  /// **'Applicant requirements'**
+  String get applicantRequirements;
+
+  /// No description provided for @applicantRequirementsOptionalHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Optional — helps you find the right applicants'**
+  String get applicantRequirementsOptionalHint;
+
+  /// No description provided for @applicantRequirementsNote.
+  ///
+  /// In en, this message translates to:
+  /// **'Requirements'**
+  String get applicantRequirementsNote;
+
+  /// No description provided for @applicantRequirementsNoteHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Experience/years, skills, tools or materials provided'**
+  String get applicantRequirementsNoteHint;
+
+  /// No description provided for @applicantRequirementsAgeMin.
+  ///
+  /// In en, this message translates to:
+  /// **'Min'**
+  String get applicantRequirementsAgeMin;
+
+  /// No description provided for @applicantRequirementsAgeMax.
+  ///
+  /// In en, this message translates to:
+  /// **'Max'**
+  String get applicantRequirementsAgeMax;
+
+  /// No description provided for @applicantRequirementsAgeRange.
+  ///
+  /// In en, this message translates to:
+  /// **'{min}–{max} years old'**
+  String applicantRequirementsAgeRange(int min, int max);
+
+  /// No description provided for @applicantRequirementsAgeMinOnly.
+  ///
+  /// In en, this message translates to:
+  /// **'{min}+ years old'**
+  String applicantRequirementsAgeMinOnly(int min);
+
+  /// No description provided for @applicantRequirementsAgeMaxOnly.
+  ///
+  /// In en, this message translates to:
+  /// **'Under {max} years old'**
+  String applicantRequirementsAgeMaxOnly(int max);
+
+  /// No description provided for @applicantRequirementsAgeRangeInvalid.
+  ///
+  /// In en, this message translates to:
+  /// **'Maximum age must be greater than or equal to minimum age'**
+  String get applicantRequirementsAgeRangeInvalid;
+
+  /// No description provided for @applicantRequirementsApplyMismatch.
+  ///
+  /// In en, this message translates to:
+  /// **'Your age/gender does not fully meet the requirements. Your chance of being selected is lower. Continue applying?'**
+  String get applicantRequirementsApplyMismatch;
+
+  /// No description provided for @applicantRequirementsNotMet.
+  ///
+  /// In en, this message translates to:
+  /// **'Requirements not met'**
+  String get applicantRequirementsNotMet;
+
+  /// No description provided for @applicantRequirementsMet.
+  ///
+  /// In en, this message translates to:
+  /// **'Meets requirements'**
+  String get applicantRequirementsMet;
 }
 
 class _L10nDelegate extends LocalizationsDelegate<L10n> {

@@ -78,6 +78,10 @@ class Order {
     this.warningComment,
     this.speed = 0,
     this.promote,
+    this.requiredGender,
+    this.minAge,
+    this.maxAge,
+    this.applicantRequirement,
   });
 
   final int id;
@@ -122,6 +126,10 @@ class Order {
   final int speed;
   final int? promote;
   final bool continuous; // 持续性任务
+  final int? requiredGender;
+  final int? minAge;
+  final int? maxAge;
+  final String? applicantRequirement;
 
   bool get isInstantCash => speed == 1;
 
@@ -202,6 +210,12 @@ class Order {
           : (json['speed'] as num).toInt(),
       promote: json['promote'] == null ? null : (json['promote'] as num).toInt(),
       continuous: json['continuous'] == true || json['continuous'] == 1,
+      requiredGender: json['required_gender'] == null
+          ? null
+          : (json['required_gender'] as num).toInt(),
+      minAge: json['min_age'] == null ? null : (json['min_age'] as num).toInt(),
+      maxAge: json['max_age'] == null ? null : (json['max_age'] as num).toInt(),
+      applicantRequirement: json['applicant_requirement'] as String?,
     );
 
   }
@@ -919,7 +933,7 @@ class Order {
       'page': page.toString(),
       'country_code': AppLocalization.currentCountryCode,
     };
-   final start = DateTime.now().millisecondsSinceEpoch;
+    final start = DateTime.now().millisecondsSinceEpoch;
     var res = await Api().get(
         path: '/api/order/all',
         queries: queries

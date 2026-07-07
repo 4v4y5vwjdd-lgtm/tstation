@@ -21,7 +21,7 @@
   "accept": "接受",
   "search": "搜尋",
   "keyword": "關鍵字",
-  "category": "類別",
+  "category": "分類",
   "categoryAndTags": "類別/標簽",
   "specifyRange": "指定範圍",
   "filterRange": "任務範圍",
@@ -446,6 +446,8 @@
   "goToSettings": "前往設置",
   "cancelledPartner": "被取消者",
   "gotCancelled": "被取消",
+  "orderCancelled": "訂單取消",
+  "proposeCancellation": "提出取消",
   "completedDeal2": "完成",
   "cancelDeal2": "取消",
   "failedDeal2": "失敗",
@@ -585,6 +587,7 @@
   "participants": "參與人數",
   "pendingPayment": "待支付",
   "cvCenter": "邀請中心",
+  "inviteReward": "邀請獎賞",
   "buyTime2": "買時間",
   "takeTime": "賣時間",
   "buyService": "買服務",
@@ -653,7 +656,7 @@
   "minParticipantsTip": "至少{count}人參與",
   "maxParticipantsTip": "最多{count}人參與",
   "limitParticipantsHelper": "限制: 1-{count}人",
-  "limitDurationHelper": "限制: 最低{count}小時",
+  "limitDurationHelper": "最低{count}小時",
   "priceDesc": "價格 (高至低)",
   "priceAsc": "價格 (低至高)",
   "durationDesc": "時長 (高至低)",
@@ -799,6 +802,7 @@
   "ageShowModel": "年齡顯示方式",
   "verify": "審核中",
   "confirmed": "已認證",
+  "jiebActivatedBadgeTip": "接B已激活",
   "rejected": "已駁回",
   "selfie": "個人近照",
   "rejectedTip": "審核未通過，請重新填寫",
@@ -1144,7 +1148,7 @@
   "idleMarketSortItemPrice": "物品價格",
   "idleMarketSortPublishTime": "發佈時間",
 
-  "postItem2": "發布物品",
+  "postItem2": "刊登物品",
   "idleGoodsNavLine1": "閒置",
   "idleGoodsNavLine2": "物品",
   "timeTradingNavLine1": "時間",
@@ -1227,7 +1231,67 @@
   "totalEarned": "累計變現",
   "checkPayment": "查看帳目",
   "dragTip": "長按圖片可左右拖拽調整順序",
+  "notificationSettings": "通知設定",
+  "receivePushNotifications": "接收推送通知",
+  "receivePushDesc": "關閉後您將不會收到任何設備的Push提醒",
+  "quietMode": "免打擾模式",
+  "enableQuietMode": "開啟免打擾時段",
+  "quietModeActiveDesc": "在設定時段內將不會收到推送",
+  "quietModeInactiveDesc": "未設定，全天接收通知",
+  "endTime": "結束時間",
   "orderFinished": "訂單完成，要重新發布需求？",
   "orderFinishedTip": "系統將複製本訂單內容建立全新需求，原有申請者會為您保留。",
-  "notNeed": "不需要"
+  "notNeed": "不需要",
+  "block": "封鎖",
+  "blockConfirmTitle": "確認封鎖此用戶",
+  "blockConfirmMsg": "一旦封鎖該用戶，對方將無法再發送任何訊息給您。日後若想解鎖恢復溝通，可前往「設置」→「通知設定」內操作解鎖。",
+  "blockedUsersTitle": "封鎖管理",
+  "unblock": "解除",
+  "unblockConfirmTitle": "解除封鎖",
+  "unblockConfirmMsg": "確定要將「{username}」移出封鎖名單嗎？移出後對方將可以重新給您發送消息。",
+  "@unblockConfirmMsg": {
+    "placeholders": {
+      "username": {
+        "type": "String"
+      }
+    }
+  },
+  "blockedListEmptyTitle": "你的封鎖名單空空如也",
+  "blockedListEmptySubtitle": "被您封鎖的用戶將會顯示在這裡",
+  "freePlanLimitPostIdleItems": "免費計劃限刊登閒置物品",
+  "itemSelect": "已選中{total}項",
+  "confirmMarkSold": "確定將選中的{count}個物品更新為已售出？\n此操作無法撤回！",
+  "confirmDelist": "確定將選中的{count}個物品更新為下架？",
+  "confirmRelist": "確定將選中的{count}個物品重新上架？",
+  "confirmDeleteItems": "確定將選中的{count}個物品永久刪除？\n此操作無法撤回！",
+  "cancelSelection": "取消全選",
+  "applicantRequirements": "申請者要求",
+  "applicantRequirementsOptionalHint": "選填，幫助篩選合適的接單者",
+  "applicantRequirementsNote": "需求說明",
+  "applicantRequirementsNoteHint": "經驗/工作年限、擅長技能、自帶工具/物料",
+  "applicantRequirementsAgeMin": "最低",
+  "applicantRequirementsAgeMax": "最高",
+  "applicantRequirementsAgeRange": "{min}–{max}歲",
+  "@applicantRequirementsAgeRange": {
+    "placeholders": {
+      "min": {"type": "int"},
+      "max": {"type": "int"}
+    }
+  },
+  "applicantRequirementsAgeMinOnly": "{min}歲以上",
+  "@applicantRequirementsAgeMinOnly": {
+    "placeholders": {
+      "min": {"type": "int"}
+    }
+  },
+  "applicantRequirementsAgeMaxOnly": "{max}歲以下",
+  "@applicantRequirementsAgeMaxOnly": {
+    "placeholders": {
+      "max": {"type": "int"}
+    }
+  },
+  "applicantRequirementsAgeRangeInvalid": "最高年齡不能低於最低年齡",
+  "applicantRequirementsApplyMismatch": "您的年齡/性別未完全符合要求，獲選機會較低，是否繼續申請？",
+  "applicantRequirementsNotMet": "未符合要求",
+  "applicantRequirementsMet": "符合要求"
 }

@@ -27,6 +27,7 @@ import '../../styles/scroll_behavior.dart';
 import '../../utils/dialog.dart';
 import '../../utils/misc.dart';
 import '../../utils/validation.dart';
+import '../../widgets/deal/applicant_requirements.dart';
 import '../../widgets/tag/component/tag_form_field.dart';
 import '../../widgets/zone_category_picker_sheet.dart';
 import '../user_profile/deal_record/application_selection/application_selection_screen.dart';
@@ -64,6 +65,10 @@ class _OrderScreenState extends State<OrderScreen> {
   int? _selectedCategoryId;
   bool _speedEnabled = false;
   bool _isContinuous = true; // 任务模式: 默认持续
+  ApplicantRequirementsData _applicantRequirements =
+  const ApplicantRequirementsData();
+  final _applicantRequirementsFormKey =
+  GlobalKey<ApplicantRequirementsFormState>();
 
   final _keyboardController = KeyboardDetectionController();
   NewOrder _getOrder() {
@@ -77,6 +82,10 @@ class _OrderScreenState extends State<OrderScreen> {
       categoryId: _selectedCategoryId,
       speed: _speedEnabled ? 1 : null,
       continuous: _isContinuous,
+      requiredGender: _applicantRequirements.requiredGender,
+      minAge: _applicantRequirements.minAge,
+      maxAge: _applicantRequirements.maxAge,
+      applicantRequirement: _applicantRequirements.requirementNote,
     );
   }
 
@@ -94,6 +103,9 @@ class _OrderScreenState extends State<OrderScreen> {
       _isContinuous = widget.order?.continuous ?? true;
     } catch (_) {
       // ignore
+    }
+    if (widget.order != null) {
+      _applicantRequirements = ApplicantRequirementsData.fromOrder(widget.order!);
     }
     MysteryApi.listCategories().then((list) {
       if (!mounted) return;
@@ -326,6 +338,14 @@ class _OrderScreenState extends State<OrderScreen> {
                       ),
                       padding: EdgeInsets.zero,
                     ),
+                    const SizedBox(height: 32),
+                    ApplicantRequirementsForm(
+                      key: _applicantRequirementsFormKey,
+                      initial: _applicantRequirements,
+                      onChanged: (value) {
+                        setState(() => _applicantRequirements = value);
+                      },
+                    ),
                     const SizedBox(
                       height: 18,
                     ),
@@ -419,6 +439,9 @@ class _OrderScreenState extends State<OrderScreen> {
                                     : () async {
                                   closeKeyboard();
                                   if (!_formKey.currentState!.validate()) return;
+                                  if (!_validateApplicantRequirements(context)) {
+                                    return;
+                                  }
                                   if(_isSubmiting) return;
                                   _isSubmiting = true;
                                   await user.updateUserStatus();
@@ -470,6 +493,9 @@ class _OrderScreenState extends State<OrderScreen> {
                                 : () async {
                               closeKeyboard();
                               if (!_formKey.currentState!.validate()) return;
+                              if (!_validateApplicantRequirements(context)) {
+                                return;
+                              }
                               if(_isSubmiting)return;
                               _isSubmiting = true;
                               await user.updateUserStatus();
@@ -651,6 +677,15 @@ class _OrderScreenState extends State<OrderScreen> {
     );
   }
 
+  bool _validateApplicantRequirements(BuildContext context) {
+    if (_applicantRequirements.isAgeRangeValid) {
+      return true;
+    }
+    _applicantRequirementsFormKey.currentState?.expandIfCollapsed();
+    AppToast.alert(L10n.of(context)!.applicantRequirementsAgeRangeInvalid);
+    return false;
+  }
+
   Future<int?> updateDeal(
       BuildContext context,
       ) async {
@@ -717,6 +752,11 @@ class _OrderScreenState extends State<OrderScreen> {
       });
       var order = _getOrder().toJson()..removeWhere((k, v) => v == null);
       order['id'] = widget.order!.id;
+      order['required_gender'] = _applicantRequirements.requiredGender;
+      order['min_age'] = _applicantRequirements.minAge;
+      order['max_age'] = _applicantRequirements.maxAge;
+      order['applicant_requirement'] =
+          _applicantRequirements.requirementNote?.trim();
       if (const DeepCollectionEquality().equals(_getOrder().address?.toJson(), widget.order?.address?.toJson())) {
         // To indicate that the address do not need to be updated
         order['address'] = null;

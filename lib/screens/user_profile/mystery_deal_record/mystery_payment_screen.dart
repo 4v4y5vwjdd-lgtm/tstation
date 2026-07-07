@@ -27,6 +27,7 @@ import '../../../utils/payment/credit_card_strategy.dart';
 import '../../../utils/payment/mystery_handler.dart';
 import '../../../utils/payment/payment_context.dart';
 import '../../../utils/payment/union_strategy.dart';
+import '../../../utils/payment/wechat_app_strategy.dart';
 import '../../../utils/payment/wechat_fpay_strategy.dart';
 import '../../../utils/toast.dart';
 import '../../authentication/authentication_screen.dart';
@@ -725,12 +726,12 @@ class _MysteryPaymentScreenState extends State<MysteryPaymentScreen> {
                                 payment: _selectedPaymentMethod!,
                                 onSuccess: _goToDoMysteryPendingAfterPayment);
                           }
-                          else if(_selectedPaymentMethod?.id == 12){
-                            // payme
-                            PaymentHandler.handleMysteryOrder1(context, order: widget.order,
-                                payment: _selectedPaymentMethod!,
-                                onSuccess: _goToDoMysteryPendingAfterPayment);
-                          }
+                          // else if(_selectedPaymentMethod?.id == 12){
+                          //   // payme
+                          //   PaymentHandler.handleMysteryOrder1(context, order: widget.order,
+                          //       payment: _selectedPaymentMethod!,
+                          //       onSuccess: _goToDoMysteryPendingAfterPayment);
+                          // }
                           else if(_selectedPaymentMethod?.id == 7) {
                             final payCxt = PaymentContext(
                                 strategy: AliPayHKStrategy(
@@ -760,9 +761,12 @@ class _MysteryPaymentScreenState extends State<MysteryPaymentScreen> {
                             payCxt.pay(
                                 context, _selectedPaymentMethod!, registerData);
                           }
-                          else if(_selectedPaymentMethod!.id == 10 || _selectedPaymentMethod!.id == 11){
+                          else if([10, 11, 17, 18].contains(_selectedPaymentMethod?.id)){
                             // union
                             final payCxt = PaymentContext(strategy: UnionStrategy(PaymentBusinessType.mystery), handler: MysteryHandler());
+                            payCxt.pay(context, _selectedPaymentMethod!, registerData);
+                          }else if(_selectedPaymentMethod!.id == 16){
+                            final payCxt = PaymentContext(strategy: WechatAppStrategy(PaymentBusinessType.mystery), handler: MysteryHandler());
                             payCxt.pay(context, _selectedPaymentMethod!, registerData);
                           }
                         }catch(e){

@@ -222,7 +222,7 @@ class _FPayOfficialWebViewState extends State<FPayOfficialWebView> {
                   Uri storeUri;
                   if (Platform.isIOS) {
                     storeUri = Uri.parse(
-                        'https://apps.apple.com/hk/app/alipayhk/id1220216147');
+                        'https://apps.apple.com/cn/app/alipayhk-%E6%94%AF%E4%BB%98%E5%AF%B6%E9%A6%99%E6%B8%AF/id1210638245');
                   } else {
                     storeUri = Uri.parse(
                         'https://play.google.com/store/apps/details?id=hk.alipay.wallet');

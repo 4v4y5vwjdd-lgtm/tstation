@@ -110,7 +110,7 @@ class _UserProductListState extends State<PartnerProductList> {
   Widget _buildProductItem(BuildContext context, ProductModel product) {
     String imageUrl = 'https://images.unsplash.com/photo-1511707171634-5f897ff02aa9';
     if (product.images.isNotEmpty) {
-      imageUrl = product.images.first.url;
+      imageUrl = product.images.first.displayUrl;
     }
 
     return GestureDetector(

@@ -31,16 +31,19 @@ import '../../models/user.dart';
 import '../../styles/color.dart';
 import '../../styles/scroll_behavior.dart';
 import '../../utils/action_guard_mixin.dart';
+import '../../utils/common.dart';
 import '../../utils/deal.dart';
 import '../../utils/dialog.dart';
 import '../../utils/location.dart';
 import '../../utils/network.dart';
 import '../../utils/market_search_history.dart';
+import '../../utils/order_route_helper.dart';
 import '../../utils/toast.dart';
 import '../../services/local_storage.dart';
 import '../../widgets/mystery_grid_card.dart';
 import '../../widgets/network_aware.dart';
 import '../../widgets/screen/view_mystery_screen.dart';
+import '../authentication/authentication_screen.dart';
 import '../home/widgets/component/deal_grid.dart';
 import '../home/widgets/component/deal_list.dart';
 import '../../widgets/screen/view_order_screen.dart';
@@ -1258,6 +1261,14 @@ class _SearchResultScreenState extends State<SearchResultScreen>
   }
 
   Future<void> _openUserProfile(SearchUserResult user) async {
+    if(!_user.isMembership){
+      await OrderRouteHelper.navigateToTimeTradingRegistration(context);
+      return;
+    }
+    if(!_user.isLoggedIn){
+      await pushScreen(context, AuthenticationScreen());
+      return;
+    }
     context.loaderOverlay.show();
     try {
       final partner = await Partner.fetchPartnerById(user.id);

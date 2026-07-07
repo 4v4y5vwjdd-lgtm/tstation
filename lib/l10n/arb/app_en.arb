@@ -445,6 +445,8 @@
   "goToSettings": "Go To Settings",
   "cancelledPartner": "Cancelled Partner",
   "gotCancelled": "Got Cancelled",
+  "orderCancelled": "Order Cancelled",
+  "proposeCancellation": "Proposed Cancellation",
   "completedDeal2": "Completed",
   "cancelDeal2": "Cancelled",
   "failedDeal2": "Failed",
@@ -584,6 +586,7 @@
   "participants": "participants",
   "pendingPayment": "Pending Payment",
   "cvCenter": "Invite Center",
+  "inviteReward": "Invite Rewards",
   "buyTime2": "Buy Time",
   "takeTime": "Sell Time",
   "buyService": "Buy service",
@@ -652,7 +655,7 @@
   "minParticipantsTip": "At least {count} people participated",
   "maxParticipantsTip": "Up to {count} people participated",
   "limitParticipantsHelper": "Limit: 1-{count} people",
-  "limitDurationHelper": "Limit: minimum {count} hours",
+  "limitDurationHelper": "minimum {count} hours",
   "priceDesc": "Price (high to low)",
   "priceAsc": "Price (low to high)",
   "durationDesc": "Duration (high to low)",
@@ -798,6 +801,7 @@
   "ageShowModel": "Age display method",
   "verify": "under review",
   "confirmed": "certified",
+  "jiebActivatedBadgeTip": "JieB activated",
   "rejected": "rejected",
   "selfie": "personal recent photo",
   "rejectedTip": "The review failed, please fill it in",
@@ -1281,7 +1285,67 @@
   "totalEarned": "Total Earned",
   "checkPayment": "Check Payment",
   "dragTip": "Long-press the image to drag left or right to adjust the order",
+  "notificationSettings": "notificationSettings",
+  "receivePushNotifications": "receivePushNotifications",
+  "receivePushDesc": "receivePushDesc",
+  "quietMode": "quietMode",
+  "enableQuietMode": "enableQuietMode",
+  "quietModeActiveDesc": "quietModeActiveDesc",
+  "quietModeInactiveDesc": "quietModeInactiveDesc",
+  "endTime": "endTime",
   "orderFinished": "Order continues to be issued",
   "orderFinishedTip": "If you need to continue posting this task, the system will retain existing applicants.",
-  "notNeed": "Not Need"
+  "notNeed": "Not Need",
+  "block": "Block",
+  "blockConfirmTitle": "Confirm block this user",
+  "blockConfirmMsg": "Once blocked, the user will not be able to send you any messages. You can unblock them later in Settings → Notification Settings to restore communication.",
+  "blockedUsersTitle": "Blocked users",
+  "unblock": "Unblock",
+  "unblockConfirmTitle": "Unblock user",
+  "unblockConfirmMsg": "Are you sure you want to remove \"{username}\" from your block list? They will be able to send you messages again.",
+  "@unblockConfirmMsg": {
+    "placeholders": {
+      "username": {
+        "type": "String"
+      }
+    }
+  },
+  "blockedListEmptyTitle": "Your block list is empty",
+  "blockedListEmptySubtitle": "Blocked users will appear here",
+  "freePlanLimitPostIdleItems": "Free plan limited to posting idle items only",
+  "itemSelect": "{total} items selected",
+  "confirmMarkSold": "Are you sure the selected {count} items have been sold?",
+  "confirmDelist": "Are you sure you want to delist the selected {count} items?",
+  "confirmRelist": "Are you sure you want to relist the selected {count} items?",
+  "confirmDeleteItems": "Are you sure you want to permanently delete the selected {count} items? This action cannot be undone!",
+  "cancelSelection": "Cancel Selection",
+  "applicantRequirements": "Applicant requirements",
+  "applicantRequirementsOptionalHint": "Optional — helps you find the right applicants",
+  "applicantRequirementsNote": "Requirements",
+  "applicantRequirementsNoteHint": "Experience/years, skills, tools or materials provided",
+  "applicantRequirementsAgeMin": "Min",
+  "applicantRequirementsAgeMax": "Max",
+  "applicantRequirementsAgeRange": "{min}–{max} years old",
+  "@applicantRequirementsAgeRange": {
+    "placeholders": {
+      "min": {"type": "int"},
+      "max": {"type": "int"}
+    }
+  },
+  "applicantRequirementsAgeMinOnly": "{min}+ years old",
+  "@applicantRequirementsAgeMinOnly": {
+    "placeholders": {
+      "min": {"type": "int"}
+    }
+  },
+  "applicantRequirementsAgeMaxOnly": "Under {max} years old",
+  "@applicantRequirementsAgeMaxOnly": {
+    "placeholders": {
+      "max": {"type": "int"}
+    }
+  },
+  "applicantRequirementsAgeRangeInvalid": "Maximum age must be greater than or equal to minimum age",
+  "applicantRequirementsApplyMismatch": "Your age/gender does not fully meet the requirements. Your chance of being selected is lower. Continue applying?",
+  "applicantRequirementsNotMet": "Requirements not met",
+  "applicantRequirementsMet": "Meets requirements"
 }

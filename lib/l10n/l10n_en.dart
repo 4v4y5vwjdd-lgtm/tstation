@@ -1274,6 +1274,12 @@ class L10nEn extends L10n {
   String get gotCancelled => 'Got Cancelled';
 
   @override
+  String get orderCancelled => 'Order Cancelled';
+
+  @override
+  String get proposeCancellation => 'Proposed Cancellation';
+
+  @override
   String get completedDeal2 => 'Completed';
 
   @override
@@ -1617,6 +1623,9 @@ class L10nEn extends L10n {
   String get cvCenter => 'Invite Center';
 
   @override
+  String get inviteReward => 'Invite Rewards';
+
+  @override
   String get buyTime2 => 'Buy Time';
 
   @override
@@ -1827,7 +1836,7 @@ class L10nEn extends L10n {
 
   @override
   String limitDurationHelper(Object count) {
-    return 'Limit: minimum $count hours';
+    return 'minimum $count hours';
   }
 
   @override
@@ -2274,6 +2283,9 @@ class L10nEn extends L10n {
 
   @override
   String get confirmed => 'certified';
+
+  @override
+  String get jiebActivatedBadgeTip => 'JieB activated';
 
   @override
   String get rejected => 'rejected';
@@ -3232,6 +3244,30 @@ class L10nEn extends L10n {
   String get dragTip => 'Long-press the image to drag left or right to adjust the order';
 
   @override
+  String get notificationSettings => 'notificationSettings';
+
+  @override
+  String get receivePushNotifications => 'receivePushNotifications';
+
+  @override
+  String get receivePushDesc => 'receivePushDesc';
+
+  @override
+  String get quietMode => 'quietMode';
+
+  @override
+  String get enableQuietMode => 'enableQuietMode';
+
+  @override
+  String get quietModeActiveDesc => 'quietModeActiveDesc';
+
+  @override
+  String get quietModeInactiveDesc => 'quietModeInactiveDesc';
+
+  @override
+  String get endTime => 'endTime';
+
+  @override
   String get orderFinished => 'Order continues to be issued';
 
   @override
@@ -3239,4 +3275,109 @@ class L10nEn extends L10n {
 
   @override
   String get notNeed => 'Not Need';
+
+  @override
+  String get block => 'Block';
+
+  @override
+  String get blockConfirmTitle => 'Confirm block this user';
+
+  @override
+  String get blockConfirmMsg => 'Once blocked, the user will not be able to send you any messages. You can unblock them later in Settings → Notification Settings to restore communication.';
+
+  @override
+  String get blockedUsersTitle => 'Blocked users';
+
+  @override
+  String get unblock => 'Unblock';
+
+  @override
+  String get unblockConfirmTitle => 'Unblock user';
+
+  @override
+  String unblockConfirmMsg(String username) {
+    return 'Are you sure you want to remove \"$username\" from your block list? They will be able to send you messages again.';
+  }
+
+  @override
+  String get blockedListEmptyTitle => 'Your block list is empty';
+
+  @override
+  String get blockedListEmptySubtitle => 'Blocked users will appear here';
+
+  @override
+  String get freePlanLimitPostIdleItems => 'Free plan limited to posting idle items only';
+
+  @override
+  String itemSelect(Object total) {
+    return '$total items selected';
+  }
+
+  @override
+  String confirmMarkSold(Object count) {
+    return 'Are you sure the selected $count items have been sold?';
+  }
+
+  @override
+  String confirmDelist(Object count) {
+    return 'Are you sure you want to delist the selected $count items?';
+  }
+
+  @override
+  String confirmRelist(Object count) {
+    return 'Are you sure you want to relist the selected $count items?';
+  }
+
+  @override
+  String confirmDeleteItems(Object count) {
+    return 'Are you sure you want to permanently delete the selected $count items? This action cannot be undone!';
+  }
+
+  @override
+  String get cancelSelection => 'Cancel Selection';
+
+  @override
+  String get applicantRequirements => 'Applicant requirements';
+
+  @override
+  String get applicantRequirementsOptionalHint => 'Optional — helps you find the right applicants';
+
+  @override
+  String get applicantRequirementsNote => 'Requirements';
+
+  @override
+  String get applicantRequirementsNoteHint => 'Experience/years, skills, tools or materials provided';
+
+  @override
+  String get applicantRequirementsAgeMin => 'Min';
+
+  @override
+  String get applicantRequirementsAgeMax => 'Max';
+
+  @override
+  String applicantRequirementsAgeRange(int min, int max) {
+    return '$min–$max years old';
+  }
+
+  @override
+  String applicantRequirementsAgeMinOnly(int min) {
+    return '$min+ years old';
+  }
+
+  @override
+  String applicantRequirementsAgeMaxOnly(int max) {
+    return 'Under $max years old';
+  }
+
+  @override
+  String get applicantRequirementsAgeRangeInvalid => 'Maximum age must be greater than or equal to minimum age';
+
+  @override
+  String get applicantRequirementsApplyMismatch => 'Your age/gender does not fully meet the requirements. Your chance of being selected is lower. Continue applying?';
+
+  @override
+  String get applicantRequirementsNotMet => 'Requirements not met';
+
+  @override
+  String get applicantRequirementsMet => 'Meets requirements';
 }

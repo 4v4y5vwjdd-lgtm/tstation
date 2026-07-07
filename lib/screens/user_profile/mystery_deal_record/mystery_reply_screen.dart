@@ -261,8 +261,7 @@ class _MysteryReplyScreenState extends State<MysteryReplyScreen> {
               isOwner: widget.isOwner,
               counterparty: widget.partner,
               showBackground: false,
-              showContent: false,
-              titleAlignedWithPrice: true,
+              showOrderTitle: false,
             ),
             if (widget.order.evident != null ||
                 widget.order.completedRemark != null) ...[

@@ -97,7 +97,7 @@ class User {
 
   int qualifiedOrdersRequired = 5;
 
-  /// 對應本庫 users.jieb_qualified（與 Web membership 同步）。
+  /// 對應本庫 users.jieb_qualified（由 Web 端直接寫入）。
   bool jiebQualified = false;
 
   /// 對應本庫 `users.user_type`（`member_types.id`，1 基本、2 尊享）。
@@ -107,6 +107,8 @@ class User {
 
   bool get jiebRedCheckVerified =>
       jiebActivatedAt != null && jiebQualified;
+
+  bool get isKycConfirmed => kyc == UserVerifyStatus.confirmed;
 
   String? _token;
   String? fcm_token;
@@ -840,6 +842,17 @@ class User {
       return res!.data!['least_tab'];
     }
     return 1;
+  }
+
+  static Future<bool> getBlockStatus(int userId)async{
+    final queries = {
+      'block_user_id': userId.toString(),
+    };
+    final res = await Api().get(path: '/api/user/block/status', queries: queries);
+    if(res?.success ?? false){
+      return res!.data!['is_blocked'];
+    }
+    return false;
   }
   static Future<TransactionSummary> fetchTransactionSummary()async{
 

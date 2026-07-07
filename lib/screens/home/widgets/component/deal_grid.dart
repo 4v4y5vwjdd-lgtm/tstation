@@ -93,20 +93,22 @@ class DealGrid extends StatelessWidget {
                   const SizedBox(
                     height: 8,
                   ),
-                  Container(
-                    padding: isPriceUpdated && noImage ? const EdgeInsets.only(top: 8) : EdgeInsets.zero,
-                    width: width,
-                    child: Text(
-                      timeAgoDisplay(order.updateTime),
-                      style: const TextStyle(
-                        fontSize: 10,
+                  if(JBJSettings.displayOrderDate)...[
+                    Container(
+                      padding: isPriceUpdated && noImage ? const EdgeInsets.only(top: 8) : EdgeInsets.zero,
+                      width: width,
+                      child: Text(
+                        timeAgoDisplay(order.updateTime),
+                        style: const TextStyle(
+                          fontSize: 10,
+                        ),
+                        textAlign: TextAlign.end,
                       ),
-                      textAlign: TextAlign.end,
                     ),
-                  ),
-                  const SizedBox(
-                    height: 5,
-                  ),
+                    const SizedBox(
+                      height: 5,
+                    ),
+                  ],
                   SizedBox(
                     width: width,
                     child: Text(

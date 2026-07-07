@@ -28,6 +28,7 @@ import '../user_profile/deal_record/legal_document_page.dart';
 import '../user_profile/transaction_record/withdraw_screen.dart';
 import 'info_edit/user_info_screen.dart';
 import 'language_screen.dart';
+import 'notification_setting/notification_settings_screen.dart';
 import 'security_screen.dart';
 import 'termination_setting_screen.dart';
 import 'verify/bank_verify_screen.dart';
@@ -114,6 +115,25 @@ class _SettingScreenState extends State<SettingScreen> {
                               )
                             ],
                           ),
+                        ),
+                        Divider(
+                          height: 0,
+                          color: AppColor.paragraph,
+                        ),
+                        CommonSettingTile(
+                          title: L10n.of(context)!.inviteReward,
+                          onTap: () {
+                            if (!context.mounted) return;
+                            Navigator.of(context).pushAndRemoveUntil(
+                              MaterialPageRoute(
+                                builder: (context) => const DealAppLayout(
+                                  index: 1,
+                                  initialAppIntroTab: 'invite',
+                                ),
+                              ),
+                                  (route) => false,
+                            );
+                          },
                         ),
                         // 驿站礼物
                         Divider(
@@ -211,13 +231,7 @@ class _SettingScreenState extends State<SettingScreen> {
                         height: 0,
                         color: AppColor.paragraph,
                       ),
-                      // CommonSettingTile(title: L10n.of(context)!.verifyNCollection, onTap: (){
-                      //   pushScreen(context, VerifyScreen());
-                      // },),
-                      // Divider(
-                      //   height: 0,
-                      //   color: AppColor.paragraph,
-                      // ),
+
                       TextButton(
                         style: TextButton.styleFrom(
                           padding: const EdgeInsets.symmetric(vertical: 16, horizontal: 16),
@@ -316,6 +330,17 @@ class _SettingScreenState extends State<SettingScreen> {
                             )
                           ],
                         ),
+                      ),
+                      Divider(
+                        height: 0,
+                        color: AppColor.paragraph,
+                      ),
+                      CommonSettingTile(title: L10n.of(context)!.notificationSettings, onTap: (){
+                        pushScreen(context, NotificationSettingsScreen());
+                      },),
+                      Divider(
+                        height: 0,
+                        color: AppColor.paragraph,
                       ),
                     ],
                   ),

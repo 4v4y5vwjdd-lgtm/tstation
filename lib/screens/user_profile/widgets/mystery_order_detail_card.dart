@@ -32,9 +32,6 @@ class MysteryOrderDetailCard extends StatelessWidget {
   /// [visitorSummaryMode] 时：true=买时间（资料主为盲盒接单方，显示发单方）；false=卖时间（资料主为发单方，显示接单人）。
   final bool partnerProfileIsPost;
 
-  /// 爭議等頁：不顯示用戶名／頭像；人限／時長／形式／價格一行在上，內容與要求在下。
-  final bool titleAlignedWithPrice;
-
   /// 列表页左右留白；0 表示不额外留白（嵌在 [LayoutBox] 等容器内时用默认）。
   final double horizontalListInset;
 
@@ -51,7 +48,6 @@ class MysteryOrderDetailCard extends StatelessWidget {
     this.showBackground = true,
     this.visitorSummaryMode = false,
     this.partnerProfileIsPost = true,
-    this.titleAlignedWithPrice = false,
     this.horizontalListInset = 0,
     this.showOrderTitle = true,
   });
@@ -69,9 +65,7 @@ class MysteryOrderDetailCard extends StatelessWidget {
   }
 
   Widget _buildStandardCard(BuildContext context) {
-    final Partner? targetUser = isPublisher
-        ? (order.applicant ?? counterparty)
-        : (order.owner ?? counterparty);
+    final Partner? targetUser = _resolveCounterparty();
 
     return GestureDetector(
       onTap: onTap,
@@ -107,55 +101,34 @@ class MysteryOrderDetailCard extends StatelessWidget {
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
-              if (titleAlignedWithPrice) ...[
-                if (!order.isMystery) ...[
-                  _buildSpecsWithPriceRow(context),
-                  const SizedBox(height: 4),
-                ] else ...[
-                  Align(
-                    alignment: Alignment.centerRight,
-                    child: Text(
-                      formatPrice2(price: order.price),
-                      style: TextStyle(
-                        fontSize: 16,
-                        fontWeight: FontWeight.w600,
-                        color: AppColor.secondary,
-                      ),
-                    ),
-                  ),
-                  const SizedBox(height: 4),
-                ],
-                OrderTextPreview(order: order),
-              ] else ...[
-                _buildUserInfoHeader(context, targetUser),
-                if (showOrderTitle) ...[
-                  const SizedBox(height: 4),
-                  _buildMysteryContext(context),
-                ],
+              _buildUserInfoHeader(context, targetUser),
+              if (showOrderTitle) ...[
                 const SizedBox(height: 4),
-                if (!order.isMystery) ...[
-                  Row(
-                    mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                    children: [
-                      _buildInfoItem(
-                        L10n.of(context)!.servicePeoples,
-                        L10n.of(context)!.personUnit(order.applicantCount),
-                      ),
-                      _buildInfoItem(
-                        L10n.of(context)!.serviceDuration,
-                        L10n.of(context)!.hourUnit(order.applicantTime),
-                      ),
-                      _buildInfoItem(
-                        L10n.of(context)!.serviceForm,
-                        order.serviceName ??
-                            ServiceType.fromId(order.serviceType).getLocalizedLabel(context),
-                      ),
-                    ],
-                  ),
-                  const SizedBox(height: 4),
-                ],
-                if (showContent) OrderTextPreview(order: order),
+                _buildMysteryContext(context),
               ],
+              const SizedBox(height: 4),
+              if (!order.isMystery) ...[
+                Row(
+                  mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                  children: [
+                    _buildInfoItem(
+                      L10n.of(context)!.servicePeoples,
+                      L10n.of(context)!.personUnit(order.applicantCount),
+                    ),
+                    _buildInfoItem(
+                      L10n.of(context)!.serviceDuration,
+                      L10n.of(context)!.hourUnit(order.applicantTime),
+                    ),
+                    _buildInfoItem(
+                      L10n.of(context)!.serviceForm,
+                      order.serviceName ??
+                          ServiceType.fromId(order.serviceType).getLocalizedLabel(context),
+                    ),
+                  ],
+                ),
+                const SizedBox(height: 4),
+              ],
+              if (showContent) OrderTextPreview(order: order),
             ],
           ),
         ),
@@ -163,11 +136,22 @@ class MysteryOrderDetailCard extends StatelessWidget {
     );
   }
 
+  /// 对方合作者：买时间看发单方 owner，卖时间看接单方 applicant。
+  Partner? _resolveCounterparty() {
+    if (visitorSummaryMode) {
+      return partnerProfileIsPost ? order.owner : order.applicant;
+    }
+    if (isPublisher) {
+      return order.applicant ?? counterparty;
+    }
+    return partnerProfileIsPost
+        ? (order.owner ?? counterparty)
+        : (order.applicant ?? counterparty);
+  }
+
   /// 他人资料页：精简列表项（标题、对方用户、时间、成交价）。
   Widget _buildVisitorSummary(BuildContext context) {
-    final Partner? counterpartyUser = partnerProfileIsPost
-        ? order.owner
-        : order.applicant;
+    final Partner? counterpartyUser = _resolveCounterparty();
     final DateTime when = order.updatedAt ?? order.createdAt ?? DateTime.now();
 
     return GestureDetector(
@@ -264,37 +248,6 @@ class MysteryOrderDetailCard extends StatelessWidget {
     );
   }
 
-  /// 人限／時長／形式與價格同一行（爭議等 [titleAlignedWithPrice] 頁用）。
-  Widget _buildSpecsWithPriceRow(BuildContext context) {
-    return Row(
-      mainAxisAlignment: MainAxisAlignment.spaceBetween,
-      crossAxisAlignment: CrossAxisAlignment.center,
-      children: [
-        _buildInfoItem(
-          L10n.of(context)!.servicePeoples,
-          L10n.of(context)!.personUnit(order.applicantCount),
-        ),
-        _buildInfoItem(
-          L10n.of(context)!.serviceDuration,
-          L10n.of(context)!.hourUnit(order.applicantTime),
-        ),
-        _buildInfoItem(
-          L10n.of(context)!.serviceForm,
-          order.serviceName ??
-              ServiceType.fromId(order.serviceType).getLocalizedLabel(context),
-        ),
-        Text(
-          formatPrice2(price: order.price),
-          style: TextStyle(
-            fontSize: 16,
-            fontWeight: FontWeight.w600,
-            color: AppColor.secondary,
-          ),
-        ),
-      ],
-    );
-  }
-
   Widget _buildUserInfoHeader(BuildContext context, Partner? user) {
     final bool chatEnabled = canOpenMysteryChat(order, user, isPublisher: isPublisher);
     final bool profileEnabled = canOpenMysteryPartnerProfile(order, user);
@@ -346,14 +299,14 @@ class MysteryOrderDetailCard extends StatelessWidget {
         Column(
           crossAxisAlignment: CrossAxisAlignment.end,
           children: [
-            Text(
-              timeAgoDisplay(order.updatedAt ?? DateTime(1980, 1, 1, 0, 0) ),
-              style: TextStyle(
-                fontSize: 14,
-                fontWeight: FontWeight.w600,
-                color: AppColor.primary,
-              ),
-            ),
+            // Text(
+            //   timeAgoDisplay(order.updatedAt ?? DateTime(1980, 1, 1, 0, 0) ),
+            //   style: TextStyle(
+            //     fontSize: 14,
+            //     fontWeight: FontWeight.w600,
+            //     color: AppColor.primary,
+            //   ),
+            // ),
             Text(
               formatPrice2(price: order.price),
               style: TextStyle(

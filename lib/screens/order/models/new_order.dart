@@ -18,6 +18,10 @@ class NewOrder {
     this.categoryId,
     this.speed,
     this.continuous,
+    this.requiredGender,
+    this.minAge,
+    this.maxAge,
+    this.applicantRequirement,
   });
 
   final String? title;
@@ -29,6 +33,10 @@ class NewOrder {
   final int? categoryId;
   final int? speed;
   final bool? continuous;
+  final int? requiredGender;
+  final int? minAge;
+  final int? maxAge;
+  final String? applicantRequirement;
 
   NewOrder copyWith({
     String? title,
@@ -40,6 +48,10 @@ class NewOrder {
     int? categoryId,
     int? speed,
     bool? continuous,
+    int? requiredGender,
+    int? minAge,
+    int? maxAge,
+    String? applicantRequirement,
   }) {
     return NewOrder(
       title: title ?? this.title,
@@ -51,6 +63,10 @@ class NewOrder {
       categoryId: categoryId ?? this.categoryId,
       speed: speed ?? this.speed,
       continuous: continuous ?? this.continuous,
+      requiredGender: requiredGender ?? this.requiredGender,
+      minAge: minAge ?? this.minAge,
+      maxAge: maxAge ?? this.maxAge,
+      applicantRequirement: applicantRequirement ?? this.applicantRequirement,
     );
   }
 
@@ -66,6 +82,11 @@ class NewOrder {
       'category_id': categoryId,
       'speed': speed,
       'continuous': continuous,
+      if (requiredGender != null) 'required_gender': requiredGender,
+      if (minAge != null) 'min_age': minAge,
+      if (maxAge != null) 'max_age': maxAge,
+      if (applicantRequirement != null && applicantRequirement!.trim().isNotEmpty)
+        'applicant_requirement': applicantRequirement!.trim(),
     };
   }
 

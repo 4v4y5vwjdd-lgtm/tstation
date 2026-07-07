@@ -36,11 +36,14 @@ import '../../utils/common.dart';
 import '../../utils/dialog.dart';
 import '../../utils/location.dart';
 import '../../utils/misc.dart';
+import '../../utils/remote_image_urls.dart';
+import '../../utils/order_route_helper.dart';
 import '../../utils/package.dart';
 import '../../utils/security_guard.dart';
 import '../../utils/share_util.dart';
 import '../../utils/toast.dart';
 import '../composes/expand_info_text.dart';
+import '../deal/applicant_requirements.dart';
 import '../navigation.dart';
 import '../popup_menu.dart';
 import '../rule_detail_screen.dart';
@@ -475,6 +478,10 @@ class _ViewOrderScreenState extends State<ViewOrderScreen> {
     super.initState();
   }
 
+  /// 列表/预览用缩略图；无缩略图时 fallback 原图。
+  String _orderPreviewImageUrl(int index) =>
+      remoteImagePreviewFromOrder(widget.order, index);
+
   @override
   Widget build(BuildContext context) {
     final ruleTitle = Global.settings['deal_rules']?[PageComponent.title]
@@ -659,8 +666,7 @@ class _ViewOrderScreenState extends State<ViewOrderScreen> {
                                       },
                                       child: CachedNetworkImage(
                                         httpHeaders: getImageHeaders(),
-                                        imageUrl:
-                                        widget.order.imageUrls[0].toString(),
+                                        imageUrl: _orderPreviewImageUrl(0),
                                         fit: BoxFit.cover,
                                         placeholder: (context, url) => const Center(
                                           child: CircularProgressIndicator(),
@@ -896,14 +902,16 @@ class _ViewOrderScreenState extends State<ViewOrderScreen> {
                                       ],
                                     ),
                                   ),
-                                  Text(
-                                    timeAgoDisplay(widget.order.updateTime),
-                                    style: TextStyle(
-                                      color: AppColor.title,
-                                      fontSize: 12,
+                                  if(JBJSettings.displayOrderDate)...[
+                                    Text(
+                                      timeAgoDisplay(widget.order.updateTime),
+                                      style: TextStyle(
+                                        color: AppColor.title,
+                                        fontSize: 12,
+                                      ),
+                                      textAlign: TextAlign.end,
                                     ),
-                                    textAlign: TextAlign.end,
-                                  ),
+                                  ],
                                 ],
                               ),
                             ),
@@ -1083,6 +1091,11 @@ class _ViewOrderScreenState extends State<ViewOrderScreen> {
                               ],
                             ),
                           ),
+                          ApplicantRequirementsDisplay(
+                            data: ApplicantRequirementsData.fromOrder(
+                              widget.order,
+                            ),
+                          ),
                           widget.order.imageUrls.isNotEmpty
                               ? Padding(
                             padding: const EdgeInsets.fromLTRB(12, 20, 12, 0),
@@ -1196,13 +1209,7 @@ class _ViewOrderScreenState extends State<ViewOrderScreen> {
                                           height: 100,
                                           width: 100,
                                           child: appImage(
-                                            widget.order.thumbUrls.isEmpty ||
-                                                widget.order.thumbUrls ==
-                                                    []
-                                                ? img.value.toString()
-                                                : widget
-                                                .order.thumbUrls[img.key]
-                                                .toString(),
+                                            _orderPreviewImageUrl(img.key),
                                             loadingBuilder: (context, child,
                                                 loadingProgress) {
                                               if (loadingProgress == null)
@@ -1404,7 +1411,7 @@ class _ViewOrderScreenState extends State<ViewOrderScreen> {
                               if (widget.enableShare) ...[
                                 SmallIconTextButton(
                                   onTap: () async {
-                                    if (_user.isLoggedIn) {
+                                    if (_user.isLoggedIn && _user.isMembership) {
                                       if (context.mounted) {
                                         Navigator.of(context).push(
                                           MaterialPageRoute(
@@ -1418,12 +1425,16 @@ class _ViewOrderScreenState extends State<ViewOrderScreen> {
                                         );
                                       }
                                     } else {
-                                      Navigator.of(context).push(
-                                        MaterialPageRoute(
-                                          builder: (context) =>
-                                          const AuthenticationScreen(),
-                                        ),
-                                      );
+                                      if(!_user.isLoggedIn){
+                                        Navigator.of(context).push(
+                                          MaterialPageRoute(
+                                            builder: (context) =>
+                                            const AuthenticationScreen(),
+                                          ),
+                                        );
+                                      }else{
+                                        OrderRouteHelper.navigateToTimeTradingRegistration(context);
+                                      }
                                     }
                                   },
                                   text: L10n.of(context)!.dealer,
@@ -1441,7 +1452,7 @@ class _ViewOrderScreenState extends State<ViewOrderScreen> {
 
                                 SmallIconTextButton(
                                   onTap: () async {
-                                    if (_user.isLoggedIn) {
+                                    if (_user.isLoggedIn && _user.isMembership) {
                                       var res = await Api().get(
                                         path:
                                         '/api/user/favorites/${widget.order.id}',
@@ -1453,12 +1464,16 @@ class _ViewOrderScreenState extends State<ViewOrderScreen> {
                                         isFavorite = !isFavorite;
                                       });
                                     } else {
-                                      Navigator.of(context).push(
-                                        MaterialPageRoute(
-                                          builder: (context) =>
-                                          const AuthenticationScreen(),
-                                        ),
-                                      );
+                                      if(!_user.isLoggedIn) {
+                                        Navigator.of(context).push(
+                                          MaterialPageRoute(
+                                            builder: (context) =>
+                                            const AuthenticationScreen(),
+                                          ),
+                                        );
+                                      }else{
+                                        OrderRouteHelper.navigateToTimeTradingRegistration(context);
+                                      }
                                     }
                                   },
                                   text: isFavorite
@@ -1482,7 +1497,7 @@ class _ViewOrderScreenState extends State<ViewOrderScreen> {
                                 const SizedBox(
                                   width: 10,
                                 ),
-                                // TODO 修改为询问
+                                // 询问
                                 SmallIconTextButton(
                                   onTap: !isOwner
                                       ? () async => await openChatScreen(context)
@@ -1639,6 +1654,10 @@ class _ViewOrderScreenState extends State<ViewOrderScreen> {
           builder: (context) => const AuthenticationScreen(),
         ),
       );
+      return;
+    }
+    if(!_user.isMembership){
+      OrderRouteHelper.navigateToTimeTradingRegistration(context);
       return;
     }
 

@@ -5,9 +5,9 @@ import 'package:flutter/material.dart';
 import '../../../utils/toast.dart';
 import '../config/definition.dart';
 import '../enums/apply_status.dart';
+import '../enums/user_verify_status.dart';
 import '../l10n/l10n.dart';
 import '../services/api.dart';
-
 import 'user_title.dart';
 
 class Partner {
@@ -27,6 +27,14 @@ class Partner {
   final bool showAge;
   final ApplyStatus applyStatus;
   final String? jbjNo;
+  final UserVerifyStatus kyc;
+  final DateTime? jiebActivatedAt;
+  final bool jiebQualified;
+
+  bool get isKycConfirmed => kyc == UserVerifyStatus.confirmed;
+
+  bool get jiebRedCheckVerified =>
+      jiebActivatedAt != null && jiebQualified;
 
   /// Other user, can also be used to passed user's attributes into some screen
   Partner({
@@ -46,6 +54,9 @@ class Partner {
     required this.showAge,
     required this.applyStatus,
     this.jbjNo,
+    this.kyc = UserVerifyStatus.unknown,
+    this.jiebActivatedAt,
+    this.jiebQualified = false,
   });
 
   static Partner fromJson(Map<String, dynamic> json) {
@@ -69,7 +80,27 @@ class Partner {
       showTitle: userData['show_title'] == 1,
       applyStatus: ApplyStatus.fromFieldName(json['applyStatus']),
       jbjNo: userData['jbjNo'],
+      kyc: VerifyStatusX.fromString(userData['kyc']?.toString()),
+      jiebActivatedAt: _parseQualifiedTimestamp(
+        userData['jieb_activated'] ?? userData['qualified'],
+      ),
+      jiebQualified: _isTruthyOne(userData['jieb_qualified']),
     );
+  }
+
+  static DateTime? _parseQualifiedTimestamp(dynamic raw) {
+    if (raw == null) return null;
+    if (raw is int) {
+      if (raw <= 0) return null;
+      return DateTime.fromMillisecondsSinceEpoch(
+        raw < 2000000000 ? raw * 1000 : raw,
+      );
+    }
+    return DateTime.tryParse(raw.toString());
+  }
+
+  static bool _isTruthyOne(dynamic raw) {
+    return raw == 1 || raw == true || raw == '1' || raw?.toString() == '1';
   }
 
   static Future<Map<String, dynamic>> fetchPartnerScores(

@@ -5,7 +5,7 @@ import '../l10n/l10n.dart';
 import '../models/translation.dart';
 import '../styles/color.dart';
 import '../utils/misc.dart';
-import 'composes/zoomable_preview_image.dart';
+import 'composes/zoomable_image_strip.dart';
 import 'expandable_label_body_text.dart';
 import 'expandable_plain_text.dart';
 /// 「提出原因」區塊內：時間線卡片；角色相對當前用戶顯示「您 / 對方」，首條含提出理由 + 詳細說明欄位。
@@ -75,41 +75,12 @@ class ReplyNegotiationTimeline extends StatelessWidget {
   }
 
   Widget _imageWrap(Map<dynamic, dynamic> entry) {
-    final raw = entry['images'];
-    if (raw is! List || raw.isEmpty) {
-      return const SizedBox.shrink();
-    }
-    final urls = <String>[];
-    for (final e in raw) {
-      if (e is Map && e['url'] != null) {
-        final u = e['url'].toString();
-        if (u.isNotEmpty) {
-          urls.add(u);
-        }
-      }
-    }
-    if (urls.isEmpty) {
-      return const SizedBox.shrink();
-    }
-    return Padding(
-      padding: const EdgeInsets.only(top: 8),
-      child: Wrap(
-        spacing: 8,
-        runSpacing: 8,
-        children: urls
-            .map(
-              (url) => ZoomablePreviewImage(
-            key: ValueKey('neg_img_$url'),
-            imageUrl: url,
-            width: 88,
-            height: 88,
-            borderRadius: 6,
-            needZoom: false,
-            protectScreenOnPreview: false,
-          ),
-        )
-            .toList(),
-      ),
+    return ZoomableImageStrip(
+      images: entry['images'] as List<dynamic>?,
+      l: l,
+      topPadding: 8,
+      needZoom: false,
+      protectScreenOnPreview: false,
     );
   }
 

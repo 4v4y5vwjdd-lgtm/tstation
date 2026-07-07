@@ -112,6 +112,16 @@ class _GiftWebScreenState extends State<GiftWebScreen> {
     });
   }
 
+  Future<void> _handleWebBack() async {
+    if (await _controller.canGoBack()) {
+      await _controller.goBack();
+      return;
+    }
+    if (mounted) {
+      Navigator.of(context).pop();
+    }
+  }
+
   @override
   Widget build(BuildContext context) {
     bool keyboardIsOpened = MediaQuery.of(context).viewInsets.bottom >= 25.0;
@@ -125,14 +135,26 @@ class _GiftWebScreenState extends State<GiftWebScreen> {
       canPop: false,
       onPopInvokedWithResult: (didPop, result) async {
         if (didPop) return;
-        if (await _controller.canGoBack()) {
-          await _controller.goBack();
-        } else {
-          if (mounted) Navigator.of(context).pop();
-        }
+        await _handleWebBack();
       },
       child: Scaffold(
+        appBar: AppBar(
+          backgroundColor: Colors.black,
+          elevation: 0,
+          toolbarHeight: 40,
+          automaticallyImplyLeading: false,
+          leading: IconButton(
+            icon: const Icon(
+              Icons.arrow_back_ios_new,
+              color: Colors.white,
+              size: 20,
+            ),
+            onPressed: _handleWebBack,
+          ),
+          leadingWidth: 40,
+        ),
         body: SafeArea(
+          top: false,
           child: WebViewWidget(controller: _controller),
         ),
         floatingActionButton: keyboardIsOpened

@@ -1,6 +1,7 @@
 import 'dart:async';
 import 'dart:convert';
 import 'dart:io';
+import 'dart:math';
 
 import 'package:flutter_dotenv/flutter_dotenv.dart';
 
@@ -33,6 +34,8 @@ import 'models/mystery_order_request.dart';
 
 ///  发布卖盲盒页面
 final _logger = GetIt.instance.get<Logger>();
+const _maxMinServiceDuration = 1000;
+const _maxParticipants = 100000;
 class MysteryOrderScreen extends StatefulWidget {
   final MysteryDeal? deal;
   final bool isMystery;
@@ -133,9 +136,9 @@ class _MysteryOrderScreenState extends State<MysteryOrderScreen> {
       final body = MysteryOrderRequest(
         title: _titleController.text,
         price: double.tryParse(_priceController.text),
-        maxParticipants: int.tryParse(_limitController.text),
+        maxParticipants: _parseMaxParticipants(),
         // 改为无限制,可空
-        minServiceDuration: int.tryParse(_minServiceController.text) ?? 1,
+        minServiceDuration: _parseMinServiceDuration(),
         isMystery: widget.isMystery,
         images: await _getImagesBase64(),
         details: _contentController.text,
@@ -187,9 +190,9 @@ class _MysteryOrderScreenState extends State<MysteryOrderScreen> {
       final body = MysteryOrderRequest(
         title: _titleController.text,
         price: double.tryParse(_priceController.text),
-        maxParticipants: int.tryParse(_limitController.text),
+        maxParticipants: _parseMaxParticipants(),
         // 改为无限制,可空
-        minServiceDuration: int.tryParse(_minServiceController.text) ?? 1,
+        minServiceDuration: _parseMinServiceDuration(),
         isMystery: widget.isMystery,
         images: await _getImagesBase64(),
         details: _contentController.text,
@@ -236,11 +239,24 @@ class _MysteryOrderScreenState extends State<MysteryOrderScreen> {
 
     final int duration = widget.isMystery
         ? 1
-        : (int.tryParse(_minServiceController.text) ?? 1);
+        : _parseMinServiceDuration();
     final int totalPrice = price * duration;
 
     return totalPrice >= minimumPrice ;
   }
+
+  int _parseMinServiceDuration() {
+    final parsed = int.tryParse(_minServiceController.text);
+    if (parsed == null || parsed < 1) return 1;
+    return min(parsed, _maxMinServiceDuration);
+  }
+
+  int? _parseMaxParticipants() {
+    final parsed = int.tryParse(_limitController.text);
+    if (parsed == null) return null;
+    return min(parsed, _maxParticipants);
+  }
+
   @override
   void initState() {
     if (widget.deal != null) {
@@ -248,9 +264,12 @@ class _MysteryOrderScreenState extends State<MysteryOrderScreen> {
       _priceController.text = widget.deal!.price.toString();
       var maxParticipants = '';
       _contentController.text = widget.deal?.details ?? '';
-      if(widget.deal?.maxParticipants != null) {maxParticipants = widget.deal!.maxParticipants.toString();}
+      if(widget.deal?.maxParticipants != null) {
+        maxParticipants = min(widget.deal!.maxParticipants!, _maxParticipants).toString();
+      }
       _limitController.text = maxParticipants;
-      _minServiceController.text = widget.deal!.minServiceDuration.toString();
+      _minServiceController.text =
+          min(widget.deal!.minServiceDuration, _maxMinServiceDuration).toString();
     }
     titleMinLen = widget.isMystery ? 10 : 5;
     titleMaxLen = widget.isMystery ? 100 : 30;
@@ -368,30 +387,38 @@ class _MysteryOrderScreenState extends State<MysteryOrderScreen> {
                             ),
                             const SizedBox(height: 16),
 
-                            // 2. 金额 & 最低服务时长
+                            // 2. 時薪、最低時長、最多人數（同一行）
                             Row(
                               crossAxisAlignment: CrossAxisAlignment.start,
                               children: [
-                                // 左侧：金额 (只允许整数)
                                 Expanded(
                                   child: Column(
                                     crossAxisAlignment: CrossAxisAlignment.start,
                                     children: [
-                                      _buildLabel(widget.isMystery ? L10n.of(context)!.minPrice : L10n.of(context)!.hourlyWage ),
+                                      _buildLabel(
+                                        widget.isMystery ? L10n.of(context)!.minPrice : L10n.of(context)!.hourlyWage,
+                                        fontSize: widget.isMystery ? 14 : 12,
+                                      ),
                                       TextFormField(
                                         controller: _priceController,
                                         keyboardType: TextInputType.number,
                                         textInputAction: TextInputAction.next,
+                                        style: TextStyle(fontSize: widget.isMystery ? 16 : 12),
                                         inputFormatters: [
                                           FilteringTextInputFormatter.digitsOnly,
                                         ],
-                                        decoration: InputDecoration(
+                                        decoration: widget.isMystery
+                                            ? InputDecoration(
                                           hintText: '0',
                                           prefixText: dotenv.env['CURRENCY_SYMBOL'],
                                           border: OutlineInputBorder(
                                             borderRadius: BorderRadius.circular(8),
                                           ),
                                           contentPadding: const EdgeInsets.symmetric(horizontal: 12, vertical: 14),
+                                        )
+                                            : _compactMetricDecoration(
+                                          hintText: '0',
+                                          prefixText: dotenv.env['CURRENCY_SYMBOL'],
                                         ),
                                         validator: (value) {
                                           if (value == null || value.isEmpty) return L10n.of(context)!.minPriceTip;
@@ -403,59 +430,58 @@ class _MysteryOrderScreenState extends State<MysteryOrderScreen> {
                                   ),
                                 ),
                                 if(!widget.isMystery)...[
-                                  const SizedBox(width: 16), // 中间间距
-                                  // 右侧：最低服务时长 (改为默认1)
+                                  const SizedBox(width: 8),
                                   Expanded(
                                     child: Column(
                                       crossAxisAlignment: CrossAxisAlignment.start,
                                       children: [
-                                        _buildLabel(L10n.of(context)!.miniDuration),
+                                        _buildLabel(L10n.of(context)!.miniDuration, fontSize: 12),
                                         TextFormField(
                                           controller: _minServiceController,
                                           keyboardType: TextInputType.number,
                                           textInputAction: TextInputAction.next,
-                                          inputFormatters: [FilteringTextInputFormatter.digitsOnly],
-                                          decoration: InputDecoration(
-                                            // 修改：提示默认值
-                                            hintText: '最低1 ',
+                                          style: const TextStyle(fontSize: 12),
+                                          inputFormatters: [
+                                            FilteringTextInputFormatter.digitsOnly,
+                                            const _MaxIntTextInputFormatter(_maxMinServiceDuration),
+                                          ],
+                                          decoration: _compactMetricDecoration(
+                                            hintText: '1',
                                             suffixText: L10n.of(context)!.hour,
-                                            border: OutlineInputBorder(
-                                              borderRadius: BorderRadius.circular(8),
-                                            ),
-                                            contentPadding: const EdgeInsets.symmetric(horizontal: 12, vertical: 14),
                                           ),
                                         ),
                                       ],
                                     ),
-                                  ),]
+                                  ),
+                                  const SizedBox(width: 8),
+                                  Expanded(
+                                    child: Column(
+                                      crossAxisAlignment: CrossAxisAlignment.start,
+                                      children: [
+                                        _buildLabel(L10n.of(context)!.maxPeople, fontSize: 12),
+                                        TextFormField(
+                                          controller: _limitController,
+                                          keyboardType: TextInputType.number,
+                                          textInputAction: TextInputAction.done,
+                                          style: const TextStyle(fontSize: 12),
+                                          inputFormatters: [
+                                            FilteringTextInputFormatter.digitsOnly,
+                                            const _MaxIntTextInputFormatter(_maxParticipants),
+                                          ],
+                                          decoration: _compactMetricDecoration(
+                                            hintText: L10n.of(context)!.defaultUnlimited,
+                                            suffixText: L10n.of(context)!.person,
+                                          ),
+                                          validator: null,
+                                        ),
+                                      ],
+                                    ),
+                                  ),
+                                ],
                               ],
                             ),
 
-
-                            // 3. 参与人数限制 (改为默认无限制)
                             if(!widget.isMystery)...[
-                              const SizedBox(height: 32),
-                              Column(
-                                crossAxisAlignment: CrossAxisAlignment.start,
-                                children: [
-                                  _buildLabel(L10n.of(context)!.maxPeople),
-                                  TextFormField(
-                                    controller: _limitController,
-                                    keyboardType: TextInputType.number,
-                                    textInputAction: TextInputAction.done,
-                                    inputFormatters: [FilteringTextInputFormatter.digitsOnly],
-                                    decoration: InputDecoration(
-                                      hintText: L10n.of(context)!.defaultUnlimited,
-                                      suffixText: L10n.of(context)!.person,
-                                      border: OutlineInputBorder(
-                                        borderRadius: BorderRadius.circular(8),
-                                      ),
-                                      contentPadding: const EdgeInsets.symmetric(horizontal: 12, vertical: 14),
-                                    ),
-                                    validator: null,
-                                  ),
-                                ],
-                              ),
                               const SizedBox(height: 32),
                               _buildZoneCategoryRow(),
                               const SizedBox(height: 24),
@@ -741,17 +767,56 @@ class _MysteryOrderScreenState extends State<MysteryOrderScreen> {
     );
   }
 
-  Widget _buildLabel(String text) {
+  Widget _buildLabel(String text, {double fontSize = 14}) {
     return Padding(
       padding: const EdgeInsets.only(bottom: 8.0),
       child: Text(
         text,
-        style: const TextStyle(
-          fontSize: 14,
+        style: TextStyle(
+          fontSize: fontSize,
           fontWeight: FontWeight.w600,
           color: Colors.black87,
         ),
       ),
     );
+  }
+
+  InputDecoration _compactMetricDecoration({
+    String? hintText,
+    String? prefixText,
+    String? suffixText,
+  }) {
+    const compactStyle = TextStyle(fontSize: 12);
+    return InputDecoration(
+      hintText: hintText,
+      hintStyle: compactStyle.copyWith(color: Colors.grey),
+      prefixText: prefixText,
+      prefixStyle: compactStyle,
+      suffixText: suffixText,
+      suffixStyle: compactStyle,
+      isDense: true,
+      border: OutlineInputBorder(
+        borderRadius: BorderRadius.circular(8),
+      ),
+      contentPadding: const EdgeInsets.symmetric(horizontal: 8, vertical: 12),
+    );
+  }
+}
+
+class _MaxIntTextInputFormatter extends TextInputFormatter {
+  const _MaxIntTextInputFormatter(this.max);
+
+  final int max;
+
+  @override
+  TextEditingValue formatEditUpdate(
+      TextEditingValue oldValue,
+      TextEditingValue newValue,
+      ) {
+    final text = newValue.text;
+    if (text.isEmpty) return newValue;
+    final value = int.tryParse(text);
+    if (value == null || value > max) return oldValue;
+    return newValue;
   }
 }

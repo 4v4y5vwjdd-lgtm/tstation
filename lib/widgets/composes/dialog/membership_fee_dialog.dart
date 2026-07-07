@@ -16,6 +16,7 @@ import '../../../utils/payment/membership_handler.dart';
 import '../../../utils/payment/payme_strategy.dart';
 import '../../../utils/payment/payment_context.dart';
 import '../../../utils/payment/paypal_strategy.dart';
+import '../../../utils/payment/wechat_app_strategy.dart';
 import '../../../utils/payment/wechat_fpay_strategy.dart';
 import '../../../utils/toast.dart';
 import '../../payment_selection_sheet.dart';
@@ -345,6 +346,11 @@ class MembershipFeeDialog {
               strategy: BalanceStrategy(PaymentBusinessType.membership),
               handler: MembershipHandler());
 
+          payCxt.pay(context, selectedPaymentMethod, registerData);
+        }else if (selectedPaymentMethod.id == 16) {
+          final payCxt = PaymentContext(
+              strategy: WechatAppStrategy(PaymentBusinessType.membership),
+              handler: MembershipHandler());
           payCxt.pay(context, selectedPaymentMethod, registerData);
         }
       },
