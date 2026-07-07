@@ -229,6 +229,7 @@ class _IdleMarketProductDetailScreenState
         const Divider(height: 1),
         _SectionBlock(
           title: l10n.idleMarketContact,
+          trailing: _SellerKycLabel(isVerified: detail.sellerKycVerified),
           child: user.isLoggedIn ? SelectableText(
             detail.contact,
             style: TextStyle(
@@ -542,10 +543,12 @@ class _SectionBlock extends StatelessWidget {
   const _SectionBlock({
     required this.title,
     required this.child,
+    this.trailing,
   });
 
   final String title;
   final Widget child;
+  final Widget? trailing;
 
   @override
   Widget build(BuildContext context) {
@@ -554,17 +557,58 @@ class _SectionBlock extends StatelessWidget {
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          Text(
-            title,
-            style: TextStyle(
-              fontSize: 15,
-              fontWeight: FontWeight.w600,
-              color: AppColor.title,
-            ),
+          Row(
+            mainAxisSize: MainAxisSize.min,
+            crossAxisAlignment: CrossAxisAlignment.center,
+            children: [
+              Text(
+                title,
+                style: TextStyle(
+                  fontSize: 15,
+                  fontWeight: FontWeight.w600,
+                  color: AppColor.title,
+                ),
+              ),
+              if (trailing != null) ...[
+                const SizedBox(width: 8),
+                trailing!,
+              ],
+            ],
           ),
           const SizedBox(height: 10),
           child,
         ],
+      ),
+    );
+  }
+}
+
+class _SellerKycLabel extends StatelessWidget {
+  const _SellerKycLabel({required this.isVerified});
+
+  final bool isVerified;
+
+  @override
+  Widget build(BuildContext context) {
+    final l10n = L10n.of(context)!;
+    final color = isVerified ? AppColor.success : AppColor.secondary;
+    final label = isVerified
+        ? l10n.idleMarketSellerVerified
+        : l10n.idleMarketSellerUnverified;
+
+    return Container(
+      padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 3),
+      decoration: BoxDecoration(
+        color: color.withValues(alpha: 0.1),
+        borderRadius: BorderRadius.circular(4),
+      ),
+      child: Text(
+        label,
+        style: TextStyle(
+          fontSize: 12,
+          color: color,
+          fontWeight: FontWeight.w500,
+        ),
       ),
     );
   }

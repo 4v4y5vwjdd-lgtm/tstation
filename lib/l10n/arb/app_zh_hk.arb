@@ -1163,6 +1163,8 @@
   "idleMarketItemDetail": "物品詳情",
   "idleMarketDescription": "詳細描述",
   "idleMarketContact": "聯絡方式",
+  "idleMarketSellerVerified": "用戶已認證",
+  "idleMarketSellerUnverified": "用戶未認證",
   "idleMarketNoDescription": "暫無描述",
   "noRelatedItems": "暫無相關物品",
   "noMoreData": "沒有更多數據了",

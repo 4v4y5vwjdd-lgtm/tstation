@@ -3060,6 +3060,12 @@ class L10nEn extends L10n {
   String get idleMarketContact => 'Contact';
 
   @override
+  String get idleMarketSellerVerified => 'Verified seller';
+
+  @override
+  String get idleMarketSellerUnverified => 'Unverified seller';
+
+  @override
   String get idleMarketNoDescription => 'No description';
 
   @override

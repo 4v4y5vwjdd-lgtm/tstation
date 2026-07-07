@@ -567,92 +567,92 @@ class _MembershipUpgradePageState extends State<MembershipUpgradePage> {
     }
   }
 
-  Future<void> _handleAliPay(
-      BuildContext context, PaymentMethod payment) async {
-    final Map<String, dynamic> registerData = buildUpgradePayload();
-    try {
-      showDialog(
-        context: context,
-        barrierDismissible: false,
-        builder: (_) => PopScope(
-          canPop: false,
-          child: Center(
-            child: Material(
-              color: Colors.transparent,
-              child: Column(
-                mainAxisSize: MainAxisSize.min,
-                children: [
-                  const CircularProgressIndicator(color: Colors.white),
-                  const SizedBox(height: 15),
-                  Text(
-                    L10n.of(context)!.jumpPaymentPage,
-                    style: const TextStyle(
-                      color: Colors.white,
-                      fontSize: 16,
-                      fontWeight: FontWeight.bold,
-                      decoration: TextDecoration.none,
-                    ),
-                  ),
-                ],
-              ),
-            ),
-          ),
-        ),
-      );
+  // Future<void> _handleAliPay(
+  //     BuildContext context, PaymentMethod payment) async {
+  //   final Map<String, dynamic> registerData = buildUpgradePayload();
+  //   try {
+  //     showDialog(
+  //       context: context,
+  //       barrierDismissible: false,
+  //       builder: (_) => PopScope(
+  //         canPop: false,
+  //         child: Center(
+  //           child: Material(
+  //             color: Colors.transparent,
+  //             child: Column(
+  //               mainAxisSize: MainAxisSize.min,
+  //               children: [
+  //                 const CircularProgressIndicator(color: Colors.white),
+  //                 const SizedBox(height: 15),
+  //                 Text(
+  //                   L10n.of(context)!.jumpPaymentPage,
+  //                   style: const TextStyle(
+  //                     color: Colors.white,
+  //                     fontSize: 16,
+  //                     fontWeight: FontWeight.bold,
+  //                     decoration: TextDecoration.none,
+  //                   ),
+  //                 ),
+  //               ],
+  //             ),
+  //           ),
+  //         ),
+  //       ),
+  //     );
 
-      final rawPath = payment.path.toString();
-      final payUrl =
-      rawPath.startsWith('/') ? rawPath : '/api/$rawPath';
-      Map<String, dynamic>? res = await UnipayApi.createPayData(
-          paymentURL: payUrl, payload: registerData);
-      String? data = res?['payData'];
-      if (data != null) {
-        if (context.mounted) Navigator.of(context, rootNavigator: true).pop();
-        final result = await _startAliPay(data);
-        if (result == 'success') {
-          String orderId = res!['order_id'];
-          _verifyPaymentStatus(orderId);
-        } else if (result == 'cancel') {
-          if (context.mounted) AppToast.alert(L10n.of(context)!.paymentCancel);
-        }
-      }
-    } catch (e) {
-      if (context.mounted) Navigator.of(context, rootNavigator: true).pop();
-      _upgradeLogger.e(e.toString());
-    }
-  }
+  //     final rawPath = payment.path.toString();
+  //     final payUrl =
+  //     rawPath.startsWith('/') ? rawPath : '/api/$rawPath';
+  //     Map<String, dynamic>? res = await UnipayApi.createPayData(
+  //         paymentURL: payUrl, payload: registerData);
+  //     String? data = res?['payData'];
+  //     if (data != null) {
+  //       if (context.mounted) Navigator.of(context, rootNavigator: true).pop();
+  //       final result = await _startAliPay(data);
+  //       if (result == 'success') {
+  //         String orderId = res!['order_id'];
+  //         _verifyPaymentStatus(orderId);
+  //       } else if (result == 'cancel') {
+  //         if (context.mounted) AppToast.alert(L10n.of(context)!.paymentCancel);
+  //       }
+  //     }
+  //   } catch (e) {
+  //     if (context.mounted) Navigator.of(context, rootNavigator: true).pop();
+  //     _upgradeLogger.e(e.toString());
+  //   }
+  // }
 
-  Future<String> _startAliPay(String orderString) async {
-    final completer = Completer<String>();
+  // Future<String> _startAliPay(String orderString) async {
+  //   final completer = Completer<String>();
 
-    late StreamSubscription sub;
-    sub = PaymentManager.instance.stream.listen((data) {
-      Uri deepLink = data['uri'];
-      if (deepLink.scheme == 'jbjalipaymini' &&
-          deepLink.host == 'backfromalipay') {
-        Map<String, String> queryParams = deepLink.queryParameters;
+  //   late StreamSubscription sub;
+  //   sub = PaymentManager.instance.stream.listen((data) {
+  //     Uri deepLink = data['uri'];
+  //     if (deepLink.scheme == 'jbjalipaymini' &&
+  //         deepLink.host == 'backfromalipay') {
+  //       Map<String, String> queryParams = deepLink.queryParameters;
 
-        List<int> codeArray = [1000, 1001, 1002, 1003, 2001, 2002, 2003];
-        int errCode = int.parse(queryParams['errCode']!);
-        if (codeArray.contains(errCode)) {
-          _upgradeLogger.d('errCode: $errCode');
-          if (errCode == 1000) {
-            completer.complete('cancel');
-          } else {
-            completer.complete('error');
-          }
-        } else {
-          completer.complete('success');
-        }
-      }
-      sub.cancel();
-    });
+  //       List<int> codeArray = [1000, 1001, 1002, 1003, 2001, 2002, 2003];
+  //       int errCode = int.parse(queryParams['errCode']!);
+  //       if (codeArray.contains(errCode)) {
+  //         _upgradeLogger.d('errCode: $errCode');
+  //         if (errCode == 1000) {
+  //           completer.complete('cancel');
+  //         } else {
+  //           completer.complete('error');
+  //         }
+  //       } else {
+  //         completer.complete('success');
+  //       }
+  //     }
+  //     sub.cancel();
+  //   });
 
-    const unipayChannel = MethodChannel('UnipayChannel');
-    await unipayChannel.invokeMethod('payAliPayMiniPro', {'data': orderString});
+  //   const unipayChannel = MethodChannel('UnipayChannel');
+  //   await unipayChannel.invokeMethod('payAliPayMiniPro', {'data': orderString});
 
-    return completer.future;
-  }
+  //   return completer.future;
+  // }
 
   void _verifyPaymentStatus(String orderId) {
     context.loaderOverlay.show(

@@ -1212,6 +1212,8 @@
   "idleMarketItemDetail": "Item details",
   "idleMarketDescription": "Description",
   "idleMarketContact": "Contact",
+  "idleMarketSellerVerified": "Verified seller",
+  "idleMarketSellerUnverified": "Unverified seller",
   "idleMarketNoDescription": "No description",
   "idleMarketNoContact": "No contact information",
   "noRelatedItems": "No related items",

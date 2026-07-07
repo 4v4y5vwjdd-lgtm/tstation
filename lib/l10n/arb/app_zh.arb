@@ -1162,6 +1162,8 @@
   "idleMarketItemDetail": "物品详情",
   "idleMarketDescription": "详细描述",
   "idleMarketContact": "联系方式",
+  "idleMarketSellerVerified": "用户已认证",
+  "idleMarketSellerUnverified": "用户未认证",
   "idleMarketNoDescription": "暂无描述",
   "idleMarketNoContact": "暂无联系方式",
   "withdrawMessage": "提现讯息",

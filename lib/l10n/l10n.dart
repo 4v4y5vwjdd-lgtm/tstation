@@ -5886,6 +5886,18 @@ abstract class L10n {
   /// **'Contact'**
   String get idleMarketContact;
 
+  /// No description provided for @idleMarketSellerVerified.
+  ///
+  /// In en, this message translates to:
+  /// **'Verified seller'**
+  String get idleMarketSellerVerified;
+
+  /// No description provided for @idleMarketSellerUnverified.
+  ///
+  /// In en, this message translates to:
+  /// **'Unverified seller'**
+  String get idleMarketSellerUnverified;
+
   /// No description provided for @idleMarketNoDescription.
   ///
   /// In en, this message translates to:

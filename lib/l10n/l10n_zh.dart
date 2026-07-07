@@ -3036,6 +3036,12 @@ class L10nZh extends L10n {
   String get idleMarketContact => '联系方式';
 
   @override
+  String get idleMarketSellerVerified => '用户已认证';
+
+  @override
+  String get idleMarketSellerUnverified => '用户未认证';
+
+  @override
   String get idleMarketNoDescription => '暂无描述';
 
   @override
@@ -6400,6 +6406,12 @@ class L10nZhHk extends L10nZh {
 
   @override
   String get idleMarketContact => '聯絡方式';
+
+  @override
+  String get idleMarketSellerVerified => '用戶已認證';
+
+  @override
+  String get idleMarketSellerUnverified => '用戶未認證';
 
   @override
   String get idleMarketNoDescription => '暫無描述';

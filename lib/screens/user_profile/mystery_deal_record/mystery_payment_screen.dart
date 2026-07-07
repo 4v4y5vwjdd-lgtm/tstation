@@ -726,12 +726,12 @@ class _MysteryPaymentScreenState extends State<MysteryPaymentScreen> {
                                 payment: _selectedPaymentMethod!,
                                 onSuccess: _goToDoMysteryPendingAfterPayment);
                           }
-                          else if(_selectedPaymentMethod?.id == 12){
-                            // payme
-                            PaymentHandler.handleMysteryOrder1(context, order: widget.order,
-                                payment: _selectedPaymentMethod!,
-                                onSuccess: _goToDoMysteryPendingAfterPayment);
-                          }
+                          // else if(_selectedPaymentMethod?.id == 12){
+                          //   // payme
+                          //   PaymentHandler.handleMysteryOrder1(context, order: widget.order,
+                          //       payment: _selectedPaymentMethod!,
+                          //       onSuccess: _goToDoMysteryPendingAfterPayment);
+                          // }
                           else if(_selectedPaymentMethod?.id == 7) {
                             final payCxt = PaymentContext(
                                 strategy: AliPayHKStrategy(
