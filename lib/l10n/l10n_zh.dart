@@ -2103,6 +2103,9 @@ class L10nZh extends L10n {
   String get idVerify => '身份验证';
 
   @override
+  String get identityVerifyIncomplete => '未認證';
+
+  @override
   String get idFullNameTip => '身份证英文全名';
 
   @override
@@ -5476,6 +5479,9 @@ class L10nZhHk extends L10nZh {
 
   @override
   String get idVerify => '身份驗證';
+
+  @override
+  String get identityVerifyIncomplete => '未認證';
 
   @override
   String get idFullNameTip => '身份證英文全名';

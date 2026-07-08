@@ -4128,6 +4128,12 @@ abstract class L10n {
   /// **'authentication'**
   String get idVerify;
 
+  /// No description provided for @identityVerifyIncomplete.
+  ///
+  /// In en, this message translates to:
+  /// **'Incomplete'**
+  String get identityVerifyIncomplete;
+
   /// No description provided for @idFullNameTip.
   ///
   /// In en, this message translates to:

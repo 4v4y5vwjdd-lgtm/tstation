@@ -746,6 +746,7 @@
   "withdrawSuccess": "提现成功",
   "confirmWithdraw": "确认提现",
   "idVerify": "身份验证",
+  "identityVerifyIncomplete": "未認證",
   "idFullNameTip": "身份证英文全名",
   "idFullNameHint": "英文全名例: CHAN Siu Ming",
   "minCharacters": "至少{count}个字符",

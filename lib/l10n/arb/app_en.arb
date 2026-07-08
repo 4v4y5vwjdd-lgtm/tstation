@@ -745,6 +745,7 @@
   "withdrawSuccess": "withdraw successful",
   "confirmWithdraw": "confirm withdrawal",
   "idVerify": "authentication",
+  "identityVerifyIncomplete": "Incomplete",
   "idFullNameTip": "ID card full name in English",
   "idFullNameHint": "Please enter your full name in English, e.g., CHAN Siu Ming",
   "minCharacters": "at least {count} characters",

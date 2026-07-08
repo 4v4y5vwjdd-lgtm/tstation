@@ -20,6 +20,7 @@ import '../../../utils/dialog.dart';
 import '../../../utils/image_picker_util.dart';
 import '../../../utils/misc.dart';
 import '../../../utils/toast.dart';
+import '../../../utils/order_route_helper.dart';
 import '../../settings/info_edit/phone_number_change_screen.dart';
 import '../../settings/info_edit/pwd_auth_screen.dart';
 import '../../settings/info_edit/widget/text_field_edit_screen.dart';
@@ -170,6 +171,15 @@ class _IdleUserInfoScreenState extends State<IdleUserInfoScreen> {
                     color: AppColor.paragraph,
                   ),
                   CommonSettingTile(title: l10n.changePw, onTap: _onChangePWD,),
+                  Divider(
+                    height: 0,
+                    color: AppColor.paragraph,
+                  ),
+                  CommonSettingTile(
+                    title: l10n.idVerify,
+                    trailingText: l10n.identityVerifyIncomplete,
+                    onTap: () => OrderRouteHelper.navigateToTimeTradingRegistration(context),
+                  ),
 
                 ],
               ),

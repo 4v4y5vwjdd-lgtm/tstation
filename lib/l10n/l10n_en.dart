@@ -2115,6 +2115,9 @@ class L10nEn extends L10n {
   String get idVerify => 'authentication';
 
   @override
+  String get identityVerifyIncomplete => 'Incomplete';
+
+  @override
   String get idFullNameTip => 'ID card full name in English';
 
   @override
