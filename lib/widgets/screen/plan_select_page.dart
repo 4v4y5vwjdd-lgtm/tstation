@@ -911,7 +911,12 @@ class _PlanSelectionPageState extends State<PlanSelectionPage> {
   }
 
   bool get hasReferral {
-    return (widget.referralNumber != null) && (widget.referralCode != null);
+    final code = widget.referralCode?.trim();
+    final number = widget.referralNumber?.trim();
+    return code != null &&
+        code.isNotEmpty &&
+        number != null &&
+        number.isNotEmpty;
   }
 
 // 辅助方法：显示提示

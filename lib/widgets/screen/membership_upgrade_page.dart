@@ -28,6 +28,7 @@ import '../../utils/payment/payment_context.dart';
 import '../../utils/payment/paypal_strategy.dart';
 import '../../utils/payment/union_strategy.dart';
 import '../../utils/payment/member_upgrade_handler.dart';
+import '../../utils/payment/payment_handler.dart';
 import '../../utils/payment/user_register_handler.dart';
 import '../../utils/payment/wechat_app_strategy.dart';
 import '../../utils/payment/wechat_fpay_strategy.dart';
@@ -315,8 +316,8 @@ class _MembershipUpgradePageState extends State<MembershipUpgradePage> {
 
   Future<void> _dispatchUpgradePayment(PaymentMethod payment) async {
     final reg = buildUpgradePayload();
-    const biz = PaymentBusinessType.membershipUpgrade;
-    final handler = MemberUpgradeHandler();
+    final biz = _paymentBiz;
+    final handler = _paymentHandler;
     if (payment.id == 3) {
       if (context.mounted) {
         await PaymentContext(
@@ -325,11 +326,10 @@ class _MembershipUpgradePageState extends State<MembershipUpgradePage> {
         ).pay(context, payment, reg);
       }
     } else if (payment.id == 1) {
-      // await _handleAliPay(context, payment);
       final registerData = buildUpgradePayload();
       final payCtx = PaymentContext(
-        strategy: BalanceStrategy(PaymentBusinessType.membershipUpgrade),
-        handler: MemberUpgradeHandler(),
+        strategy: BalanceStrategy(biz),
+        handler: handler,
       );
       await payCtx.pay(context, payment, registerData);
 
@@ -386,7 +386,7 @@ class _MembershipUpgradePageState extends State<MembershipUpgradePage> {
   Map<String, dynamic> buildUpgradePayload() {
     String countryCode = _phoneNumber.countryCode;
     String number = _phoneNumber.number;
-    return {
+    final payload = <String, dynamic>{
       'phone': widget.phone.number,
       'countryCode': widget.phone.countryCode,
       'type': _selectPlan.type.get(AppLocalization.currentLocale!),
@@ -394,9 +394,23 @@ class _MembershipUpgradePageState extends State<MembershipUpgradePage> {
       'referral_country': hasReferral ? widget.referralCode : countryCode,
       'referral_number': hasReferral ? widget.referralNumber : number,
       'member_type': _selectPlan.id,
-      'upgrade': true,
     };
+    if (_useAuthenticatedUpgrade) {
+      payload['upgrade'] = true;
+    }
+    return payload;
   }
+
+  bool get _useAuthenticatedUpgrade =>
+      GetIt.instance.get<User>().isLoggedIn;
+
+  PaymentBusinessType get _paymentBiz => _useAuthenticatedUpgrade
+      ? PaymentBusinessType.membershipUpgrade
+      : PaymentBusinessType.register;
+
+  PaymentHandler get _paymentHandler => _useAuthenticatedUpgrade
+      ? MemberUpgradeHandler()
+      : UserRegisterHandler(isRegister: false);
 
   Future<void> onConfirmPayment() async {
     final payment = _selectedPayment;
@@ -442,8 +456,8 @@ class _MembershipUpgradePageState extends State<MembershipUpgradePage> {
       BuildContext context, PaymentMethod payment) async {
     final registerData = buildUpgradePayload();
     final payCtx = PaymentContext(
-      strategy: UnionStrategy(PaymentBusinessType.membershipUpgrade),
-      handler: MemberUpgradeHandler(),
+      strategy: UnionStrategy(_paymentBiz),
+      handler: _paymentHandler,
     );
     await payCtx.pay(context, payment, registerData);
   }
@@ -452,8 +466,8 @@ class _MembershipUpgradePageState extends State<MembershipUpgradePage> {
       BuildContext context, PaymentMethod payment) async {
     final registerData = buildUpgradePayload();
     final payCtx = PaymentContext(
-      strategy: CreditCardStrategy(PaymentBusinessType.membershipUpgrade),
-      handler: MemberUpgradeHandler(),
+      strategy: CreditCardStrategy(_paymentBiz),
+      handler: _paymentHandler,
     );
     await payCtx.pay(context, payment, registerData);
   }
@@ -462,8 +476,8 @@ class _MembershipUpgradePageState extends State<MembershipUpgradePage> {
       BuildContext context, PaymentMethod payment) async {
     final registerData = buildUpgradePayload();
     final payCtx = PaymentContext(
-      strategy: AliPayHKStrategy(PaymentBusinessType.membershipUpgrade),
-      handler: MemberUpgradeHandler(),
+      strategy: AliPayHKStrategy(_paymentBiz),
+      handler: _paymentHandler,
     );
     await payCtx.pay(context, payment, registerData);
   }
@@ -472,8 +486,8 @@ class _MembershipUpgradePageState extends State<MembershipUpgradePage> {
       BuildContext context, PaymentMethod payment) async {
     final registerData = buildUpgradePayload();
     final payCtx = PaymentContext(
-      strategy: WechatFPayStrategy(PaymentBusinessType.membershipUpgrade),
-      handler: MemberUpgradeHandler(),
+      strategy: WechatFPayStrategy(_paymentBiz),
+      handler: _paymentHandler,
     );
     await payCtx.pay(context, payment, registerData);
   }
@@ -483,8 +497,8 @@ class _MembershipUpgradePageState extends State<MembershipUpgradePage> {
     final registerData = buildUpgradePayload();
 
     final payCtx = PaymentContext(
-      strategy: WechatAppStrategy(PaymentBusinessType.membershipUpgrade),
-      handler: MemberUpgradeHandler(),
+      strategy: WechatAppStrategy(_paymentBiz),
+      handler: _paymentHandler,
     );
 
     await payCtx.pay(context, payment, registerData);
@@ -718,7 +732,12 @@ class _MembershipUpgradePageState extends State<MembershipUpgradePage> {
   }
 
   bool get hasReferral {
-    return (widget.referralNumber != null) && (widget.referralCode != null);
+    final code = widget.referralCode?.trim();
+    final number = widget.referralNumber?.trim();
+    return code != null &&
+        code.isNotEmpty &&
+        number != null &&
+        number.isNotEmpty;
   }
 
   void _showSnackBar(String message) {

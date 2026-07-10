@@ -17,6 +17,7 @@ import '../../utils/launch_utils.dart';
 import '../../utils/misc.dart';
 import '../../widgets/navigation.dart';
 import '../../widgets/screen/otp_input_screen.dart';
+import '../../widgets/screen/membership_upgrade_page.dart';
 import '../../widgets/screen/plan_select_page.dart';
 import '../idle_goods_screen/idle_goods_main_screen.dart';
 import '../user_profile/user_inactive_screen.dart';
@@ -46,7 +47,17 @@ enum _LoginMode {
 
 class LoginScreen extends StatefulWidget {
   final PhoneNumber phoneNumber;
-  const LoginScreen({super.key, required this.phoneNumber});
+  final String? referralCode;
+  final String? referralNumber;
+  final bool redirectToMembershipUpgrade;
+
+  const LoginScreen({
+    super.key,
+    required this.phoneNumber,
+    this.referralCode,
+    this.referralNumber,
+    this.redirectToMembershipUpgrade = false,
+  });
 
   @override
   State<LoginScreen> createState() => _LoginScreenState();
@@ -73,6 +84,54 @@ class _LoginScreenState extends State<LoginScreen> {
   void dispose() {
     _pwdController.dispose();
     super.dispose();
+  }
+
+  Future<void> _navigateAfterLogin(BuildContext context, User user) async {
+    await user.fetchUserData(context);
+    if (!context.mounted) return;
+
+    if (!user.active) {
+      Navigator.of(context).push(
+        MaterialPageRoute(
+          builder: (context) => PlanSelectionPage(
+            phone: _phoneNumber,
+            referralCode: widget.referralCode,
+            referralNumber: widget.referralNumber,
+          ),
+        ),
+      );
+      return;
+    }
+
+    if (widget.redirectToMembershipUpgrade && user.isBasicMember) {
+      Navigator.of(context).pushAndRemoveUntil(
+        MaterialPageRoute(
+          builder: (context) => MembershipUpgradePage(
+            phone: _phoneNumber,
+            referralCode: widget.referralCode,
+            referralNumber: widget.referralNumber,
+          ),
+        ),
+            (route) => false,
+      );
+      return;
+    }
+
+    if (user.hasMembership) {
+      Navigator.of(context).pushAndRemoveUntil(
+        MaterialPageRoute(
+          builder: (context) => const DealAppLayout(index: 4),
+        ),
+            (route) => false,
+      );
+    } else {
+      Navigator.of(context).pushAndRemoveUntil(
+        MaterialPageRoute(
+          builder: (context) => IdleGoodsMainScreen(initTab: MainTab.profile),
+        ),
+            (route) => false,
+      );
+    }
   }
 
   @override
@@ -234,24 +293,7 @@ class _LoginScreenState extends State<LoginScreen> {
                               User user = _getIt.get<User>();
                               user.login(token: res!.data!['token']);
                               if (context.mounted) {
-                                await user.fetchUserData(context).then((_) {
-                                  if(!context.mounted)return;
-                                  if(user.hasMembership){
-                                    Navigator.of(context).pushAndRemoveUntil(
-                                      MaterialPageRoute(
-                                        builder: (context) => const DealAppLayout(index: 4),
-                                      ),
-                                          (route) => false,
-                                    );
-                                  }else{
-                                    Navigator.of(context).pushAndRemoveUntil(
-                                      MaterialPageRoute(
-                                        builder: (context) => IdleGoodsMainScreen(initTab: MainTab.profile,),
-                                      ),
-                                          (route) => false,
-                                    );
-                                  }
-                                });
+                                await _navigateAfterLogin(context, user);
                                 if (context.mounted) context.loaderOverlay.hide();
                               }
                             }
@@ -291,23 +333,11 @@ class _LoginScreenState extends State<LoginScreen> {
                                   );
                                   return res;
                                 },
-                                onSuccess: (res) {
-                                  User user = _getIt.get<User>();
-                                  if(!user.active){
-                                    Navigator.of(context).push(MaterialPageRoute(builder: (context)=>
-                                        PlanSelectionPage(phone: _phoneNumber,)));
-                                  }
+                                onSuccess: (res) async {
+                                  final user = _getIt.get<User>();
                                   user.login(token: res.data!['token']);
-                                  if (context.mounted) {
-                                    user.fetchUserData(context).then((_) {
-                                      Navigator.of(context).pushAndRemoveUntil(
-                                        MaterialPageRoute(
-                                          builder: (context) => const DealAppLayout(index: 4),
-                                        ),
-                                            (route) => false,
-                                      );
-                                    });
-                                  }
+                                  if (!context.mounted) return;
+                                  await _navigateAfterLogin(context, user);
                                 },
                               ),
                             ),

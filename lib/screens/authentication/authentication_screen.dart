@@ -16,6 +16,7 @@ import '../../utils/launch_utils.dart';
 import '../../utils/misc.dart';
 import '../../utils/toast.dart';
 import '../../widgets/navigation.dart';
+import '../../widgets/screen/membership_upgrade_page.dart';
 import '../../widgets/screen/plan_select_page.dart';
 import 'login_screen.dart';
 import 'widgets/terms_form_field.dart';
@@ -66,6 +67,37 @@ class _AuthenticationScreenState extends State<AuthenticationScreen> {
       }
 
       if (res.data!['is_registered']) {
+        final userType = int.tryParse(res.data!['user_type']?.toString() ?? '');
+
+        // （type 3）→ 开通时间买卖页，携带邀请人
+        if (userType == 3) {
+          Navigator.of(context).push(
+            MaterialPageRoute(
+              builder: (context) => PlanSelectionPage(
+                phone: phoneNumber,
+                referralCode: widget.referralCode,
+                referralNumber: widget.referralNumber,
+                isRegister: false,
+              ),
+            ),
+          );
+          return;
+        }
+
+        // 基本会员（type 1）→ 用户升级页，携带邀请人（无需先登录）
+        if (userType == 1) {
+          Navigator.of(context).push(
+            MaterialPageRoute(
+              builder: (context) => MembershipUpgradePage(
+                phone: phoneNumber,
+                referralCode: widget.referralCode,
+                referralNumber: widget.referralNumber,
+              ),
+            ),
+          );
+          return;
+        }
+
         Navigator.of(context).push(
           MaterialPageRoute(
             builder: (BuildContext context) => LoginScreen(
